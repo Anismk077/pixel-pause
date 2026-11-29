@@ -734,3 +734,50 @@ body.fs-mode::after{content:"";position:fixed;inset:0;background:#000;z-index:99
 .arch-pow{position:absolute;left:50%;top:calc(100% + 6px);transform:translateX(-50%);width:90px;height:6px;background:rgba(20,18,16,.7);border:1px solid rgba(255,255,255,.6)}.arch-pow i{display:block;height:100%;background:#3fbf6a}
 .arch-sight.full .arch-pow i{background:#f3c623}
 .stage canvas.arch-mini,.arch-mini{position:absolute;right:12px;top:12px;width:min(13vh,96px);height:min(13vh,96px);border-radius:50%;box-shadow:0 0 0 3px #141210,4px 4px 0 3px rgba(20,18,16,.5);pointer-events:none;z-index:4}
+
+/* v-quiz2 : choix des thèmes du Quiz (dans l'écran d'accueil du jeu) */
+#quiz-ov{justify-content:flex-start;overflow-y:auto;padding:14px 18px;gap:10px}#quiz-ov>h3{font-size:clamp(20px,3vw,28px)}
+#quiz-ov>h3{margin-top:auto}#quiz-ov>button{margin-bottom:auto}
+.qz-pick{width:100%;max-width:900px;display:flex;flex-direction:column;gap:10px}
+.qz-ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:5px}
+.qz-th{all:unset;cursor:pointer;display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;column-gap:5px;text-align:left;padding:5px 7px;border:2px solid rgba(241,236,226,.35);background:rgba(20,18,16,.6);color:#f1ece2;transition:transform .12s,border-color .12s,background .12s}
+.qz-th:hover{border-color:#f1ece2;transform:translateY(-2px)}
+.qz-th i{grid-row:1/3;font-style:normal;font-size:20px;align-self:center}
+.qz-th b{font:400 14px/1.1 var(--display,'Anton',sans-serif);text-transform:uppercase;letter-spacing:.02em}
+.qz-th small{font:500 10.5px/1.25 'IBM Plex Mono',monospace;color:rgba(241,236,226,.6)}
+.qz-th.on{background:#f1ece2;color:#141210;border-color:#f1ece2;box-shadow:4px 4px 0 #e2361b}.qz-th.on small{color:#5a534a}
+.qz-th.qz-day{border-color:#f3c623}.qz-th.qz-day.on{box-shadow:4px 4px 0 #f3c623}
+.qz-opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font:600 12px 'IBM Plex Mono',monospace;color:rgba(241,236,226,.7)}
+.qz-opts.off{opacity:.35;pointer-events:none}
+.qz-opts span{margin:0 4px 0 10px;text-transform:uppercase;letter-spacing:.06em}
+.qz-opts button{all:unset;cursor:pointer;padding:5px 10px;border:2px solid rgba(241,236,226,.35);color:#f1ece2}
+.qz-opts button.on{background:#f1ece2;color:#141210;border-color:#f1ece2}
+.qz-ro{font:600 14px 'IBM Plex Mono',monospace;color:#f3c623;border:2px dashed rgba(241,236,226,.35);padding:10px 14px}
+@media (max-width:700px){.qz-ths{grid-template-columns:repeat(2,1fr)}.qz-th small{display:none}#quiz-ov{padding:10px}}
+
+/* emotes en jeu (Quiz, Dessine et devine) */
+.ag-emo-btn{all:unset;cursor:pointer;position:absolute;right:10px;bottom:10px;z-index:7;display:flex;align-items:center;gap:6px;background:#f1ece2;color:#141210;border:2px solid #141210;box-shadow:3px 3px 0 #141210;padding:4px 10px;font:700 12px 'IBM Plex Mono',monospace;font-size:18px}
+.ag-emo-btn span{font-size:12px;text-transform:uppercase}
+.ag-emo-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #141210}
+.ag-emo-btn[hidden],.ag-emo-grid[hidden]{display:none}
+.ag-emo-grid{position:absolute;right:10px;bottom:52px;z-index:8;display:grid;grid-template-columns:repeat(8,38px);gap:4px;background:#f1ece2;border:2px solid #141210;box-shadow:5px 5px 0 #141210;padding:8px;animation:ovBox .2s ease both}
+.ag-emo-grid button{all:unset;cursor:pointer;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:22px;transition:transform .1s}
+.ag-emo-grid button:hover{transform:scale(1.25)}
+.ag-emo-grid button.txt{grid-column:span 2;width:auto;font:700 11px 'IBM Plex Mono',monospace;border:2px solid #141210;background:#fff;height:30px;align-self:center}
+.ag-emo-grid button.txt:hover{transform:none;background:#141210;color:#f1ece2}
+.ag-emo{position:absolute;bottom:14%;z-index:7;pointer-events:none;display:flex;flex-direction:column;align-items:center;animation:agEmo 2.6s cubic-bezier(.2,.8,.3,1) forwards}
+.ag-emo b{font-size:clamp(34px,6vw,60px);line-height:1;filter:drop-shadow(3px 3px 0 rgba(20,18,16,.6))}
+.ag-emo.txt b{font:400 clamp(20px,3.4vw,34px)/1 'Anton',Impact,sans-serif;text-transform:uppercase;color:#f3c623;text-shadow:3px 3px 0 #141210;filter:none;white-space:nowrap}
+.ag-emo span{margin-top:4px;background:#141210;color:#f1ece2;font:700 11px 'IBM Plex Mono',monospace;padding:2px 7px;white-space:nowrap}
+@keyframes agEmo{0%{opacity:0;transform:translateY(30px) scale(.4)}12%{opacity:1;transform:translateY(0) scale(1.15)}22%{transform:translateY(-6px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-200px) scale(.9)}}
+@media (max-width:700px){.ag-emo-grid{grid-template-columns:repeat(6,34px)}.ag-emo-grid button{width:34px;height:34px;font-size:19px}}
+
+/* Dessine et devine v2 : outils (couleurs, tailles, gomme, annuler) */
+.dw-cols,.dw-sizes{display:flex;gap:4px;align-items:center;flex-wrap:wrap}.dw-sizes{margin:0 8px;padding:0 8px;border-left:2px solid #141210;border-right:2px solid #141210}
+.dw-c{display:flex;align-items:center;justify-content:center;font-size:13px;color:#141210}.dw-c.on{box-shadow:0 0 0 3px #f1ece2,0 0 0 5px #141210}
+.dw-sz{all:unset;cursor:pointer;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:2px solid #141210;background:#fff}.dw-sz i{display:block;background:#141210;border-radius:50%}.dw-sz.on{background:#141210}.dw-sz.on i{background:#f1ece2}
+.dw-tools .primary,.dw-tools .ghost{padding:6px 12px;font-size:13px}
+#dw-in:disabled{opacity:.55}
+.dw-chat b[style]{font-weight:700}
+/* sur téléphone, l'écran d'accueil du Quiz prend toute la hauteur utile au lieu d'être coincé dans le cadre 16:9 */
+@media (max-width:700px){#v-quiz .stage:has(>#quiz-ov:not([hidden]))>canvas{visibility:hidden;position:absolute}#v-quiz .stage:has(>#quiz-ov:not([hidden]))>#quiz-ov{position:relative;inset:auto;overflow:visible;min-height:300px}}

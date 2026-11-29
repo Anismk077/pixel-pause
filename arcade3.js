@@ -105,49 +105,136 @@
           var tot=C.net.players.length,dn=S.fin.length,left=S.endT?Math.max(0,20-Math.floor((performance.now()-S.endT)/1000)):20;ag.mono(g,'En attente des autres · '+dn+'/'+tot+' · fin dans '+left+' s',480,top+H/2+14,12,CR)}}});
   })();
 
-  /* ================= QUIZ ================= */
+  /* ================= EMOTES EN JEU (Quiz, Dessine et devine…) =================
+     Bouton « 😀 » dans le coin du jeu : une grille d'emotes s'ouvre, un clic l'envoie à tout le salon.
+     Chacun voit l'emote monter sur l'écran avec le pseudo de celui qui l'a envoyée. */
+  PP.agEmotes=(function(){
+    var LIST=['😂','🤣','😮','😎','🔥','👏','😭','🤔','😡','🥶','💀','🎉','👀','🤯','🙏','😴','🤡','🫡','❤️','💩','🐐','🧠','🍀','⚡',
+      'GG','Trop facile','Aïe !','Chanceux !','Allez !','Hein ?!','Bien vu','Raté !'];
+    function show(st,e,name){if(!st)return;var d=document.createElement('div');d.className='ag-emo'+(e.length>2?' txt':'');d.style.left=(12+Math.random()*70)+'%';
+      d.innerHTML='<b>'+esc(e)+'</b>'+(name?'<span>'+esc(name)+'</span>':'');st.appendChild(d);setTimeout(function(){d.remove()},2600)}
+    function attach(C){var st=C.cv.parentNode,last=0;if(st.querySelector('.ag-emo-btn'))return;
+      var btn=document.createElement('button');btn.type='button';btn.className='ag-emo-btn';btn.title='Emotes';btn.innerHTML='😀<span>Emotes</span>';
+      var grid=document.createElement('div');grid.className='ag-emo-grid';grid.hidden=true;
+      LIST.forEach(function(e,i){var b=document.createElement('button');b.type='button';b.textContent=e;if(e.length>2)b.className='txt';
+        b.onclick=function(ev){ev.stopPropagation();var now=Date.now();if(now-last<700)return;last=now;grid.hidden=true;var nm=C.net.inRoom()?C.net.me.name:'';show(st,e,nm);sfx.play('ui');
+          if(C.net.inRoom())C.net.relay({t:'emo',g:C.id,e:i,n:nm})};grid.appendChild(b)});
+      btn.onclick=function(ev){ev.stopPropagation();grid.hidden=!grid.hidden};
+      ['pointerdown','mousedown','touchstart'].forEach(function(t){btn.addEventListener(t,function(e){e.stopPropagation()});grid.addEventListener(t,function(e){e.stopPropagation()})});
+      st.appendChild(btn);st.appendChild(grid);C.emoBtn=btn;C.emoGrid=grid}
+    /* à appeler depuis C.listen : renvoie true si le message était une emote */
+    function onMsg(C,m){if(m.t==='rel'&&m.d&&m.d.t==='emo'&&m.d.g===C.id){var e=LIST[m.d.e];if(e)show(C.cv.parentNode,e,m.d.n);return true}return false}
+    function toggle(C,on){if(C.emoBtn)C.emoBtn.hidden=!on;if(C.emoGrid&&!on)C.emoGrid.hidden=true}
+    return {attach:attach,onMsg:onMsg,show:show,toggle:toggle,LIST:LIST};
+  })();
+
+  /* ================= QUIZ =================
+     Les questions sont dans quiz-data.js (window.QUIZ_THEMES), rangées par thème.
+     Avant la partie on choisit un ou plusieurs thèmes, le nombre de questions et le chrono.
+     « Défi du jour » : 10 questions tirées au sort avec la date, les mêmes pour tout le monde ce jour-là.
+     En salon, l'hôte envoie le texte des questions (pas un numéro) : tout le monde voit exactement la même chose. */
   (function(){
-    var Q=[['Quelle est la capitale de l\'Australie ?','Canberra','Sydney','Melbourne','Perth'],['Combien de joueurs dans une équipe de foot sur le terrain ?','11','10','12','9'],['Quel est le plus grand océan ?','Pacifique','Atlantique','Indien','Arctique'],['Qui a peint la Joconde ?','Léonard de Vinci','Michel-Ange','Picasso','Van Gogh'],['Quel est le symbole chimique de l\'or ?','Au','Ag','Or','Fe'],
-      ['En quelle année a eu lieu la prise de la Bastille ?','1789','1815','1492','1914'],['Quelle planète est la plus proche du Soleil ?','Mercure','Vénus','Mars','Terre'],['Combien de côtés a un hexagone ?','6','5','7','8'],['Quel pays a la forme d\'une botte ?','Italie','Espagne','Grèce','Portugal'],['Quelle est la langue la plus parlée au Brésil ?','Portugais','Espagnol','Brésilien','Anglais'],
-      ['Quel animal est le plus rapide sur terre ?','Guépard','Lion','Antilope','Cheval'],['Combien font 7 × 8 ?','56','54','64','48'],['Quel fleuve traverse Paris ?','La Seine','La Loire','Le Rhône','La Garonne'],['Qui a écrit « Les Misérables » ?','Victor Hugo','Émile Zola','Molière','Balzac'],['Quel est le plus haut sommet du monde ?','Everest','Mont Blanc','K2','Kilimandjaro'],
-      ['Combien de continents compte-t-on habituellement ?','7','5','6','8'],['Quel gaz les plantes absorbent-elles ?','Dioxyde de carbone','Oxygène','Azote','Hélium'],['Dans quel pays se trouve Marrakech ?','Maroc','Tunisie','Algérie','Égypte'],['Quelle est la monnaie du Japon ?','Yen','Won','Yuan','Roupie'],['Combien de minutes dans une journée ?','1 440','1 200','2 400','3 600'],
-      ['Quel est l\'organe qui pompe le sang ?','Le cœur','Le foie','Les poumons','Le rein'],['Quelle couleur obtient-on avec bleu + jaune ?','Vert','Violet','Orange','Marron'],['Qui a marché le premier sur la Lune ?','Neil Armstrong','Buzz Aldrin','Youri Gagarine','Thomas Pesquet'],['Quel est le plus grand pays du monde ?','Russie','Canada','Chine','États-Unis'],['Combien de pattes a une araignée ?','8','6','10','12'],
-      ['Quelle ville accueille le Colisée ?','Rome','Athènes','Paris','Madrid'],['Quel sport pratique-t-on à Roland-Garros ?','Tennis','Golf','Rugby','Cyclisme'],['Quelle est la capitale du Canada ?','Ottawa','Toronto','Montréal','Vancouver'],['De quel pays vient le sushi ?','Japon','Chine','Corée','Thaïlande'],['Combien y a-t-il de jours dans une année bissextile ?','366','365','364','360'],
-      ['Quel est le plus long fleuve de France ?','La Loire','La Seine','Le Rhône','La Garonne'],['Quel instrument a 88 touches ?','Piano','Orgue','Accordéon','Synthé'],['Quel métal est liquide à température ambiante ?','Mercure','Plomb','Étain','Zinc'],['Qui a inventé l\'ampoule électrique à filament (brevet célèbre) ?','Edison','Tesla','Volta','Ampère'],['Quelle est la capitale de l\'Espagne ?','Madrid','Barcelone','Séville','Valence'],
-      ['Combien de joueurs dans une équipe de basket sur le terrain ?','5','6','7','4'],['Quel désert est le plus grand désert chaud ?','Sahara','Gobi','Kalahari','Atacama'],['Quel est le cri du chat ?','Miaulement','Aboiement','Hennissement','Barrissement'],['Combien de zéros dans un million ?','6','5','7','9'],['Quel pays a gagné la Coupe du monde de foot 2018 ?','France','Croatie','Brésil','Allemagne'],
-      ['Quelle est la formule de l\'eau ?','H₂O','CO₂','O₂','NaCl'],['Quel animal est le roi de la savane ?','Lion','Éléphant','Girafe','Hippopotame'],['Dans quel océan se trouve Madagascar ?','Indien','Atlantique','Pacifique','Austral'],['Quelle est la capitale de l\'Allemagne ?','Berlin','Munich','Francfort','Hambourg'],['Combien de cordes a une guitare classique ?','6','4','5','7']];
-    var S,ROUNDS=10,T=15;
-    function ask(C,qi,order){S.q=qi;S.order=order;S.t=T;S.ans=null;S.reveal=false;S.phase='q'}
-    function shuffled(qi){return PP.shuffle([0,1,2,3])}
-    function reveal(C){S.reveal=true;S.phase='r';var ok=S.ans!=null&&S.order[S.ans]===0;var pts=ok?Math.round(500+500*S.left/T):0;if(C.mode!=='online')C.pop(ok?'+'+pts:'RATÉ',ok?'#3fe09a':'#ff8a6a');if(C.mode!=='online'){S.score+=pts;if(ok)S.good++;sfx.play(ok?'win':'lose')}S.gain=pts}
+    var TH=window.QUIZ_THEMES||[],S,CFGK='qz-cfg2';
+    var NB=[10,20,30],TIMES=[[10,'Rapide'],[15,'Normal'],[20,'Tranquille']];
+    function week(){var d=new Date(),j=new Date(d.getFullYear(),0,1);return Math.floor(((d-j)/864e5+j.getDay())/7)+d.getFullYear()*53}
+    function weekTheme(){return TH.length?TH[week()%TH.length].id:null}
+    function today(){var d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+    function rng(seed){var s=seed>>>0;return function(){s=(s+0x6D2B79F5)>>>0;var t=s;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296}}
+    function loadCfg(){var c=null;try{c=JSON.parse(localStorage.getItem(PP.key(CFGK)))}catch(e){}c=c||{};
+      if(!Array.isArray(c.th))c.th=['cg'];c.th=c.th.filter(function(id){return id==='day'||TH.some(function(t){return t.id===id})});if(!c.th.length)c.th=['cg'];
+      if(NB.indexOf(c.nb)<0)c.nb=10;if(!TIMES.some(function(t){return t[0]===c.t}))c.t=15;return c}
+    function saveCfg(){try{localStorage.setItem(PP.key(CFGK),JSON.stringify(S.cfg))}catch(e){}}
+    function themeOf(id){for(var i=0;i<TH.length;i++)if(TH[i].id===id)return TH[i];return null}
+    function daily(){return S.cfg.th.indexOf('day')>=0}
+    /* construit la liste des questions de la partie : [{q:[texte,bonne,m1,m2,m3],th:id}] */
+    function build(){var pool=[],cfg=S.cfg;
+      if(daily()){var r=rng(today()*7919);TH.forEach(function(t){t.q.forEach(function(q){pool.push({q:q,th:t.id})})});
+        for(var i=pool.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),x=pool[i];pool[i]=pool[j];pool[j]=x}return pool.slice(0,10)}
+      cfg.th.forEach(function(id){var t=themeOf(id);if(t)t.q.forEach(function(q){pool.push({q:q,th:id})})});
+      /* on évite de reposer les questions vues récemment (mémoire des 200 dernières) */
+      var seen={};try{(JSON.parse(localStorage.getItem(PP.key('qz-seen')))||[]).forEach(function(k){seen[k]=1})}catch(e){}
+      pool=PP.shuffle(pool);var fresh=pool.filter(function(p){return !seen[p.q[0]]}),old=pool.filter(function(p){return seen[p.q[0]]});
+      return fresh.concat(old).slice(0,cfg.nb)}
+    function remember(list){try{var a=JSON.parse(localStorage.getItem(PP.key('qz-seen')))||[];list.forEach(function(p){a.push(p.q[0])});localStorage.setItem(PP.key('qz-seen'),JSON.stringify(a.slice(-200)))}catch(e){}}
+    function nQ(){return daily()?10:S.cfg.nb}
+    function cfgLabel(c){if(c.th.indexOf('day')>=0)return '📅 Défi du jour · 10 questions';return c.th.map(function(id){var t=themeOf(id);return t?t.ic+' '+t.n:''}).join(', ')+' · '+c.nb+' questions · '+c.t+' s'}
+
+    /* --- panneau de choix des thèmes, dans l'écran d'accueil du jeu --- */
+    function picker(C,editable){var ov=document.getElementById('quiz-ov'),box=ov.querySelector('.qz-pick');
+      if(!box){box=document.createElement('div');box.className='qz-pick';ov.insertBefore(box,document.getElementById('quiz-start'))}
+      box.hidden=false;ov.scrollTop=0;var c=S.cfg,wk=weekTheme(),day=daily();
+      if(!editable){box.innerHTML='<div class="qz-ro">'+esc(S.hostCfg?cfgLabel(S.hostCfg):'L\'hôte choisit les thèmes…')+'</div>';return}
+      var h='<div class="qz-ths"><button type="button" class="qz-th qz-day'+(day?' on':'')+'" data-th="day"><i>📅</i><b>Défi du jour</b><small>les mêmes pour tous</small></button>';
+      h+='<button type="button" class="qz-th qz-all'+(!day&&c.th.length===TH.length?' on':'')+'" data-th="all"><i>🎲</i><b>Tout mélanger</b><small>'+TH.reduce(function(a,t){return a+t.q.length},0)+' questions</small></button>';
+      TH.forEach(function(t){h+='<button type="button" class="qz-th'+(!day&&c.th.indexOf(t.id)>=0?' on':'')+'" data-th="'+t.id+'"><i>'+t.ic+'</i><b>'+esc(t.n)+'</b><small>'+t.q.length+' questions'+(t.id===wk?' · ★ de la semaine':'')+'</small></button>'});
+      h+='</div><div class="qz-opts'+(day?' off':'')+'"><span>Questions</span>'+NB.map(function(n){return '<button type="button" data-nb="'+n+'" class="'+(c.nb===n?'on':'')+'">'+n+'</button>'}).join('')+
+        '<span>Chrono</span>'+TIMES.map(function(t){return '<button type="button" data-t="'+t[0]+'" class="'+(c.t===t[0]?'on':'')+'">'+t[1]+' · '+t[0]+' s</button>'}).join('')+'</div>';
+      box.innerHTML=h;
+      box.querySelectorAll('[data-th]').forEach(function(b){b.onclick=function(){var id=b.dataset.th;sfx.play('ui');
+        if(id==='day')c.th=['day'];else if(id==='all')c.th=TH.map(function(t){return t.id});
+        else{c.th=c.th.filter(function(x){return x!=='day'});var k=c.th.indexOf(id);if(k>=0){if(c.th.length>1)c.th.splice(k,1)}else c.th.push(id)}
+        saveCfg();picker(C,true);intro(C)}});
+      box.querySelectorAll('[data-nb]').forEach(function(b){b.onclick=function(){c.nb=+b.dataset.nb;sfx.play('ui');saveCfg();picker(C,true);intro(C)}});
+      box.querySelectorAll('[data-t]').forEach(function(b){b.onclick=function(){c.t=+b.dataset.t;sfx.play('ui');saveCfg();picker(C,true);intro(C)}});
+      if(C.mode==='online'&&C.net.isHost)C.net.relay({t:'qz-cfg',c:c})}
+    function hidePicker(){var b=document.querySelector('#quiz-ov .qz-pick');if(b)b.hidden=true}
+    function intro(C){var m=document.getElementById('quiz-msg');if(!m)return;var c=S.cfg;
+      if(C.mode==='online'){m.innerHTML=C.net.isHost?'Choisis les thèmes pour tout le salon, puis lance.':'Tout le salon répond aux mêmes questions. L\'hôte va lancer la partie.';return}
+      var rec=daily()?(+PP.store('ag-quiz-day-'+today())||0):(C.best('pts')||0);
+      m.innerHTML=(daily()?'Le défi change chaque jour : compare ton score avec tes amis.':'Choisis un ou plusieurs thèmes. Plus tu réponds vite, plus tu marques.')+'<br>'+(daily()?'Ton meilleur score du jour':'Record')+' : <b>'+(rec||'—')+'</b>'}
+
+    function ask(item,order,T){S.cur=item;S.q=item.q;S.th=themeOf(item.th);S.order=order;S.T=T;S.t=T;S.ans=null;S.reveal=false;S.phase='q';S.cnt=0;S.okN=null}
+    function reveal(C){S.reveal=true;S.phase='r';var ok=S.ans!=null&&S.order[S.ans]===0;var pts=ok?Math.round(500+500*S.left/S.T):0;
+      if(ok){S.streak++;if(S.streak>=3)pts+=100*Math.min(5,S.streak-2)}else S.streak=0;
+      C.pop(ok?'+'+pts:'RATÉ',ok?'#3fe09a':'#ff8a6a');S.score+=pts;if(ok)S.good++;sfx.play(ok?'win':'lose');S.gain=pts}
+    function endSolo(C){C.stop();remember(S.list);var N=S.list.length,nb;
+      if(daily()){var k='ag-quiz-day-'+today(),b=+PP.store(k)||0;nb=S.score>b;if(nb)PP.store(k,S.score)}else nb=C.best('pts',S.score);
+      if(S.good>=Math.ceil(N*.8))C.win();
+      C.over(daily()?'Défi du jour terminé':'Fin du quiz','<b>'+S.good+' / '+N+'</b> bonnes réponses · '+S.score+' points'+(S.bestStreak>=3?' · série de '+S.bestStreak:'')+(nb?' · nouveau record !':''),'Rejouer');picker(C,true)}
+
     PP.arcade({id:'quiz',
-      setup:function(C){S={score:0,good:0,n:0,list:PP.shuffle(Q.map(function(q,i){return i})).slice(0,ROUNDS),phase:'idle',tot:{}};
-        C.keysText('Clique la bonne réponse ou tape <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> · plus tu réponds vite, plus tu marques');
+      setup:function(C){S={score:0,good:0,n:0,list:[],phase:'idle',tot:{},cfg:loadCfg(),streak:0,bestStreak:0};
+        PP.agEmotes.attach(C);PP.agEmotes.toggle(C,C.mode==='online'&&C.net.inRoom());
+        C.keysText('Clique la bonne réponse ou tape <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> · plus tu réponds vite, plus tu marques · 3 bonnes réponses d\'affilée = bonus');
         if(C.mode==='online'){C.listen(function(m,from){
-            if(C.net.isHost&&m.t==='qz-a'&&S.answers&&S.answers[from]==null)S.answers[from]=m;
-            if(m.t==='qz-q'){C.hide();C.running=true;S.n=m.n;ask(C,m.q,m.o)}
-            if(m.t==='qz-r'){S.left=0;S.reveal=true;S.phase='r';S.tot=m.tot;var ok=S.ans!=null&&S.order[S.ans]===0;sfx.play(ok?'win':'lose')}
-            if(m.t==='qz-end'){C.stop();var arr=Object.keys(m.tot).map(function(k){return [k,m.tot[k]]}).sort(function(a,b){return b[1]-a[1]});if(arr[0]&&arr[0][0]===C.net.me.name)C.win();C.over('Classement',arr.map(function(a,i){return (i+1)+'. '+esc(a[0])+' — '+a[1]}).join('<br>'),C.net.isHost?'Rejouer':false,C.net.isHost?function(){hostGo(C)}:null)}});
-          C.over('Quiz',ROUNDS+' questions pour tout le salon, '+T+' secondes chacune.',C.net.isHost?'Lancer':false,C.net.isHost?function(){hostGo(C)}:null);return}
-        C.over('Quiz',ROUNDS+' questions de culture générale, '+T+' secondes chacune. Réponds vite pour marquer plus.<br>Record : <b>'+(C.best('pts')||'—')+'</b>','Jouer')},
-      start:function(C){S.score=0;S.good=0;S.n=0;S.list=PP.shuffle(Q.map(function(q,i){return i})).slice(0,ROUNDS);ask(C,S.list[0],shuffled())},
+            if(PP.agEmotes.onMsg(C,m))return;
+            if(m.t==='rel'&&m.d&&m.d.t==='qz-cfg'&&!C.net.isHost){S.hostCfg=m.d.c;if(!C.running)picker(C,false);return}
+            if(C.net.isHost&&m.t==='qz-a'&&S.answers&&S.answers[from]==null){S.answers[from]=m;C.net.all({t:'qz-n',k:Object.keys(S.answers).length,of:C.net.players.length})}
+            if(m.t==='qz-n'){S.cnt=m.k;S.of=m.of}
+            if(m.t==='qz-q'){C.hide();hidePicker();C.running=true;S.n=m.n;S.N=m.N;ask({q:m.q,th:m.th},m.o,m.T||15)}
+            if(m.t==='qz-r'){S.left=0;S.reveal=true;S.phase='r';S.tot=m.tot;S.okN=m.ok||[];var ok=S.ans!=null&&S.order[S.ans]===0;sfx.play(ok?'win':'lose');if(ok)C.pop('BIEN VU','#3fe09a')}
+            if(m.t==='qz-end'){C.stop();S.phase='idle';var arr=Object.keys(m.tot).map(function(k){return [k,m.tot[k]]}).sort(function(a,b){return b[1]-a[1]});if(arr[0]&&arr[0][0]===C.net.me.name)C.win();
+              C.over('Classement',arr.map(function(a,i){return (i===0?'🏆 ':(i+1)+'. ')+esc(a[0])+' — '+a[1]}).join('<br>'),C.net.isHost?'Rejouer':false,C.net.isHost?function(){hostGo(C)}:null);picker(C,C.net.isHost)}});
+          C.over('Quiz','',C.net.isHost?'Lancer':false,C.net.isHost?function(){hostGo(C)}:null);intro(C);picker(C,C.net.isHost);return}
+        C.over('Quiz','','Jouer');intro(C);picker(C,true)},
+      start:function(C){hidePicker();S.score=0;S.good=0;S.n=0;S.streak=0;S.bestStreak=0;S.list=build();S.N=S.list.length;if(!S.list.length){C.stop();return}ask(S.list[0],PP.shuffle([0,1,2,3]),S.cfg.t)},
       key:function(C,k,d){if(!d||!C.running||S.phase!=='q')return;var m={Digit1:0,Digit2:1,Digit3:2,Digit4:3,Numpad1:0,Numpad2:1,Numpad3:2,Numpad4:3}[k];if(m!=null)choose(C,m)},
       mouse:function(C,t,x,y){if(t!=='down'||!C.running||S.phase!=='q')return;for(var i=0;i<4;i++){var b=box(i);if(x>b[0]&&x<b[0]+b[2]&&y>b[1]&&y<b[1]+b[3])choose(C,i)}},
-      step:function(C,dt){if(S.phase==='q'){S.t-=dt;if(S.t<=0){S.left=0;if(C.mode==='online'){if(!S.sent){S.sent=true}}else reveal(C)}}
-        if(S.phase==='r'&&C.mode!=='online'){S.rt=(S.rt||0)+dt;if(S.rt>2){S.rt=0;S.n++;if(S.n>=ROUNDS){C.stop();var nb=C.best('pts',S.score);if(S.good>=8)C.win();C.over('Fin du quiz','<b>'+S.good+' / '+ROUNDS+'</b> bonnes réponses · '+S.score+' points'+(nb?' · nouveau record !':''),'Rejouer');return}ask(C,S.list[S.n],shuffled())}}
-        C.hud('<span>Question <b>'+Math.min(ROUNDS,S.n+1)+' / '+ROUNDS+'</b></span>'+(C.mode==='online'?'':'<span>Score <b>'+S.score+'</b></span>'))},
+      step:function(C,dt){if(S.phase==='q'){S.t-=dt;if(S.t<=0){S.left=0;if(C.mode!=='online')reveal(C)}}
+        S.bestStreak=Math.max(S.bestStreak||0,S.streak||0);
+        if(S.phase==='r'&&C.mode!=='online'){S.rt=(S.rt||0)+dt;if(S.rt>2.2){S.rt=0;S.n++;if(S.n>=S.list.length){endSolo(C);return}ask(S.list[S.n],PP.shuffle([0,1,2,3]),S.cfg.t)}}
+        C.hud('<span>Question <b>'+Math.min(S.N||nQ(),S.n+1)+' / '+(S.N||nQ())+'</b></span>'+(S.th?'<span>'+S.th.ic+' <b>'+esc(S.th.n)+'</b></span>':'')+(C.mode==='online'?'':'<span>Score <b>'+S.score+'</b></span>'+(S.streak>=2?'<span>Série <b>'+S.streak+'</b></span>':'')))},
       draw:function(C){var g=C.g;g.fillStyle='#1d1a30';g.fillRect(0,0,960,540);if(S.q==null||S.phase==='idle'){ag.txt(g,'QUIZ',480,270,120,'rgba(241,236,226,.12)');return}
-        var q=Q[S.q];g.fillStyle=CR;PP.ag.rr(g,60,40,840,130,10);g.fill();g.font='700 26px "Inter Tight", sans-serif';g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';wrap(g,q[0],480,105,780,32);
-        var tw=840*Math.max(0,S.t)/T;g.fillStyle=S.t<4?RED:YEL;g.fillRect(60,180,tw,8);
+        var q=S.q;g.fillStyle=CR;PP.ag.rr(g,60,40,840,130,10);g.fill();
+        if(S.th){var lab=S.th.ic+' '+S.th.n.toUpperCase();g.font='700 13px "IBM Plex Mono", monospace';var lw=g.measureText(lab).width+30;g.fillStyle=INK;PP.ag.rr(g,76,26,lw,28,6);g.fill();ag.mono(g,lab,76+lw/2,40,13,YEL)}
+        g.font='700 26px "Inter Tight", sans-serif';g.fillStyle=INK;g.textAlign='center';g.textBaseline='middle';wrap(g,q[0],480,108,780,32);
+        var tw=840*Math.max(0,S.t)/S.T;g.fillStyle=S.t<4?RED:YEL;g.fillRect(60,180,tw,8);
         var cols=['#e2361b','#3fa9ff','#f3c623','#3fe09a'];for(var i=0;i<4;i++){var b=box(i),ok=S.order[i]===0,sel=S.ans===i;g.globalAlpha=S.reveal&&!ok&&!sel?.35:1;g.fillStyle=S.reveal?(ok?'#3fe09a':sel?'#7a2016':cols[i]):cols[i];PP.ag.rr(g,b[0],b[1],b[2],b[3],10);g.fill();if(sel&&!S.reveal){g.strokeStyle='#fff';g.lineWidth=5;g.stroke()}
-          ag.mono(g,(i+1)+'',b[0]+28,b[1]+b[3]/2,22,INK);g.font='700 22px "Inter Tight", sans-serif';g.fillStyle=INK;g.textAlign='left';g.fillText(q[1+S.order[i]],b[0]+56,b[1]+b[3]/2);g.globalAlpha=1}
+          ag.mono(g,(i+1)+'',b[0]+28,b[1]+b[3]/2,22,INK);var tx=q[1+S.order[i]],fs=tx.length>26?17:tx.length>20?19:22;g.font='700 '+fs+'px "Inter Tight", sans-serif';g.fillStyle=S.reveal&&sel&&!ok?CR:INK;g.textAlign='left';g.fillText(tx,b[0]+56,b[1]+b[3]/2,b[2]-70);g.globalAlpha=1}
         if(S.reveal&&C.mode!=='online')ag.txt(g,S.gain?'+'+S.gain:'Raté',480,505,34,S.gain?GRN:'#ff8a6a');
-        if(S.reveal&&C.mode==='online'&&S.tot){var arr=Object.keys(S.tot).map(function(k){return [k,S.tot[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,4);ag.mono(g,arr.map(function(a){return a[0]+' '+a[1]}).join('   '),480,512,15,CR)}}});
+        if(C.mode==='online'&&S.phase==='q'&&S.of)ag.mono(g,S.cnt+' / '+S.of+' ont répondu',480,512,14,'rgba(241,236,226,.7)');
+        if(S.reveal&&C.mode==='online'&&S.tot){var arr=Object.keys(S.tot).map(function(k){return [k,S.tot[k]]}).sort(function(a,b){return b[1]-a[1]}).slice(0,5);
+          ag.mono(g,arr.map(function(a,i){return (i+1)+'. '+a[0]+' '+a[1]}).join('   '),480,500,14,CR);
+          if(S.okN)ag.mono(g,S.okN.length?'Bonne réponse : '+S.okN.slice(0,6).join(', '):'Personne n\'a trouvé !',480,524,12,S.okN.length?GRN:'#ff8a6a')}}});
     function box(i){return [60+(i%2)*425,210+Math.floor(i/2)*140,415,120]}
     function wrap(g,t,x,y,mw,lh){var w=t.split(' '),lines=[],l='';w.forEach(function(s){var tt=l?l+' '+s:s;if(g.measureText(tt).width>mw){lines.push(l);l=s}else l=tt});lines.push(l);lines.forEach(function(s,i){g.fillText(s,x,y+(i-(lines.length-1)/2)*lh)})}
     function choose(C,i){if(S.ans!=null)return;S.ans=i;S.left=Math.max(0,S.t);sfx.play('ui');if(C.mode==='online'){C.net.send({t:'qz-a',i:i,ok:S.order[i]===0,left:S.left})}else reveal(C)}
-    function hostGo(C){S.tot={};C.net.players.forEach(function(p){S.tot[p.name]=0});S.list=PP.shuffle(Q.map(function(q,i){return i})).slice(0,ROUNDS);var n=0;
-      function one(){if(n>=ROUNDS){C.net.all({t:'qz-end',tot:S.tot});return}S.answers={};C.net.all({t:'qz-q',n:n,q:S.list[n],o:PP.shuffle([0,1,2,3])});setTimeout(function(){C.net.players.forEach(function(p){var a=S.answers[p.id];if(a&&a.ok)S.tot[p.name]+=Math.round(500+500*a.left/T)});C.net.all({t:'qz-r',tot:S.tot});n++;setTimeout(one,2500)},T*1000+300)}
+    function hostGo(C){S.tot={};S.streaks={};C.net.players.forEach(function(p){S.tot[p.name]=0});S.list=build();var N=S.list.length,T=daily()?15:S.cfg.t,n=0,tok=S.tok=(S.tok||0)+1;remember(S.list);
+      function one(){if(tok!==S.tok||PP.cur()!=='quiz')return;if(n>=N){C.net.all({t:'qz-end',tot:S.tot});return}S.answers={};var it=S.list[n];
+        C.net.all({t:'qz-q',n:n,N:N,q:it.q,th:it.th,o:PP.shuffle([0,1,2,3]),T:T});
+        setTimeout(function(){if(tok!==S.tok)return;var okN=[];C.net.players.forEach(function(p){var a=S.answers[p.id];if(S.tot[p.name]==null)S.tot[p.name]=0;
+            if(a&&a.ok){var st=S.streaks[p.id]=(S.streaks[p.id]||0)+1;S.tot[p.name]+=Math.round(500+500*Math.min(T,a.left)/T)+(st>=3?100*Math.min(5,st-2):0);okN.push(p.name)}else S.streaks[p.id]=0});
+          C.net.all({t:'qz-r',tot:S.tot,ok:okN});n++;setTimeout(one,3000)},T*1000+400)}
       one()}
   })();
 
