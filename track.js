@@ -57,11 +57,14 @@ PP.track=(function(){
     else if(visit){endVisit();startVisit()}}
   T.log=function(k,o){o=o||{};o.k=String(k).slice(0,20);ev(o)};
   T.pid=pid;T.gid=GID;
-  C.whenReady(function(d){db=d;FV=C.FV;lastPid=pid();
+  /* on attend que Firebase sache si le joueur est connecté, sinon chaque rechargement compterait une visite invité + une connexion */
+  C.whenReady(function(d){var go=false,start=function(){if(go)return;go=true;init(d)};
+    try{var un=firebase.auth().onAuthStateChanged(function(){setTimeout(start,0);try{un()}catch(e){}})}catch(e){start()}setTimeout(start,6000)});
+  function init(d){db=d;FV=C.FV;lastPid=pid();
     try{if(!sessionStorage.getItem('pp-tr-visit')){sessionStorage.setItem('pp-tr-visit','1');startVisit()}else{visit={t:Date.now(),p:pid()};visit.ref=ev({k:'visit',dev:mobile?'mobile':'ordi',ua:ua(),reload:true});touch({})}}catch(e){startVisit()}
     var v=PP.cur&&PP.cur();if(v&&!PAGES[v])startGame(v);
     C.on(authCheck);setInterval(roomCheck,4000);roomCheck();
-  });
+  }
   document.addEventListener('pp-go',function(e){if(!db)return;var v=e.detail;if(game&&game.g===v)return;if(v&&!PAGES[v])startGame(v);else endGame()});
   document.addEventListener('visibilitychange',function(){if(!db)return;if(document.hidden){endVisit();if(game){var g=game;if(g.ref)g.ref.set({d:Math.round((Date.now()-g.t)/1000)},{merge:true}).catch(function(){})}}});
   window.addEventListener('pagehide',function(){if(!db)return;endGame();endVisit();touch({})});
