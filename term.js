@@ -1,5 +1,6 @@
 /* Pixel Pause — Terminal : apprends les commandes Linux en jouant.
    Un faux terminal avec un vrai petit système de fichiers (rien ne touche ton ordi).
+   Projets (v111) : 23 mini-tutos d'admin système et réseau (Apache, SSH, DNS, DHCP, Docker…), étape par étape.
    Histoire : 16 missions, de « pwd » à « chmod +x ». Chrono : 60 secondes, trouve la bonne commande le plus vite possible. */
 (function(){
   'use strict';
@@ -20,7 +21,7 @@
   function node(a){var n=S.fs;for(var i=0;i<a.length;i++){if(!n.d||!n.d[a[i]])return null;n=n.d[a[i]]}return n}
   function pstr(a){return '/'+a.join('/')}
   function show(a){var s=pstr(a),h=pstr(HOME);return s===h?'~':s.indexOf(h+'/')===0?'~'+s.slice(h.length):s}
-  function out(t,col){String(t).split('\n').forEach(function(l){if(!l.length){S.buf.push({t:'',c:col});return}while(l.length>COLS){var k=l.lastIndexOf(' ',COLS);if(k<20)k=COLS;S.buf.push({t:l.slice(0,k),c:col});l=l.slice(k).replace(/^ /,'')}S.buf.push({t:l,c:col})});if(S.buf.length>400)S.buf.splice(0,S.buf.length-400)}
+  function out(t,col){var CO=S.mode==='tutos'?60:COLS;String(t).split('\n').forEach(function(l){if(!l.length){S.buf.push({t:'',c:col});return}while(l.length>CO){var k=l.lastIndexOf(' ',CO);if(k<20)k=CO;S.buf.push({t:l.slice(0,k),c:col});l=l.slice(k).replace(/^ /,'')}S.buf.push({t:l,c:col})});if(S.buf.length>400)S.buf.splice(0,S.buf.length-400)}
   function tokens(s){var r=[],cur='',q=null,has=false;for(var i=0;i<s.length;i++){var ch=s.charAt(i);if(q){if(ch===q)q=null;else cur+=ch}else if(ch==='"'||ch==="'"){q=ch;has=true}else if(ch===' '){if(cur.length||has){r.push(cur);cur='';has=false}}else cur+=ch}if(cur.length||has)r.push(cur);return r}
   var MAN={pwd:'pwd : affiche le dossier où tu es.',ls:'ls [-a] [-l] [dossier] : liste les fichiers. -a montre aussi les fichiers cachés (ceux qui commencent par un point).',cd:'cd dossier : change de dossier. « cd .. » remonte d\'un cran, « cd » tout seul revient chez toi.',cat:'cat fichier : affiche le contenu d\'un fichier.',mkdir:'mkdir nom : crée un dossier.',touch:'touch nom : crée un fichier vide.',rm:'rm fichier : supprime un fichier. « rm -r dossier » supprime un dossier et tout son contenu.',cp:'cp source destination : copie un fichier.',mv:'mv source destination : déplace ou renomme.',echo:'echo texte : affiche du texte. « echo texte > fichier » l\'écrit dans un fichier, « >> » l\'ajoute à la fin.',grep:'grep mot fichier : affiche les lignes du fichier qui contiennent le mot.',chmod:'chmod +x fichier : rend un fichier exécutable. On le lance ensuite avec ./fichier',head:'head fichier : affiche le début d\'un fichier.',tail:'tail fichier : affiche la fin d\'un fichier.',wc:'wc -l fichier : compte les lignes d\'un fichier.',whoami:'whoami : affiche ton nom d\'utilisateur.',clear:'clear : efface l\'écran.',history:'history : liste les commandes déjà tapées.',man:'man commande : explique une commande.',help:'help : liste les commandes.',indice:'indice : donne un indice pour la mission (coûte 10 secondes).'};
   function run(line){var X={cmd:'',args:[],line:line};out(prompt()+line,CR);line=line.trim();if(!line)return X;S.hist.push(line);S.hi=S.hist.length;S.ncmd++;
@@ -54,7 +55,7 @@
     else if(cmd.indexOf('./')===0){var n7=node(parts(cmd));if(!n7||n7.d)err('fichier introuvable');else if(!n7.x)err('permission non accordée (rends-le exécutable avec chmod +x)');else{var m=/^echo\s+"?([^"]*)"?/.exec(n7.f);out(m?m[1]:'(rien)',GRN);X.exec=pstr(parts(cmd))}}
     else{out(cmd+' : commande introuvable. Tape « help » pour la liste.','#ff8a6b');X.err=1}
     return X}
-  function prompt(){return 'joueur@pixel:'+show(S.cwd)+'$ '}
+  function prompt(){if(S.mode==='tutos')return tprompt();return 'joueur@pixel:'+show(S.cwd)+'$ '}
   function at(p){return node(parts(p))}
   var MIS=[
     {s:['pwd'],t:'Tu viens d\'arriver sur le serveur. Affiche le dossier dans lequel tu te trouves.',h:'la commande s\'appelle pwd',ok:function(X){return X.cmd==='pwd'}},
@@ -79,7 +80,8 @@
   function showHint(){if(S.mode!=='story'||S.over||!MIS[S.mi]||(S.hintOpen&&S.hintM===S.mi))return;if(S.hintM!==S.mi){S.hintM=S.mi;S.pen+=10;PP.sfx.play('ui')}S.hintOpen=true;out('Indice (+10 s) : tape '+hintSteps().map(function(c,i){return (i+1)+') '+c}).join('   '),YEL)}
   function norm(s){return String(s).trim().replace(/["']/g,'').replace(/\s+/g,' ')}
   function nextQ(){var i;do{i=Math.floor(Math.random()*QS.length)}while(i===S.qi&&QS.length>1);S.qi=i}
-  function fresh(C){S={mode:C.mode==='chrono'?'chrono':'story',fs:mkfs(),cwd:HOME.slice(),buf:[],hist:[],hi:0,inp:'',mi:0,t:0,pen:0,ncmd:0,over:false,tt:0,score:0,time:60,qi:-1,flash:0};
+  function fresh(C){S={mode:C.mode==='chrono'||C.mode==='tutos'?C.mode:'story',fs:mkfs(),cwd:HOME.slice(),buf:[],hist:[],hi:0,inp:'',mi:0,t:0,pen:0,ncmd:0,over:false,tt:0,score:0,time:60,qi:-1,flash:0};
+    if(S.mode==='tutos'){tFresh();return}
     if(S.mode==='story'){out('Bienvenue sur le serveur pixel. Les missions sont à droite.',YEL);out('Tape « help » pour la liste des commandes, « indice » si tu bloques.',YEL);out('')}
     else{out('Chrono : tape la commande demandée à droite, puis Entrée.',YEL);out('');nextQ()}}
   function done(C){S.over=true;C.stop();sfx.play('win');var sec=Math.round(S.t+S.pen),nb=C.best('t',sec,true);C.win();C.pop('SERVEUR SAUVÉ !',GRN,'54px');
@@ -94,34 +96,144 @@
     var sl=w.lastIndexOf('/'),dir=sl>=0?w.slice(0,sl+1):'',pre=sl>=0?w.slice(sl+1):w,n=node(parts(dir||'.'));if(!n||!n.d)return;var c=Object.keys(n.d).filter(function(k){return k.indexOf(pre)===0&&(pre.length||k.charAt(0)!=='.')});
     if(c.length===1)S.inp=S.inp.slice(0,S.inp.length-w.length)+dir+c[0]+(n.d[c[0]].d?'/':' ');else if(c.length>1){out(c.join('  '),'#9a968c')}}
   function wrap(g,txt,x,y,w,lh,col,size){g.font='500 '+size+'px "IBM Plex Mono", monospace';g.fillStyle=col;g.textAlign='left';g.textBaseline='middle';var line='',yy=y;txt.split(' ').forEach(function(wd){var t=line?line+' '+wd:wd;if(g.measureText(t).width>w&&line){g.fillText(line,x,yy);yy+=lh;line=wd}else line=t});if(line)g.fillText(line,x,yy);return yy+lh}
+  /* ===================== v111 : PROJETS (mini-tutos étape par étape) ===================== */
+  var TU=window.PP_TUTOS||[],TMAN=window.PP_TUTOS_MAN||{},LVC=['', '#3fbf6a',YEL,RED],LVN=['','Débutant','Intermédiaire','Avancé'],ORA='#ff8a6b';
+  var KNOWN='sudo apt apt-get systemctl service nano vi vim cat ls cd pwd mkdir rm cp mv echo tee grep ip ping ss curl wget chmod chown chgrp adduser useradd usermod deluser userdel groupadd addgroup groups id su whoami exit logout passwd mariadb mysql php a2ensite a2dissite a2enmod apache2ctl apachectl ufw dhcpd ssh ssh-keygen ssh-copy-id sshd docker newgrp host dig nslookup named-checkconf named-checkzone rndc fail2ban-client openssl tar crontab journalctl df free uptime ps du tail head testparm smbpasswd smbclient ifdown ifup dhcp-lease-list mysql_secure_installation mariadb-secure-installation hostname man clear help indice history'.split(' ');
+  function tSave(){var o={};try{o=JSON.parse(PP.text('term-tutos')||'{}')}catch(e){}return o}
+  function tDone(id,st,sec){var o=tSave(),p=o[id];if(!p||st>p.s||(st===p.s&&sec<p.t))o[id]={s:st,t:sec};PP.text('term-tutos',JSON.stringify(o))}
+  function nsh(s){s=String(s).trim().replace(/\s+/g,' ').replace(/[‘’`]/g,"'").replace(/[“”«»]/g,'"').replace(/'/g,'"');return s.replace(/^(sudo )?apt-get /,'$1apt ').replace(/ -y(?= |$)/g,'').replace(/^(sudo )?(systemctl \w+( --now)? [\w@-]+)\.service$/,'$1$2')}
+  function loose(s){return nsh(s).replace(/ ?([(),;=<>{}\[\]]) ?/g,'$1')}
+  function form(st,s){return st.sql?loose(s).toLowerCase():st.ed?loose(s):nsh(s)}
+  function accepts(st,line){var f=form(st,line);if(st.c.some(function(c){return form(st,c)===f}))return true;return !!(st.ok&&(st.ok.test(f)||st.ok.test(nsh(line))))}
+  function lev(a,b){var m=a.length,n=b.length,d=[],i,j;for(i=0;i<=m;i++)d[i]=[i];for(j=0;j<=n;j++)d[0][j]=j;for(i=1;i<=m;i++)for(j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
+  function tprompt(){if(S.ed)return '';return S.pr||(S.u+'@'+S.h+':'+S.d+(S.u==='root'?'# ':'$ '))}
+  function tFresh(){S.tu=-1;S.flt=0;S.buf=[];S.btns=[]}
+  function tOpen(i){var T=TU[i];if(!T)return;S.tu=i;S.si=0;S.u='anis';S.h=T.h||'srv-debian';S.d='~';S.pr=null;S.ed=null;S.nerr=0;S.nh=0;S.hs={};S.t=0;S.buf=[];S.hist=[];S.hi=0;S.inp='';S.over=false;
+    out(T.n.toUpperCase(),YEL);out(T.intro,'#d8d4ca');out('');out('Tape les commandes une par une. « indice » si tu bloques, « explique » pour relire le pourquoi, « menu » pour changer de projet.','#9a968c');out('')}
+  function step(){return S.tu>=0?TU[S.tu].steps[S.si]:null}
+  function tHint(){var st=step();if(!st||S.over)return;if(!S.hs[S.si]){S.hs[S.si]=1;S.nh++;sfx.play('ui')}out('💡 Indice : '+(st.ed?'écris la ligne ':'tape ')+'« '+st.c[0]+' »',YEL);if(S.ed){S.edMsg='Indice : écris la ligne « '+st.c[0]+' »';S.edBad=null}}
+  function sudoErr(cmd){if(/^apt/.test(cmd))return "E: Impossible d'ouvrir le fichier verrou /var/lib/dpkg/lock-frontend - open (13: Permission non accordée)\nE: Impossible d'obtenir le verrou de dpkg. Avez-vous les droits du superutilisateur ?";
+    if(/^systemctl/.test(cmd))return 'Failed to '+(cmd.split(' ')[1]||'run')+' '+(cmd.split(' ').pop())+'.service: Interactive authentication required.';
+    if(/^(nano|vi|vim) /.test(cmd))return '[ Le fichier '+cmd.split(' ').pop()+' n\'est pas accessible en écriture ]';
+    return (cmd.split(' ')[0])+' : Permission non accordée'}
+  function why(st,line){var f=nsh(line),fl=form(st,line),i,m;
+    if(st.e)for(i=0;i<st.e.length;i++)if(st.e[i][0].test(f)||st.e[i][0].test(fl))return {m:st.e[i][1]};
+    if(!st.ed&&!st.sql&&!/^sudo /.test(f)&&accepts(st,'sudo '+line))return {r:sudoErr(f),m:'Cette commande modifie le système : il faut les droits root. Ajoute sudo devant.'};
+    if(st.sql&&!/;$/.test(f)&&accepts(st,line+';'))return {r:'    -> ',m:'Il manque le point-virgule final : MariaDB attend la suite de la requête.'};
+    var exp=form(st,st.c[0]).split(' '),got=fl.split(' ');for(i=0;i<exp.length&&i<got.length;i++)if(exp[i]!==got[i])break;
+    if(i===0){var w=got[0]||'',near=lev(w,exp[0])<=2&&w!==exp[0];
+      if(st.ed)return {m:'Ce n\'est pas la ligne attendue.'+(near?' Tu voulais dire « '+exp[0]+' » ?':'')+' Relis la consigne à droite.'};
+      if(st.sql)return {r:'ERROR 1064 (42000): You have an error in your SQL syntax near \''+line.slice(0,24)+'\'',m:'Ce n\'est pas la requête attendue.'+(near?' Tu voulais dire « '+exp[0].toUpperCase()+' » ?':'')};
+      if(KNOWN.indexOf(w)<0)return {r:'bash: '+w+' : commande introuvable',m:near?'Faute de frappe ? Tu voulais dire « '+exp[0]+' ».':'Cette commande n\'existe pas ici. Tape « indice » si tu bloques.'};
+      return {m:'Bonne commande, mauvais moment : ce n\'est pas « '+w+' » qu\'il faut pour cette étape.'+(near?' Tu voulais dire « '+exp[0]+' » ?':'')}}
+    if(i<exp.length&&i<got.length){var ok=got.slice(0,i).join(' '),nr=lev(got[i],exp[i])<=2;return {r:st.ed||st.sql?null:(/^sudo apt install/.test(f)&&i>=3?'E: Impossible de trouver le paquet '+got[i]:null),m:'Le début « '+ok+' » est bon, mais « '+got[i]+' » ne va pas.'+(nr?' Tu voulais dire « '+exp[i]+' » ?':'')}}
+    if(got.length<exp.length)return {m:'C\'est le bon début, mais il manque la suite de la commande.'};
+    return {m:'Il y a quelque chose en trop à la fin : « '+got.slice(exp.length).join(' ')+' ».'}}
+  function tFinish(C){var T=TU[S.tu],sec=Math.round(S.t),st=S.nh===0&&S.nerr<=2?3:S.nh<=2&&S.nerr<=6?2:1,prev=tSave()[T.id];S.over=true;C.stop();sfx.play('win');tDone(T.id,st,sec);C.win();C.pop('PROJET RÉUSSI !',GRN,'54px');
+    var n=Object.keys(tSave()).length,nx=TU[S.tu+1];
+    setTimeout(function(){C.over(T.n,'<b>'+'★★★'.slice(0,st)+'☆☆☆'.slice(0,3-st)+'</b> · '+T.steps.length+' étapes en '+sec+' s, '+S.nerr+' erreur'+(S.nerr>1?'s':'')+', '+S.nh+' indice'+(S.nh>1?'s':'')+'.'+(prev&&prev.s>=st?'':'<br><b>Nouveau record !</b>')+'<br>Tu sais maintenant utiliser : '+T.fin+(T.note?'<br><small>'+T.note+'</small>':'')+'<br>Projets terminés : <b>'+n+' / '+TU.length+'</b>','Projet suivant',function(){var k=S.tu+1<TU.length?S.tu+1:-1;S.over=false;if(k<0)tFresh();else tOpen(k);C.go()})},900)}
+  function tEnter(C){var line=S.inp;S.inp='';var st=step();if(!st)return;
+    if(S.ed){if(!line.trim())return}else out(tprompt()+line,CR);
+    var l=line.trim();if(!l)return;S.hist.push(l);S.hi=S.hist.length;S.ncmd++;
+    if(accepts(st,l)){
+      if(st.nano)S.ed={f:st.nano,lines:st.show&&st.show!=='(fichier vide)'?st.show.split('\n'):[]};
+      if(st.ed&&S.ed)S.ed.lines.push(l);S.edMsg=null;
+      if(st.save&&S.ed){out('[ '+S.ed.lines.length+' ligne'+(S.ed.lines.length>1?'s':'')+' écrite'+(S.ed.lines.length>1?'s':'')+' dans '+S.ed.f+' ]','#9a968c');S.ed=null}
+      if(st.o)out(st.o);
+      if(st.set){if(st.set.u)S.u=st.set.u;if(st.set.h)S.h=st.set.h;if(st.set.d)S.d=st.set.d}
+      if('pr' in st)S.pr=st.pr;
+      S.si++;S.flash=.35;S.fok=1;sfx.play('pickup');
+      if(!st.ed||st.save)out('✔ Étape '+S.si+'/'+TU[S.tu].steps.length+' validée',GRN);
+      if(S.si>=TU[S.tu].steps.length){tFinish(C);return}
+      return}
+    var lw=l.toLowerCase();
+    if(lw==='indice'||lw==='hint'){tHint();return}
+    if(lw==='explique'||lw==='pourquoi'){out('ℹ '+(st.w||st.t),BLU);return}
+    if(lw==='menu'||lw==='quitter'){tFresh();return}
+    if(!S.ed){
+      if(lw==='clear'){S.buf=[];return}
+      if(lw==='help'||lw==='aide'){out('Pendant un projet : indice, explique, man commande, clear, history, menu.\nLa consigne est à droite. Tu peux taper apt-get ou apt, avec ou sans -y.',YEL);return}
+      if(lw==='history'){S.hist.forEach(function(h,i){out((i+1)+'  '+h)});return}
+      if(/^man /.test(lw)){var mk=lw.split(' ')[1];out(TMAN[mk]||('Pas de page pour « '+mk+' » ici. Essaie man apt, man systemctl, man chmod…'),YEL);return}
+      if(!S.pr&&lw==='whoami'){out(S.u);return}
+      if(!S.pr&&lw==='hostname'){out(S.h);return}
+      if(!S.pr&&lw==='pwd'){out(S.d==='~'?'/home/'+S.u:S.d);return}}
+    var r=why(st,l);S.nerr++;S.flash=.35;S.fok=0;sfx.play('tick');
+    if(S.ed){S.edMsg=r.m;S.edBad=l;out('nano · ligne refusée : '+l,ORA)}else if(r.r)out(r.r,ORA);
+    out('💡 '+r.m,YEL)}
+  function tComplete(){var st=step();if(!st)return;var e=st.c[0],f=S.inp;if(e.indexOf(f)!==0||f===e)return;var rest=e.slice(f.length),sp=rest.indexOf(' ',rest.charAt(0)===' '?1:0);S.inp=f+(sp<0?rest:rest.slice(0,sp+1))}
+  function hit(x,y){var b=null;(S.btns||[]).forEach(function(r){if(x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3])b=r});return b}
+  function btn(g,x,y,w,h,label,fn,on,col){var hv=S.mx>=x&&S.mx<=x+w&&S.my>=y&&S.my<=y+h;g.fillStyle=on?INK:hv?'#fff':'#fbf8f1';ag.rr(g,x,y,w,h,6);g.fill();g.strokeStyle=col||INK;g.lineWidth=2;g.stroke();ag.mono(g,label,x+w/2,y+h/2+1,12,on?CR:INK);S.btns.push([x,y,w,h,fn])}
+  function list(){return TU.map(function(t,i){return i}).filter(function(i){return !S.flt||TU[i].lv===S.flt})}
+  function drawMenu(C){var g=C.g,sv=tSave(),nd=0,ns=0;S.btns=[];Object.keys(sv).forEach(function(k){nd++;ns+=sv[k].s});
+    g.fillStyle=CR;g.fillRect(0,0,W,H);ag.txt(g,'PROJETS',20,40,38,INK,'left');ag.mono(g,TU.length+' MINI-TUTOS · '+nd+' TERMINÉS · ★ '+ns+' / '+TU.length*3,W-20,40,12,'rgba(20,18,16,.65)','right');
+    g.fillStyle=INK;g.fillRect(20,64,W-40,3);g.fillStyle=RED;g.fillRect(20,64,Math.max(4,(W-40)*nd/TU.length),3);
+    ['Tous','Débutant','Intermédiaire','Avancé'].forEach(function(l,i){btn(g,20+i*128,76,120,26,l.toUpperCase(),function(){S.flt=i},S.flt===i)});
+    var L=list(),cw=224,ch=S.flt?84:62,gap=8,y0=112;L.forEach(function(ti,k){var T=TU[ti],x=20+(k%4)*(cw+gap),y=y0+Math.floor(k/4)*(ch+gap),hv=S.mx>=x&&S.mx<=x+cw&&S.my>=y&&S.my<=y+ch,p=sv[T.id];
+      g.fillStyle=hv?'#fff':'#fbf8f1';ag.rr(g,x,y,cw,ch,6);g.fill();g.strokeStyle=INK;g.lineWidth=hv?3:2;g.stroke();g.fillStyle=LVC[T.lv];g.fillRect(x+2,y+2,7,ch-4);
+      ag.mono(g,(ti<9?'0':'')+(ti+1)+' · '+T.cat.toUpperCase(),x+18,y+14,10,'rgba(20,18,16,.6)','left');
+      var fz=18;g.font='400 '+fz+'px Anton, Impact, sans-serif';while(fz>12&&g.measureText(T.n).width>cw-28){fz--;g.font='400 '+fz+'px Anton, Impact, sans-serif'}ag.txt(g,T.n,x+18,y+35,fz,INK,'left');
+      ag.mono(g,T.steps.length+' étapes',x+18,y+ch-12,10,'rgba(20,18,16,.55)','left');
+      ag.mono(g,p?'★★★'.slice(0,p.s)+'☆☆☆'.slice(0,3-p.s):LVN[T.lv],x+cw-10,y+ch-12,p?13:10,p?'#c98a00':LVC[T.lv]==YEL?'#a8840c':LVC[T.lv],'right');
+      if(S.flt)wrap(g,T.intro.length>70?T.intro.slice(0,68)+'…':T.intro,x+18,y+52,cw-28,13,'rgba(20,18,16,.7)',10);
+      S.btns.push([x,y,cw,ch,function(){tOpen(ti)}])});
+    ag.mono(g,'Clique sur un projet · rien ne touche ton vrai ordi',W/2,H-10,10,'rgba(20,18,16,.5)')}
+  function drawTerm(C,x0,y0,w0,h0,cols,title,pr){var g=C.g;g.fillStyle='rgba(0,0,0,.4)';ag.rr(g,x0+5,y0+6,w0,h0,10);g.fill();g.fillStyle='#0f1114';ag.rr(g,x0,y0,w0,h0,10);g.fill();g.strokeStyle=S.flash>0?(S.fok?GRN:RED):'#3a3d44';g.lineWidth=S.flash>0?3:2;g.stroke();
+    g.save();ag.rr(g,x0,y0,w0,h0,10);g.clip();g.fillStyle='#2a2d33';g.fillRect(x0,y0,w0,26);g.restore();[RED,YEL,GRN].forEach(function(c,i){g.fillStyle=c;g.beginPath();g.arc(x0+18+i*18,y0+13,5.5,0,7);g.fill()});ag.mono(g,title,x0+w0/2,y0+13,12,'#b8b4aa');
+    g.font='500 14px "IBM Plex Mono", monospace';g.textAlign='left';g.textBaseline='middle';var rows=Math.floor((h0-40)/LH);
+    var full=pr+S.inp,inLines=[];for(var i=0;i<Math.max(1,full.length);i+=cols)inLines.push(full.slice(i,i+cols));if(full.length&&full.length%cols===0)inLines.push('');
+    var vis=S.buf.slice(-(rows-inLines.length)),y=y0+44;
+    vis.forEach(function(l){if(l.segs){var xx=x0+14;l.segs.forEach(function(s){if(xx+g.measureText(s.t).width>x0+w0-10){y+=LH;xx=x0+14}g.fillStyle=s.c;g.fillText(s.t,xx,y);xx+=g.measureText(s.t+'  ').width})}else{g.fillStyle=l.c||'#d8d4ca';g.fillText(l.t,x0+14,y)}y+=LH});
+    if(!S.over)inLines.forEach(function(l,li){var px=x0+14;if(li===0){g.fillStyle=GRN;g.fillText(pr,px,y);g.fillStyle=CR;g.fillText(l.slice(pr.length),px+g.measureText(pr).width,y)}else{g.fillStyle=CR;g.fillText(l,px,y)}
+      if(li===inLines.length-1&&Math.floor(S.tt*2)%2===0&&C.running){g.fillStyle=CR;g.fillRect(px+g.measureText(l).width+1,y-8,8,16)}y+=LH})}
+  function drawNano(C,x0,y0,w0,h0){var g=C.g,E=S.ed;g.fillStyle='#0f1114';ag.rr(g,x0,y0,w0,h0,10);g.fill();g.strokeStyle=S.flash>0?(S.fok?GRN:RED):'#3a3d44';g.lineWidth=S.flash>0?3:2;g.stroke();
+    g.fillStyle='#d8d4ca';g.fillRect(x0+2,y0+2,w0-4,22);g.font='600 13px "IBM Plex Mono", monospace';g.textBaseline='middle';g.fillStyle='#0f1114';g.textAlign='left';g.fillText('  GNU nano 7.2',x0+8,y0+13);g.textAlign='center';g.fillText(E.f,x0+w0/2,y0+13);
+    g.font='500 14px "IBM Plex Mono", monospace';g.textAlign='left';var rows=Math.floor((h0-90)/LH),ls=E.lines.slice(-(rows-1)),y=y0+44;
+    ls.forEach(function(l){g.fillStyle=/^\s*[#;]|^\/\//.test(l)?'#7f8a99':'#d8d4ca';g.fillText(l.slice(0,62),x0+12,y);y+=LH});
+    g.fillStyle=CR;g.fillText(S.inp.slice(-60),x0+12,y);if(Math.floor(S.tt*2)%2===0&&C.running){g.fillRect(x0+12+g.measureText(S.inp.slice(-60)).width+1,y-8,8,16)}
+    var by=y0+h0-50;if(S.edMsg){var ey=by-30-(S.edBad?18:0);g.fillStyle='rgba(243,198,35,.12)';g.fillRect(x0+8,ey-14,w0-16,S.edBad?54:40);if(S.edBad){g.fillStyle=ORA;g.font='500 12px "IBM Plex Mono", monospace';g.fillText('Ligne refusée : '+S.edBad.slice(0,50),x0+14,ey-2);ey+=18}var ms='💡 '+S.edMsg,ws=ms.split(' '),ln='',lines=[];g.font='500 12px "IBM Plex Mono", monospace';ws.forEach(function(w){var t=ln?ln+' '+w:w;if(g.measureText(t).width>w0-30&&ln){lines.push(ln);ln=w}else ln=t});lines.push(ln);g.fillStyle=YEL;lines.slice(0,2).forEach(function(t,i){g.fillText(t,x0+14,ey+i*16)})}
+    g.font='600 12px "IBM Plex Mono", monospace';var kx=x0+12;[['^O','Écrire'],['^X','Quitter'],['↵','Valider'],['indice','Aide']].forEach(function(k,i){var x=kx;kx+=g.measureText(k[0]+k[1]).width+44;g.fillStyle='#d8d4ca';g.fillRect(x,by+14,g.measureText(k[0]).width+8,18);g.fillStyle='#0f1114';g.fillText(k[0],x+4,by+23);g.fillStyle='#d8d4ca';g.fillText(k[1],x+g.measureText(k[0]).width+14,by+23)})}
+  function drawTuto(C){var g=C.g,T=TU[S.tu],st=step()||T.steps[T.steps.length-1];S.btns=[];g.fillStyle='#1b1a1d';g.fillRect(0,0,W,H);
+    if(S.ed)drawNano(C,16,14,568,H-28);else drawTerm(C,16,14,568,H-28,61,S.u+'@'+S.h+' : '+T.n,tprompt());
+    var px0=598,pw=346;g.fillStyle='#fbf8f1';ag.rr(g,px0,14,pw,H-28,10);g.fill();g.strokeStyle=INK;g.lineWidth=3;g.stroke();g.fillStyle=LVC[T.lv];g.fillRect(px0+3,17,pw-6,6);
+    ag.mono(g,T.cat.toUpperCase()+' · '+LVN[T.lv].toUpperCase(),px0+18,40,10,'rgba(20,18,16,.6)','left');
+    var yy;ag.txt(g,T.n.toUpperCase(),px0+18,64,22,INK,'left');
+    var n=T.steps.length,si=Math.min(S.si,n-1);ag.mono(g,'ÉTAPE '+(si+1)+' / '+n,px0+18,92,12,INK,'left');ag.mono(g,Math.round(S.t)+' s · '+S.nerr+' err.',px0+pw-18,92,11,'rgba(20,18,16,.55)','right');
+    g.fillStyle='rgba(20,18,16,.14)';ag.rr(g,px0+18,104,pw-36,7,3);g.fill();g.fillStyle='#3fbf6a';ag.rr(g,px0+18,104,Math.max(7,(pw-36)*S.si/n),7,3);g.fill();
+    yy=wrap(g,S.over?'Projet terminé !':st.t,px0+18,134,pw-36,20,INK,15);
+    if(!S.over&&st.w){yy+=4;ag.mono(g,'POURQUOI ?',px0+18,yy,10,RED,'left');yy=wrap(g,st.w,px0+18,yy+18,pw-36,16,'rgba(20,18,16,.75)',12)}
+    var by=H-104;if(!S.over&&C.running){if(S.hs[S.si]){g.fillStyle='#fff3c4';ag.rr(g,px0+18,by-46,pw-36,38,8);g.fill();g.strokeStyle=YEL;g.lineWidth=2;g.stroke();ag.mono(g,(st.c[0].length>40?st.c[0].slice(0,39)+'…':st.c[0]),px0+pw/2,by-27,st.c[0].length>34?10:12,INK)}
+      btn(g,px0+18,by,pw-36,34,'💡 INDICE'+(S.hs[S.si]?'':' (la commande)'),tHint,false,RED)}
+    btn(g,px0+18,H-62,(pw-44)/2,30,'← PROJETS',function(){tFresh()});btn(g,px0+26+(pw-44)/2,H-62,(pw-44)/2,30,'RECOMMENCER',function(){tOpen(S.tu)})}
+  /* ============================================================================ */
+  PP._term={acc:accepts,why:why,S:function(){return S},open:function(i){tOpen(i)},menu:function(){tFresh()}};
   PP.arcade({id:'term',
-    setup:function(C){fresh(C);C.keysText('Tape tes commandes au clavier puis <kbd>Entrée</kbd> · <kbd>Tab</kbd> complète un nom · <kbd>↑</kbd> <kbd>↓</kbd> rappellent les commandes · rien ne touche ton vrai ordi');
+    setup:function(C){fresh(C);C.keysText('Tape tes commandes au clavier puis <kbd>Entrée</kbd> · <kbd>Tab</kbd> complète · <kbd>↑</kbd> <kbd>↓</kbd> rappellent les commandes · rien ne touche ton vrai ordi');
+      if(S.mode==='tutos'){var nd=Object.keys(tSave()).length;C.over('Terminal','<b>'+TU.length+' petits projets</b> pour apprendre l\'administration système et réseau : Apache, MariaDB, LAMP, SSH, pare-feu, DHCP, DNS, Docker, Bash…<br>Tu tapes les vraies commandes de Debian 12, le terminal vérifie chaque étape et t\'explique tes erreurs.<br>Projets terminés : <b>'+nd+' / '+TU.length+'</b>','Choisir un projet');return}
       C.over('Terminal',S.mode==='chrono'?'60 secondes : on te dit quoi faire, tu tapes la commande Linux. Une bonne réponse vaut 1 point, une erreur coûte 3 secondes.':'Tu es le nouvel admin du serveur pixel. <b>16 missions</b> pour apprendre les vraies commandes Linux : te déplacer, lire, créer, copier, chercher, supprimer.<br>C\'est un faux terminal : tu ne peux rien casser.<br>Record : <b>'+(C.best('t')?C.best('t')+' s':'—')+'</b>','Démarrer')},
     start:function(C){fresh(C)},
-    mouse:function(C,t,x,y){S.mx=x;S.my=y;if(t==='down'&&C.running&&S.hb&&x>=S.hb[0]&&x<=S.hb[0]+S.hb[2]&&y>=S.hb[1]&&y<=S.hb[1]+S.hb[3])showHint()},
-    key:function(C,code,down,e){if(!down||!C.running||S.over||!e)return;var k=e.key;
-      if((e.ctrlKey&&!e.altKey)||e.metaKey){if(k==='l'||k==='L'){S.buf=[];e.preventDefault()}return}
-      if(k==='Enter'){e.preventDefault();enter(C)}
+    mouse:function(C,t,x,y){S.mx=x;S.my=y;if(t!=='down'||!C.running)return;
+      if(S.mode==='tutos'){var b=hit(x,y);if(b){sfx.play('ui');b[4]()}return}
+      if(S.hb&&x>=S.hb[0]&&x<=S.hb[0]+S.hb[2]&&y>=S.hb[1]&&y<=S.hb[1]+S.hb[3])showHint()},
+    key:function(C,code,down,e){if(!down||!C.running||S.over||!e)return;var k=e.key,TM=S.mode==='tutos';
+      if(TM&&S.tu<0){if(k==='Escape')return;return}
+      if((e.ctrlKey&&!e.altKey)||e.metaKey){if(k==='l'||k==='L'){S.buf=[];e.preventDefault()}if(TM&&S.ed&&(k==='x'||k==='X'||k==='o'||k==='O')){e.preventDefault();out('💡 Écris d\'abord la ligne demandée à droite, nano enregistrera tout seul.',YEL)}return}
+      if(k==='Enter'){e.preventDefault();if(TM)tEnter(C);else enter(C)}
       else if(k==='Backspace'){e.preventDefault();S.inp=S.inp.slice(0,-1)}
-      else if(k==='Tab'){e.preventDefault();if(S.mode==='story')complete()}
+      else if(k==='Tab'){e.preventDefault();if(TM)tComplete();else if(S.mode==='story')complete()}
       else if(k==='ArrowUp'){e.preventDefault();if(S.hi>0){S.hi--;S.inp=S.hist[S.hi]}}
       else if(k==='ArrowDown'){e.preventDefault();if(S.hi<S.hist.length-1){S.hi++;S.inp=S.hist[S.hi]}else{S.hi=S.hist.length;S.inp=''}}
       else if(k==='Escape'){S.inp=''}
-      else if(k&&k.length===1){e.preventDefault();if(S.inp.length<120)S.inp+=k;if(Math.random()<.3)sfx.play('tick')}},
+      else if(k&&k.length===1){e.preventDefault();if(S.inp.length<220)S.inp+=k;if(Math.random()<.3)sfx.play('tick')}},
     step:function(C,dt){S.tt+=dt;S.flash=Math.max(0,S.flash-dt);
+      if(S.mode==='tutos'){if(S.tu>=0&&!S.over)S.t+=dt;var T=TU[S.tu];C.hud(T?'<span>Projet <b>'+T.n+'</b></span><span>Étape <b>'+Math.min(T.steps.length,S.si+1)+' / '+T.steps.length+'</b></span><span>Erreurs <b>'+S.nerr+'</b></span>':'<span>Projets <b>'+Object.keys(tSave()).length+' / '+TU.length+'</b></span>');return}
       if(S.mode==='chrono'){S.time-=dt;if(S.time<=0&&!S.over){S.time=0;S.over=true;C.stop();sfx.play('lose');var nb=C.best('pts',S.score);if(S.score>=12)C.win();setTimeout(function(){C.over('Temps écoulé !','<b>'+S.score+'</b> commande'+(S.score>1?'s':'')+' trouvée'+(S.score>1?'s':'')+(nb&&S.score?'<br><b>Nouveau record !</b>':'<br>Record : '+(C.best('pts')||0)),'Rejouer')},500)}
         C.hud('<span>Temps <b>'+Math.ceil(S.time)+' s</b></span><span>Score <b>'+S.score+'</b></span>')}
       else{S.t+=dt;C.hud('<span>Mission <b>'+Math.min(MIS.length,S.mi+1)+' / '+MIS.length+'</b></span><span>Temps <b>'+Math.round(S.t+S.pen)+' s</b></span><span>Commandes <b>'+S.ncmd+'</b></span>')}},
-    draw:function(C){var g=C.g;if(!S)fresh(C);g.fillStyle='#1b1a1d';g.fillRect(0,0,W,H);
-      /* fenêtre du terminal */
-      var x0=16,y0=14,w0=TW+24,h0=H-28;g.fillStyle='rgba(0,0,0,.4)';ag.rr(g,x0+5,y0+6,w0,h0,10);g.fill();g.fillStyle='#0f1114';ag.rr(g,x0,y0,w0,h0,10);g.fill();g.strokeStyle=S.flash>0?(S.fok?GRN:RED):'#3a3d44';g.lineWidth=S.flash>0?3:2;g.stroke();
-      g.save();ag.rr(g,x0,y0,w0,h0,10);g.clip();g.fillStyle='#2a2d33';g.fillRect(x0,y0,w0,26);g.restore();[RED,YEL,GRN].forEach(function(c,i){g.fillStyle=c;g.beginPath();g.arc(x0+18+i*18,y0+13,5.5,0,7);g.fill()});ag.mono(g,S.mode==='chrono'?'joueur@pixel : chrono':'joueur@pixel : '+show(S.cwd),x0+w0/2,y0+13,12,'#b8b4aa');
-      g.font='500 14px "IBM Plex Mono", monospace';g.textAlign='left';g.textBaseline='middle';
-      var pr=S.mode==='chrono'?'$ ':prompt(),full=pr+S.inp,inLines=[];for(var i=0;i<Math.max(1,full.length);i+=COLS)inLines.push(full.slice(i,i+COLS));if(full.length&&full.length%COLS===0)inLines.push('');
-      var vis=S.buf.slice(-(ROWS-inLines.length)),y=y0+44;
-      vis.forEach(function(l){if(l.segs){var xx=x0+14;l.segs.forEach(function(s){if(xx+g.measureText(s.t).width>x0+w0-10){y+=LH;xx=x0+14}g.fillStyle=s.c;g.fillText(s.t,xx,y);xx+=g.measureText(s.t+'  ').width})}else{g.fillStyle=l.c||'#d8d4ca';g.fillText(l.t,x0+14,y)}y+=LH});
-      if(!S.over){inLines.forEach(function(l,li){var px=x0+14;if(li===0){g.fillStyle=GRN;g.fillText(pr,px,y);g.fillStyle=CR;g.fillText(l.slice(pr.length),px+g.measureText(pr).width,y)}else{g.fillStyle=CR;g.fillText(l,px,y)}
-          if(li===inLines.length-1&&Math.floor(S.tt*2)%2===0&&C.running){g.fillStyle=CR;g.fillRect(px+g.measureText(l).width+1,y-8,8,16)}y+=LH})}
+    draw:function(C){var g=C.g;if(!S)fresh(C);
+      if(S.mode==='tutos'){if(S.tu<0)drawMenu(C);else drawTuto(C);return}
+      g.fillStyle='#1b1a1d';g.fillRect(0,0,W,H);
+      var x0=16,y0=14,w0=TW+24,h0=H-28;drawTerm(C,x0,y0,w0,h0,COLS,S.mode==='chrono'?'joueur@pixel : chrono':'joueur@pixel : '+show(S.cwd),S.mode==='chrono'?'$ ':prompt());
       /* panneau de droite : mission ou question */
       var px0=656,pw=288;g.fillStyle='#fbf8f1';ag.rr(g,px0,14,pw,H-28,10);g.fill();g.strokeStyle=INK;g.lineWidth=3;g.stroke();
       if(S.mode==='chrono'){ag.txt(g,String(Math.ceil(S.time)),px0+pw/2,76,58,S.time<10?RED:INK);ag.mono(g,'SECONDES',px0+pw/2,112,11,'rgba(20,18,16,.6)');
