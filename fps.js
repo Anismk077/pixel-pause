@@ -558,32 +558,33 @@
     world={style:style,seed:seed};drawMiniBase();
   }
   /* porte payante : rideau métallique (ou barricade en bois au village) + prix au-dessus */
+  /* v105 : panneaux au style du site : papier crème, encre noire, bande de couleur, bords nets */
   function label(lines,col){
     var c=document.createElement('canvas');c.width=512;c.height=200;var g=c.getContext('2d');
-    g.fillStyle='rgba(20,18,16,.88)';g.fillRect(0,20,512,160);g.fillStyle=col||'#d4a32a';g.fillRect(0,20,14,160);
-    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#f1ece2';g.font='700 34px "IBM Plex Mono", monospace';g.fillText(lines[0],263,66);
-    g.fillStyle=col||'#d4a32a';g.font='400 64px Anton, Impact, sans-serif';g.fillText(lines[1],263,132);
-    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sp.scale.set(2.4,.94,1);return sp;
+    g.fillStyle='#141210';g.fillRect(10,26,496,168);g.fillStyle='#f1ece2';g.fillRect(4,20,492,162);g.fillStyle=col||'#e2361b';g.fillRect(4,20,492,16);
+    g.strokeStyle='#141210';g.lineWidth=6;g.strokeRect(4,20,492,162);
+    g.textAlign='center';g.textBaseline='middle';g.fillStyle='#141210';g.font='700 30px "IBM Plex Mono", monospace';g.fillText(lines[0],250,70);
+    g.font='400 62px Anton, Impact, sans-serif';g.fillText(lines[1],250,132);
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(2.4,.94,1);return sp;
   }
   function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
   function doorLabel(cost,to){
     var c=document.createElement('canvas');c.width=512;c.height=256;var g=c.getContext('2d');
-    g.fillStyle='rgba(20,18,16,.9)';rr(g,16,16,480,224,28);g.fill();g.lineWidth=6;g.strokeStyle='#d4a32a';rr(g,16,16,480,224,28);g.stroke();
-    g.textAlign='center';g.textBaseline='middle';
-    g.fillStyle='#f1ece2';g.font='700 30px "IBM Plex Mono", monospace';g.fillText(T('OUVRIR'),214,62);
-    g.fillStyle='#f1ece2';rr(g,300,40,48,44,8);g.fill();g.fillStyle='#141210';g.font='700 30px "IBM Plex Mono", monospace';g.fillText('E',324,63);
-    var txt=cost.toLocaleString('fr-FR');g.font='400 84px Anton, Impact, sans-serif';var tw=g.measureText(txt).width,cx=256+26;
-    var gr=g.createRadialGradient(cx-tw/2-34,126,4,cx-tw/2-30,132,26);gr.addColorStop(0,'#ffe58a');gr.addColorStop(.6,'#d4a32a');gr.addColorStop(1,'#8a6410');g.fillStyle=gr;g.beginPath();g.arc(cx-tw/2-30,134,24,0,7);g.fill();
-    g.fillStyle='#d4a32a';g.fillText(txt,cx,136);
-    g.fillStyle='rgba(241,236,226,.75)';g.font='600 26px "IBM Plex Mono", monospace';g.fillText('→ '+String(to).toUpperCase(),256,204);
-    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sp.scale.set(2.3,1.15,1);sp.userData.base=2.45;return sp;
+    g.fillStyle='#141210';g.fillRect(14,18,490,232);g.fillStyle='#f1ece2';g.fillRect(6,10,490,232);g.strokeStyle='#141210';g.lineWidth=6;g.strokeRect(6,10,490,232);
+    g.fillStyle='#e2361b';g.fillRect(6,10,490,56);g.textAlign='left';g.textBaseline='middle';g.fillStyle='#fff';g.font='700 30px "IBM Plex Mono", monospace';g.fillText(T('PORTE FERMÉE'),28,40);
+    g.fillStyle='#fff';g.fillRect(410,20,60,40);g.fillStyle='#e2361b';g.textAlign='center';g.font='700 28px "IBM Plex Mono", monospace';g.fillText('E',440,41);
+    var txt=cost.toLocaleString('fr-FR');g.font='400 92px Anton, Impact, sans-serif';var tw=g.measureText(txt).width,cx=262+22;
+    g.fillStyle='#d4a32a';g.beginPath();g.arc(cx-tw/2-34,128,26,0,7);g.fill();g.strokeStyle='#141210';g.lineWidth=5;g.stroke();
+    g.fillStyle='#141210';g.fillText(txt,cx,130);
+    g.fillStyle='#141210';g.fillRect(6,192,490,50);g.fillStyle='#f1ece2';g.font='700 28px "IBM Plex Mono", monospace';g.fillText('→ '+String(to).toUpperCase(),251,218);
+    var sp=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,fog:false}));sp.scale.set(2.3,1.15,1);sp.userData.base=2.45;return sp;
   }
   function buildDoor(d){
     var cx=((d.cells[0][0]+d.cells[1][0])/2+.5)*S,cz=((d.cells[0][1]+d.cells[1][1])/2+.5)*S,grp=new THREE.Group();grp.position.set(cx,0,cz);
     /* le rideau occupe toute l'épaisseur du mur : l'étiquette est posée devant, sans être coupée par les murs voisins */
     var wide=S*2,dep=S*.94,vil=world0==='village',m=new THREE.Mesh(new THREE.BoxGeometry(d.alongX?wide:dep,WH,d.alongX?dep:wide),lam({map:vil?TX.planks:TX.shutter}));m.position.y=WH/2;grp.add(m);
     var fr=lam({color:vil?0x3b2a1a:0x26282c});[-1,1].forEach(function(s){var post=new THREE.Mesh(new THREE.BoxGeometry(d.alongX?.3:S+.1,WH,d.alongX?S+.1:.3),fr);post.position.set(d.alongX?s*wide/2:0,WH/2,d.alongX?0:s*wide/2);grp.add(post)});
-    [-1,1].forEach(function(s){var lamp=new THREE.Mesh(new THREE.BoxGeometry(d.alongX?wide*.8:.12,.14,d.alongX?.12:wide*.8),new THREE.MeshBasicMaterial({color:0xd4a32a}));lamp.position.set(d.alongX?0:s*(S/2+.06),WH-.25,d.alongX?s*(S/2+.06):0);grp.add(lamp)});
+    d.lamps=[];[-1,1].forEach(function(s){var lamp=new THREE.Mesh(new THREE.BoxGeometry(d.alongX?wide*.8:.12,.14,d.alongX?.12:wide*.8),new THREE.MeshBasicMaterial({color:0xd4a32a}));d.lamps.push(lamp.material);lamp.position.set(d.alongX?0:s*(S/2+.06),WH-.25,d.alongX?s*(S/2+.06):0);grp.add(lamp)});
     var other=ZNAME[UNL[d.a]?d.b:d.a]||'Zone';
     d.lbls=[-1,1].map(function(s){var sp=doorLabel(d.cost,other);sp.position.set(d.alongX?0:s*(S/2+.35),2.45,d.alongX?s*(S/2+.35):0);grp.add(sp);return sp});
     d.m=m;d.g=grp;d.cx=cx;d.cz=cz;d.to=other;scene.add(grp);solidMeshes.push(m);
@@ -626,9 +627,16 @@
     if(P&&P.guns&&P.guns.laser&&wave>=(P.laserW||0)+3){delete P.guns.laser;P.inv=P.inv.filter(function(k){return k!=='laser'});if(P.gun==='laser'){P.gun=null;switchGun(P.inv[0]||'pistol')}addFeed('Le pistolet laser a disparu');hud()}}
   function buildStand(s){
     var x=(s.cx+.5)*S,z=(s.cy+.5)*S,g=new THREE.Group();g.position.set(x,0,z);s.x=x;s.z=z;addCol(x-S*.46,z-S*.46,x+S*.46,z+S*.46,true);
-    var counter=new THREE.Mesh(new THREE.BoxGeometry(S*.82,1.05,S*.82),lam({map:TX.shop}));counter.position.y=.525;g.add(counter);s.counter=counter;
+    /* v105 : armurerie refaite : établi en acier avec plaque « ARMURERIE », bande de danger, râtelier d'armes et lampe */
+    if(!TX.shop2)TX.shop2=tex(256,256,function(q,w,h){q.fillStyle='#2e3136';q.fillRect(0,0,w,h);q.fillStyle='#262a2e';for(var y=0;y<h;y+=32)q.fillRect(0,y,w,2);q.fillStyle='#e8b520';q.fillRect(0,h-34,w,34);q.fillStyle='#141210';for(var i=-h;i<w+h;i+=28){q.beginPath();q.moveTo(i,h-34);q.lineTo(i+14,h-34);q.lineTo(i-20,h);q.lineTo(i-34,h);q.fill()}
+      q.fillStyle='#f1ece2';q.fillRect(26,74,204,70);q.strokeStyle='#141210';q.lineWidth=5;q.strokeRect(26,74,204,70);q.fillStyle='#e2361b';q.fillRect(26,74,204,12);q.fillStyle='#141210';q.font='400 40px Anton, Impact, sans-serif';q.textAlign='center';q.textBaseline='middle';q.fillText('ARMURERIE',128,118);
+      q.fillStyle='#8a8e96';[[10,10],[w-16,10],[10,h-48],[w-16,h-48]].forEach(function(p){q.fillRect(p[0],p[1],6,6)})});
+    var counter=new THREE.Mesh(new THREE.BoxGeometry(S*.82,1.05,S*.82),new THREE.MeshStandardMaterial({map:TX.shop2,roughness:.55,metalness:.35}));counter.position.y=.525;g.add(counter);s.counter=counter;
+    var rk=new THREE.Group();g.add(rk);var stl=new THREE.MeshStandardMaterial({color:0x1d1f24,roughness:.5,metalness:.5});[-1,1].forEach(function(sx){var po=new THREE.Mesh(new THREE.BoxGeometry(.1,1.6,.1),stl);po.position.set(sx*S*.38,1.9,-S*.36);rk.add(po)});
+    var bar=new THREE.Mesh(new THREE.BoxGeometry(S*.84,.12,.14),stl);bar.position.set(0,2.72,-S*.36);rk.add(bar);var peg=new THREE.Mesh(new THREE.BoxGeometry(S*.72,1.2,.04),new THREE.MeshStandardMaterial({color:0x3a3f48,roughness:.8,metalness:.2}));peg.position.set(0,1.95,-S*.38);rk.add(peg);
+    var lampM=new THREE.MeshBasicMaterial({color:0xfff0c8});var lmp=new THREE.Mesh(new THREE.BoxGeometry(S*.7,.04,.08),lampM);lmp.position.set(0,2.64,-S*.3);rk.add(lmp);s.lampM=lampM;rk.traverse(function(o){if(o.isMesh)o.castShadow=true});
     var top=new THREE.Mesh(new THREE.BoxGeometry(S*.9,.1,S*.9),lam({color:0x5a3a22}));top.position.y=1.1;g.add(top);s.top=top;
-    var pole=new THREE.Mesh(new THREE.CylinderGeometry(.06,.06,2.1,8),lam({color:0x26282c}));pole.position.y=2.1;g.add(pole);
+    
     var sign=label([STN[s.tier].toUpperCase(),'E · ACHETER'],STCOL[s.tier]);sign.position.y=3.25;sign.scale.set(2.6,1.02,1);g.add(sign);s.sign=sign;
     var pl=new THREE.PointLight(0xffb070,1.4,11);pl.position.y=2.6;g.add(pl);s.pl=pl;
     scene.add(g);solidMeshes.push(counter);s.g=g;styleStand(s);s.pulse=0;
@@ -638,7 +646,8 @@
   var STC=[0xffb070,0xa46cf0,0xe8b531,0x3fe0ff];
   function styleStand(s){var t=s.tier||0,g=s.g;if(!g)return;if(s.deco){g.remove(s.deco);s.deco.traverse(function(o){if(o.geometry)o.geometry.dispose()})}var d=new THREE.Group();g.add(d);s.deco=d;s.big=t>=2;s.ring=s.glow=null;
     s.counter.material.color.setHex([0xffffff,0xd2c0ff,0xffe6a0,0xc0f4ff][t]);s.top.material.color.setHex([0x5a3a22,0x4a2f7a,0xb08a2a,0x1f6a80][t]);if(s.pl){s.pl.color.setHex(STC[t]);s.pl.intensity=1.4+t*.5}
-    (t>=2?['minigun','ray','launcher']:t===1?['sniper','lmg','rifle']:['pistol','smg','rifle']).forEach(function(ty,i){var gm=buildGun(ty,t?STHEX[t]:0x2b2b30);gm.scale.setScalar(1.5);gm.rotation.set(0,i*1.9+.4,Math.PI/2);gm.position.set(Math.cos(i*2.1)*.75,1.2,Math.sin(i*2.1)*.75);d.add(gm)});
+    (t>=2?['minigun','ray','launcher']:t===1?['sniper','lmg','rifle']:['pistol','smg','rifle']).forEach(function(ty,i){var gm=buildGun(ty,t?STHEX[t]:0x2b2b30);upDeco(gm,t);gm.scale.setScalar(1.45);gm.rotation.set(0,Math.PI/2,0);gm.position.set(0,1.55+i*.36,-S*.33);d.add(gm)});
+    var gm2=buildGun(t>=2?'rocket':t===1?'dmr':'shotgun',t?STHEX[t]:0x2b2b30);upDeco(gm2,t);gm2.scale.setScalar(1.4);gm2.rotation.set(Math.PI/2,0,.5);gm2.position.set(.3,1.13,.2);d.add(gm2);if(s.lampM)s.lampM.color.setHex(t?STHEX[t]:0xfff0c8);
     s.pulse=1;if(!t)return;var col=STHEX[t],em=new THREE.MeshBasicMaterial({color:col});
     [[0,.08,S*.42,S*.84,.06,.06],[0,.08,-S*.42,S*.84,.06,.06],[S*.42,.08,0,.06,.06,S*.84],[-S*.42,.08,0,.06,.06,S*.84],[0,1.06,S*.42,S*.84,.05,.05],[0,1.06,-S*.42,S*.84,.05,.05],[S*.42,1.06,0,.05,.05,S*.84],[-S*.42,1.06,0,.05,.05,S*.84]].forEach(function(b){var m=new THREE.Mesh(new THREE.BoxGeometry(b[3],b[4],b[5]),em);m.position.set(b[0],b[1],b[2]);d.add(m)});
     var ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.04,8,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85}));ring.rotation.x=Math.PI/2;ring.position.y=1.75;d.add(ring);s.ring=ring;
@@ -1191,9 +1200,28 @@
       var tint=new THREE.Mesh(new THREE.CircleGeometry(R0*1.2,24),new THREE.MeshBasicMaterial({color:0x2a4a6a,transparent:true,opacity:.12,depthWrite:false}));tint.position.set(0,cy5,zc+L/2+.018);O.add(tint);
       gun.add(O);r.y=cy5;r.z=zc+L/2+.02;r.ed=k==='acog'?.14:.1;return r}
     return r}
+  /* ---------- v105 : chaque amélioration change vraiment le look de l'arme ----------
+     ★ : bandes lumineuses bleues · ★★ : bandes violettes, anneaux d'énergie au canon, viseur lumineux · ★★★ : arme dorée,
+     lignes d'énergie qui pulsent. La flamme du canon et la traînée des balles prennent la couleur du niveau. */
+  var UPGL=[0xffd27a,0x5aa8ff,0xb77cff,0xffc83a];
+  function upDeco(gun,lv){if(!lv)return;var col=UPGL[lv],bb=new THREE.Box3().setFromObject(gun),sz=new THREE.Vector3(),c=new THREE.Vector3();bb.getSize(sz);bb.getCenter(c);var glow=[],L=sz.z*.34;
+    function strip(x,y,z,w,h,d){var m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.95}));m.position.set(x,y,z);gun.add(m);glow.push(m.material);return m}
+    [-1,1].forEach(function(sd){strip(c.x+sd*(sz.x/2+.002),c.y+sz.y*.08,c.z-sz.z*.12,.006,.012,L);if(lv>=2)strip(c.x+sd*(sz.x/2+.002),c.y-sz.y*.12,c.z-sz.z*.08,.006,.008,L*.6)});
+    if(lv>=2){for(var i=0;i<3;i++){var r=new THREE.Mesh(new THREE.TorusGeometry(.034+i*.002,.006,6,18),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.9}));r.position.set(c.x,c.y+sz.y*.2,bb.min.z+.06+i*.05);gun.add(r);glow.push(r.material)}strip(c.x,bb.max.y+.004,c.z,.012,.004,L*.8)}
+    if(lv>=3){gun.traverse(function(o){if(o.isMesh&&o.material&&o.material.isMeshStandardMaterial&&glow.indexOf(o.material)<0){var mc=o.material.color,lum=mc.r+mc.g+mc.b;o.material=o.material.clone();if(lum<.9){o.material.color.setHex(0x2a2218);o.material.metalness=.7;o.material.roughness=.3}else{o.material.color.setHex(0xd8a632);o.material.metalness=.85;o.material.roughness=.22}}})}
+    gun.userData.upGlow=glow;gun.userData.upLv=lv}
+  function upPulse(gun){var gl=gun&&gun.userData.upGlow;if(!gl)return;var t=performance.now()/1000,lv=gun.userData.upLv;gl.forEach(function(m,i){m.opacity=lv>=3?.55+.45*Math.abs(Math.sin(t*3+i*.7)):.85+.15*Math.sin(t*2+i)})}
+  /* ---------- v105 : armes en 3D dans l'armurerie et l'inventaire (rendu une fois, gardé en mémoire) ---------- */
+  var THR=null,THS=null,THC=null,THUMB={};
+  function gunThumb(t,lv){lv=lv||0;var key=t+'|'+lv+'|'+(skins.gun||0);if(THUMB[key])return THUMB[key];try{
+    if(!THR){THR=new THREE.WebGLRenderer({alpha:true,antialias:true,preserveDrawingBuffer:true});THR.setPixelRatio(1);THR.setSize(360,150);THR.outputColorSpace=THREE.SRGBColorSpace;THS=new THREE.Scene();THS.add(new THREE.HemisphereLight(0xfff6e8,0x40382c,1.6));var dl=new THREE.DirectionalLight(0xffffff,1.6);dl.position.set(2,3,4);THS.add(dl);var dl2=new THREE.DirectionalLight(0xffe2c0,.7);dl2.position.set(-3,1,-2);THS.add(dl2);THC=new THREE.OrthographicCamera(-1,1,1,-1,.01,20)}
+    var g=gunModel(t,lv?UP_COL[lv]:GUN_SKINS[skins.gun].c);upDeco(g,lv);var holder=new THREE.Group();holder.add(g);g.rotation.y=-Math.PI/2;holder.rotation.set(.12,0,-.04);THS.add(holder);holder.updateMatrixWorld(true);
+    var bb=new THREE.Box3().setFromObject(holder),sz=new THREE.Vector3(),c=new THREE.Vector3();bb.getSize(sz);bb.getCenter(c);var asp=360/150,hw=Math.max(sz.x/2,sz.y/2*asp)*1.12,hh=hw/asp;
+    THC.left=-hw;THC.right=hw;THC.top=hh;THC.bottom=-hh;THC.position.set(c.x,c.y,c.z+5);THC.lookAt(c);THC.updateProjectionMatrix();THR.setClearColor(0,0);THR.clear();THR.render(THS,THC);var url=THR.domElement.toDataURL('image/png');THS.remove(holder);disposeObj(holder);THUMB[key]=url;return url}catch(e){return ''}}
+  function gunImg(t,lv,cls){var u=gunThumb(t,lv);return u?'<img class="'+(cls||'gimg')+'" src="'+u+'" alt="">':'<svg viewBox="0 0 64 24"><path d="'+(ICON[t]||'')+'"/></svg>'}
   function setViewGun(){
     while(vscene.children.length>3)vscene.remove(vscene.children[3]);
-    var gg=new THREE.Group(),gun=gunModel(P.gun,upLv(P.gun)?UP_COL[upLv(P.gun)]:GUN_SKINS[skins.gun].c),GD=GUNS[P.gun];gg.add(gun);gg.userData.gun=gun;
+    var gg=new THREE.Group(),gun=gunModel(P.gun,upLv(P.gun)?UP_COL[upLv(P.gun)]:GUN_SKINS[skins.gun].c),GD=GUNS[P.gun];upDeco(gun,upLv(P.gun));gg.add(gun);gg.userData.gun=gun;
     /* bras et mains : gants, doigts repliés sur la poignée, manches de la tenue */
     var PA=PP.perso?PP.perso.get():null,tc=new THREE.Color(PA?PA.topCol:CH_SKINS[skins.ch].c),glove=new THREE.MeshStandardMaterial({color:0x2a2724,roughness:.85}),knuck=new THREE.MeshStandardMaterial({color:0x3a3632,roughness:.7}),
       sleeve=new THREE.MeshStandardMaterial({color:tc.getHex(),roughness:.9}),cuff=new THREE.MeshStandardMaterial({color:tc.clone().multiplyScalar(.55).getHex(),roughness:.9}),skinM=new THREE.MeshStandardMaterial({color:PA?PA.skin:0xc98f68,roughness:.65});
@@ -1217,7 +1245,7 @@
     }else{lh.rotation.z=-.5;var lp2=new THREE.Mesh(new THREE.BoxGeometry(.03,.09,.08),glove);lp2.position.set(-.03,0,.0);lh.add(lp2);for(var pf=0;pf<4;pf++)seg(lh,-.002,.03-pf*.022,-.045,.03,.011,'x');limb(lh,[-.035,-.02,.05],[-.38,-.48,.78],.42,.05,sleeve)}
     gg.userData.lh=lh;gg.userData.lh0=lh.position.clone();
     var bb=new THREE.Box3().setFromObject(gun),mz=bb.min.z-.02;
-    var fl=new THREE.Mesh(new THREE.PlaneGeometry(.22,.22),new THREE.MeshBasicMaterial({color:0xffd27a,transparent:true,opacity:0,depthWrite:false}));
+    var fl=new THREE.Mesh(new THREE.PlaneGeometry(.22,.22),new THREE.MeshBasicMaterial({color:UPGL[upLv(P.gun)]||0xffd27a,transparent:true,opacity:0,depthWrite:false}));
     fl.position.set(0,.03,mz);gg.add(fl);muzzle=fl;var fl2=new THREE.Mesh(new THREE.PlaneGeometry(.12,.34),fl.material);fl2.position.copy(fl.position);fl2.rotation.y=Math.PI/2;gg.add(fl2);var core=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xfff6d0,transparent:true,opacity:0}));core.position.copy(fl.position);gg.add(core);gg.userData.core=core;
     gg.userData.ads=addOptic(gun,P.gun,GD);
     gg.scale.setScalar(VS);viewGun=gg;vscene.add(gg);
@@ -1357,9 +1385,12 @@
     if(!UI.perks&&cv.parentNode){UI.perks=document.createElement('div');UI.perks.className='fps-perks';cv.parentNode.appendChild(UI.perks)}
     if(UI.perks){var ph=(P.perks?PK_ORDER.filter(function(k){return P.perks[k]}):[]).map(function(k){return '<i style="--c:#'+new THREE.Color(PK[k].col).getHexString()+'" title="'+PK[k].n+'">'+PK[k].n.charAt(0)+'</i>'}).join('')+(function(){var sel=defSel(),h=['turret','wire','mine'].map(function(k){var c=P.kit&&P.kit[k];return c>0?'<i class="def'+(k===sel?' on':'')+'" style="--c:'+(k===sel?'#6fdc4a':'#d8d0c0')+'" title="'+DEFN[k]+'">'+DEFN[k].charAt(0)+'<sup>'+c+'</sup></i>':''}).join('');return h?h+'<i class="defkeys" style="--c:#e8e2d4" title="F poser · V changer">F/V</i>':''})();if(UI.perks._h!==ph){UI.perks._h=ph;UI.perks.innerHTML=ph}}
     UI.gname.textContent=g.n+(P.rel>0?' · recharge':'');UI.ammo.innerHTML='<i class="'+(a.mag<=Math.ceil(g.mag*.25)?'low':'')+'">'+a.mag+'</i><small>'+(a.res===Infinity?'∞':a.res)+'</small>';
-    var sl=P.inv.map(function(k,i){var gg=GUNS[k],aa=P.guns[k];return '<button type="button" class="fx-slot t'+gg.tier+(k===P.gun?' on':'')+'" data-slot="'+i+'" title="'+gg.n+'"><kbd>'+(i+1)+'</kbd><svg viewBox="0 0 64 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg><small>'+gg.n+'</small></button>'}).join('');
+    /* v105 (Zone Morte) : barre d'armes avec les armes en 3D, étoiles d'amélioration ; reconstruite seulement quand elle change */
+    var ZMH=mode==='zombie',skey=P.inv.join(',')+'|'+P.gun+'|'+P.inv.map(upLv).join('')+'|'+ZMH;if(UI.ui0==null){UI.ui0=UI.slots.closest('.fx-ui')}if(UI.ui0)UI.ui0.classList.toggle('zm',ZMH);
+    if(UI.slotKey!==skey){UI.slotKey=skey;
+    var sl=P.inv.map(function(k,i){var gg=GUNS[k],aa=P.guns[k],lv=upLv(k);return '<button type="button" class="fx-slot t'+gg.tier+(k===P.gun?' on':'')+(lv?' up'+lv:'')+'" data-slot="'+i+'" title="'+gg.n+'"><kbd>'+(i+1)+'</kbd>'+(ZMH?gunImg(k,lv,'simg'):'<svg viewBox="0 0 64 24" aria-hidden="true"><path d="'+ICON[k]+'"/></svg>')+(lv?'<em class="stars">'+'★★★'.slice(0,lv)+'</em>':'')+'<small>'+gg.n+'</small></button>'}).join('');
     for(var e2=P.inv.length;e2<MAXSLOT;e2++)sl+='<span class="fx-slot empty"><kbd>'+(e2+1)+'</kbd></span>';
-    UI.slots.innerHTML=sl;
+    UI.slots.innerHTML=sl}
     UI.coins.innerHTML=mode==='zombie'?'<i></i>'+P.pts.toLocaleString('fr-FR'):'<i></i>'+coins();
     $('fps-hp').textContent=Math.max(0,Math.ceil(P.hp));
     if(mode==='zombie'){var zl=ents.filter(function(e){return e.alive}).length+waveLeft;$('fps-l1').innerHTML='Zombies <b>'+kills+'</b>';$('fps-l2').innerHTML='Vague <b>'+wave+'</b>';UI.top.innerHTML='<b>'+(wave||'–')+'</b><span>VAGUE</span><small>'+zl+' zombie'+(zl>1?'s':'')+' · '+esc(ZNAME[zoneOf(P.x,P.z)]||'')+'</small>'}
@@ -1450,7 +1481,7 @@
       }else if(hw.length){spark(hw[0].point,0xd8c8a0);hole(hw[0]);if(!trEnd)trEnd=hw[0].point}
     }
     if(g.beam){var fd2=fwd(),bEnd=trEnd||origin.clone().addScaledVector(fd2,80),bSt=new THREE.Vector3(P.x+Math.cos(P.yaw)*.18+fd2.x*.7,EYE+P.y-.12+fd2.y*.7-(P.crouch||0)*.75,P.z-Math.sin(P.yaw)*.18+fd2.z*.7);beam(bSt,bEnd);if(trEnd)explode(bEnd.x,Math.max(.3,bEnd.y),bEnd.z,2.4,85,net.me.name||'Toi',true,true,0x7dff6a)}
-    if(online&&g.pel===1){var fd=fwd();tracer(new THREE.Vector3(P.x+Math.cos(P.yaw)*.22+fd.x*.6,EYE+P.y-.18+fd.y*.6,P.z-Math.sin(P.yaw)*.22+fd.z*.6),trEnd||origin.clone().addScaledVector(fd,60))}
+    var ulv=upLv(P.gun);if((online||ulv)&&g.pel===1){var fd=fwd(),ta=new THREE.Vector3(P.x+Math.cos(P.yaw)*.22+fd.x*.6,EYE+P.y-.18+fd.y*.6,P.z-Math.sin(P.yaw)*.22+fd.z*.6),tb=trEnd||origin.clone().addScaledVector(fd,60);if(ulv)ctracer(ta,tb,UPGL[ulv]);else tracer(ta,tb)}
     if(hitAny){stats.hits++;UI.hitm.classList.remove('on','kill');void UI.hitm.offsetWidth;UI.hitm.classList.add('on');if(lastKill&&performance.now()-lastKill<60)UI.hitm.classList.add('kill')}
     if(a.mag===0&&a.res>0)setTimeout(function(){if(P&&P.guns[P.gun]===a&&a.mag===0)reload()},250);
     hud();
@@ -1558,7 +1589,7 @@
   function invSort(){var g=P.gun;P.inv.sort(function(a,b){return (GUNS[b].tier-GUNS[a].tier)||(GUNS[b].dmg*GUNS[b].pel/GUNS[b].rate-GUNS[a].dmg*GUNS[a].pel/GUNS[a].rate)});P.gun=g;hud();invRefresh()}
   function invDrop(k){if(k==='pistol'){A.deny();PP.toast('Le pistolet reste avec toi','warn');return}if(P.inv.length<=1)return;var cur=P.gun;if(cur!==k){P.gun=k}dropGun();if(cur!==k&&P.guns[cur])switchGun(cur);invRefresh()}
   function invBody(){var b=bag(),M=mates(),h='<div class="inv-cols"><section><h5>Armes <small>l\'ordre = touches 1 à '+MAXSLOT+'</small></h5><ol class="inv-guns">';
-    P.inv.forEach(function(k,i){var g=GUNS[k],a=P.guns[k],lv=upLv(k);h+='<li class="t'+g.tier+(k===P.gun?' on':'')+'"><kbd>'+(i+1)+'</kbd><span class="inv-ico"><svg viewBox="0 0 64 24"><path d="'+(ICON[k]||'')+'"/></svg></span><span class="inv-n"><b>'+g.n+(lv?' '+'★★★'.slice(0,lv):'')+'</b><small>'+(a.res===Infinity?'∞':a.mag+' / '+a.res)+' · '+(OPTN[OPTIC[k]]||'')+'</small></span>'+
+    P.inv.forEach(function(k,i){var g=GUNS[k],a=P.guns[k],lv=upLv(k);h+='<li class="t'+g.tier+(k===P.gun?' on':'')+'"><kbd>'+(i+1)+'</kbd><span class="inv-ico g3">'+gunImg(k,lv)+'</span><span class="inv-n"><b>'+g.n+(lv?' '+'★★★'.slice(0,lv):'')+'</b><small>'+(a.res===Infinity?'∞':a.mag+' / '+a.res)+' · '+(OPTN[OPTIC[k]]||'')+'</small></span>'+
       '<span class="inv-act"><button type="button" data-inv="up" data-i="'+i+'"'+(i?'':' disabled')+' title="Monter">↑</button><button type="button" data-inv="dn" data-i="'+i+'"'+(i<P.inv.length-1?'':' disabled')+' title="Descendre">↓</button><button type="button" data-inv="drop" data-k="'+k+'"'+(k==='pistol'||P.inv.length<=1?' disabled':'')+'>Jeter</button></span></li>'});
     for(var e2=P.inv.length;e2<MAXSLOT;e2++)h+='<li class="empty"><kbd>'+(e2+1)+'</kbd><span class="inv-n"><small>emplacement libre</small></span></li>';
     h+='</ol><button type="button" class="inv-sort" data-inv="sort">Trier : les plus fortes d\'abord</button></section><section><h5>Sac</h5><ul class="inv-bag">';
@@ -1736,7 +1767,11 @@
   function stepDoors(dt){
     STANDS.forEach(function(s2,i){if(s2.ring){s2.ring.rotation.z+=dt*1.2;s2.ring.position.y=1.75+Math.sin(performance.now()/500+i)*.08}if(s2.glow)s2.glow.material.opacity=.4+Math.sin(performance.now()/400+i)*.12;if(s2.pulse>0&&s2.g){s2.pulse=Math.max(0,s2.pulse-dt*1.5);var ps=1+Math.sin(s2.pulse*Math.PI)*.12;s2.g.scale.set(ps,ps,ps)}});perkSigns();PERKS.forEach(function(p,i){if(p.glow)p.glow.material.opacity=.35+Math.sin(performance.now()/350+i)*.15});
     var tn=performance.now()/1000;DOORS.forEach(function(d,i){if(d.open||!d.lbls)return;var nearD=P&&Math.hypot(d.cx-P.x,d.cz-P.z)<9,ok=P&&P.pts>=cost(d.cost);d.lbls.forEach(function(l){l.position.y=l.userData.base+Math.sin(tn*2+i)*.07;var s=nearD&&ok?1+Math.sin(tn*5)*.04:1;l.scale.set(2.3*s,1.15*s,1);l.material.opacity=ok?1:.82})});
-    openingDoors.forEach(function(d){d.anim+=dt;var k=Math.min(1,d.anim/.9);d.m.position.y=WH/2+k*k*WH;if(k>=1){d.done=1;d.m.visible=false}});openingDoors=openingDoors.filter(function(d){return !d.done})}
+    /* v105 : ouverture : les gyrophares clignotent, le rideau tremble, puis il s'enroule vers le haut dans un nuage de poussière, et les lampes passent au vert */
+    openingDoors.forEach(function(d){d.anim+=dt;var t=d.anim,bl=Math.floor(t*8)%2;if(d.lamps)d.lamps.forEach(function(m){m.color.setHex(t<1.5?(bl?0xe2361b:0x3a1008):0x6fdc4a)});
+      if(t<.35){d.m.position.x=(d.m.userData.x0==null?(d.m.userData.x0=d.m.position.x):d.m.userData.x0)+Math.sin(t*90)*.03;if(!d.dusted){d.dusted=1;dust(d.cx,d.cz);puff(d.cx,.3,d.cz,0x8a7a64,14,4,1.2);shakeT=Math.max(shakeT,P?Math.max(0,.25-Math.hypot(P.x-d.cx,P.z-d.cz)/40):0)}return}
+      if(d.m.userData.x0!=null)d.m.position.x=d.m.userData.x0;var k=Math.min(1,(t-.35)/1.1),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,sc=Math.max(.06,1-e*.94);d.m.scale.y=sc;d.m.position.y=WH-WH*sc/2;
+      if(Math.random()<dt*14&&k<.9)puff(d.cx+(Math.random()-.5)*S,.15,d.cz+(Math.random()-.5)*S,0x8a7a64,1,1.5,.8);if(k>=1){d.done=1}});openingDoors=openingDoors.filter(function(d){return !d.done})}
   var SHOP_EXTRA=[{id:'ammo',n:'Munitions',d:'Remplit les réserves de toutes tes armes',p:400},{id:'vest1',n:'Gilet léger',d:'+50 d\'armure',p:350},{id:'vest2',n:'Gilet lourd',d:'Armure remplie à 100',p:750},{id:'heal',n:'Trousse de soin',d:'Vie au maximum',p:300},{id:'fast',n:'Mains rapides',d:'Recharges 40 % plus rapides',p:1500},
     {id:'turret',n:'Tourelle',d:'Double canon, tire seule 60 s · F pour la poser, V pour choisir',p:2000},{id:'wire',n:'Barbelés',d:'Ralentit et blesse les zombies · F pour poser, V pour choisir',p:800},{id:'mine',n:'Mine',d:'Explose quand un zombie passe · F pour poser, V pour choisir',p:600},{id:'barrier',n:'Barrière',d:'Sacs de sable et tôle : bloque les zombies jusqu\'à ce qu\'ils la cassent · F pour poser',p:1200},{id:'drone',n:'Drone de combat',d:'Tourne autour de toi et tire seul pendant 75 s · F pour le lancer',p:2500}];
   var shopStand=null,STAND_UP=[3000,6000,10000];
@@ -1929,10 +1964,10 @@
     if(shopTab==='i'){return '<div class="sh2 t'+tier+'"><div class="sh2-head"><div><small>'+T('Zone Morte')+' · '+T('Armurerie')+'</small><b>'+T(STN[shopStand.tier||0])+'</b></div><span class="sh-pts sh2-pts"><i></i><span>'+P.pts.toLocaleString('fr-FR')+'</span></span><button type="button" class="sh2-x" data-buy="close">'+T('Fermer')+' <kbd>E</kbd></button></div><div class="sh2-tabs inv-tabs">'+TB.map(function(t){return '<button type="button" data-tab="'+t[0]+'" class="'+(t[0]===shopTab?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div class="inv">'+invBody()+'</div></div>'}
     var h='<div class="sh2 t'+tier+'"><div class="sh2-head"><div><small>'+T('Zone Morte')+' · '+T('Armurerie')+'</small><b>'+T(STN[shopStand.tier||0])+'</b></div><span class="sh-pts sh2-pts"><i></i><span>'+P.pts.toLocaleString('fr-FR')+'</span></span><button type="button" class="sh2-x" data-buy="close">'+T('Fermer')+' <kbd>E</kbd></button></div>';
     h+='<div class="sh2-body"><div class="sh2-left"><div class="sh2-tabs">'+TB.map(function(t){return '<button type="button" data-tab="'+t[0]+'" class="'+(t[0]===shopTab?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div><div class="sh2-list">';
-    L.forEach(function(x,i){h+='<button type="button" data-sel="'+x.id+'" class="sh2-row r'+(x.tier+1)+(x.id===shopSel?' on':'')+(x.ok?'':' no')+(x.own?' own':'')+'" style="--i:'+i+'"><span class="sh2-ri"><svg viewBox="'+x.vb+'"><path d="'+x.ico+'"/></svg></span><span class="sh2-rn"><b>'+x.n+'</b><small>'+(x.gun?x.sub:(x.cnt?'× '+x.cnt+' · ':'')+x.sub)+'</small></span><em>'+(x.own&&!x.gun?'✓':cost(x.p).toLocaleString('fr-FR'))+'</em></button>'});
+    L.forEach(function(x,i){h+='<button type="button" data-sel="'+x.id+'" class="sh2-row r'+(x.tier+1)+(x.id===shopSel?' on':'')+(x.ok?'':' no')+(x.own?' own':'')+'" style="--i:'+i+'"><span class="sh2-ri'+(x.gun||x.id==='upgrade'?' g3':'')+'">'+(x.gun?gunImg(x.id,upLv(x.id)):x.id==='upgrade'?gunImg(P.gun,upLv(P.gun)):'<svg viewBox="'+x.vb+'"><path d="'+x.ico+'"/></svg>')+'</span><span class="sh2-rn"><b>'+x.n+'</b><small>'+(x.gun?x.sub:(x.cnt?'× '+x.cnt+' · ':'')+x.sub)+'</small></span><em>'+(x.own&&!x.gun?'✓':cost(x.p).toLocaleString('fr-FR'))+'</em></button>'});
     h+='</div></div><div class="sh2-right">';
     if(S0){var cg=GUNS[P.gun],g=S0.gun;
-      h+='<div class="sh2-hero r'+(S0.tier+1)+'"><span class="sh2-rar">'+(S0.gun?S0.sub:shopTab==='e'?T('Équipement'):T('Amélioration'))+'</span><svg viewBox="'+S0.vb+'"><path d="'+S0.ico+'"/></svg></div><h4>'+S0.n+'</h4>';
+      h+='<div class="sh2-hero r'+(S0.tier+1)+'"><span class="sh2-rar">'+(S0.gun?S0.sub:shopTab==='e'?T('Équipement'):T('Amélioration'))+'</span>'+(S0.gun?gunImg(S0.id,upLv(S0.id),'gimg big'):S0.id==='upgrade'?'<div class="sh2-upcmp">'+gunImg(P.gun,upLv(P.gun),'gimg')+'<i>→</i>'+gunImg(P.gun,Math.min(3,upLv(P.gun)+1),'gimg')+'</div>':'<svg viewBox="'+S0.vb+'"><path d="'+S0.ico+'"/></svg>')+'</div><h4>'+S0.n+'</h4>';
       if(g){var dm=g.dmg*g.pel,cdm=cg?cg.dmg*cg.pel:null;h+='<div class="sh2-stats">'+statRow(T('Dégâts'),dm/130,cdm==null?null:cdm/130,Math.round(dm))+statRow(T('Cadence'),.1/g.rate,cg?.1/cg.rate:null,(1/g.rate).toFixed(1)+'/s')+statRow(T('Chargeur'),g.mag/80,cg?cg.mag/80:null,g.mag)+'</div><p class="sh2-cmp">'+T('Le trait rouge = ton arme en main')+' ('+T(cg?cg.n:'')+')</p>'}
       else h+='<p class="sh2-desc">'+S0.sub+'</p>';
       if(S0.note)h+='<p class="sh2-note">'+S0.note+'</p>';
@@ -2567,6 +2602,7 @@
     R3.clear();R3.render(scene,cam);
     var OPk=OPTIC[P.gun],sc=(OPk==='sniper'&&aT>.85&&fov<30)||(OPk==='scope'&&aT>.93);UI.scope.classList.toggle('on',!!sc);if(UI.scope.dataset.k!==OPk)UI.scope.dataset.k=OPk||'';UI.cross.style.opacity=dead?0:Math.max(0,1-aT*2.2);if(!UI.ads&&UI.cross.parentNode){UI.ads=document.createElement('div');UI.ads.className='fps-adsdot';UI.cross.parentNode.appendChild(UI.ads)}if(UI.ads)UI.ads.style.opacity=0;
     if(viewGun)viewGun.visible=!P.drink;if(P.drink&&!dead){drinkStep();R3.clearDepth();R3.render(vscene,vcam)}else if(drinkG&&drinkG.visible){drinkG.visible=false;P.drink=0}
+    if(viewGun)upPulse(viewGun.userData.gun);
     if(viewGun&&!sc&&!dead&&!P.emote&&!P.drink){
       /* visée : l'arme glisse au centre, le viseur pile sur la ligne de tir */
       var GDv=GUNS[P.gun],AD=viewGun.userData.ads||{},hx=.15,hy=-.115,hz=-.36,adY=AD.ed?-AD.y*VS:-GDv.sight*VS-.036,adZ=AD.ed?-AD.ed-AD.z*VS:-.47,ax=hx+(0-hx)*aT,ay=hy+(adY-hy)*aT,az=hz+(adZ-hz)*aT,mvA=1-aT*.92;
@@ -2723,10 +2759,11 @@
   pk=PP.held('fps-pad',{},function(k){lastInput=performance.now();if(k==='S'){mouseDown=true;fire()}if(k==='A')aiming=!aiming;if(k==='W')reload()},function(k){if(k==='S')mouseDown=false});
 
   /* ---------- Menus ---------- */
+  var ZINTRO='<span class="zi-tag">Survis aux vagues. Gagne des pièces. Ouvre la carte.</span><span class="zi-grid">'+[['ZQSD','Bouger'],['Clic D','Viser'],['C','Glisser'],['E','Armurerie, portes'],['1-4','Armes'],['Tab','Inventaire'],['M','Carte'],['B','Émotes']].map(function(k){return '<span><kbd>'+k[0]+'</kbd>'+k[1]+'</span>'}).join('')+'</span><span class="zi-boss">Un nouveau boss toutes les '+BOSSW+' vagues</span>';
   var DESC={zombie:'Une carte au hasard en 9 zones. Tue des zombies pour gagner des pièces, ouvre les portes pour agrandir la carte, et achète armes, gilets et munitions à l\'armurerie (E). Glisse en courant avec C ou Ctrl. Armes : 1 à 4, X ou A pour changer.',br:'Toi contre 9 bots sur la carte choisie. Ramasse des armes et sois le dernier debout. Pour jouer avec tes potes, clique sur « Partie en ligne » : ça crée un salon privé, tu leur donnes le code, et c\'est du 2v2 rouge contre bleu, sans bots, manche après manche.'};
   function menu(){
     resetIntro();cdT=0;
-    $('fps-title').textContent=mode==='zombie'?'Zombies':'Battle royale';$('fps-msg').textContent=DESC[mode];$('fps-start').textContent=mode==='zombie'?T('Jouer'):T('Jouer contre les bots');$('fps-start').hidden=false;$('fps-online').hidden=mode!=='br';$('fps-ov').hidden=false;
+    $('fps-title').textContent=mode==='zombie'?'Zombies':'Battle royale';if(mode==='zombie'){$('fps-msg').className='fps-zintro';$('fps-msg').innerHTML=ZINTRO}else{$('fps-msg').className='';$('fps-msg').textContent=DESC[mode]}$('fps-start').textContent=mode==='zombie'?T('Jouer'):T('Jouer contre les bots');$('fps-start').hidden=false;$('fps-online').hidden=mode!=='br';$('fps-ov').hidden=false;
     $('fps-modes').querySelectorAll('.mode').forEach(function(x){x.classList.toggle('on',x.dataset.m===mode)});
     $('fps-maps').querySelectorAll('.mode').forEach(function(x){x.classList.toggle('on',x.dataset.map===mapId)});
     if(reset())render();
@@ -2750,7 +2787,7 @@
     if(!introBusy)return;var ov=$('fps-ov'),box=$('fps-diff');
     if(!box){box=document.createElement('div');box.id='fps-diff';box.className='fps-diff';ov.appendChild(box);box.addEventListener('click',function(e){var b=e.target.closest('[data-d]');if(!b||!introBusy)return;diff=b.dataset.d;try{localStorage.setItem(PP.key('fps-diff'),diff)}catch(e2){}box.hidden=true;begin()})}
     $('fps-title').textContent=MAPS[mapId];$('fps-msg').className='';$('fps-msg').textContent='Choisis la difficulté';
-    box.innerHTML=Object.keys(DIFF).map(function(k){var d=DIFF[k];return '<button type="button" class="mode'+(k===diff?' on':'')+'" data-d="'+k+'"><b>'+d.n+'</b><span>'+d.d+'</span></button>'}).join('')+(function(){var wb=ZT[weekBoss()],ns=nextSunday();return '<p class="fps-wboss"><small>Boss de la semaine · toutes les '+BOSSW+' vagues</small><b>'+wb.n+'</b><span>'+wb.d+'</span><em>Nouveau boss le dimanche '+ns.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'</em></p>'})();box.hidden=false;
+    box.innerHTML=Object.keys(DIFF).map(function(k){var d=DIFF[k];return '<button type="button" class="mode'+(k===diff?' on':'')+'" data-d="'+k+'"><b>'+d.n+'</b><span>'+d.d+'</span></button>'}).join('')+(function(){var wb=ZT[weekBoss()],ns=nextSunday();return '<p class="fps-wboss"><small>Un nouveau boss toutes les '+BOSSW+' vagues · toutes difficultés</small><b>Vague '+BOSSW+' : '+wb.n+'</b><span>'+wb.d.replace(/\.?$/,'.')+' Puis '+ZT[weekBoss(1)].n+' à la vague '+(BOSSW*2)+', '+ZT[weekBoss(2)].n+' à la '+(BOSSW*3)+'…</span><em>La rotation change le dimanche '+ns.toLocaleDateString('fr-FR',{day:'numeric',month:'long'})+'</em></p>'})();box.hidden=false;
   }
   /* 3. décompte de 3 secondes, puis la partie commence */
   var LASTRUN=null;
@@ -2791,7 +2828,7 @@
   PP._fps=function(){return {reload:reload,fire:fire,P:P,ents:ents,zone:zone,items:items,remotes:remotes,round:round,online:online,setMode:function(m){mode=m},doors:DOORS,stands:STANDS,perks:function(){return PERKS},buyPerk:function(p){buyPerk(p)},addZ:function(t){addZombie(t,1)},use:use,interact:interact,give:giveGun,keys:keys,explode:explode,addZombie:addZombie,mapId:mapId,unl:UNL,setAim:function(v){aiming=v},paused:function(){return paused},dbg:function(){return {waveT:waveT,wave:wave,waveLeft:waveLeft,mode:mode,cdT:cdT,shopOpen:shopOpen,running:running}}}};
   /* v104 : Échap ferme l'inventaire ou l'armurerie au lieu de mettre le jeu en pause */
   try{PP.pauseGuard&&PP.pauseGuard('fps',function(){return !(invOpen||shopOpen)})}catch(e){}
-  PP._fps=function(){return {P:P,ents:ents,explode:explode,addItem:addItem,wave:function(n){wave=n;nextWave()},pw:PW,deps:function(){return DEPS},ghost:function(){return ghost},add:addZombie,cam:cam,shop:openShop,stands:STANDS,spawnPerk:spawnPerk,perks:function(){return PERKS},buyPerk:buyPerk,standTier:setStandTier,secret:function(){return SECRET},give:function(t){giveGun(t,true);switchGun(t)},aim:function(v){aiming=!!v},emote:function(i){P.emote=null;startEmote(i)},inv:function(v){invToggle(v)},deploy:deploy,die:function(b){die(b)},hl:function(){return HL&&HL.parent?HL.parent.uuid:0},shopTab:function(t){shopTab=t}}};
+  PP._fps=function(){return {P:P,doorsL:function(){return DOORS},ents:ents,explode:explode,addItem:addItem,wave:function(n){wave=n;nextWave()},pw:PW,deps:function(){return DEPS},ghost:function(){return ghost},add:addZombie,cam:cam,shop:openShop,stands:STANDS,spawnPerk:spawnPerk,perks:function(){return PERKS},buyPerk:buyPerk,standTier:setStandTier,secret:function(){return SECRET},give:function(t){giveGun(t,true);switchGun(t)},aim:function(v){aiming=!!v},emote:function(i){P.emote=null;startEmote(i)},inv:function(v){invToggle(v)},deploy:deploy,die:function(b){die(b)},doors:DOORS,free:function(x,z){return freeAt(x,z,.5)&&!solid(x,z)},hl:function(){return HL&&HL.parent?HL.parent.uuid:0},shopTab:function(t){shopTab=t}}};
   PP.games.fps={
     restart:function(){return quick()},
     open:function(){if(!init())return;buildTouch();$('fps-lockhint').hidden=true;$('fps-skins').hidden=true;
