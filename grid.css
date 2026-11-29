@@ -64,3 +64,26 @@
   .gridv .row-game .rg-rate{margin:auto 6px 5px!important}
 }
 @media (prefers-reduced-motion:reduce){.gridv .row-game,.gridv .rg-img{transition:none}#tiles.gridv.filtered .row-game:not(.hide){animation:none}}
+
+/* ================================================================
+   Éditeur de perso v4 : 8 onglets sur 2 lignes, couleur libre, zoom
+   ================================================================ */
+.ps2 .ps-tabs{display:grid;grid-template-columns:repeat(4,1fr);border:2px solid var(--line);border-right:0;border-bottom:0}
+.ps2 .ps-tabs button{border:0;border-right:2px solid var(--line)!important;border-bottom:2px solid var(--line)!important;padding:9px 4px;font-size:11.5px}
+.ps2 .ps-tabs button:last-child{border-right:2px solid var(--line)}
+.ps2 .ps-panel{gap:12px}
+.ps2 .ps-opt{padding:7px 10px;font-size:12px}
+.ps2 .ps-sw{width:30px;height:30px}
+.ps-pick{position:relative;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;background:var(--c)!important;
+  background-image:conic-gradient(#e2361b,#d4a32a,#3f7a3a,#3a6ad8,#7c46c8,#e2361b)!important;overflow:hidden}
+.ps-pick.on{background-image:none!important}
+.ps-pick span{width:16px;height:16px;background:var(--panel);border:1.5px solid var(--line);font:700 13px/12px var(--mono);text-align:center;color:var(--text)}
+.ps-pick.on span{display:none}
+.ps-pick input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;padding:0;border:0}
+.ps-zoom{position:absolute;top:8px;left:8px;z-index:2;display:flex}
+.ps-zoom button{font:600 10.5px var(--mono);padding:5px 8px;border:2px solid var(--line);background:var(--panel);color:var(--text);text-transform:lowercase}
+.ps-zoom button+button{border-left:0}
+.ps-zoom button.on{background:var(--text);color:var(--bg)}
+.ps-actions [data-undo][disabled]{opacity:.4;cursor:default;transform:none}
+@media (max-width:760px){.ps2 .ps-tabs button{font-size:10.5px;padding:9px 2px}}
+.ps-actions [data-undo][disabled]:hover{background:transparent;color:var(--text)}
