@@ -287,6 +287,9 @@
   function zReset(C){var a=me();Z={snakes:[],food:[],t:0,cam:{x:0,y:0,z:1},over:false,kills:0,best:0};for(var i=0;i<700;i++){var an=Math.random()*7,d=Math.sqrt(Math.random())*R0;food(Math.cos(an)*d,Math.sin(an)*d)}
     Z.me=mkSnake(false,a,'Toi');Z.me.x=0;Z.me.y=0;Z.me.pts.forEach(function(p,i){p.x=-i*6;p.y=0});Z.snakes.push(Z.me);
     var nb=C.mode==='big'?20:13;for(var j=0;j<nb;j++)Z.snakes.push(mkSnake(true,randPerso(),NAMES[j%NAMES.length]));Z.mx=W/2+100;Z.my=H/2}
+  function GOAL(C){return C.mode==='big'?1500:1000}
+  /* un nouveau bot apparaît loin du joueur et n'est pas touchable 2 s (avant, il pouvait naître sur un corps et mourir aussitôt) */
+  function spawnBot(){var b,k=0;do{b=mkSnake(true,randPerso(),NAMES[Math.floor(Math.random()*NAMES.length)]);k++}while(k<12&&Z.me&&Math.hypot(b.x-Z.me.x,b.y-Z.me.y)<700);b.safe=2;return b}
   function kill(s,by){if(!s.alive)return;s.alive=false;for(var i=0;i<s.pts.length;i+=2){var p=s.pts[i];food(p.x+(Math.random()-.5)*10,p.y+(Math.random()-.5)*10,Math.max(1,s.m/s.pts.length*1.6),s.pal[i%4<2?0:1])}
     if(by&&by.alive){by.m+=s.m*.25;if(by===Z.me){Z.kills++;sfx.play('win')}}}
   function stepSnake(s,dt){var rad=sRad(s),turn=(3.6-Math.min(1.6,s.m/300))*dt,d=s.tgtAng-s.ang;d=Math.atan2(Math.sin(d),Math.cos(d));s.ang+=Math.max(-turn,Math.min(turn,d));
@@ -299,17 +302,18 @@
   function botThink(s,dt){s.think-=dt;var rad=sRad(s);
     /* danger devant : un autre corps tout proche ou le bord → on tourne */
     var ax=s.x+Math.cos(s.ang)*(rad*3+40),ay=s.y+Math.sin(s.ang)*(rad*3+40),danger=Math.hypot(ax,ay)>R0-60;
-    if(!danger)for(var i=0;i<Z.snakes.length&&!danger;i++){var o=Z.snakes[i];if(o===s||!o.alive)continue;if(Math.abs(o.x-s.x)>400||Math.abs(o.y-s.y)>400)continue;var or=sRad(o);for(var j=0;j<o.pts.length;j+=3){var p=o.pts[j];if(Math.hypot(p.x-ax,p.y-ay)<or+rad+18&&!(s.m>o.m*1.6)){danger=true;break}}}
+    if(!danger)for(var i=0;i<Z.snakes.length&&!danger;i++){var o=Z.snakes[i];if(o===s||!o.alive)continue;if(Math.abs(o.x-s.x)>400||Math.abs(o.y-s.y)>400)continue;var or=sRad(o);for(var j=0;j<o.pts.length;j+=3){var p=o.pts[j];if(Math.hypot(p.x-ax,p.y-ay)<or+rad+18){danger=true;break}}}
     if(danger){s.tgtAng=s.ang+(s.turnDir||1)*1.6;s.boost=false;if(s.think<=0){s.turnDir=Math.random()<.5?1:-1;s.think=.4}return}
     if(s.think>0)return;s.think=.25+Math.random()*.3;
     /* chasse un plus petit, sinon la bouffe la plus proche */
-    var best=null,bd=1e9;Z.snakes.forEach(function(o){if(o===s||!o.alive||!(s.m>o.m*1.6))return;var d=Math.hypot(o.x-s.x,o.y-s.y);if(d<300&&d<bd){bd=d;best=o}});
-    if(best){s.tgtAng=Math.atan2(best.y-s.y,best.x-s.x);s.boost=bd<200&&s.m>40;return}
+    /* chasse : on se place devant la tête d'un serpent pour qu'il s'écrase sur notre corps (plus agressif quand on est plus grand) */
+    var best=null,bd=1e9;Z.snakes.forEach(function(o){if(o===s||!o.alive||!(s.m>o.m*1.2))return;var d=Math.hypot(o.x-s.x,o.y-s.y);if(d<320&&d<bd){bd=d;best=o}});
+    if(best&&Math.random()<.8){var lead=90+sRad(best)*3,tx=best.x+Math.cos(best.ang)*lead,ty=best.y+Math.sin(best.ang)*lead;s.tgtAng=Math.atan2(ty-s.y,tx-s.x);s.boost=bd<220&&s.m>40;return}
     s.boost=false;bd=1e9;var bf=null;for(var k=0;k<Z.food.length;k+=2){var f=Z.food[k],d2=(f.x-s.x)*(f.x-s.x)+(f.y-s.y)*(f.y-s.y);if(d2<bd){bd=d2;bf=f}}
     if(bf)s.tgtAng=Math.atan2(bf.y-s.y,bf.x-s.x)+(Math.random()-.5)*.3}
   PP.arcade({id:'snakeio',
-    setup:function(C){zReset(C);C.keysText('La souris (ou le doigt) dirige ta tête · clic maintenu ou <kbd>Espace</kbd> pour foncer (ça coûte de la taille) · mange les points, et avale les serpents bien plus petits que toi');
-      C.over('Serpents','Mange les points lumineux pour grandir. Si tu touches le corps d\'un autre serpent, tu perds… sauf s\'il est bien plus petit que toi : là, c\'est toi qui le manges.<br>Les têtes sont les persos des joueurs : la tienne, c\'est ton perso.','Jouer')},
+    setup:function(C){zReset(C);C.keysText('La souris (ou le doigt) dirige ta tête · clic maintenu ou <kbd>Espace</kbd> pour foncer (ça coûte de la taille) · ta tête est fragile, ton corps est une arme');
+      C.over('Serpents','Mange les points lumineux pour grandir.<br><b>Ta tête est ton point faible</b> : si elle touche le corps d\'un autre serpent, tu es éliminé. <b>Ton corps est une arme</b> : coupe la route aux autres pour qu\'ils s\'y écrasent. Ton propre corps ne te tue jamais.<br>Atteins la taille <b>'+GOAL(C)+'</b> pour devenir le roi de l\'arène.','Jouer')},
     start:function(C){zReset(C)},
     mouse:function(C,t,x,y){Z.mx=x;Z.my=y;if(t==='down')Z.press=true;if(t==='up')Z.press=false},
     step:function(C,dt){Z.t+=dt;var m=Z.me;
@@ -317,17 +321,25 @@
       Z.snakes.forEach(function(s){if(!s.alive)return;if(s.bot)botThink(s,dt);stepSnake(s,dt)});
       /* manger */
       Z.snakes.forEach(function(s){if(!s.alive)return;var r=sRad(s)+8;for(var i=Z.food.length-1;i>=0;i--){var f=Z.food[i];if(Math.abs(f.x-s.x)<r+6&&Math.abs(f.y-s.y)<r+6&&Math.hypot(f.x-s.x,f.y-s.y)<r+f.r){s.m+=f.v;Z.food.splice(i,1);if(s===Z.me&&Math.random()<.3)sfx.play('tick')}}});
-      /* collisions tête contre corps */
-      Z.snakes.forEach(function(s){if(!s.alive)return;var rs=sRad(s);Z.snakes.forEach(function(o){if(o===s||!o.alive||!s.alive)return;if(Z.t<3&&(s===Z.me||o===Z.me))return;if(Math.abs(o.x-s.x)>600||Math.abs(o.y-s.y)>600)return;var ro=sRad(o);
-        for(var j=0;j<o.pts.length;j+=2){var p=o.pts[j];if(Math.hypot(p.x-s.x,p.y-s.y)<ro+rs*.6){if(s.m>o.m*1.6)kill(o,s);else kill(s,o);break}}})});
+      /* v120 : règles claires. La tête est le point faible : si elle touche le corps d'un autre serpent (quelle que soit la taille),
+         c'est elle qui meurt et le propriétaire du corps gagne le kill. Son propre corps ne tue jamais.
+         Tête contre tête : le plus petit meurt (les deux si même taille à 10 % près). */
+      var hits=[];
+      Z.snakes.forEach(function(s){if(!s.alive)return;var rs=sRad(s);Z.snakes.forEach(function(o){if(o===s||!o.alive)return;if(Z.t<3&&(s===Z.me||o===Z.me))return;if(s.safe>0||o.safe>0)return;if(Math.abs(o.x-s.x)>800||Math.abs(o.y-s.y)>800)return;var ro=sRad(o);
+        if(Math.hypot(o.x-s.x,o.y-s.y)<(ro+rs)*1.1){if(s.m<o.m*.9)hits.push([s,o]);else if(o.m<s.m*.9)hits.push([o,s]);else{hits.push([s,o]);hits.push([o,s])}return}
+        var lim=(ro+rs*.75)*(ro+rs*.75);for(var j=3;j<o.pts.length;j++){var p=o.pts[j],dx=p.x-s.x,dy=p.y-s.y;if(dx*dx+dy*dy<lim){hits.push([s,o]);break}}})});
+      hits.forEach(function(h){kill(h[0],h[1])});
+      Z.snakes.forEach(function(s){if(s.safe>0)s.safe-=dt});
+      /* condition de victoire : atteindre la taille du roi de l'arène */
+      if(m.alive&&!Z.won&&m.m>=GOAL(C)){Z.won=true;C.win();sfx.play('win');C.pop('ROI DE L\'ARÈNE !',YEL,'64px')}
       Z.snakes=Z.snakes.filter(function(s){return s.alive||s===Z.me});
-      var nb=(C.mode==='big'?20:13)+1;while(Z.snakes.length<nb)Z.snakes.push(mkSnake(true,randPerso(),NAMES[Math.floor(Math.random()*NAMES.length)]));
+      var nb=(C.mode==='big'?20:13)+1;while(Z.snakes.length<nb)Z.snakes.push(spawnBot());
       while(Z.food.length<650){var an=Math.random()*7,d=Math.sqrt(Math.random())*R0;food(Math.cos(an)*d,Math.sin(an)*d)}
       Z.best=Math.max(Z.best,Math.floor(m.m));
-      if(!m.alive&&!Z.over){Z.over=true;sfx.play('lose');C.shake(10);C.stop();var sc=Z.best,nb2=C.best('m',sc);if(sc>=300)C.win();
-        setTimeout(function(){C.over('Mangé !','Taille max : <b>'+sc+'</b> · serpents avalés : <b>'+Z.kills+'</b>'+(nb2?'<br><b>Nouveau record !</b>':'<br>Record : '+C.best('m')),'Rejouer')},900)}
+      if(!m.alive&&!Z.over){Z.over=true;sfx.play('lose');C.shake(10);C.stop();var sc=Z.best,nb2=C.best('m',sc);if(sc>=300&&!Z.won)C.win();
+        setTimeout(function(){C.over(Z.won?'Roi de l\'arène !':'Éliminé !','Taille max : <b>'+sc+'</b> · serpents éliminés : <b>'+Z.kills+'</b>'+(nb2?'<br><b>Nouveau record !</b>':'<br>Record : '+C.best('m')),'Rejouer')},900)}
       var rank=Z.snakes.filter(function(s){return s.alive}).sort(function(a,b){return b.m-a.m});Z.rank=rank;
-      C.hud('<span>Taille <b>'+Math.floor(m.m)+'</b></span><span>Avalés <b>'+Z.kills+'</b></span><span>Place <b>'+(rank.indexOf(m)+1||'-')+'/'+rank.length+'</b></span>')},
+      C.hud('<span>Taille <b>'+Math.floor(m.m)+'</b></span><span>Éliminés <b>'+Z.kills+'</b></span><span>Objectif <b>'+(Z.won?'atteint !':GOAL(C))+'</b></span><span>Place <b>'+(rank.indexOf(m)+1||'-')+'/'+rank.length+'</b></span>')},
     draw:function(C){var g=C.g;if(!Z)zReset(C);var m=Z.me,cam=Z.cam,tz=Math.max(.55,1.05-sRad(m)/80);cam.x+=(m.x-cam.x)*.2;cam.y+=(m.y-cam.y)*.2;cam.z+=(tz-cam.z)*.05;
       g.fillStyle='#17151f';g.fillRect(0,0,W,H);g.save();g.translate(W/2,H/2);g.scale(cam.z,cam.z);g.translate(-cam.x,-cam.y);
       /* sol : grille de points et bord */
