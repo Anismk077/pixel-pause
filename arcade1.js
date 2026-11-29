@@ -9,7 +9,7 @@
     var PC=['#e2361b','#f3c623','#3fbf6a','#3a8cff'],PL=['#ff7a5c','#ffe680','#8ff0a8','#9cc8ff'],PN=['Rouge','Jaune','Vert','Bleu'];
     function layout(np){NP=np;if(np>2){COLS=9;ROWS=7}else{COLS=7;ROWS=6}CS=Math.min(72,Math.floor(640/COLS),Math.floor(450/ROWS));GX=Math.round(480-COLS*CS/2);GY=Math.round(290-ROWS*CS/2)+10}
     function fresh(){return {b:[],turn:1,over:false,win:null,anim:null,hover:3,me:0,score:[0,0,0,0],first:1,names:null,q:[],rd:0,ids:null,gone:{}}}
-    function newBoard(){S.b=[];for(var c=0;c<COLS;c++){var col=[];for(var r=0;r<ROWS;r++)col.push(0);S.b.push(col)}S.turn=S.first;if(S.gone&&S.gone[S.turn-1])nextTurn();S.over=false;S.win=null;S.anim=null;S.q=[];S.hover=Math.floor(COLS/2)}
+    function newBoard(){S.b=[];for(var c=0;c<COLS;c++){var col=[];for(var r=0;r<ROWS;r++)col.push(0);S.b.push(col)}S.turn=S.first;if(S.gone&&S.gone[S.turn-1])nextTurn();S.over=false;S.win=null;S.anim=null;S.last=null;S.q=[];S.hover=Math.floor(COLS/2)}
     function top(b,c){for(var r=0;r<ROWS;r++)if(!b[c][r])return r;return -1}
     function lines(b,p){var out=null;var D=[[1,0],[0,1],[1,1],[1,-1]];for(var c=0;c<COLS;c++)for(var r=0;r<ROWS;r++){if(b[c][r]!==p)continue;D.forEach(function(d){var k,ok=true;for(k=1;k<4;k++){var x=c+d[0]*k,y=r+d[1]*k;if(x<0||x>=COLS||y<0||y>=ROWS||b[x][y]!==p){ok=false;break}}if(ok&&!out){out=[];for(k=0;k<4;k++)out.push([c+d[0]*k,r+d[1]*k])}})}return out}
     function full(b){for(var c=0;c<COLS;c++)if(top(b,c)>=0)return false;return true}
@@ -19,9 +19,20 @@
       for(c=0;c<COLS;c++)for(r=0;r<ROWS;r++){if(c<=3)s+=evalWin([b[c][r],b[c+1][r],b[c+2][r],b[c+3][r]],p);if(r<=2)s+=evalWin([b[c][r],b[c][r+1],b[c][r+2],b[c][r+3]],p);if(c<=3&&r<=2)s+=evalWin([b[c][r],b[c+1][r+1],b[c+2][r+2],b[c+3][r+3]],p);if(c<=3&&r>=3)s+=evalWin([b[c][r],b[c+1][r-1],b[c+2][r-2],b[c+3][r-3]],p)}return s}
     function mm(b,depth,a,be,maxi,p){var o=3-p,wp=lines(b,p),wo=lines(b,o);if(wp)return 100000+depth;if(wo)return -100000-depth;if(!depth||full(b))return heur(b,p);
       var order=[3,2,4,1,5,0,6],best=maxi?-1e9:1e9;for(var i=0;i<7;i++){var c=order[i],r=top(b,c);if(r<0)continue;b[c][r]=maxi?p:o;var v=mm(b,depth-1,a,be,!maxi,p);b[c][r]=0;if(maxi){best=Math.max(best,v);a=Math.max(a,v)}else{best=Math.min(best,v);be=Math.min(be,v)}if(a>=be)break}return best}
-    function aiMove(){var b=S.b,best=-1e9,bc=3,order=[3,2,4,1,5,0,6];order.forEach(function(c){var r=top(b,c);if(r<0)return;b[c][r]=2;var v=mm(b,5,-1e9,1e9,false,2)+(Math.random()*2);b[c][r]=0;if(v>best){best=v;bc=c}});return bc}
+    /* v120 : 3 niveaux pour l'ordi. Facile et Moyen font de vraies erreurs (coup gagnant raté, menace pas bloquée, coup au hasard),
+       Difficile garde l'ancien ordi qui calcule 6 coups d'avance. */
+    var LVL={facile:{d:1,rnd:.4,win:.6,blk:.45,noise:60,n:'Facile'},solo:{d:2,rnd:.22,win:.85,blk:.7,noise:30,n:'Moyen'},dur:{d:5,rnd:0,win:1,blk:1,noise:2,n:'Difficile'}};
+    function lvl(C){return LVL[C.mode]||LVL.dur}
+    function aiMove(C){var b=S.b,L=lvl(C),best=-1e9,bc=3,order=[3,2,4,1,5,0,6],cs=order.filter(function(c){return top(b,c)>=0});if(!cs.length)return 0;
+      function wins(c,q){var r=top(b,c);b[c][r]=q;var w=!!lines(b,q);b[c][r]=0;return w}
+      var k;for(k=0;k<cs.length;k++)if(wins(cs[k],2)&&Math.random()<L.win)return cs[k];
+      for(k=0;k<cs.length;k++)if(wins(cs[k],1)&&Math.random()<L.blk)return cs[k];
+      /* coup « humain » au hasard, plutôt vers le centre */
+      if(Math.random()<L.rnd){var w=cs.map(function(c){return 4-Math.abs(c-3)}),t=0,i;w.forEach(function(x){t+=x});var u=Math.random()*t;for(i=0;i<cs.length;i++){u-=w[i];if(u<=0)return cs[i]}return cs[0]}
+      cs.forEach(function(c){var r=top(b,c);b[c][r]=2;var v=mm(b,L.d,-1e9,1e9,false,2)+(Math.random()*L.noise);b[c][r]=0;if(v>best){best=v;bc=c}});return bc}
     /* v87 : on peut jouer contre 1, 2 ou 3 ordis (grande grille à 3 et 4) */
-    function vb(C){return C.mode==='solo'||C.mode==='b3'||C.mode==='b4'}
+    function vb(C){return one(C)||C.mode==='b3'||C.mode==='b4'}
+    function one(C){return C.mode==='solo'||C.mode==='facile'||C.mode==='dur'}
     function aiMulti(p){var b=S.b,cs=[],c,r,k,ctr=(COLS-1)/2;for(c=0;c<COLS;c++)if(top(b,c)>=0)cs.push(c);if(!cs.length)return 0;
       function winAt(c,q){var r=top(b,c);if(r<0)return false;b[c][r]=q;var w=!!lines(b,q);b[c][r]=0;return w}
       for(k=0;k<cs.length;k++)if(winAt(cs[k],p))return cs[k];
@@ -31,7 +42,7 @@
         D.forEach(function(d){for(var s0=-3;s0<=0;s0++){var me=0,ok=true;for(var j=0;j<4;j++){var x=c+d[0]*(s0+j),y=r+d[1]*(s0+j);if(x<0||x>=COLS||y<0||y>=ROWS){ok=false;break}var v=b[x][y];if(v===p)me++;else if(v){ok=false;break}}if(ok)sc+=me===3?30:me===2?6:1}});
         if(r+1<ROWS){b[c][r+1]=0;for(var o=1;o<NP;o++){var q=(p-1+o)%NP+1;b[c][r+1]=q;if(lines(b,q))sc-=400;b[c][r+1]=0}}
         b[c][r]=0;if(sc>best){best=sc;bc=c}});return bc}
-    function pname(C,p){if(C.mode==='solo')return p===1?'Toi':'L\'ordi';if(vb(C))return p===1?'Toi':'Ordi '+PN[p-1];if(S.names&&S.names[p-1])return S.names[p-1];return PN[p-1]}
+    function pname(C,p){if(one(C))return p===1?'Toi':'L\'ordi';if(vb(C))return p===1?'Toi':'Ordi '+PN[p-1];if(S.names&&S.names[p-1])return S.names[p-1];return PN[p-1]}
     /* v64 : on saute les joueurs qui ont quitté le salon (avant, la partie restait bloquée sur leur tour) */
     function nextTurn(){for(var k=0;k<NP;k++){S.turn=S.turn%NP+1;if(!S.gone||!S.gone[S.turn-1])break}}
     function alive(){var n=0;for(var k=0;k<NP;k++)if(!S.gone[k])n++;return n}
@@ -44,13 +55,13 @@
       if(C.mode==='online'&&!remote)C.net.relay({t:'c4',c:c})}
     /* v64 : n'importe quel joueur peut cliquer « Rejouer » : la nouvelle manche (numérotée) est envoyée à tous */
     function again(C){S.first=S.first%NP+1;for(var k=0;k<NP&&S.gone[S.first-1];k++)S.first=S.first%NP+1;S.rd++;newBoard();C.go();if(C.mode==='online')C.net.relay({t:'c4new',f:S.first,rd:S.rd});aiTurn(C)}
-    function land(C){var a=S.anim;S.b[a.c][a.r]=a.p;S.anim=null;sfx.play('hit');C.shake(3);var w=lines(S.b,a.p);
+    function land(C){var a=S.anim;S.b[a.c][a.r]=a.p;S.last=[a.c,a.r];S.anim=null;sfx.play('hit');C.shake(3);var w=lines(S.b,a.p);
       if(w){S.over=true;S.win=w;S.score[a.p-1]++;C.pop('4 ALIGNÉS !',PC[a.p-1]);C.shake(8);if(vb(C)&&a.p===1)C.win();if(C.mode==='online'&&a.p-1===S.me)C.win();sfx.play(a.p===1||!vb(C)?'win':'lose');
         var sc=[];for(var i=0;i<NP;i++)sc.push('<b style="color:'+PC[i]+'">'+S.score[i]+'</b> '+PP.esc(pname(C,i+1)));
-        var rd=S.rd;setTimeout(function(){if(S.rd!==rd)return;C.over((vb(C)?(a.p===1?'Gagné !':C.mode==='solo'?'L\'ordi gagne':pname(C,a.p)+' gagne'):pname(C,a.p)+' gagne !'),'Score : '+sc.join(' · '),'Rejouer',function(){again(C)})},900);return}
+        var rd=S.rd;setTimeout(function(){if(S.rd!==rd)return;C.over((vb(C)?(a.p===1?'Gagné !':one(C)?'L\'ordi gagne':pname(C,a.p)+' gagne'):pname(C,a.p)+' gagne !'),'Score : '+sc.join(' · '),'Rejouer',function(){again(C)})},900);return}
       if(full(S.b)){S.over=true;var rd2=S.rd;setTimeout(function(){if(S.rd!==rd2)return;C.over('Égalité','Plus de place sur la grille.','Rejouer',function(){again(C)})},600);return}
       nextTurn();if(S.q.length){drop(C,S.q.shift(),true);return}aiTurn(C)}
-    function aiTurn(C){if(!vb(C)||S.turn===1||S.over)return;var t=S.turn;setTimeout(function(){if(S.turn===t&&!S.over&&!S.anim)drop(C,NP===2&&COLS===7?aiMove():aiMulti(t))},C.mode==='solo'?450:600)}
+    function aiTurn(C){if(!vb(C)||S.turn===1||S.over)return;var t=S.turn;setTimeout(function(){if(S.turn===t&&!S.over&&!S.anim)drop(C,NP===2&&COLS===7?aiMove(C):aiMulti(t))},one(C)?450+Math.random()*350:600)}
     function myTurn(C){return C.mode==='duel'||C.mode==='p3'||C.mode==='p4'||(vb(C)&&S.turn===1)||(C.mode==='online'&&S.turn-1===S.me)}
     PP.arcade({id:'c4',
       setup:function(C){S=fresh();var np=C.mode==='p3'||C.mode==='b3'?3:C.mode==='p4'||C.mode==='b4'?4:2;
@@ -58,7 +69,7 @@
           C.listen(function(m){if(m.t==='players'){onPlayers(C,m.players);return}if(m.t!=='rel')return;var d=m.d;if(d.t==='c4')drop(C,d.c,true);if(d.t==='c4new'&&(d.rd==null||d.rd>S.rd)){S.rd=d.rd||S.rd+1;S.first=d.f;newBoard();C.go()}})}
         layout(np);newBoard();
         C.keysText('Souris : clique une colonne · Clavier : <kbd>←</kbd><kbd>→</kbd> puis <kbd>Espace</kbd>');
-        var msg=C.mode!=='solo'&&vb(C)?'Tu joues les rouges contre '+(np-1)+' ordis, sur une grande grille. Aligne 4 jetons avant eux !':vb(C)?'Tu joues les rouges contre l\'ordinateur. Aligne 4 jetons (ligne, colonne ou diagonale).':C.mode==='duel'?'Rouge contre jaune, chacun son tour sur le même écran.':
+        var msg=C.mode!=='solo'&&vb(C)?'Tu joues les rouges contre '+(np-1)+' ordis, sur une grande grille. Aligne 4 jetons avant eux !':vb(C)?'Tu joues les rouges contre l\'ordinateur (niveau <b>'+lvl(C).n+'</b>). Aligne 4 jetons (ligne, colonne ou diagonale).':C.mode==='duel'?'Rouge contre jaune, chacun son tour sur le même écran.':
           C.mode!=='online'?np+' joueurs sur le même écran, chacun sa couleur, sur une grande grille. Le premier qui aligne 4 jetons gagne.':
           (S.me>3?'Le salon est complet (4 joueurs max) : tu regardes la partie.':np+' joueurs du salon sur '+(np>2?'une grande grille':'la grille')+'. Tu es <b style="color:'+PC[S.me]+'">'+PN[S.me]+'</b>.'+(np>2?' Plus on est, plus c\'est le chaos !':''));
         C.over('Quatre en ligne',msg,'Jouer')},
@@ -74,13 +85,18 @@
         var H=R+2;g.save();g.beginPath();ag.rr(g,GX,GY,COLS*CS,ROWS*CS,16);for(c=0;c<COLS;c++)for(r=0;r<ROWS;r++){g.moveTo(GX+c*CS+CS/2+H,GY+r*CS+CS/2);g.arc(GX+c*CS+CS/2,GY+r*CS+CS/2,H,0,7,true)}
         var bg=g.createLinearGradient(0,GY,0,GY+ROWS*CS);bg.addColorStop(0,'#2b5fb0');bg.addColorStop(1,'#1c3f80');g.fillStyle=bg;g.fill('evenodd');g.restore();
         for(c=0;c<COLS;c++)for(r=0;r<ROWS;r++){g.strokeStyle='rgba(0,0,0,.35)';g.lineWidth=3;g.beginPath();g.arc(GX+c*CS+CS/2,GY+r*CS+CS/2,H,0,7);g.stroke()}
+        /* v120 : colonne survolée éclairée, dernier jeton marqué, jetons gagnants qui pulsent */
+        if(C.running&&!S.over&&myTurn(C)&&top(S.b,S.hover)>=0){g.fillStyle='rgba(241,236,226,.07)';ag.rr(g,GX+S.hover*CS+4,GY+4,CS-8,ROWS*CS-8,12);g.fill()}
+        if(S.last&&!S.anim){var lx=GX+S.last[0]*CS+CS/2,ly=GY+(ROWS-1-S.last[1])*CS+CS/2;g.fillStyle='rgba(255,255,255,.75)';g.beginPath();g.arc(lx,ly,R*.18,0,7);g.fill()}
+        if(S.win){var pu=.5+.5*Math.sin(performance.now()/140);S.win.forEach(function(p){var x=GX+p[0]*CS+CS/2,y=GY+(ROWS-1-p[1])*CS+CS/2;g.strokeStyle='rgba(255,255,255,'+(.35+pu*.5)+')';g.lineWidth=4;g.beginPath();g.arc(x,y,R+3+pu*3,0,7);g.stroke()})}
         if(S.win){g.strokeStyle=CR;g.lineWidth=8;g.lineCap='round';g.beginPath();S.win.forEach(function(p,i){var x=GX+p[0]*CS+CS/2,y=GY+(ROWS-1-p[1])*CS+CS/2;i?g.lineTo(x,y):g.moveTo(x,y)});g.stroke()}
         if(C.running&&!S.over&&!S.anim&&myTurn(C))tok(GX+S.hover*CS+CS/2,GY-R-6,S.turn,.55);
         /* scores : 2 joueurs de chaque côté */
         for(var i=0;i<NP;i++){var left=i%2===0,x=left?(GX/2):(GX+COLS*CS+(960-GX-COLS*CS)/2),y=NP>2?(i<2?170:350):240,on=C.running&&!S.over&&S.turn===i+1;
           if(on){g.fillStyle='rgba(241,236,226,.08)';ag.rr(g,x-70,y-62,140,118,12);g.fill()}
           ag.txt(g,String(S.score[i]),x,y-12,NP>2?58:80,PC[i]);ag.mono(g,String(pname(C,i+1)).slice(0,12).toUpperCase(),x,y+36,14,on?PC[i]:CR)}
-        if(C.running&&!S.over)ag.mono(g,(myTurn(C)?(C.mode==='online'||vb(C)?'À toi':'Au tour de '+pname(C,S.turn)):vb(C)?(C.mode==='solo'?'L\'ordi':pname(C,S.turn))+' réfléchit…':'Au tour de '+pname(C,S.turn)),480,528,15,PC[S.turn-1]);
+        if(one(C))ag.mono(g,'NIVEAU '+lvl(C).n.toUpperCase(),480,22,13,'rgba(241,236,226,.55)');
+        if(C.running&&!S.over)ag.mono(g,(myTurn(C)?(C.mode==='online'||vb(C)?'À toi':'Au tour de '+pname(C,S.turn)):vb(C)?(one(C)?'L\'ordi':pname(C,S.turn))+' réfléchit…':'Au tour de '+pname(C,S.turn)),480,528,15,PC[S.turn-1]);
       }});
   })();
 
