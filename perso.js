@@ -408,7 +408,7 @@ PP.perso=(function(){
     setA(opt.perso);
     /* cadrage : en pied, ou zoom sur le visage (focus 'head') avec un glissement doux */
     var focus=opt.bust?'head':'body',cf=null;
-    function fitFor(f){var x=f==='head'?{y:2.02,z:2.5,l:1.98}:f==='feet'?{y:.6,z:3.4,l:.55}:{y:1.3,z:6.3,l:1.32};if(cam.aspect<.6)x.z*=1.15;return x}
+    function fitFor(f){var x=f==='head'?{y:2.1,z:3.1,l:1.98}:f==='feet'?{y:.6,z:3.4,l:.55}:{y:1.3,z:6.3,l:1.32};if(cam.aspect<.6)x.z*=1.15;return x}
     function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;if(w!==w0||h!==h0){w0=w;h0=h;R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!cf)cf=fitFor(focus)}return true}
     function frame(dt){var t=fitFor(focus),k=Math.min(1,dt*5);['y','z','l'].forEach(function(n){cf[n]+=(t[n]-cf[n])*k});cam.position.set(0,cf.y+.12,cf.z);cam.lookAt(0,cf.l,0)}
     function loop(t){if(!alive)return;if(!cv.isConnected){dispose();return}raf=requestAnimationFrame(loop);
