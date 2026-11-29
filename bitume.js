@@ -262,7 +262,7 @@
   /* ---------- partie ---------- */
   function fresh(C){SC=C;build();TOUCH=document.body.classList.contains('pp-touch');var m=C.mode||'histoire',mis=Math.min(PP.store('bt-mis')|0,MIS.length);
     S={C:C,mode:m,t:0,cash:m==='chaos'?0:PP.store('bt-cash')|0,mis:mis,heat:0,lostT:0,seen:false,
-      P:{x:0,y:0,a:0,hp:100,car:null,pt:0,hurtT:9,wt:0,bust:0},cars:[],peds:[],items:[],fx:[],M:null,heli:null,cam:{x:0,y:0,z:1},flow:null,fq:null,flowT:0,polT:1,banner:null,over:false,paintIn:false,crT:0,got:{},dz:'',big:false};(PP.store('bt-cass')||[]).forEach(function(i){S.got[i]=1});
+      P:{x:0,y:0,a:0,hp:100,car:null,pt:0,hurtT:9,wt:0,bust:0},cars:[],peds:[],items:[],fx:[],M:null,heli:null,cam:{x:0,y:0,z:1},flow:null,fq:null,flowT:0,polT:1,banner:null,over:false,paintIn:false,crT:0,got:{},dz:'',big:false};var gc=[];try{gc=JSON.parse(localStorage.getItem(PP.key('bt-cass'))||'[]')||[]}catch(e){}gc.forEach(function(i){S.got[i]=1});
     var st=m==='histoire'&&mis<MIS.length?MS(MIS[mis].s[0],MIS[mis].s[1],MIS[mis].s[2]):MS(6,6,'NW');
     if(m==='histoire'&&mis<MIS.length){st={x:st.x+(MIS[mis].s[2].indexOf('E')>=0?60:-60),y:st.y}}
     S.P.x=st.x;S.P.y=st.y;S.cam.x=st.x;S.cam.y=st.y;S.cam.z=TOUCH?1.45:1;
@@ -315,7 +315,7 @@
   var KU=['KeyW','ArrowUp'],KD=['KeyS','ArrowDown'],KL=['KeyA','ArrowLeft'],KR=['KeyD','ArrowRight'];
   function K(C,a){return !!(C.keys[a[0]]||C.keys[a[1]])}
   function step(C,dt){if(!S||S.over)return;var P=S.P,i,c;S.t+=dt;S.crT-=dt;
-    if(S.mode!=='chaos')CASS.forEach(function(k){if(S.got[k.i]||Math.abs(k.x-P.x)>40||Math.abs(k.y-P.y)>40)return;if(dist(k,P)<34){S.got[k.i]=1;var n=Object.keys(S.got).length;PP.store('bt-cass',Object.keys(S.got).map(Number));S.cash+=150;save();sfx.play('win');C.pop('CASSETTE '+n+' / '+CASS.length+' · +150 $',YEL,'34px');if(n>=CASS.length){C.win();S.banner={t:7,s:'Toutes les cassettes sont trouvées ! Tu connais la ville par cœur.'}}}});
+    if(S.mode!=='chaos')CASS.forEach(function(k){if(S.got[k.i]||Math.abs(k.x-P.x)>40||Math.abs(k.y-P.y)>40)return;if(dist(k,P)<34){S.got[k.i]=1;var n=Object.keys(S.got).length;try{localStorage.setItem(PP.key('bt-cass'),JSON.stringify(Object.keys(S.got).map(Number)))}catch(e){}S.cash+=150;save();sfx.play('win');C.pop('CASSETTE '+n+' / '+CASS.length+' · +150 $',YEL,'34px');if(n>=CASS.length){C.win();S.banner={t:7,s:'Toutes les cassettes sont trouvées ! Tu connais la ville par cœur.'}}}});
     S.dzT=(S.dzT||0)-dt;if(S.dzT<=0){S.dzT=.5;var dz=dzAt(P.x,P.y);if(dz!==S.dz){if(S.dz)C.pop(DZN[dz],CR,'34px');S.dz=dz}}
     var mx=(K(C,KR)?1:0)-(K(C,KL)?1:0),my=(K(C,KD)?1:0)-(K(C,KU)?1:0);
     /* joueur */
