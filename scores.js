@@ -21,7 +21,7 @@
     blocs:[['ag-blocs-pts','Marathon',0,' pts'],['ag-blocs-sprint','Sprint',1,' s'],['ag-blocs-chrono','2 minutes',0,' pts']],saut:[['ag-saut-pts','Aventure',0,' pts'],['ag-saut-hard','Expert',0,' pts'],['ag-saut-duo','2 joueurs',0,' pts']],
     bitume:[['ag-bitume-cash','Argent',0,' $'],['ag-bitume-chaos','Chaos',0,' s']],
     arena:[['ag-arena-kills','Kills en une partie',0,' kills']],
-    volt:[['ag-volt-course','Course',1,'dec'],['ag-volt-temps','Cibles',1,'dec'],['ag-volt-pts','Zombies',0,' pts']]};
+    volt:[['ag-volt-course','Course',1,'dec'],['ag-volt-temps','Cibles',1,'dec'],['ag-volt-pts','Zombies',0,' pts'],['ag-volt-vague','Survie',0,' vagues']]};
   /* v23 : chaque jeu a aussi un classement « Victoires » (nombre de parties gagnées) */
   Object.keys(B).forEach(function(g){B[g].push(['st-'+g+'-win','Victoires',0,'win'])});
   var IDX={};Object.keys(B).forEach(function(g){B[g].forEach(function(b){IDX[b[0]]={g:g,k:b[0],n:b[1],low:!!b[2],f:b[3],id:b[0].replace(/[^a-z0-9]/gi,'_')}})});
