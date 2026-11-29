@@ -124,7 +124,7 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
       .then(function(r){u=r.user;return db.collection('usernames').doc(key).set({uid:u.uid,name:name}).catch(function(){return u.delete().then(function(){u=null;throw {message:'Ce pseudo vient d\'être pris. Choisis-en un autre.'}})})})
       .then(function(){return Promise.all([u.updateProfile({displayName:name}),db.collection('profiles').doc(u.uid).set({name:name,av:av(),seen:Date.now()}),db.collection('users').doc(u.uid).set({devs:[dev()]},{merge:true})])})
       .then(function(){return u.sendEmailVerification({url:HOME+'#account'}).catch(noop)})
-      .then(function(){holding=false;method=null;if(PP.site&&PP.site.newAccount)PP.site.newAccount();proceed(u)})
+      .then(function(){holding=false;method=null;if(PP.site&&PP.site.newAccount)PP.site.newAccount();try{PP.track&&PP.track.log&&PP.track.log('signup')}catch(e){}proceed(u)})
       .catch(function(e){holding=false;if(auth.currentUser)proceed(auth.currentUser);throw e});
   };
   C.login=function(email,pass){method='password';C.note='';return auth.signInWithEmailAndPassword(email,pass).catch(function(e){method=null;throw e})};
@@ -145,7 +145,7 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
       .then(function(){if(old&&old!==key)return db.collection('usernames').doc(old).delete().catch(noop)})
       .then(function(){return u.updateProfile({displayName:name}).catch(noop)}).then(function(){C.name=name;emit();return name})};
   C.cancel=function(){C.state='ready';C.note='';C.pendingEmail=null;emit()};
-  C.logout=function(){stopSocial();var p=push(true);setTimeout(function(){p.then(function(){return auth.signOut()},function(){return auth.signOut()}).then(function(){localStorage.setItem('pp-profile','');location.hash='account';location.reload()})},200)};
+  C.logout=function(){try{PP.track&&PP.track.log&&PP.track.log('logout')}catch(e){}stopSocial();var p=push(true);setTimeout(function(){p.then(function(){return auth.signOut()},function(){return auth.signOut()}).then(function(){localStorage.setItem('pp-profile','');location.hash='account';location.reload()})},200)};
   C.syncNow=function(){return push(true)};
 
   /* avis des joueurs : une note (1 à 5) par compte et par jeu, lisible par tous */

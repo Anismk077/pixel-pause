@@ -76,6 +76,7 @@
   /* tes amis voient dans quel salon tu es (sauf salon privé) */
   function shareRoom(){if(!C||!C.setRoom)return;C.setRoom(net.inRoom()&&rs.vis!=='invite'?{code:net.code,name:rs.name||'',n:net.players.length}:null)}
   PP.setRoomGame=function(g){curGame=g;publish()};
+  PP.roomInfo=function(){return {name:rs.name||defName(),vis:rs.vis,acc:!!rs.acc}};
   function gid(){return curGame==='fps-br'?'fps':curGame}
   function backToGame(){var g=gid();if(!g)return;sfx.play('go');PP.go(g);if(!net.isHost)setTimeout(function(){net.send({t:'rejoin',game:g})},250)}
   var replay={},rb0=net.broadcast;

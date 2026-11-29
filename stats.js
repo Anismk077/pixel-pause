@@ -16,6 +16,8 @@ PP.site=(function(){
   function bump(db,o){var FV=C.FV,data={};Object.keys(o).forEach(function(k){var v=o[k];if(v==null)return;if(typeof v==='object'){data[k]={};Object.keys(v).forEach(function(s){data[k][s]=FV.increment(v[s])})}else data[k]=FV.increment(v)});
     return db.collection('stats').doc(day()).set(data,{merge:true}).catch(function(){})}
   S.newAccount=function(){C.whenReady(function(db){bump(db,{acc:1})})};
+  /* v2 : compteurs du jour pour la page Admin (rc = salons créés, gu = nouveaux invités) */
+  S.bumpTotal=function(o){C.whenReady(function(db){bump(db,o)})};
   if(!C||!C.whenReady)return S;
   C.whenReady(function(db){
     /* une visite par onglet ouvert ; un visiteur unique par jour et par navigateur */
@@ -23,7 +25,7 @@ PP.site=(function(){
       if(localStorage.getItem('pp-vday')!==day()){localStorage.setItem('pp-vday',day());o.u=1}bump(db,o)}}catch(e){}
     /* joueurs en ligne : chaque navigateur signale sa présence toutes les 60 s */
     var me=sid();
-    function beat(){if(document.hidden)return;var v=PP.cur();db.collection('presence').doc(me).set({t:Date.now(),p:v||'menu',m:mobile,u:(C.name||'').slice(0,14)}).catch(function(){})}
+    function beat(){if(document.hidden)return;var v=PP.cur();var n=PP.net,rc=n&&n.inRoom&&n.inRoom()?String(n.code||''):'';db.collection('presence').doc(me).set({t:Date.now(),p:v||'menu',m:mobile,u:(C.name||'').slice(0,14),r:rc,id:PP.track&&PP.track.pid?PP.track.pid():''}).catch(function(){})}
     beat();setInterval(beat,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)beat()});
     var gT=0;document.addEventListener('pp-go',function(e){var v=e.detail;clearTimeout(gT);gT=setTimeout(beat,1500);
       if(v&&!PAGES[v]){var o={g:{}};o.g[v]=1;bump(db,o)}});
