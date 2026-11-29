@@ -150,14 +150,41 @@
       dir+=(R()-.5)*(low?1.1:.9);if(Math.hypot(x,z)>LIM-260)dir+=wrap(Math.atan2(x,z)-dir)*.7;var st=low?100+R()*30:130+R()*40;x-=Math.sin(dir)*st;z-=Math.cos(dir)*st}
     pts.forEach(function(p,i){var q=pts[i+1]||[p[0]-Math.sin(dir)*50,p[1],p[2]-Math.cos(dir)*50];addRing(p[0],p[1],p[2],q[0],q[1],q[2])})}
   function botAt(i,lvl){var a=i*1.3+.6,x=Math.sin(a)*500,z=-Math.cos(a)*300-200;var b=newPlane(x,110+i*12,z,Math.atan2(x-S.me.x,z-S.me.z),BOTC[i%BOTC.length],'');b.lvl=lvl;b.bot=1;b.think=0;b.tx=0;b.ty=0;S.bots.push(b);return b}
+  /* v120 : nouvel ordi. Avant, il visait la position actuelle avec un tangage trop mou et volait 7 % moins vite :
+     il traînait toujours sous et derrière le joueur. Maintenant il anticipe (visée en avance), gère son altitude
+     (il préfère arriver d'au-dessus ou de côté), rompt le combat quand on est dans sa queue, se dégage quand il passe
+     trop près, et choisit régulièrement un nouvel angle d'attaque pour ne jamais rester à la même place. */
   function botStep(b,dt,tg){
-    var dx=tg.x-b.x,dy=tg.y-b.y,dz=tg.z-b.z,d=Math.hypot(dx,dz)||1,want=Math.atan2(-dx,-dz),dy2=wrap(want-b.yaw),wp=Math.atan2(dy,d);
-    b.think-=dt;if(b.think<=0){b.think=.15+(2-b.lvl)*.08;b.tx=cl(dy2*2.2,-1,1);b.ty=cl((wp-b.pitch)*3,-1,1);
-      /* esquive quand on lui tire dessus de près */
-      if(b.evade>0){b.tx=b.ev;b.ty=.6}}
-    var h=backHome(b);var tx=h!=null?h:b.tx;b.evade=(b.evade||0)-dt;
-    fly(b,tx,b.ty,d>260,dt*(.86+b.lvl*.07),true);b.cd-=dt;
-    var dist=Math.hypot(dx,dy,dz);if(tg.alive&&Math.abs(dy2)<.09+b.lvl*.02&&Math.abs(wp-b.pitch)<.16&&dist<280&&Math.random()<dt*(2.5+b.lvl*2.5)){b.cd=Math.max(b.cd,0);var sv=b.sp;shoot(b,'bot',[],0xff6a4a);b.sp=sv}}
+    var lv=b.lvl||0,fx=-Math.sin(b.yaw),fz=-Math.cos(b.yaw);
+    var dx=tg.x-b.x,dy=tg.y-b.y,dz=tg.z-b.z,dist=Math.hypot(dx,dy,dz)||1,tt=Math.min(1.2,dist/390);
+    var lx=tg.x+(tg.vx||0)*tt,ly=tg.y+(tg.vy||0)*tt,lz=tg.z+(tg.vz||0)*tt;
+    if(b.boost==null)b.boost=1;if(!b.st){b.st='atk';b.stT=0;b.off=[0,25,0]}
+    b.stT-=dt;b.think-=dt;
+    /* le joueur est-il dans sa queue ? (derrière lui, et le nez pointé vers lui) */
+    var tfx=-Math.sin(tg.yaw||0)*Math.cos(tg.pitch||0),tfy=Math.sin(tg.pitch||0),tfz=-Math.cos(tg.yaw||0)*Math.cos(tg.pitch||0);
+    var onMe=(-dx*tfx-dy*tfy-dz*tfz)/dist,behind=(dx*fx+dz*fz)/Math.hypot(dx,dz||1)<-.35;
+    if(tg.alive&&b.st==='atk'&&onMe>.93&&behind&&dist<230&&Math.random()<dt*(.8+lv*.9)){b.st='brk';b.stT=1.1+Math.random()*1.1;b.ev=Math.random()<.5?1:-1;b.evp=Math.random()<.6?.85:-.55}
+    if(tg.alive&&b.st==='atk'&&dist<38){b.st='ext';b.stT=1.3+Math.random()*.8;b.ev=Math.random()<.5?.35:-.35}
+    if(b.evade>0&&b.st==='atk'){b.st='brk';b.stT=.8+Math.random()*.6;b.ev=b.ev||1;b.evp=Math.random()<.5?.8:-.5}
+    if(b.st!=='atk'&&b.stT<=0){b.st='atk';b.off=[(Math.random()-.5)*90,10+Math.random()*45,(Math.random()-.5)*90]}
+    /* nouvel angle d'attaque de temps en temps (au-dessus, sur le côté…) */
+    b.reT=(b.reT||0)-dt;if(b.reT<=0){b.reT=3+Math.random()*3;b.off=[(Math.random()-.5)*90,Math.random()<.75?10+Math.random()*45:-10,(Math.random()-.5)*90]}
+    var tx,ty,bo=false;
+    if(b.st==='brk'){tx=b.ev;ty=b.evp;bo=true}
+    else if(b.st==='ext'){var w=wrap(Math.atan2(dx,dz)-b.yaw);tx=b.ev+cl(w*.4,-.3,.3);ty=.35;bo=true}
+    else{/* approche : point visé décalé loin, puis pile sur la cible pour tirer */
+      var k=cl((dist-110)/220,0,1),ax=lx+b.off[0]*k,ay=ly+b.off[1]*k,az=lz+b.off[2]*k;
+      if(!tg.alive){ax=Math.sin(S.time*.2)*300;ay=120;az=Math.cos(S.time*.2)*300}
+      var ex=ax-b.x,ey=ay-b.y,ez=az-b.z,hd=Math.hypot(ex,ez)||1,want=Math.atan2(-ex,-ez),dyw=wrap(want-b.yaw),wp=Math.atan2(ey,hd);
+      tx=cl(dyw*2.6,-1,1);ty=cl(wp/.62,-1,1);if(Math.abs(dyw)>1.2)ty=Math.max(ty,.15);bo=dist>180||Math.abs(dyw)>1.6}
+    /* temps de réaction selon le niveau : les commandes ne changent pas à chaque image */
+    if(b.think<=0){b.think=.06+(2-lv)*.07;b.tx=tx;b.ty=ty}else{b.tx+=(tx-b.tx)*Math.min(1,dt*(4+lv*3));b.ty+=(ty-b.ty)*Math.min(1,dt*(4+lv*3))}
+    var g0=ground(b.x,b.z),cl0=b.y-g0;if(cl0<35)b.ty=Math.max(b.ty,(35-cl0)/35);
+    var h=backHome(b);bo=bo&&b.boost>.1;b.boost=cl(b.boost+(bo?-dt*.3:dt*.2),0,1);
+    fly(b,h!=null?h:b.tx,b.ty,bo,dt*(.94+lv*.04),true);b.cd-=dt;b.evade=(b.evade||0)-dt;
+    /* tir : seulement quand le nez est vraiment sur le point d'anticipation */
+    var px=lx-b.x,py=ly-b.y,pz=lz-b.z,pl=Math.hypot(px,py,pz)||1,nf=[-Math.sin(b.yaw)*Math.cos(b.pitch),Math.sin(b.pitch),-Math.cos(b.yaw)*Math.cos(b.pitch)],dot=(px*nf[0]+py*nf[1]+pz*nf[2])/pl;
+    if(tg.alive&&b.st==='atk'&&dist<300&&dot>Math.cos(.07+lv*.025)&&Math.random()<dt*(3+lv*3)){var sv=b.sp;shoot(b,'bot',[],0xff6a4a);b.sp=sv}}
 
   /* ---------- HUD 2D : mini-carte et flèche ---------- */
   function radar(){var st=CC.cv.parentNode,r=st.querySelector('.pl-radar');if(!r){r=document.createElement('canvas');r.className='pl-radar';r.width=r.height=150;st.appendChild(r)}return r}
@@ -272,7 +299,7 @@
       C.cam.position.lerp(new THREE.Vector3(cx,Math.max(cy,ground(cx,cz)+2),cz),Math.min(1,dt*(me.alive?5:1)));C.cam.lookAt(p.x-Math.sin(p.yaw)*6,p.y+1.5+Math.sin(p.pitch)*6,p.z-Math.cos(p.yaw)*6);
       W.sky.position.copy(C.cam.position);
       /* bots */
-      S.bots.forEach(function(b){if(!b.alive){b.rt-=dt;if(S.mode==='bot'&&b.rt<=0&&!S.ended){b.alive=true;b.hp=100;b.x=me.x+(Math.random()-.5)*600;b.z=me.z-500;b.y=120;b.mesh.visible=true}return}
+      S.bots.forEach(function(b){if(!b.alive){b.rt-=dt;if(S.mode==='bot'&&b.rt<=0&&!S.ended){b.alive=true;b.hp=100;var ra=Math.random()*6.28;b.x=cl(me.x+Math.sin(ra)*480,-LIM+200,LIM-200);b.z=cl(me.z+Math.cos(ra)*480,-LIM+200,LIM-200);b.y=cl(me.y+(Math.random()-.3)*70,ground(b.x,b.z)+50,240);b.yaw=Math.atan2(b.x-me.x,b.z-me.z);b.st=null;b.mesh.visible=true}return}
         var px=b.x,py=b.y,pz=b.z;botStep(b,dt,me.alive?me:{x:0,y:100,z:0,alive:false});b.vx=(b.x-px)/dt;b.vy=(b.y-py)/dt;b.vz=(b.z-pz)/dt;
         if(b.y<ground(b.x,b.z)+1.2)downBot(C,b,false)});
       /* joueurs distants : on glisse vers leur dernière position connue */
