@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#f1ece2"/>
+  <g stroke-width="7" stroke-linecap="round">
+    <line x1="320" y1="92" x2="160" y2="196" stroke="#3fbf6a"/>
+    <line x1="320" y1="92" x2="480" y2="196" stroke="#3fbf6a"/>
+    <line x1="160" y1="196" x2="480" y2="196" stroke="#e2361b" stroke-dasharray="14 10"/>
+    <line x1="160" y1="196" x2="90" y2="282" stroke="#3fbf6a" stroke-width="4"/>
+    <line x1="160" y1="196" x2="230" y2="282" stroke="#3fbf6a" stroke-width="4"/>
+    <line x1="480" y1="196" x2="550" y2="282" stroke="#3fbf6a" stroke-width="4"/>
+  </g>
+  <g transform="translate(320 92)"><ellipse cx="0" cy="10" rx="48" ry="22" fill="#141210"/><rect x="-48" y="-12" width="96" height="22" fill="#141210"/><ellipse cx="0" cy="-12" rx="48" ry="22" fill="#2b2a2e"/>
+    <path d="M-26 -12 H26 M0 -28 V4" stroke="#f1ece2" stroke-width="5"/><path d="M26 -12 l-10 -8 v16 z M-26 -12 l10 -8 v16 z" fill="#f1ece2"/></g>
+  <g transform="translate(160 196)"><rect x="-52" y="-26" width="104" height="52" rx="8" fill="#141210"/><path d="M-30 -10 H30 M-30 10 H30" stroke="#f1ece2" stroke-width="5"/><path d="M34 -10 l-10 -8 v16 z M-34 10 l10 -8 v16 z" fill="#f1ece2"/></g>
+  <g transform="translate(480 196)"><rect x="-52" y="-26" width="104" height="52" rx="8" fill="#141210"/><path d="M-30 -10 H30 M-30 10 H30" stroke="#f1ece2" stroke-width="5"/><path d="M34 -10 l-10 -8 v16 z M-34 10 l10 -8 v16 z" fill="#f1ece2"/></g>
+  <g fill="#141210"><rect x="66" y="262" width="48" height="34" rx="3"/><rect x="206" y="262" width="48" height="34" rx="3"/><rect x="526" y="262" width="48" height="34" rx="3"/></g>
+  <g fill="#3fbf6a"><rect x="71" y="267" width="38" height="24"/><rect x="211" y="267" width="38" height="24"/><rect x="531" y="267" width="38" height="24"/></g>
+  <rect x="360" y="232" width="128" height="30" fill="#0f1114"/>
+  <text x="368" y="253" font-family="'IBM Plex Mono', Consolas, monospace" font-size="15" font-weight="700" fill="#3fe09a">R1#<tspan fill="#f1ece2">sh ip ro</tspan></text>
+  <rect y="322" width="640" height="38" fill="#141210"/><rect y="322" width="640" height="5" fill="#e2361b"/>
+  <text x="320" y="350" font-family="Anton, Impact, sans-serif" font-size="24" fill="#f1ece2" text-anchor="middle">CISCO</text>
+</svg>
