@@ -1232,13 +1232,13 @@
   /* v107 : l'équipement aussi en 3D dans l'armurerie (vrais modèles : tourelle, drone, barbelés, barrière, gilets, caisse, trousse, mine) */
   function eqBuild(id,g){var M=function(c,o){return SMt(c,o)},B=function(w,h,d,x,y,z,m){var q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);q.position.set(x,y,z);g.add(q);return q},C=function(rt,rb,h,x,y,z,m,seg){var q=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg||16),m);q.position.set(x,y,z);g.add(q);return q};
     if(id==='turret'){turretModel(g);return 1}if(id==='drone'){droneModel(g);return 1}if(id==='wire'){wireModel(g);return 1}if(id==='barrier'){barrierModel(g);return 1}
-    if(id==='ammo'){var ol=M(0x4a5236,{roughness:.8,metalness:.05}),dk=M(0x2c3122,{roughness:.8}),ye=M(0xe8b531,{roughness:.6,metalness:.1}),br=M(0xc8913a,{roughness:.3,metalness:.8});B(1,.5,.6,0,.25,0,ol);B(1.04,.08,.64,0,.52,0,dk);B(1.02,.1,.62,0,.3,0,ye);B(.08,.12,.1,-.36,.62,0,dk);B(.08,.12,.1,.36,.62,0,dk);for(var i=0;i<5;i++){var bl=C(.035,.035,.3,-.2+i*.1,.75,0,br,10);bl.rotation.z=.1}return 1}
+    if(id==='ammo'){ammoModel(g);return 1}
     if(id==='vest1'||id==='vest2'){var hv=id==='vest2',cl=M(hv?0x2b2e33:0x5b6644,{roughness:.9,metalness:0}),pl=M(hv?0x1c1e22:0x4a5236,{roughness:.7,metalness:.1}),st=M(0x141210,{roughness:.8,metalness:0});
       B(.9,1.05,.22,0,.6,0,cl);B(.26,.32,.2,-.3,1.24,0,cl);B(.26,.32,.2,.3,1.24,0,cl);B(.7,.6,.08,0,.62,.14,pl);[-.25,0,.25].forEach(function(x){B(.2,.24,.1,x,.32,.17,pl)});B(.92,.06,.26,0,.95,0,st);B(.92,.06,.26,0,.2,0,st);
       if(hv){B(.4,.4,.06,-.47,.6,0,pl).rotation.y=1.3;B(.4,.4,.06,.47,.6,0,pl).rotation.y=-1.3;B(.66,.07,.1,0,.82,.19,M(0xe2361b,{roughness:.6,metalness:.1}))}return 1}
-    if(id==='heal'){var wh=M(0xf1ece2,{roughness:.6,metalness:.05}),rd=M(0xe2361b,{roughness:.5,metalness:.05});B(.9,.55,.4,0,.28,0,wh);B(.92,.06,.42,0,.4,0,M(0xc8c0b2,{roughness:.6}));B(.34,.1,.04,0,.28,.21,rd);B(.1,.34,.04,0,.28,.21,rd);var hd=B(.36,.06,.12,0,.6,0,M(0x141210,{roughness:.7}));return 1}
+    if(id==='heal'){medkitModel(g);return 1}
     if(id==='fast'){var mg=M(0x1d1f24,{roughness:.5,metalness:.5}),tp=M(0xe8b531,{roughness:.8,metalness:0});var a=B(.22,.9,.12,-.12,.45,0,mg);a.rotation.z=.12;var b2=B(.22,.9,.12,.12,.45,0,mg);b2.rotation.z=-.12;B(.52,.16,.16,0,.45,0,tp);C(.04,.04,.12,-.08,.96,0,M(0xc8913a,{roughness:.3,metalness:.8}),8);return 1}
-    if(id==='mine'){var gr=M(0x3f4a2e,{roughness:.8,metalness:.1});C(.5,.56,.18,0,.09,0,gr,24);C(.3,.34,.08,0,.22,0,M(0x2c3122,{roughness:.8}),20);C(.06,.06,.06,0,.29,0,new THREE.MeshBasicMaterial({color:0xff3b1f}),10);return 1}
+    if(id==='mine'){mineModel(g);return 1}
     return 0}
   var EQ3={ammo:1,vest1:1,vest2:1,heal:1,fast:1,turret:1,wire:1,mine:1,barrier:1,drone:1};
   function eqThumb(id){var key='eq|'+id;if(THUMB[key]!=null)return THUMB[key];try{gunThumb('__init',0);var g=new THREE.Group();if(!eqBuild(id,g)){THUMB[key]='';return ''}var holder=new THREE.Group();holder.add(g);g.rotation.y=-.65;holder.rotation.set(.38,0,0);THS.add(holder);holder.updateMatrixWorld(true);
@@ -1279,11 +1279,37 @@
     gg.userData.ads=addOptic(gun,P.gun,GD);
     gg.scale.setScalar(VS);viewGun=gg;vscene.add(gg);
   }
+  /* v108 : objets à ramasser remodélisés : vraie trousse (bords arrondis, poignée, fermetures, croix en relief), caisse de munitions militaire, pièce gravée */
+  var RBG={};function rboxG(w,h,d,r){var k=[w,h,d,r].join('|');if(RBG[k])return RBG[k];var bv=Math.min(r,d/2-.001),sh=new THREE.Shape(),x=-w/2+bv,y=-h/2+bv,W=w-2*bv,H=h-2*bv,rr=Math.min(r,W/2,H/2);
+    sh.moveTo(x+rr,y);sh.lineTo(x+W-rr,y);sh.quadraticCurveTo(x+W,y,x+W,y+rr);sh.lineTo(x+W,y+H-rr);sh.quadraticCurveTo(x+W,y+H,x+W-rr,y+H);sh.lineTo(x+rr,y+H);sh.quadraticCurveTo(x,y+H,x,y+H-rr);sh.lineTo(x,y+rr);sh.quadraticCurveTo(x,y,x+rr,y);
+    var g=new THREE.ExtrudeGeometry(sh,{depth:Math.max(.001,d-2*bv),bevelEnabled:true,bevelThickness:bv,bevelSize:bv,bevelSegments:3,curveSegments:6});g.translate(0,0,-(d-2*bv)/2);g.computeVertexNormals();g.userData.keep=1;RBG[k]=g;return g}
+  function rbox(w,h,d,r,m,x,y,z,par){var q=new THREE.Mesh(rboxG(w,h,d,r),m);q.position.set(x||0,y||0,z||0);if(par)par.add(q);return q}
+  function stencilTex(txt,col,bg){var k='st|'+txt+col;if(RETT[k])return RETT[k];var c=document.createElement('canvas');c.width=256;c.height=64;var g=c.getContext('2d');if(bg){g.fillStyle=bg;g.fillRect(0,0,256,64)}g.fillStyle=col;g.font='700 34px "IBM Plex Mono",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,128,34);var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;RETT[k]=t;return t}
+  function medkitModel(g,blue){var body=SMt(blue?0x2f7fe0:0xefe9dd,{roughness:.55,metalness:.05}),seam=SMt(0x2b2a28,{roughness:.6,metalness:.2}),red=SMt(blue?0xf4f1ea:0xd72a17,{roughness:.45,metalness:.05}),met=SMt(0xb9bcc2,{roughness:.3,metalness:.85}),blk=SMt(0x1a1a1c,{roughness:.7,metalness:.1});
+    rbox(.62,.42,.3,.07,body,0,0,0,g);rbox(.635,.035,.315,.015,seam,0,.07,0,g);
+    [1,-1].forEach(function(sd){rbox(.24,.075,.03,.012,red,0,-.03,sd*.15,g);rbox(.075,.24,.03,.012,red,0,-.03,sd*.15,g);
+      [-.19,.19].forEach(function(x){rbox(.06,.07,.025,.01,met,x,.07,sd*.16,g)})});
+    rbox(.14,.045,.03,.012,red,0,.212,0,g).rotation.x=-Math.PI/2;rbox(.045,.14,.03,.012,red,0,.212,0,g).rotation.x=-Math.PI/2;
+    var hd=new THREE.Mesh(new THREE.TorusGeometry(.1,.022,8,18,Math.PI),blk);hd.position.y=.22;g.add(hd);[-.1,.1].forEach(function(x){rbox(.05,.03,.06,.01,blk,x,.225,0,g)});
+    [[-.27,-.19],[.27,-.19]].forEach(function(p){[-.12,.12].forEach(function(z){var f=new THREE.Mesh(new THREE.SphereGeometry(.03,8,6),blk);f.position.set(p[0],p[1],z);g.add(f)})});return g}
+  function ammoModel(g,blue){var ol=SMt(blue?0x2f6fd0:0x4f5a37,{roughness:.75,metalness:.25}),dk=SMt(blue?0x1d4a96:0x353d24,{roughness:.7,metalness:.3}),met=SMt(0x8d9096,{roughness:.35,metalness:.85}),br=SMt(0xd2a03a,{roughness:.28,metalness:.9}),cu=SMt(0xb8642e,{roughness:.3,metalness:.85});
+    rbox(.62,.34,.3,.03,ol,0,-.02,0,g);rbox(.64,.07,.32,.025,dk,0,.17,0,g);[-.07,.05].forEach(function(y){rbox(.63,.02,.31,.008,dk,0,y,0,g)});
+    var hd=new THREE.Mesh(new THREE.TorusGeometry(.09,.014,6,14,Math.PI),met);hd.rotation.x=-Math.PI/2;hd.position.set(0,.21,.03);g.add(hd);rbox(.05,.09,.05,.01,met,.33,.12,0,g);
+    [1,-1].forEach(function(sd){var lb=new THREE.Mesh(new THREE.PlaneGeometry(.46,.11),new THREE.MeshBasicMaterial({map:stencilTex(blue?'MAX':'CAL. 7.62',blue?'#ffffff':'#e8c33a'),transparent:true,depthWrite:false}));lb.position.set(0,-.04,sd*.152);if(sd<0)lb.rotation.y=Math.PI;g.add(lb)});
+    for(var i=0;i<5;i++){var cs=new THREE.Mesh(new THREE.CylinderGeometry(.022,.022,.13,10),br);cs.position.set(-.12+i*.06,.27,-.06);g.add(cs);var tp=new THREE.Mesh(new THREE.ConeGeometry(.022,.06,10),cu);tp.position.set(-.12+i*.06,.365,-.06);g.add(tp)}
+    rbox(.32,.02,.05,.005,met,0,.215,-.06,g);return g}
+  function coinModel(g){var gold=SMt(0xf0c030,{roughness:.25,metalness:.9,emissive:0x4a3000}),face=new THREE.MeshStandardMaterial({map:coinTex(),roughness:.3,metalness:.8,emissive:0x3a2600,emissiveMap:coinTex()});
+    var c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.06,28),[gold,face,face]);c.rotation.x=Math.PI/2;g.add(c);var rim=new THREE.Mesh(new THREE.TorusGeometry(.27,.025,8,32),gold);g.add(rim);return g}
+  var CTX0=null;function coinTex(){if(CTX0)return CTX0;var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d');g.fillStyle='#e8b531';g.fillRect(0,0,128,128);g.strokeStyle='#9a6e10';g.lineWidth=5;g.beginPath();g.arc(64,64,52,0,7);g.stroke();g.fillStyle='#9a6e10';g.beginPath();for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,r=i%2?16:38;g.lineTo(64+Math.cos(a)*r,64+Math.sin(a)*r)}g.closePath();g.fill();g.fillStyle='#ffe58a';g.beginPath();for(var j=0;j<10;j++){var a2=-Math.PI/2+j*Math.PI/5,r2=j%2?12:31;g.lineTo(62+Math.cos(a2)*r2,62+Math.sin(a2)*r2)}g.closePath();g.fill();CTX0=new THREE.CanvasTexture(c);CTX0.colorSpace=THREE.SRGBColorSpace;return CTX0}
+  function mineModel(g){var gr=SMt(0x46522f,{roughness:.8,metalness:.15}),dk=SMt(0x2c3122,{roughness:.75,metalness:.2}),met=SMt(0x8d9096,{roughness:.35,metalness:.85});
+    var mb=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,.11,28),gr);mb.position.y=.055;g.add(mb);var rim=new THREE.Mesh(new THREE.TorusGeometry(.3,.022,8,28),dk);rim.rotation.x=Math.PI/2;rim.position.y=.11;g.add(rim);
+    var pl=new THREE.Mesh(new THREE.CylinderGeometry(.17,.19,.05,24),dk);pl.position.y=.135;g.add(pl);for(var i=0;i<6;i++){var rb=new THREE.Mesh(new THREE.BoxGeometry(.3,.012,.02),met);rb.position.y=.162;rb.rotation.y=i*Math.PI/6;g.add(rb)}
+    var pin=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.06,10),met);pin.position.set(.22,.13,0);g.add(pin);var led=new THREE.Mesh(new THREE.SphereGeometry(.035,10,8),new THREE.MeshBasicMaterial({color:0xff3b1f}));led.position.set(0,.19,0);g.add(led);g.userData.led=led;return g}
   function pickupMesh(type){
     if(PWD[type])return pwMesh(type);var g=new THREE.Group();
-    if(type==='med'){g.add(box(.6,.4,.4,0,TX.med))}
-    else if(type==='ammo'){g.add(box(.6,.35,.35,0,TX.ammo))}
-    else if(type==='coin'){var c=new THREE.Mesh(new THREE.CylinderGeometry(.28,.28,.06,18),lam({color:0xf0c030,emissive:0x664400}));c.rotation.x=Math.PI/2;g.add(c)}
+    if(type==='med'){medkitModel(g);g.scale.setScalar(1.15)}
+    else if(type==='ammo'){ammoModel(g);g.scale.setScalar(1.15)}
+    else if(type==='coin'){coinModel(g)}
     else{var gm=gunModel(type,GUN_SKINS[0].c);gm.scale.setScalar(1.6);g.add(gm);var ring=new THREE.Mesh(new THREE.TorusGeometry(.7,.04,6,24),new THREE.MeshBasicMaterial({color:0xe2361b}));ring.rotation.x=Math.PI/2;ring.position.y=-.55;g.add(ring)}
     return g;
   }
@@ -1313,8 +1339,8 @@
     var t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
   var PWG=null;function pwGlow(){if(PWG)return PWG;var c=document.createElement('canvas');c.width=c.height=64;var g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,.9)');gr.addColorStop(.4,'rgba(255,255,255,.35)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);PWG=new THREE.CanvasTexture(c);return PWG}
   function pwMesh(k){var g=new THREE.Group(),blue=lam({color:0x2f7fe0,emissive:0x0a2a66}),wh=lam({color:0xf4f1ea,emissive:0x333333}),d=PWD[k],col=new THREE.Color(d.c);
-    if(k==='xmax'){var bx=new THREE.Mesh(new THREE.BoxGeometry(.62,.36,.38),blue);g.add(bx);for(var i=0;i<5;i++){var bl=new THREE.Mesh(new THREE.CylinderGeometry(.035,.035,.2,8),lam({color:0xf3c623,emissive:0x664400}));bl.position.set(-.22+i*.11,.28,0);g.add(bl)}var st=new THREE.Mesh(new THREE.BoxGeometry(.64,.06,.4),wh);st.position.y=-.06;g.add(st)}
-    else if(k==='fheal'){var mb=new THREE.Mesh(new THREE.BoxGeometry(.62,.42,.34),blue);g.add(mb);var c1=new THREE.Mesh(new THREE.BoxGeometry(.3,.09,.36),wh),c2=new THREE.Mesh(new THREE.BoxGeometry(.09,.3,.36),wh);g.add(c1);g.add(c2);var hd=new THREE.Mesh(new THREE.BoxGeometry(.22,.07,.08),wh);hd.position.y=.25;g.add(hd)}
+    if(k==='xmax'){ammoModel(g,1);g.scale.setScalar(1.2)}
+    else if(k==='fheal'){medkitModel(g,1);g.scale.setScalar(1.2)}
     else if(k==='insta'){var sk=new THREE.Mesh(new THREE.SphereGeometry(.3,16,12),wh);sk.scale.set(1,1.05,1);g.add(sk);var jaw=new THREE.Mesh(new THREE.BoxGeometry(.32,.16,.26),wh);jaw.position.set(0,-.26,-.06);g.add(jaw);var dk=new THREE.MeshBasicMaterial({color:0x141210});[-1,1].forEach(function(s){var ey=new THREE.Mesh(new THREE.SphereGeometry(.08,10,8),dk);ey.position.set(s*.11,.02,-.24);ey.scale.z=.5;g.add(ey)});var ns=new THREE.Mesh(new THREE.ConeGeometry(.04,.08,3),dk);ns.position.set(0,-.1,-.27);ns.rotation.x=Math.PI;g.add(ns);for(var t2=0;t2<4;t2++){var th=new THREE.Mesh(new THREE.BoxGeometry(.04,.06,.02),dk);th.position.set(-.09+t2*.06,-.24,-.19);g.add(th)}}
     else if(k==='tsar'){var bm=lam({color:0x3c4a2e,emissive:0x111508});var body=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.6,16),bm);body.rotation.z=Math.PI/2;g.add(body);var nose=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),bm);nose.position.x=.3;g.add(nose);var tail=new THREE.Mesh(new THREE.ConeGeometry(.2,.25,16),bm);tail.rotation.z=Math.PI/2;tail.position.x=-.42;g.add(tail);
       [0,1,2,3].forEach(function(i){var f=new THREE.Mesh(new THREE.BoxGeometry(.18,.02,.34),lam({color:0x2a3320}));f.position.x=-.48;f.rotation.x=i*Math.PI/2;g.add(f)});var lb=new THREE.Mesh(new THREE.CircleGeometry(.15,20),new THREE.MeshBasicMaterial({map:pwTex('tsar')}));lb.position.set(0,0,-.205);lb.rotation.y=Math.PI;g.add(lb);var lb2=lb.clone();lb2.position.z=.205;lb2.rotation.y=0;g.add(lb2)}
@@ -1915,7 +1941,7 @@
     else if(kind==='wire'){U=wireModel(g);g.rotation.y=yaw}
     else if(kind==='barrier'){U=barrierModel(g);g.rotation.y=yaw}
     else if(kind==='drone'){U=droneModel(g)}
-    else{var mb=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,.12,14),lam({color:0x3f4a2e}));mb.position.y=.06;g.add(mb);head=new THREE.Mesh(new THREE.SphereGeometry(.06,8,6),new THREE.MeshBasicMaterial({color:0xff3b1f}));head.position.y=.15;g.add(head)}
+    else{mineModel(g);head=g.userData.led}
     g.position.set(x,kind==='drone'?2.2:0,z);g.traverse(function(o){o.raycast=function(){}});scene.add(g);
     var d={k:kind,id:id||'',x:x,z:z,yaw:yaw,mine:!!mine,own:own||'',by:by||'',m:g,head:head,tur:tur,U:U,t:tLeft||DEPT[kind],cd:0,acc:0,born:tLeft?3:0,ph:Math.random()*6.28};DEPS.push(d);
     if(kind==='barrier'){d.hp=hp!=null?+hp:BARHP;d.col=barBox(x,z,yaw);addCol(d.col[0],d.col[1],d.col[2],d.col[3]);fields={};if(!tLeft){g.scale.set(1,.01,1);dust(x,z)}}
