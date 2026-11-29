@@ -405,3 +405,7 @@
 #v-fps .fps-wboss small{white-space:normal;overflow:visible;text-transform:uppercase;letter-spacing:.08em;color:#e2361b;font-size:11px}
 #v-fps .fps-wboss b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;letter-spacing:.02em;text-transform:uppercase}
 #v-fps .fps-wboss em{font-style:normal;opacity:.65;font-size:11px}
+/* v104 : lunettes x4 (fusil tactique, fusil de chasse) : réticule duplex à mil-dots */
+#v-fps .fx-scope[data-k="scope"]{background:radial-gradient(circle at 50% 50%,transparent 0 36%,rgba(0,0,0,.55) 36.4%,#000 37.5%)}
+#v-fps .fx-scope[data-k="scope"]::before{left:calc(50% - 1px);top:13%;bottom:13%;width:2px;background:linear-gradient(#000 0 0) center/2px 100% no-repeat,linear-gradient(#000 0 0) top/6px 30% no-repeat,linear-gradient(#000 0 0) bottom/6px 30% no-repeat;background-color:transparent;width:6px;left:calc(50% - 3px)}
+#v-fps .fx-scope[data-k="scope"]::after{top:calc(50% - 3px);left:31%;right:31%;height:6px;background:linear-gradient(#000 0 0) center/100% 2px no-repeat,linear-gradient(#000 0 0) left/22% 6px no-repeat,linear-gradient(#000 0 0) right/22% 6px no-repeat;background-color:transparent}
