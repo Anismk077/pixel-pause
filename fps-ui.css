@@ -399,3 +399,9 @@
 .fps-code .fc-pad button{padding:10px 0;font:700 18px 'IBM Plex Mono',monospace;background:#f1ece2;color:#141210;border:2px solid #141210;cursor:pointer}
 .fps-code .fc-pad button:hover{background:#e8b531}
 .fps-code .fc-h{margin-top:10px;font-weight:400;font-size:11px;opacity:.75}
+
+/* v104 : boss de la semaine dans l'écran de difficulté */
+#v-fps .fps-wboss{grid-column:1/-1;width:auto;max-width:none;justify-self:stretch;white-space:normal;margin:4px 0 0;padding:10px 12px;border:2px solid var(--ink,#141210);background:var(--paper,#f1ece1);color:var(--ink,#141210);display:grid;gap:2px;text-align:left;font-family:'IBM Plex Mono',monospace;font-size:12px}
+#v-fps .fps-wboss small{white-space:normal;overflow:visible;text-transform:uppercase;letter-spacing:.08em;color:#e2361b;font-size:11px}
+#v-fps .fps-wboss b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;letter-spacing:.02em;text-transform:uppercase}
+#v-fps .fps-wboss em{font-style:normal;opacity:.65;font-size:11px}
