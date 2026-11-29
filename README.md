@@ -64,6 +64,7 @@ L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que
 | Jeu | Genre | Joueurs |
 |---|---|:---:|
 | **Zone Morte** | FPS 3D en vagues de zombies : portes payantes, armureries, réanimation des coéquipiers | solo ou coop |
+| **Fight Arena** | FPS joueurs contre joueurs : bots à 4 niveaux, Free For All, Battle Royale, Gun Game | 1 à 12 |
 | **Voltige** | Shooter de mouvement dans une grande ville : course sur les murs, double saut, grappin | 1 à 8 |
 | **DEFEND MONTREUIL** | Tower defense à invocations : fusionne tes gardiens, tiens 80 vagues et des boss | 1 à 2 |
 | **Pixel Kart** | Course de karts 3D, 3 circuits, dérapage turbo, objets, écran partagé | 1 à 8 |
@@ -76,7 +77,7 @@ L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que
 
 | Catégorie | Jeux |
 |---|---|
-| **Action et 3D** | Zone Morte, Voltige, Survie, Avion 3D, Labyrinthe 3D, Coup de Bâton, Bitume, Néon Rush |
+| **Action et 3D** | Zone Morte, Fight Arena, Voltige, Survie, Avion 3D, Labyrinthe 3D, Coup de Bâton, Bitume, Néon Rush |
 | **Course et sport** | Pixel Kart, Foot 2v2, Sumo Arena, Tennis 3D, Basket 3D, Bowling 3D, Mini-golf 3D, Tir à l'arc 3D, Billard, Air Hockey |
 | **Entre potes** | Mot imposteur, Le plus probable, Dessine et devine, Quiz, Réflexes, Course de frappe, Dernier Debout, Devine où, Quand et où |
 | **Stratégie et réflexion** | DEFEND MONTREUIL, Guerre des Tours, Échecs, Quatre en ligne, Bataille navale, Démineur, Memory, Blocs, Potions, Débouche moi, Câbles |
