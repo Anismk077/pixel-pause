@@ -57,13 +57,16 @@
     st.ps.forEach(function(p){if(p.alive&&p.bot)botTurn(st,p)});
     st.ps.forEach(function(p){if(!p.alive)return;p.dir=p.next;heads.push({p:p,x:p.body[0].x+p.dir.x,y:p.body[0].y+p.dir.y})});
     var dead=[];
+    if(st.wrap)heads.forEach(function(h){h.x=(h.x+N)%N;h.y=(h.y+N)%N});
     heads.forEach(function(h){
       if(st.wrap){h.x=(h.x+N)%N;h.y=(h.y+N)%N}
       if(h.x<0||h.y<0||h.x>=N||h.y>=N){dead.push(h.p);return}
       if((st.rocks||[]).some(function(r){return r.x===h.x&&r.y===h.y})){dead.push(h.p);return}
       st.ps.forEach(function(q){if(!q.alive)return;var body=q.body,len=body.length;
-        // la queue va bouger sauf si ce serpent mange : on la compte quand même, c'est plus simple et plus sûr
-        for(var i=0;i<len;i++)if(body[i].x===h.x&&body[i].y===h.y){dead.push(h.p);return}
+        // v120 : la queue avance en même temps que la tête, sauf si ce serpent mange ce tour-ci. Avant, on la comptait toujours :
+        // suivre sa propre queue (ou celle d'un autre) tuait sans raison.
+        var qh=heads.filter(function(x){return x.p===q})[0],eats=qh&&st.food.some(function(f){return f.x===qh.x&&f.y===qh.y}),n=(qh&&!eats&&len>1&&!(body[len-1].x===body[len-2].x&&body[len-1].y===body[len-2].y))?len-1:len;
+        for(var i=0;i<n;i++)if(body[i].x===h.x&&body[i].y===h.y){dead.push(h.p);return}
       });
       heads.forEach(function(o){if(o!==h&&o.x===h.x&&o.y===h.y)dead.push(h.p)});
     });
