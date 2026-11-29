@@ -133,37 +133,56 @@
         /* ton perso, vu de dos : il dribble, change de main, saute pour tirer */
         if(PP.perso&&PP.perso.build){S.me=PP.perso.build(PP.perso.get());S.me.scale.setScalar(.82);S.me.traverse(function(o){if(o.isMesh)o.castShadow=true});sc.add(S.me);S.P=S.me.userData.parts}
         S.px=0;S.pz=HZ+6;S.cur=0;S.pts=[0,0];S.score=0;S.time=TURN;S.phase='hold';S.pw=0;S.jump=0;S.dr=0;S.streak=0;S.made=0;S.camY=1.7;S.mx=0;S.my=0;S.hold=null;
-        C.keysText('<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches : te déplacer en dribblant · maintiens clic ou <kbd>Espace</kbd> et relâche dans la zone verte pour tirer (tu sautes) · la souris ajuste le tir');
+        C.keysText('<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou flèches : te déplacer librement en dribblant · <kbd>Maj</kbd> sprint · <kbd>E</kbd> changement de main · <kbd>R</kbd> entre les jambes · <kbd>F</kbd> dans le dos · maintiens clic ou <kbd>Espace</kbd> et relâche dans la zone verte pour tirer · après un tir, cours chercher le rebond');
         C.over('Basket 3D',(C.mode==='duel'?'Chacun '+TURN+' secondes, le meilleur score gagne.':TURN+' secondes pour marquer un max.')+' Déplace-toi sur le terrain : derrière la ligne courbe, c\'est 3 points. Après 30 s, le panier se met à bouger !<br>Record : <b>'+C.best('pts')+'</b>','Coup d\'envoi')},
       start:function(C){if(S.made||S.time<TURN){this.setup(C);C.hide()}},
       mouse:function(C,t,x,y){S.mx=x/960-.5;S.my=y/540-.5;if(!C.running)return;if(t==='down'&&S.phase==='hold'){S.phase='charge';S.pw=0;S.dir=1}if(t==='up'&&S.phase==='charge')shoot(C)},
-      key:function(C,k,d){if(!C.running||k!=='Space')return;if(d&&S.phase==='hold'){S.phase='charge';S.pw=0;S.dir=1}else if(!d&&S.phase==='charge')shoot(C)},
+      key:function(C,k,d){if(!C.running)return;if(d&&S.phase==='hold'&&!S.mv&&S.jump<=0){var MV={KeyE:['x',.34],KeyR:['j',.4],KeyF:['d',.48]}[k];if(MV){S.mv={k:MV[0],t:0,dur:MV[1]};sfx.play('tick');return}}if(k!=='Space')return;if(d&&S.phase==='hold'){S.phase='charge';S.pw=0;S.dir=1}else if(!d&&S.phase==='charge')shoot(C)},
       step:function(C,dt){var k=C.keys,H=hoopPos();S.time-=dt;
         /* panier mobile après 30 s */
         var el=TURN-S.time;S.hx=el>30?Math.sin((el-30)*.9)*1.6:0;S.hoop.position.x=S.hx;H=hoopPos();
-        /* déplacement relatif au panier */
-        var toH=new THREE.Vector2(H.x-S.px,H.z-S.pz),dist=toH.length(),fx=toH.x/dist,fz=toH.y/dist,mvF=((k.KeyW||k.KeyZ||k.ArrowUp)?1:0)-((k.KeyS||k.ArrowDown)?1:0),mvS=((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.KeyQ||k.ArrowLeft)?1:0);
-        var moving=(mvF||mvS)&&S.phase!=='fly'&&S.jump<=0,sp=(S.phase==='charge'?1.6:4.2)*dt;if(moving){S.px+=(fx*mvF-fz*mvS)*sp;S.pz+=(fz*mvF+fx*mvS)*sp;S.dr+=dt*9}
-        S.px=Math.max(-6.8,Math.min(6.8,S.px));S.pz=Math.max(HZ+1.2,Math.min(HZ+11,S.pz));dist=Math.hypot(H.x-S.px,H.z-S.pz);
+        /* v120 : déplacement libre avec inertie. Les touches suivent l'écran (la caméra tourne doucement vers le panier) :
+           on court dans tous les sens en gardant le panier en face, au lieu de tourner en rond autour et de rester coincé. */
+        var toHx=H.x-S.px,toHz=H.z-S.pz,dist=Math.hypot(toHx,toHz)||.001,fx=toHx/dist,fz=toHz/dist;
+        var wantY=Math.atan2(toHx,toHz);if(S.cy==null)S.cy=wantY;var dY=wantY-S.cy;dY=Math.atan2(Math.sin(dY),Math.cos(dY));S.cy+=dY*Math.min(1,dt*2.4);
+        var cfx=Math.sin(S.cy),cfz=Math.cos(S.cy),mvF=((k.KeyW||k.KeyZ||k.ArrowUp)?1:0)-((k.KeyS||k.ArrowDown)?1:0),mvS=((k.KeyD||k.ArrowRight)?1:0)-((k.KeyA||k.KeyQ||k.ArrowLeft)?1:0);
+        var ix=cfx*mvF-cfz*mvS,iz=cfz*mvF+cfx*mvS,il=Math.hypot(ix,iz);if(il>1){ix/=il;iz/=il}
+        var sprint=(k.ShiftLeft||k.ShiftRight)&&S.phase==='hold',vmax=S.phase==='charge'?1.3:sprint?6.2:4.6;
+        if(S.vx==null){S.vx=0;S.vz=0;S.wp=0}
+        if(S.jump<=0){var kk=Math.min(1,dt*(il?9:7));S.vx+=(ix*vmax-S.vx)*kk;S.vz+=(iz*vmax-S.vz)*kk}
+        S.px+=S.vx*dt;S.pz+=S.vz*dt;
+        if(S.px<-6.8||S.px>6.8){S.px=Math.max(-6.8,Math.min(6.8,S.px));S.vx=0}if(S.pz<HZ+.9||S.pz>HZ+11){S.pz=Math.max(HZ+.9,Math.min(HZ+11,S.pz));S.vz=0}
+        var spd=Math.hypot(S.vx,S.vz),moving=spd>.35;S.wp+=spd*dt*2.4;
+        var dribbling=S.phase==='hold';if(dribbling)S.dr+=dt*(6.5+spd*1.4+(sprint?2:0));
+        if(S.mv){S.mv.t+=dt;if(S.mv.t>=S.mv.dur){if(S.mv.k==='x'||S.mv.k==='j'||S.mv.k==='d')S.side=-S.side;S.mv=null}}
+        dist=Math.hypot(H.x-S.px,H.z-S.pz);
         if(S.phase==='charge'){S.pw+=S.dir*dt*1.15;if(S.pw>1){S.pw=1;S.dir=-1}if(S.pw<0){S.pw=0;S.dir=1}}
         S.sweet=Math.min(.92,.32+dist*.075);
         /* saut au moment du tir */
         if(S.jump>0){S.jump-=dt}var jy=S.jump>0?Math.sin((1-S.jump/.7)*Math.PI)*.55:0;
-        var eye=S.me?new THREE.Vector3(S.px-fx*3.3+fz*.55,2.55+jy*.5,S.pz-fz*3.3-fx*.55):new THREE.Vector3(S.px,1.7+jy+(moving?Math.abs(Math.sin(S.dr))*.05:0),S.pz);if(S.me){eye.x=Math.max(-6.4,Math.min(6.4,eye.x));eye.z=Math.min(HZ+13,eye.z)}C.cam.position.lerp(eye,Math.min(1,dt*(S.me?6:12)));
+        var eye=S.me?new THREE.Vector3(S.px-cfx*3.3-cfz*.55,2.55+jy*.5,S.pz-cfz*3.3+cfx*.55):new THREE.Vector3(S.px,1.7+jy+(moving?Math.abs(Math.sin(S.dr))*.05:0),S.pz);if(S.me){eye.x=Math.max(-6.4,Math.min(6.4,eye.x));eye.z=Math.min(HZ+13,eye.z)}C.cam.position.lerp(eye,Math.min(1,dt*(S.me?6:12)));
         var look=new THREE.Vector3(H.x+S.mx*2.2,H.y-.9-S.my*1.6+(S.phase==='fly'?.4:0)-(S.me?.6:0),H.z);C.cam.lookAt(look);
-        if(S.me){var P=S.P,ang=Math.atan2(-fx,-fz),wk=moving?Math.sin(S.dr*.9):0;S.me.position.set(S.px,jy,S.pz);S.me.rotation.y=ang;
-          if(mvS)S.side=mvS>0?1:-1;S.sideX+=(S.side-S.sideX)*Math.min(1,dt*9);
-          var up=S.phase==='charge'||S.jump>.35,ch=S.phase==='charge'?S.pw:0;
-          P.legs[0].rotation.x=wk*.6-ch*.3;P.legs[1].rotation.x=-wk*.6-ch*.3;P.knees[0].rotation.x=Math.max(0,-wk)*.8+ch*.7;P.knees[1].rotation.x=Math.max(0,wk)*.8+ch*.7;P.root.position.y=-ch*.08;
+        if(S.me){var P=S.P,ang=Math.atan2(-fx,-fz),wk=Math.sin(S.wp)*Math.min(1,spd/3);S.me.position.set(S.px,jy,S.pz);S.me.rotation.y=ang;
+          S.sideX+=(S.side*(S.mv?-1:1)-S.sideX)*Math.min(1,dt*(S.mv?1/S.mv.dur*2.2:9));
+          var up=S.phase==='charge'||S.jump>.35,ch=S.phase==='charge'?S.pw:0,crouch=dribbling?.12+Math.min(.12,spd*.025):0;
+          P.legs[0].rotation.x=wk*.7-ch*.3-crouch;P.legs[1].rotation.x=-wk*.7-ch*.3-crouch;P.knees[0].rotation.x=Math.max(0,-wk)*.9+ch*.7+crouch*1.6;P.knees[1].rotation.x=Math.max(0,wk)*.9+ch*.7+crouch*1.6;P.root.position.y=-ch*.08-crouch*.25;
           if(up){P.arms[0].rotation.x=P.arms[1].rotation.x=2.7+(S.jump>0?.3:0);P.arms[0].rotation.z=-.15;P.arms[1].rotation.z=.15;P.elbows[0].rotation.x=P.elbows[1].rotation.x=S.jump>0?.1:.9}
-          else if(moving&&S.phase==='hold'){var di=S.side>0?1:0,ot=1-di,bn=Math.abs(Math.sin(S.dr*1.1));P.arms[di].rotation.x=.55+bn*.25;P.elbows[di].rotation.x=.5+bn*.5;P.arms[di].rotation.z=di?.25:-.25;P.arms[ot].rotation.x=-wk*.5;P.elbows[ot].rotation.x=.4;P.arms[ot].rotation.z=0}
+          else if(dribbling){var di=S.sideX>0?1:0,ot=1-di,bn=Math.abs(Math.sin(S.dr));
+            if(S.mv){var u=S.mv.t/S.mv.dur,sw=Math.sin(u*Math.PI);P.arms[0].rotation.x=P.arms[1].rotation.x=.5+sw*.2+(S.mv.k==='d'?-.6*sw:0);P.elbows[0].rotation.x=P.elbows[1].rotation.x=.6;P.arms[0].rotation.z=(S.mv.k==='x'?.45*sw:.2);P.arms[1].rotation.z=-(S.mv.k==='x'?.45*sw:.2)}
+            else{P.arms[di].rotation.x=.5+bn*.35;P.elbows[di].rotation.x=.35+(1-bn)*.6;P.arms[di].rotation.z=di?.28:-.28;P.arms[ot].rotation.x=.35-wk*.3;P.elbows[ot].rotation.x=.7;P.arms[ot].rotation.z=ot?.5:-.5}}
           else{P.arms[0].rotation.x=P.arms[1].rotation.x=.9;P.elbows[0].rotation.x=P.elbows[1].rotation.x=.9;P.arms[0].rotation.z=.25;P.arms[1].rotation.z=-.25}
-          P.torso.rotation.x=ch*.15;S.me.updateMatrixWorld(true)}
-        /* mains et ballon (dribble quand on bouge) */
+          P.torso.rotation.x=ch*.15+(dribbling?.14+Math.min(.12,spd*.02):0);S.me.updateMatrixWorld(true)}
+        /* mains et ballon : vrai dribble (main droite / gauche, changement de main, entre les jambes, dans le dos) */
         var q=C.cam.quaternion,hpos=new THREE.Vector3(0,-.24,-.72).applyQuaternion(q).add(C.cam.position);S.hands.position.copy(hpos);S.hands.quaternion.copy(q);
         if(S.me&&(S.phase==='hold'||S.phase==='charge')){var hl=new THREE.Vector3(),hr2=new THREE.Vector3(),bp2;S.P.hands[0].getWorldPosition(hl);S.P.hands[1].getWorldPosition(hr2);
-          if(moving&&S.phase==='hold'){var bn2=Math.abs(Math.sin(S.dr*1.1)),hand=S.sideX>0?hr2:hl,mid=hl.clone().lerp(hr2,(S.sideX+1)/2);bp2=new THREE.Vector3(mid.x-fx*.12,BR+(hand.y-BR-.08)*bn2,mid.z-fz*.12);if(bn2<.08&&!S.thud){S.thud=1;sfx.play('tick')}if(bn2>.3)S.thud=0;S.ball.position.copy(bp2)}
-          else{bp2=hl.clone().add(hr2).multiplyScalar(.5);bp2.x+=fx*.12;bp2.z+=fz*.12;bp2.y+=S.phase==='charge'?.12:.02;S.ball.position.lerp(bp2,Math.min(1,dt*20))}S.ball.rotation.x-=dt*(moving?10:0)}
+          if(dribbling){var bfx=-Math.sin(ang),bfz=-Math.cos(ang),hand=S.sideX>0?hr2:hl,top=Math.max(BR+.3,hand.y-.11),fxz,hgt;
+            if(S.mv){var u2=S.mv.t/S.mv.dur,from=S.side>0?hr2:hl,to=S.side>0?hl:hr2,mid=new THREE.Vector3(S.px,0,S.pz);
+              if(S.mv.k==='x'){mid.x+=bfx*.42;mid.z+=bfz*.42}else if(S.mv.k==='d'){mid.x-=bfx*.32;mid.z-=bfz*.32}
+              var a1=u2<.5?from:mid,a2=u2<.5?mid:to,uu=u2<.5?u2*2:(u2-.5)*2;fxz=new THREE.Vector3(a1.x+(a2.x-a1.x)*uu,0,a1.z+(a2.z-a1.z)*uu);hgt=BR+(top-BR)*Math.abs(Math.cos(u2*Math.PI))}
+            else{var bn2=Math.abs(Math.sin(S.dr)),lead=Math.min(.35,spd*.07);fxz=new THREE.Vector3(hand.x+bfx*(.16+lead)+S.vx*.03,0,hand.z+bfz*(.16+lead)+S.vz*.03);hgt=BR+(top-BR)*(sprint?Math.min(1,bn2*1.1):bn2);
+              if(bn2<.08&&!S.thud){S.thud=1;sfx.play('tick')}if(bn2>.3)S.thud=0}
+            S.ball.position.set(fxz.x,hgt,fxz.z);S.ball.rotation.x-=dt*(4+spd*3)}
+          else{bp2=hl.clone().add(hr2).multiplyScalar(.5);bp2.x+=fx*.12;bp2.z+=fz*.12;bp2.y+=.12;S.ball.position.lerp(bp2,Math.min(1,dt*20))}}
         else if(S.phase==='hold'||S.phase==='charge'){var bp;if(moving&&S.phase==='hold'){var bounce=Math.abs(Math.sin(S.dr*1.1));bp=new THREE.Vector3(.16,-.18-(1-bounce)*1.25,-.78).applyQuaternion(q).add(C.cam.position);bp.y=Math.max(BR,bp.y);if(bounce<.08&&!S.thud){S.thud=1;sfx.play('tick')}if(bounce>.3)S.thud=0}else{bp=new THREE.Vector3(.02,-.17+(S.phase==='charge'?S.pw*.1:0),-.74).applyQuaternion(q).add(C.cam.position)}S.ball.position.lerp(bp,Math.min(1,dt*18));S.ball.rotation.x-=dt*(moving?10:0)}
         if(S.phase==='fly'||S.phase==='loose'){var B=S.b,n=6;for(var s=0;s<n;s++){var h=dt/n;B.v.y-=9.8*h;B.p.addScaledVector(B.v,h);var dr=Math.hypot(B.p.x-H.x,B.p.z-H.z);
             var ringD=Math.hypot(dr-RIM,B.p.y-H.y);if(ringD<BR+.02){var nx=(dr-RIM),ny=(B.p.y-H.y),l=Math.hypot(nx,ny)||1,rx=(B.p.x-H.x)/(dr||1),rz=(B.p.z-H.z)/(dr||1),N3=new THREE.Vector3(rx*nx/l,ny/l,rz*nx/l),vn=B.v.dot(N3);if(vn<0){B.v.addScaledVector(N3,-1.6*vn);B.v.multiplyScalar(.8);sfx.play('tick')}B.p.addScaledVector(N3,(BR+.02-ringD))}
@@ -173,18 +192,22 @@
             if(Math.abs(B.p.x)>7.5){B.v.x=-B.v.x*.5;B.p.x=Math.sign(B.p.x)*7.5}if(B.p.z<HZ-1.9){B.v.z=-B.v.z*.5;B.p.z=HZ-1.9}
             B.prevY=B.p.y}
           S.ball.position.copy(B.p);S.ball.rotation.x-=dt*8;S.t+=dt;if(S.phase==='fly'&&S.t>1.8){if(!B.scored){S.streak=0;C.pop('RATÉ','#f1ece2','40px')}S.phase='loose';S.t=0}
-          if(S.phase==='loose'&&S.t>.5){/* la balle revient vers toi (passe) */var tgt=S.me?new THREE.Vector3(S.px,1.25,S.pz):new THREE.Vector3(.02,-.17,-.74).applyQuaternion(C.cam.quaternion).add(C.cam.position);S.ball.position.lerp(tgt,Math.min(1,dt*5));B.p.copy(S.ball.position);B.v.set(0,0,0);if(S.ball.position.distanceTo(tgt)<.15){S.phase='hold'}}}
+          if(S.phase==='loose'&&S.me&&Math.hypot(B.p.x-S.px,B.p.z-S.pz)<.75&&B.p.y<1.6){S.phase='hold';S.mv=null;sfx.play('ui')}
+          if(S.phase==='loose'&&S.t>1.1){/* la balle revient vers toi (passe) si tu ne vas pas la chercher */var tgt=S.me?new THREE.Vector3(S.px,1.25,S.pz):new THREE.Vector3(.02,-.17,-.74).applyQuaternion(C.cam.quaternion).add(C.cam.position);S.ball.position.lerp(tgt,Math.min(1,dt*5));B.p.copy(S.ball.position);B.v.set(0,0,0);if(S.ball.position.distanceTo(tgt)<.15){S.phase='hold'}}}
         if(S.swish>0){S.swish-=dt;S.net.scale.y=1+Math.sin(S.swish*30)*.18}
         S.cheer=Math.max(0,(S.cheer||0)-dt);var tn=performance.now()/1000;S.crowd.forEach(function(c){c.g.position.y=c.y+(S.cheer>0?Math.abs(Math.sin(tn*9+c.ph))*.35:Math.abs(Math.sin(tn*1.5+c.ph))*.04)});
         /* tableau */
         if(!S.sbT0||tn-S.sbT0>.25){S.sbT0=tn;var g2=S.sb.getContext('2d');g2.fillStyle='#0b0b10';g2.fillRect(0,0,256,96);g2.font='700 44px "IBM Plex Mono",monospace';g2.textAlign='center';g2.textBaseline='middle';g2.fillStyle='#e2361b';g2.fillText(String(C.mode==='duel'?S.pts[S.cur]:S.score).padStart(2,'0'),70,50);g2.fillStyle='#f3c623';g2.fillText(Math.max(0,Math.ceil(S.time)),190,50);S.sbT.needsUpdate=true}
-        if(S.time<=0&&S.phase!=='fly'){if(C.mode==='duel'&&S.cur===0){S.cur=1;S.time=TURN;S.px=0;S.pz=HZ+6;S.phase='hold';S.streak=0;C.pop('À J2 !','#3fa9ff');return}return end(C)}
+        if(S.time<=0&&S.phase!=='fly'){if(C.mode==='duel'&&S.cur===0){S.cur=1;S.time=TURN;S.px=0;S.pz=HZ+6;S.vx=S.vz=0;S.mv=null;S.phase='hold';S.streak=0;C.pop('À J2 !','#3fa9ff');return}return end(C)}
         var three2=dist>6.5,bar=S.phase==='charge'?'<span>Puissance <b style="color:'+(Math.abs(S.pw-S.sweet)<.06?'#3fe09a':'#e2361b')+'">'+'█'.repeat(Math.round(S.pw*12))+'</b> · zone <b>'+'·'.repeat(Math.round(S.sweet*12))+'</b></span>':'';
         C.hud((C.mode==='duel'?'<span>Joueur <b>J'+(S.cur+1)+'</b></span><span>J1 <b>'+S.pts[0]+'</b> · J2 <b>'+S.pts[1]+'</b></span>':'<span>Score <b>'+S.score+'</b></span>')+'<span>Temps <b>'+Math.max(0,Math.ceil(S.time))+' s</b></span><span>'+(three2?'Zone <b>3 pts</b>':'Zone 2 pts')+'</span>'+(S.hx?'<span style="background:#e2361b;color:#fff">Panier mobile</span>':'')+bar)},
       draw:function(C){C.R.render(C.scene,C.cam)}});
-    function shoot(C){var H=hoopPos(),from=S.ball.position.clone(),dx=H.x-from.x,dz=H.z-from.z,dh=Math.hypot(dx,dz),ang=.92,g=9.8,dy=H.y-from.y-(.3);
-      var vIdeal=Math.sqrt(g*dh*dh/(2*Math.cos(ang)*Math.cos(ang)*(dh*Math.tan(ang)-dy)));var err=(S.pw-S.sweet)*1.6,v=vIdeal*(1+err*.3);var hx=dx/dh,hz=dz/dh,off=S.mx*.18,cx=Math.cos(off),sx=Math.sin(off),hx2=hx*cx-hz*sx,hz2=hx*sx+hz*cx;
-      from.y+=.3;S.b={p:from,v:new THREE.Vector3(hx2*v*Math.cos(ang),v*Math.sin(ang)-S.my*1.1,hz2*v*Math.cos(ang)),prevY:from.y,scored:false,from:Math.hypot(H.x-S.px,H.z-S.pz)};S.phase='fly';S.t=0;S.jump=.7;sfx.play('ui')}
+    /* v120 : trajectoire calculée par le sommet de la courbe (plus haut quand on est loin) : la balle redescend toujours dans le cercle,
+       même sous le panier. Avant, à moins de 2 m le tir partait trop à plat et tapait l'avant du cercle. */
+    function shoot(C){var H=hoopPos(),from=S.ball.position.clone(),dx=H.x-from.x,dz=H.z-from.z,dh=Math.max(.2,Math.hypot(dx,dz)),g=9.8;from.y+=.3;
+      var apex=Math.max(from.y+.3,H.y+.55+dh*.17),vy=Math.sqrt(2*g*(apex-from.y)),tt=vy/g+Math.sqrt(2*(apex-H.y)/g),vh=dh/tt;
+      var err=(S.pw-S.sweet)*1.6,f=1+err*.42;var hx=dx/dh,hz=dz/dh,off=S.mx*.18,cx=Math.cos(off),sx=Math.sin(off),hx2=hx*cx-hz*sx,hz2=hx*sx+hz*cx;
+      S.b={p:from,v:new THREE.Vector3(hx2*vh*f,vy*f-S.my*Math.min(1.1,dh*.25),hz2*vh*f),prevY:from.y,scored:false,from:Math.hypot(H.x-S.px,H.z-S.pz)};S.phase='fly';S.t=0;S.jump=.7;S.mv=null;sfx.play('ui')}
     function end(C){C.stop();if(C.mode==='duel'){C.over(S.pts[0]===S.pts[1]?'Égalité':(S.pts[0]>S.pts[1]?'J1':'J2')+' gagne !','J1 <b>'+S.pts[0]+'</b> – <b>'+S.pts[1]+'</b> J2','Rejouer');return}var nb=C.best('pts',S.score);if(S.score>=20)C.win();C.over('Fin du match','<b>'+S.score+'</b> points ('+S.made+' paniers)'+(nb?' · nouveau record !':''),'Rejouer')}
   })();
 
