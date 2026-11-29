@@ -307,7 +307,8 @@
     if(s.think>0)return;s.think=.25+Math.random()*.3;
     /* chasse un plus petit, sinon la bouffe la plus proche */
     /* chasse : on se place devant la tête d'un serpent pour qu'il s'écrase sur notre corps (plus agressif quand on est plus grand) */
-    var best=null,bd=1e9;Z.snakes.forEach(function(o){if(o===s||!o.alive||!(s.m>o.m*1.2))return;var d=Math.hypot(o.x-s.x,o.y-s.y);if(d<320&&d<bd){bd=d;best=o}});
+    var best=null,bd=1e9;Z.snakes.forEach(function(o){if(o===s||!o.alive||!(s.m>o.m*1.2))return;if(o===Z.me&&(Z.t<12||s.hunt===false))return;/* le joueur a 12 s de répit au départ */var d=Math.hypot(o.x-s.x,o.y-s.y);if(d<320&&d<bd){bd=d;best=o}});
+    if(s.hunt==null)s.hunt=Math.random()<.6;/* tous les bots ne chassent pas le joueur */
     if(best&&Math.random()<.8){var lead=90+sRad(best)*3,tx=best.x+Math.cos(best.ang)*lead,ty=best.y+Math.sin(best.ang)*lead;s.tgtAng=Math.atan2(ty-s.y,tx-s.x);s.boost=bd<220&&s.m>40;return}
     s.boost=false;bd=1e9;var bf=null;for(var k=0;k<Z.food.length;k+=2){var f=Z.food[k],d2=(f.x-s.x)*(f.x-s.x)+(f.y-s.y)*(f.y-s.y);if(d2<bd){bd=d2;bf=f}}
     if(bf)s.tgtAng=Math.atan2(bf.y-s.y,bf.x-s.x)+(Math.random()-.5)*.3}
