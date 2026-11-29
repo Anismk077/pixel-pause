@@ -428,3 +428,35 @@
 #v-fps .fx-wheel .fw-pages em{font:700 11px 'IBM Plex Mono',monospace;font-style:normal;width:22px;height:22px;display:grid;place-items:center;background:#fbf8f2;border:2px solid #141210}
 #v-fps .fx-wheel .fw-pages em.on{background:#141210;color:#f1ece2}
 #v-fps .fx-wheel .fw-pages small{flex-basis:100%;text-align:center;font-size:10px;color:#f1ece2;text-shadow:0 1px 0 #000;margin-top:2px}
+/* v104 : inventaire (Tab) — même papier que l'armurerie */
+#v-fps .fps-inv{position:absolute;inset:clamp(8px,4%,34px) clamp(8px,8%,90px);z-index:9;background:#f1ece2;color:#141210;border:3px solid #141210;box-shadow:8px 8px 0 #141210;overflow:auto;text-align:left;animation:shopIn .2s cubic-bezier(.2,.8,.2,1)}
+#v-fps .fps-inv[hidden]{display:none}
+#v-fps .inv-tabs{display:flex;border-bottom:2px solid #141210}
+#v-fps .inv-cols{display:grid;grid-template-columns:1.25fr 1fr;gap:0}
+#v-fps .inv-cols>section{padding:14px 18px}
+#v-fps .inv-cols>section+section{border-left:3px solid #141210}
+#v-fps .inv h5{margin:0 0 10px;font:400 20px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+#v-fps .inv h5 small{font:600 10px 'IBM Plex Mono',monospace;color:#6b645a;letter-spacing:.06em;text-transform:uppercase}
+#v-fps .inv ol,#v-fps .inv ul{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px}
+#v-fps .inv li{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#fbf8f2;border:2px solid #141210;font-family:'IBM Plex Mono',monospace}
+#v-fps .inv li.on{box-shadow:inset 5px 0 0 #e2361b}
+#v-fps .inv li.empty{border-style:dashed;opacity:.55}
+#v-fps .inv li>kbd{background:#141210;color:#f1ece2;font:700 11px 'IBM Plex Mono',monospace;padding:2px 6px}
+#v-fps .inv-ico{width:64px;height:24px;flex:none}#v-fps .inv-ico.s{width:24px}
+#v-fps .inv-ico svg{width:100%;height:100%;fill:#141210}
+#v-fps .inv-n{flex:1;min-width:0;display:grid;gap:2px}
+#v-fps .inv-n b{font:700 13px "IBM Plex Mono",monospace;line-height:1.2}
+#v-fps .inv-n small{font-size:11px;color:#6b645a}
+#v-fps .inv-act{display:flex;gap:4px;flex:none}
+#v-fps .inv button{font:700 11px 'IBM Plex Mono',monospace;background:#fbf8f2;color:#141210;border:2px solid #141210;padding:5px 8px;cursor:pointer;border-radius:0}
+#v-fps .inv button:hover:not([disabled]){background:#141210;color:#f1ece2}
+#v-fps .inv button[disabled]{opacity:.3;cursor:default}
+#v-fps .inv button kbd{background:none;color:inherit;border:1px solid currentColor;padding:0 3px;font-size:10px}
+#v-fps .inv-sort{width:100%}
+#v-fps .inv-mates{display:flex;flex-wrap:wrap;gap:6px}
+#v-fps .inv-mates button{display:grid;text-align:left}
+#v-fps .inv-mates button small{font-weight:500;opacity:.7}
+#v-fps .inv-mates button.on{background:#e2361b;color:#fff;border-color:#141210}
+#v-fps .inv-none{font:500 12px 'IBM Plex Mono',monospace;color:#6b645a;margin:0}
+#v-fps .fx-shop .inv .inv-cols>section+section{border-left-color:#141210}
+@media (max-width:760px){#v-fps .inv-cols{grid-template-columns:1fr}#v-fps .inv-cols>section+section{border-left:0;border-top:3px solid #141210}}
