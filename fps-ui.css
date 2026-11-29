@@ -460,3 +460,28 @@
 #v-fps .inv-none{font:500 12px 'IBM Plex Mono',monospace;color:#6b645a;margin:0}
 #v-fps .fx-shop .inv .inv-cols>section+section{border-left-color:#141210}
 @media (max-width:760px){#v-fps .inv-cols{grid-template-columns:1fr}#v-fps .inv-cols>section+section{border-left:0;border-top:3px solid #141210}}
+/* v105 : mini-carte et grande carte (M) au style du site */
+#v-fps .stage .fx-mini{border-radius:0;border:2px solid #141210;box-shadow:4px 4px 0 rgba(20,18,16,.55);background:#141210}
+#v-fps .fx-bigmap{position:absolute;inset:0;z-index:8;display:grid;place-items:center;background:rgba(20,18,16,.45);pointer-events:none}
+#v-fps .fx-bigmap[hidden]{display:none}
+#v-fps .bm-card{background:#f1ece2;border:3px solid #141210;box-shadow:8px 8px 0 #141210;padding:12px 14px 10px;display:grid;gap:8px;max-height:94%;max-width:94%;animation:fwIn .16s cubic-bezier(.2,.8,.2,1)}
+#v-fps .bm-head{display:flex;align-items:baseline;gap:12px;border-bottom:3px solid #141210;padding-bottom:6px}
+#v-fps .bm-head small{font:700 10px 'IBM Plex Mono',monospace;letter-spacing:.14em;text-transform:uppercase;color:#e2361b}
+#v-fps .bm-head b{font:400 26px/1 Anton,Impact,sans-serif;color:#141210;letter-spacing:.02em;flex:1}
+#v-fps .bm-head kbd{font:700 11px 'IBM Plex Mono',monospace;background:#141210;color:#f1ece2;padding:2px 7px}
+#v-fps .bm-card canvas{display:block;width:auto;height:min(52vh,370px);max-width:100%;aspect-ratio:1;object-fit:contain;border:2px solid #141210;image-rendering:auto}
+#v-fps .stage:fullscreen .bm-card canvas,#v-fps .stage.ft-full .bm-card canvas{height:min(72vh,640px)}
+#v-fps .bm-leg{display:flex;flex-wrap:wrap;gap:6px 14px;font:600 11px 'IBM Plex Mono',monospace;color:#141210;max-width:520px}
+#v-fps .bm-leg span{display:flex;align-items:center;gap:5px}
+#v-fps .bm-leg i{display:inline-grid;place-items:center;width:12px;height:12px;border:1.5px solid #141210;font:700 9px 'IBM Plex Mono',monospace;font-style:normal}
+#v-fps .bm-leg i.me{background:#e2361b;clip-path:polygon(50% 0,100% 100%,50% 75%,0 100%);border:0;width:12px;height:13px}
+#v-fps .bm-leg i.mate{background:#3f8cff;border-radius:50%}#v-fps .bm-leg i.zb{background:#e2361b;border-radius:50%;width:9px;height:9px}
+#v-fps .bm-leg i.st{background:#141210;color:#f1ece2}#v-fps .bm-leg i.pk{background:#2fb8ff;border-radius:50%}#v-fps .bm-leg i.dr{background:#e2361b}#v-fps .bm-leg i.lk{background:repeating-linear-gradient(45deg,#d9d2c3 0 2px,#bfb7a7 2px 4px)}
+/* v105 : mort — l'image se désature, un voile rouge puis noir, gros titre */
+#v-fps canvas.fx-dead{filter:grayscale(.85) contrast(1.1) brightness(.8);transition:filter 1.2s ease}
+#v-fps .fx-death{position:absolute;inset:0;z-index:6;pointer-events:none;display:grid;place-content:center;justify-items:center;gap:6px;opacity:0;background:radial-gradient(ellipse at center,rgba(226,54,27,0) 35%,rgba(120,10,0,.55) 100%)}
+#v-fps .fx-death.on{animation:fxDeath 2.4s ease forwards}
+#v-fps .fx-death b{font:400 clamp(44px,8vw,96px)/1 Anton,Impact,sans-serif;color:#f1ece2;letter-spacing:.03em;background:#141210;padding:6px 22px 10px;box-shadow:8px 8px 0 #e2361b;transform:translateY(16px) scale(.96);animation:fxDeathT .5s .45s cubic-bezier(.2,.8,.2,1) forwards;opacity:0}
+#v-fps .fx-death small{font:700 13px 'IBM Plex Mono',monospace;color:#141210;background:#f1ece2;padding:4px 10px;text-transform:uppercase;letter-spacing:.08em;opacity:0;animation:fxDeathT .4s .75s ease forwards}
+@keyframes fxDeath{0%{opacity:0;background-color:rgba(226,54,27,.45)}12%{opacity:1;background-color:rgba(226,54,27,.25)}100%{opacity:1;background-color:rgba(20,18,16,.35)}}
+@keyframes fxDeathT{to{opacity:1;transform:none}}
