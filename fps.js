@@ -239,7 +239,14 @@
       if(g[sy][sx]!=='.')continue;
       for(var oy=-1;oy<=1&&ok;oy++)for(var ox=-1;ox<=1;ox++){var q2=g[sy+oy][sx+ox];if(q2==='#'||q2==='D'||q2==='S')ok=false}
       if(ok&&doors.some(function(d){return d.cells.some(function(c){return Math.abs(c[0]-sx)+Math.abs(c[1]-sy)<4})}))ok=false;
-      if(ok){for(var cy=-1;cy<=1;cy++)for(var cx2=-1;cx2<=1;cx2++)g[sy+cy][sx+cx2]='.';g[sy][sx]='S';return [sx,sy]}}return null}
+      if(ok){for(var cy=-1;cy<=1;cy++)for(var cx2=-1;cx2<=1;cx2++)g[sy+cy][sx+cx2]='.';g[sy][sx]='S';return [sx,sy]}}
+      /* v111 : la carte est plus petite, le tirage au hasard échouait parfois (zone de départ sans armurerie). On parcourt toute la zone, puis on force une place près du centre. */
+      var x0=(z%N)*Z,y0=Math.floor(z/N)*Z,best=null,bd=1e9,cxm=x0+Z/2,cym=y0+Z/2;
+      for(var yy=y0+2;yy<y0+Z-2;yy++)for(var xx=x0+2;xx<x0+Z-2;xx++){if(g[yy][xx]!=='.')continue;var bad=false;for(var o2=-1;o2<=1&&!bad;o2++)for(var o3=-1;o3<=1;o3++){var q3=g[yy+o2][xx+o3];if(q3==='#'||q3==='D'||q3==='S')bad=true}
+        if(bad||doors.some(function(d){return d.cells.some(function(c){return Math.abs(c[0]-xx)+Math.abs(c[1]-yy)<3})}))continue;var dd=Math.abs(xx-cxm)+Math.abs(yy-cym);if(dd<bd){bd=dd;best=[xx,yy]}}
+      if(!best){var fx=Math.round(cxm),fy=Math.round(cym);for(var r2=0;r2<4&&!best;r2++)for(var oy2=-r2;oy2<=r2&&!best;oy2++)for(var ox2=-r2;ox2<=r2;ox2++){var tx2=fx+ox2,ty2=fy+oy2;if(tx2>x0+1&&tx2<x0+Z-2&&ty2>y0+1&&ty2<y0+Z-2&&g[ty2][tx2]!=='D'&&g[ty2][tx2]!=='S'&&!doors.some(function(d){return d.cells.some(function(c){return Math.abs(c[0]-tx2)+Math.abs(c[1]-ty2)<2})})){best=[tx2,ty2];break}}}
+      if(best){for(var cy3=-1;cy3<=1;cy3++)for(var cx3=-1;cx3<=1;cx3++)if(g[best[1]+cy3][best[0]+cx3]!=='D')g[best[1]+cy3][best[0]+cx3]='.';g[best[1]][best[0]]='S';return best}
+      return null}
     var far=start;Object.keys(depth).forEach(function(z){if(depth[z]>depth[far])far=+z});
     /* 4 armureries : la simple au départ, deux « avancées » dans des zones du milieu, la « lourde » au plus loin */
     var stands=[],s1=standIn(start),s2=far!==start?standIn(far):null;
@@ -2939,7 +2946,7 @@
   PP._fps=function(){return {reload:reload,fire:fire,P:P,ents:ents,zone:zone,items:items,remotes:remotes,round:round,online:online,setMode:function(m){mode=m},doors:DOORS,stands:STANDS,perks:function(){return PERKS},buyPerk:function(p){buyPerk(p)},addZ:function(t){addZombie(t,1)},use:use,interact:interact,give:giveGun,keys:keys,explode:explode,addZombie:addZombie,mapId:mapId,unl:UNL,setAim:function(v){aiming=v},paused:function(){return paused},dbg:function(){return {waveT:waveT,wave:wave,waveLeft:waveLeft,mode:mode,cdT:cdT,shopOpen:shopOpen,running:running}}}};
   /* v104 : Échap ferme l'inventaire ou l'armurerie au lieu de mettre le jeu en pause */
   try{PP.pauseGuard&&PP.pauseGuard('fps',function(){return !(invOpen||shopOpen)})}catch(e){}
-  PP._fps=function(){return {vg:function(){return viewGun},fbIn:fbIn,remote:remote,stepRemotes:stepRemotes,remotes:remotes,P:P,doorsL:function(){return DOORS},ents:ents,explode:explode,addItem:addItem,wave:function(n){wave=n;nextWave()},pw:PW,deps:function(){return DEPS},ghost:function(){return ghost},add:addZombie,cam:cam,shop:openShop,stands:STANDS,spawnPerk:spawnPerk,perks:function(){return PERKS},buyPerk:buyPerk,standTier:setStandTier,secret:function(){return SECRET},give:function(t){giveGun(t,true);switchGun(t)},aim:function(v){aiming=!!v},emote:function(i){P.emote=null;startEmote(i)},inv:function(v){invToggle(v)},deploy:deploy,die:function(b){die(b)},doors:DOORS,free:function(x,z){return freeAt(x,z,.5)&&!solid(x,z)},hl:function(){return HL&&HL.parent?HL.parent.uuid:0},shopTab:function(t){shopTab=t}}};
+  PP._fps=function(){return {genZ:genZoneMap,vg:function(){return viewGun},fbIn:fbIn,remote:remote,stepRemotes:stepRemotes,remotes:remotes,P:P,doorsL:function(){return DOORS},ents:ents,explode:explode,addItem:addItem,wave:function(n){wave=n;nextWave()},pw:PW,deps:function(){return DEPS},ghost:function(){return ghost},add:addZombie,cam:cam,shop:openShop,stands:STANDS,spawnPerk:spawnPerk,perks:function(){return PERKS},buyPerk:buyPerk,standTier:setStandTier,secret:function(){return SECRET},give:function(t){giveGun(t,true);switchGun(t)},aim:function(v){aiming=!!v},emote:function(i){P.emote=null;startEmote(i)},inv:function(v){invToggle(v)},deploy:deploy,die:function(b){die(b)},doors:DOORS,free:function(x,z){return freeAt(x,z,.5)&&!solid(x,z)},hl:function(){return HL&&HL.parent?HL.parent.uuid:0},shopTab:function(t){shopTab=t}}};
   PP.games.fps={
     restart:function(){return quick()},
     open:function(){if(!init())return;buildTouch();$('fps-lockhint').hidden=true;$('fps-skins').hidden=true;
