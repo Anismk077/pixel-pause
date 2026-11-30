@@ -556,3 +556,94 @@
 #v-fps .fx-pw .pw-r.end b{color:#e2361b}
 #v-fps .fx-pw .pw-r.end em u{background:#e2361b}
 @keyframes pwIn2{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+/* ===== v110 : armurerie plus simple, une amélioration par arme, inventaire, interface animée ===== */
+#v-fps .sh2-qs{display:flex;flex-direction:column;align-items:stretch;gap:4px;flex:none;min-width:112px}
+#v-fps .sh2-q{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 8px;font:700 10.5px/1 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.04em;background:#141210;color:#f1ece2;border:2px solid #141210;box-shadow:2px 2px 0 #e2361b;cursor:pointer;transition:transform .1s,box-shadow .1s;white-space:nowrap}
+#v-fps .sh2-q b{display:inline-flex;align-items:center;gap:4px;font:400 14px/1 Anton,Impact,sans-serif;letter-spacing:.02em}
+#v-fps .sh2-q b i{width:9px;height:9px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe58a,#d4a32a 60%,#8a6410)}
+#v-fps .sh2-q:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #e2361b}
+#v-fps .sh2-q:active{transform:translate(1px,1px);box-shadow:0 0 0 #e2361b}
+#v-fps .sh2-q.buy{background:#e2361b;border-color:#141210;color:#fff;box-shadow:2px 2px 0 #141210}
+#v-fps .sh2-q.ammo{background:#f1ece2;color:#141210;box-shadow:2px 2px 0 #141210}
+#v-fps .sh2-q.up{--u:#3a6ad8;background:var(--u);color:#fff;box-shadow:2px 2px 0 #141210;position:relative;overflow:hidden}
+#v-fps .sh2-q.up.u2{--u:#8a4fe0}#v-fps .sh2-q.up.u3{--u:#c8960f}
+#v-fps .sh2-q.up::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);animation:upShine 2.6s ease-in-out infinite}
+@keyframes upShine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+#v-fps .sh2-q.no{opacity:.4;box-shadow:none;cursor:not-allowed;filter:grayscale(.6)}#v-fps .sh2-q.no::after{display:none}
+#v-fps .sh2-q.max{background:transparent;border-color:#c8960f;color:#c8960f;box-shadow:none;justify-content:center;cursor:default}
+#v-fps .sh2-q.lock{justify-content:center;background:#d8d0c2;color:#141210;border-color:#d8d0c2}
+#v-fps .sh2-row.no{opacity:1}#v-fps .sh2-row.no .sh2-rn{opacity:.6}
+#v-fps .up-pips{display:flex;gap:3px;margin-top:5px}
+#v-fps .up-pips i{width:18px;height:5px;background:#d8d0c2;transition:background .3s}
+#v-fps .sh2-row:not(.on) .up-pips i:not(.on){background:#3a3631}
+#v-fps .up-pips i.on.u1{background:#3a6ad8}#v-fps .up-pips i.on.u2{background:#8a4fe0}#v-fps .up-pips i.on.u3{background:#e8b531}
+#v-fps .sh2-upb{margin-top:8px;--u:#3a6ad8;background:var(--u)!important;color:#fff!important}
+#v-fps .sh2-upb.u2{--u:#8a4fe0}#v-fps .sh2-upb.u3,#v-fps .sh2-upb.u4{--u:#c8960f}
+#v-fps .sh2-upb.no{background:#d8d0c2!important;color:#5a544c!important}
+#v-fps .sh2-hero img.gimg.big{animation:heroFloat 3.2s ease-in-out infinite}
+@keyframes heroFloat{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-5px) rotate(1deg)}}
+#v-fps .sh2-upcmp img.nx{animation:heroFloat 2.6s ease-in-out infinite;filter:drop-shadow(3px 3px 0 rgba(20,18,16,.25))}
+#v-fps .sh2-hero{position:relative;overflow:hidden}
+#v-fps .sh2-hero.lvup::after{content:"NIVEAU SUPÉRIEUR";position:absolute;inset:0;display:grid;place-items:center;font:400 clamp(22px,3vw,34px)/1 Anton,Impact,sans-serif;letter-spacing:.06em;color:#fff;background:#141210;animation:lvSweep 1.1s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes lvSweep{0%{clip-path:inset(0 100% 0 0)}30%{clip-path:inset(0 0 0 0)}70%{clip-path:inset(0 0 0 0);opacity:1}100%{clip-path:inset(0 0 0 100%);opacity:1}}
+#v-fps .sh2-hero.lvup img{animation:lvPop .6s .5s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes lvPop{from{transform:scale(.7);opacity:0}to{transform:none;opacity:1}}
+/* inventaire */
+#v-fps .inv-guns li{animation:invRow .32s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i,0)*45ms);position:relative}
+@keyframes invRow{from{opacity:0;transform:translateX(-14px)}}
+#v-fps .inv-guns li.lv1{border-left:5px solid #3a6ad8}#v-fps .inv-guns li.lv2{border-left:5px solid #8a4fe0}#v-fps .inv-guns li.lv3{border-left:5px solid #e8b531}
+#v-fps .inv-guns li.lvup{animation:lvRow .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes lvRow{0%{background:#141210;color:#f1ece2;transform:scale(1.02)}100%{transform:none}}
+#v-fps .inv-upb{flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:78px;padding:5px 7px;font:700 10px/1 'IBM Plex Mono',monospace;text-transform:uppercase;border:2px solid #141210;background:#f1ece2;color:#141210}
+#v-fps .inv-upb b{font:400 14px/1 Anton,Impact,sans-serif}
+#v-fps .inv-upb small{font:500 8.5px 'IBM Plex Mono',monospace;color:#8a8278;text-transform:none}
+#v-fps button.inv-upb{--u:#3a6ad8;background:var(--u);color:#fff;box-shadow:2px 2px 0 #141210;cursor:pointer;position:relative;overflow:hidden}
+#v-fps button.inv-upb.u2{--u:#8a4fe0}#v-fps button.inv-upb.u3{--u:#c8960f}
+#v-fps button.inv-upb::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.35) 50%,transparent 65%);transform:translateX(-120%);animation:upShine 2.6s ease-in-out infinite}
+#v-fps button.inv-upb:hover{transform:translate(-1px,-1px);box-shadow:3px 3px 0 #141210}
+#v-fps button.inv-upb.no{opacity:.45;box-shadow:none}#v-fps button.inv-upb.no::after{display:none}
+#v-fps .inv-upb.max{border-color:#c8960f;color:#c8960f}#v-fps .inv-upb.hint{border-style:dashed;border-color:#b8b0a4}
+#v-fps .inv-upb.lock{background:#d8d0c2;border-color:#d8d0c2}
+/* HUD animé */
+#v-fps .fx-bar i{position:relative;overflow:hidden}
+#v-fps .fx-bar em{position:relative;z-index:1;transition:width .16s ease-out}
+#v-fps .fx-bar .fx-ghost{position:absolute;left:0;top:0;bottom:0;background:#f1ece2;opacity:.85;text-decoration:none;transition:width .55s cubic-bezier(.4,0,.2,1)}
+#v-fps .fx-bar.hit{animation:barHit .38s ease-out}
+@keyframes barHit{0%{transform:translateX(0);background-color:rgba(226,54,27,.75)}20%{transform:translateX(-4px)}40%{transform:translateX(4px)}60%{transform:translateX(-2px)}100%{transform:none}}
+#v-fps .fx-bar.heal{animation:barHeal .6s ease-out}
+@keyframes barHeal{0%{box-shadow:inset 0 0 0 2px #6fd16a;background-color:rgba(111,209,106,.35)}100%{box-shadow:inset 0 0 0 0 #6fd16a}}
+#v-fps .fx-bar.low b{animation:lowPulse .9s ease-in-out infinite;color:#e2361b}
+@keyframes lowPulse{50%{opacity:.45}}
+#v-fps .fx-coins span{display:inline-block;font-variant-numeric:tabular-nums}
+#v-fps .fx-coins.gain span{animation:coinGain .45s cubic-bezier(.2,1.6,.4,1)}#v-fps .fx-coins.gain i{animation:coinSpin .5s ease-out}
+@keyframes coinGain{0%{transform:scale(1.25);color:#ffe58a}100%{transform:none}}
+@keyframes coinSpin{from{transform:rotateY(360deg)}to{transform:none}}
+#v-fps .fx-coins.spend span{animation:coinSpend .4s ease-out}
+@keyframes coinSpend{0%{color:#e2361b;transform:translateX(-3px)}40%{transform:translateX(3px)}100%{transform:none}}
+#v-fps .fx-ammo>*{display:inline-block}
+#v-fps .fx-ammo.shot i{animation:ammoShot .12s ease-out}
+@keyframes ammoShot{0%{transform:scale(.86) translateY(2px)}100%{transform:none}}
+#v-fps .fx-ammo.refill i{animation:ammoRefill .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes ammoRefill{0%{transform:scale(1.3);color:#6fd16a}100%{transform:none}}
+#v-fps .fx-ammo.swap>*{animation:ammoSwap .3s cubic-bezier(.2,.8,.2,1)}
+@keyframes ammoSwap{from{opacity:0;transform:translateY(10px)}}
+#v-fps .fx-ammo.rel i{animation:lowPulse .6s ease-in-out infinite}
+#v-fps .fx-ammo i.low{color:#e2361b}
+#v-fps .fx-ui.zm .fx-slot.on.sw{animation:slotSw .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes slotSw{0%{transform:translateY(4px) scale(.92)}100%{transform:translateY(-6px)}}
+#v-fps .fx-top.nw b{animation:waveNew .7s cubic-bezier(.2,1.4,.4,1)}
+@keyframes waveNew{0%{transform:scale(2.2);opacity:0}60%{opacity:1}100%{transform:none}}
+#v-fps .fm-t b.kb{display:inline-block;animation:killB .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes killB{0%{transform:scale(1.6);color:#e2361b}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#v-fps .sh2-q.up::after,#v-fps button.inv-upb::after,#v-fps .sh2-hero img.gimg.big,#v-fps .sh2-upcmp img.nx{animation:none}}
+#v-fps .sh2-row{position:relative}
+#v-fps .sh2-row.own.no .sh2-rn{opacity:1}
+#v-fps .sh2-row .sh-stamp{position:absolute;right:130px;top:50%;transform:translateY(-50%) rotate(-6deg);font-size:13px;padding:3px 8px;pointer-events:none}
+#v-fps .inv-cols{grid-template-columns:1.5fr 1fr}
+#v-fps .inv-guns .inv-ico.g3{width:84px;height:38px}
+#v-fps .inv-n b,#v-fps .inv-n small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#v-fps .inv-guns .inv-act button{min-width:26px}
+@media (max-width:760px){#v-fps .inv-cols{grid-template-columns:1fr}}
+#v-fps .inv-bag .inv-n b,#v-fps .inv-bag .inv-n small{white-space:normal;overflow:visible}
+#v-fps .inv-cols{grid-template-columns:1.35fr 1fr}
+#v-fps .inv-bag .inv-ico.g3{width:52px;min-width:52px;flex:0 0 52px}
