@@ -196,6 +196,7 @@ Aucune installation ni compilation n'est nécessaire.
 git clone https://github.com/Anismk077/pixel-pause.git
 cd pixel-pause
 python3 -m http.server 8000
+# Sous Windows : py -m http.server 8000
 # puis ouvrir http://localhost:8000
 ```
 
