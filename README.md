@@ -226,4 +226,6 @@ Le fichier `CNAME` relie le site au domaine **pixelpause.fr**, avec HTTPS activ�
 - Mon portfolio : [anismk.fr](https://anismk.fr)
 - GitHub : [@Anismk077](https://github.com/Anismk077)
 
+**Contributeur :** Mateya Lazarevic ([@Mateya-OneDrive](https://github.com/Mateya-OneDrive)), étudiant en BTS SIO.
+
 <sub>Projet personnel, réalisé de A à Z. Les jeux de casino utilisent uniquement des jetons fictifs, sans argent réel.</sub>
