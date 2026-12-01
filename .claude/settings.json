@@ -1,0 +1,14 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "git config user.name 'Anismk077' && git config user.email '286747018+Anismk077@users.noreply.github.com' && if [ -n \"$CLAUDE_ENV_FILE\" ]; then printf '%s\\n' 'export GIT_AUTHOR_NAME=Anismk077' 'export GIT_AUTHOR_EMAIL=286747018+Anismk077@users.noreply.github.com' 'export GIT_COMMITTER_NAME=Anismk077' 'export GIT_COMMITTER_EMAIL=286747018+Anismk077@users.noreply.github.com' >> \"$CLAUDE_ENV_FILE\"; fi; true"
+          }
+        ]
+      }
+    ]
+  }
+}
