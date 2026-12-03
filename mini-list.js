@@ -69,6 +69,16 @@
     g3('m3plongeon','Plongeon','3D · saltos et entrée bien droite'),
     g3('m3escalade','Escalade','3D · 60 secondes pour grimper'),
     g3('m3slalom','Slalom','3D · descente à ski entre les portes'),
-    g3('m3neige','Boules de neige','3D · bataille contre 3 bots')
+    g3('m3neige','Boules de neige','3D · bataille contre 3 bots'),
+    g3('m3poules','Attrape les poules','3D · ramène les poules échappées'),
+    g3('m3tondeuse','Tondeuse','3D · tonds toute la pelouse, pas les fleurs'),
+    g3('m3peinture','Peinture au sol','3D · peins plus de dalles que les bots'),
+    g3('m3chaises','Chaises musicales','3D · une chaise de moins à chaque tour'),
+    g3('m3dalles','Dalles mémoire','3D · marche sur les dalles dans l\'ordre'),
+    g3('m3sac','Course en sac','3D · bondis au bon moment'),
+    g3('m3trampoline','Trampoline','3D · rebonds et saltos'),
+    g3('m3ricochets','Ricochets','3D · fais rebondir les galets sur le lac'),
+    g3('m3volley','Volley de plage','3D · 1 contre 1, premier à 7'),
+    g3('m3livreur','Livreur de pizzas','3D · livre avant la fin du chrono')
   ];
 })();
