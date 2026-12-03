@@ -111,6 +111,7 @@
       if(d>mx&&d>0){var nx=dx/d,ny=dy/d;o.x=cx+nx*mx;o.y=cy+ny*mx;if(b){var vn=o.vx*nx+o.vy*ny;if(vn>0){o.vx-=1.92*vn*nx;o.vy-=1.92*vn*ny}}return true}return false}
     function clampP(P){var ox=P.x,oy=P.y;if(P.y<R_P+12)P.y=R_P+12;if(P.y>H-R_P-12)P.y=H-R_P-12;if(Math.abs(P.y-H/2)>=GOAL/2){if(P.x<R_P+12)P.x=R_P+12;if(P.x>W-R_P-12)P.x=W-R_P-12}corner(P,R_P,false);return Math.hypot(P.x-ox,P.y-oy)>.3}
     PP.arcade({id:'hockey',
+      duo:{j1:{U:['KeyW','KeyZ'],D:['KeyS'],L:['KeyA','KeyQ'],R:['KeyD']},j2:{U:['ArrowUp'],D:['ArrowDown'],L:['ArrowLeft'],R:['ArrowRight']},get:function(){return S},set:function(s){S=s}},
       setup:function(C){S={sc:[0,0],mouse:null,fx:[]};reset(0);C.keysText(C.mode==='solo'?'Ton palet suit la souris (ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>) · premier à '+WIN:'J1 <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> · J2 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · premier à '+WIN);
         C.over('Air Hockey','Marque dans le but d\'en face. Frappe fort en arrivant vite sur le palet. Premier à '+WIN+' buts.','Engagement')},
       start:function(C){S.sc=[0,0];reset(0)},

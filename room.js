@@ -30,7 +30,10 @@
     {id:'potion',name:'Potions (duel)',desc:'Même casse-tête, le premier qui finit gagne',min:2,max:8},
     {id:'garde',name:'DEFEND MONTREUIL',desc:'Tower defense en duo, en équipe',min:1,max:2},
     {id:'navale',name:'Bataille navale',desc:'De 2 à 4 flottes, grille au choix',min:2,max:4},
-    {id:'blocs',name:'Blocs (duel)',desc:'Tes lignes montent chez les autres',min:2,max:8}
+    {id:'blocs',name:'Blocs (duel)',desc:'Tes lignes montent chez les autres',min:2,max:8},
+    {id:'pong',name:'Pong néon',desc:'Un contre un, raquettes et balle qui accélère',min:2,max:2},
+    {id:'hockey',name:'Air Hockey',desc:'Un contre un, premier à 7',min:2,max:2},
+    {id:'tanks',name:'Tanks',desc:'Un contre un, obus qui rebondissent',min:2,max:2}
   ];
   var GN={};ONLINE.forEach(function(g){GN[g.id]=g.name});
   var curGame=null;

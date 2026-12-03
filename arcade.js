@@ -8,7 +8,7 @@
       var view=$('v-'+L.id),cv=$(L.id+'-cv'),ov=$(L.id+'-ov'),C={id:L.id,L:L,d:d,cv:cv,mode:L.modes[0][0],keys:{},running:false,raf:0,last:0,W:960,H:540,net:net,subs:[]};
       C.g=d.three?null:cv.getContext('2d');
       /* v64 : chaque setup repart d'écouteurs réseau propres (sinon, après 2 clics sur un mode, chaque coup reçu était traité 2 fois) */
-      if(d.setup&&!d.setup._pp){var setup0=d.setup;d.setup=function(c){(c||C).subs.forEach(function(u){try{u()}catch(e){}});(c||C).subs=[];return setup0.apply(this,arguments)};d.setup._pp=1}
+      if(d.setup&&!d.setup._pp){var setup0=d.setup;d.setup=function(c){var X=c||C;X.subs.forEach(function(u){try{u()}catch(e){}});X.subs=[];X.duo=null;if(X._o){X.over=X._o[0];X.pop=X._o[1];X.shake=X._o[2];X.hud=X._o[3];X._o=null}var r=setup0.apply(this,arguments);if(d.duo&&X.mode==='online'&&net.inRoom())duo(X);return r};d.setup._pp=1}
       C.over=function(title,msg,btn,cb){unlock();$(L.id+'-title').textContent=title;$(L.id+'-msg').innerHTML=msg||'';var b=$(L.id+'-start');b.textContent=btn||'Jouer';b.hidden=btn===false;ov.hidden=false;C.onBtn=cb||null;C.ovT=performance.now()};
       C.hide=function(){ov.hidden=true};
       C.hud=function(h){$(L.id+'-hud').innerHTML=h};
@@ -29,9 +29,9 @@
       C.go=function(){C.hide();var tk=++cdTok;badge();if(!CDG){begin();return}
         C.running=false;C.loop();['3','2','1'].forEach(function(n,i){setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;C.pop(n,null,'110px');sfx.play('tick')},i*550)});
         setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;C.pop('GO !','#e2361b','110px');sfx.play('go');begin()},1650)};
-      function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step)d.step(C,dt);if(d.draw)d.draw(C,dt);C.raf=requestAnimationFrame(loop)}
+      function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step){if(C.duo)C.duo.step(dt);else d.step(C,dt)}if(d.draw)d.draw(C,dt);C.raf=requestAnimationFrame(loop)}
       C.loop=function(){cancelAnimationFrame(C.raf);C.last=0;C.raf=requestAnimationFrame(loop)};
-      $(L.id+'-start').addEventListener('click',function(){if(C.onBtn)C.onBtn();else{d.start(C);C.go()}});
+      $(L.id+'-start').addEventListener('click',function(){if(C.onBtn)C.onBtn();else if(C.duo)C.duo.btn();else{d.start(C);C.go()}});
       view.querySelectorAll('.ag-modes .mode').forEach(function(b){b.addEventListener('click',function(){
         var m=b.dataset.m;if(m==='online'&&!net.inRoom()){PP.toast('Crée ou rejoins d\'abord un salon','warn');PP.go('room');return}
         view.querySelectorAll('.ag-modes .mode').forEach(function(x){x.classList.toggle('on',x===b)});C.mode=m;C.running=false;d.setup(C);C.loop()})});
@@ -58,8 +58,8 @@
       /* le mouvement est suivi sur toute la fenêtre : sortir du cadre ne bloque plus le jeu */
       window.addEventListener('pointermove',function(e){if(d.mouse&&PP.cur()===L.id&&(e.target===cv||C.running)){var p=pt(e);d.mouse(C,'move',p[0],p[1],e)}});
       window.addEventListener('pointerup',function(e){if(d.mouse&&PP.cur()===L.id){var p=pt(e);d.mouse(C,'up',p[0],p[1],e)}});
-      document.addEventListener('keydown',function(e){if(PP.cur()!==L.id||/INPUT|TEXTAREA/.test(e.target.tagName))return;/* v70 : Entrée ou Espace appuie sur le bouton de l'écran de départ / fin, sans souris */if(!C.running&&!ov.hidden&&/^(Enter|NumpadEnter|Space)$/.test(e.code)&&!e.repeat&&performance.now()-(C.ovT||0)>600&&!(e.target.closest&&e.target.closest('button,a,select'))){var sb=$(L.id+'-start');if(sb&&!sb.hidden&&!sb.disabled){e.preventDefault();sb.click();return}}C.keys[e.code]=true;if(C.running&&/^(Arrow|Space)/.test(e.code))e.preventDefault();if(d.key&&!e.repeat)d.key(C,e.code,true,e)});
-      document.addEventListener('keyup',function(e){if(PP.cur()!==L.id)return;C.keys[e.code]=false;if(d.key)d.key(C,e.code,false,e)});
+      document.addEventListener('keydown',function(e){if(PP.cur()!==L.id||/INPUT|TEXTAREA/.test(e.target.tagName))return;/* v70 : Entrée ou Espace appuie sur le bouton de l'écran de départ / fin, sans souris */if(!C.running&&!ov.hidden&&/^(Enter|NumpadEnter|Space)$/.test(e.code)&&!e.repeat&&performance.now()-(C.ovT||0)>600&&!(e.target.closest&&e.target.closest('button,a,select'))){var sb=$(L.id+'-start');if(sb&&!sb.hidden&&!sb.disabled){e.preventDefault();sb.click();return}}C.keys[e.code]=true;if(C.running&&/^(Arrow|Space)/.test(e.code))e.preventDefault();if(C.duo){C.duo.key(e);return}if(d.key&&!e.repeat)d.key(C,e.code,true,e)});
+      document.addEventListener('keyup',function(e){if(PP.cur()!==L.id)return;C.keys[e.code]=false;if(C.duo){C.duo.key(e);return}if(d.key)d.key(C,e.code,false,e)});
       /* v64 : Alt+Tab ou onglet caché : on relâche toutes les touches tenues (sinon le perso court tout seul au retour) */
       function release(){var k=C.keys;C.keys={};Object.keys(k).forEach(function(code){if(k[code]&&d.key)try{d.key(C,code,false,{code:code,key:'',repeat:false,preventDefault:function(){},stopPropagation:function(){}})}catch(e){}})}
       window.addEventListener('blur',release);document.addEventListener('visibilitychange',function(){if(document.hidden)release()});
@@ -67,6 +67,46 @@
         close:function(){cdTok++;var wb=cv.parentNode.querySelector('.ag-who');if(wb)wb.hidden=true;unlock();hint.hidden=true;C.running=false;cancelAnimationFrame(C.raf);C.subs.forEach(function(u){u()});C.subs=[];C.keys={};if(d.close)d.close(C)}};
     });
   };
+  /* ---------- Duel en ligne pour les jeux à 2 sur le même clavier (Pong, Air Hockey, Tanks…) ----------
+     L'hôte (J1) fait tourner la partie comme en mode « 2 joueurs » ; le 1er invité (J2) envoie ses touches
+     et reçoit l'état du jeu 30 fois par seconde. Les autres membres du salon regardent. */
+  var AB={U:['KeyW','KeyZ','ArrowUp'],D:['KeyS','ArrowDown'],L:['KeyA','KeyQ','ArrowLeft'],R:['KeyD','ArrowRight'],F:['Space','Enter']};
+  function abs(k){var o={};for(var b in AB)o[b]=AB[b].some(function(c){return k[c]});return o}
+  function duo(C){var d=C.d,D=d.duo,g=C.id,me={},rem={},sT=0,ev=[],hudH='',lastSent='',sn=null;
+    function host(){return net.isHost}
+    function p2(){return net.players[1]||null}
+    function nm(t){var a=net.players[0],b=p2();t=String(t==null?'':t);return t.replace(/\bJ1\b/g,a?PP.esc(a.name):'J1').replace(/\bJ2\b/g,b?PP.esc(b.name):'J2')}
+    function codeFor(side,b){var m=D[side][b];return m&&m[0]}
+    function keysFor(hA,gA){var K={};['j1','j2'].forEach(function(side){var a=side==='j1'?hA:gA;for(var b in D[side])D[side][b].forEach(function(c){K[c]=!!a[b]})});return K}
+    function withMode(fn){var m=C.mode;C.mode=p2()?'duel':(d.duoSolo||'solo');try{return fn()}finally{C.mode=m}}
+    var over0=C.over,pop0=C.pop,shake0=C.shake,hud0=C.hud;C._o=[over0,pop0,shake0,hud0];
+    C.over=function(t,msg,btn,cb){if(host()&&!cb){net.broadcast({t:'ag-ov',g:g,ti:nm(t),m:nm(msg)})}return over0(nm(t),nm(msg),btn,cb)};
+    C.pop=function(t,col,size){if(host())ev.push(['p',t,col||null,size||null]);return pop0(t,col,size)};
+    C.shake=function(k){if(host())ev.push(['s',k||6]);return shake0(k)};
+    C.hud=function(h){h=nm(h);hudH=h;return hud0(h)};
+    function hostRun(fn){var sp=PP.sfx.play;PP.sfx.play=function(n){ev.push(['a',n]);return sp.apply(PP.sfx,arguments)};try{return withMode(fn)}finally{PP.sfx.play=sp}}
+    function snap(){var S=d.duo.get(),o={};for(var k in S)if(!D.skip||D.skip.indexOf(k)<0)o[k]=S[k];return o}
+    function start(){hostRun(function(){d.start(C)});C.go();net.broadcast({t:'ag-go',g:g});sT=1}
+    function guestKeys(){var a=abs(C.keys),s=JSON.stringify(a);if(s!==lastSent){lastSent=s;net.send({t:'ag-k',g:g,k:a})}}
+    C.duo={
+      btn:function(){if(host())start();else{net.send({t:'ag-req',g:g});var m=PP.$(g+'-msg');if(m)m.innerHTML+='<br><i>Demande envoyée à l\'hôte…</i>'}},
+      key:function(e){if(host()){if(e.type==='keydown'&&!e.repeat&&d.key){for(var b in AB)if(AB[b].indexOf(e.code)>=0&&D.j1[b])hostRun(function(){d.key(C,codeFor('j1',b),true,e)})}}
+        else if(net.slot(net.me.id)===1)guestKeys()},
+      step:function(dt){if(host()){var K0=C.keys;C.keys=keysFor(abs(K0),rem);try{hostRun(function(){d.step(C,dt)})}finally{C.keys=K0}
+          sT+=dt;if(sT>=.033){sT=0;net.broadcast({t:'ag-s',g:g,s:snap(),e:ev,h:hudH});ev=[]}}
+        else if(sn){d.duo.set(sn.s,C);if(sn.h)hud0(sn.h);sn.e.forEach(function(x){if(x[0]==='a')PP.sfx.play(x[1]);else if(x[0]==='p')pop0(x[1],x[2],x[3]);else if(x[0]==='s')shake0(x[1])});sn=null}}};
+    C.listen(function(m,from){if(m.g!==g)return;
+      if(host()){if(m.t==='ag-k'&&p2()&&from===p2().id){var o=rem;rem=m.k||{};if(rem.F&&!o.F&&C.running&&d.key){var c=codeFor('j2','F');if(c)hostRun(function(){d.key(C,c,true,{code:c,repeat:false,preventDefault:function(){}})})}}
+        if(m.t==='ag-req'&&!C.running)start();return}
+      if(m.t==='ag-go'){C.hide();C.go()}
+      if(m.t==='ag-s'){if(sn)m.e=sn.e.concat(m.e||[]);sn=m;if(!C.running){C.running=true}}
+      if(m.t==='ag-ov'){C.stop();over0(m.ti,m.m,'Revanche',function(){C.duo.btn()})}});
+    /* l'invité ne fait pas tourner la partie : il affiche l'état reçu de l'hôte */
+    var b=p2(),i=net.slot(net.me.id),who=host()?'Tu es J1 (à gauche) : '+(b?'contre '+PP.esc(b.name):'en attente d\'un 2e joueur, l\'ordi joue en face'):i===1?'Tu es J2 (à droite) contre '+PP.esc(net.players[0].name):'Tu regardes le match : seuls les 2 premiers du salon jouent.';
+    C.keysText('En ligne · <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches'+(D.j1.F?' · <kbd>Espace</kbd> ou <kbd>Entrée</kbd> tirer':''));
+    over0(L0(C)+' · en ligne',who+'<br>'+(host()?'Lance quand ton adversaire est prêt.':'L\'hôte lance la partie.'),host()?'Lancer':i===1?'Je suis prêt':false)}
+  function L0(C){return C.L.n}
+
   /* petits outils de dessin partagés */
   PP.ag={
     rr:function(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()},
