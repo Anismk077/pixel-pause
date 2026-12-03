@@ -49,7 +49,6 @@
     g('mjballons','Ballons','Réflexes · éclate-les avant qu\'ils s\'envolent'),
     g('mjrythme','Rythme','Musique · 4 colonnes, D F J K'),
     g('mjalunissage','Alunissage','Pilotage · pose le module en douceur'),
-    g('mjparachute','Parachute','Adresse · atterris au centre de la cible'),
     g3('m3nuages','Saut de nuage','3D · ton perso saute de nuage en nuage'),
     g3('m3pieces','Chasse aux pièces','3D · ramasse les pièces, fuis les boules à pics'),
     g3('m3soleil','1, 2, 3, Soleil !','3D · avance quand il a le dos tourné'),
@@ -88,6 +87,7 @@
     g3('m3tapis','Tapis roulant','3D · esquive les caisses qui arrivent'),
     g3('m3cambriole','Cambriolage','3D · vole le diamant sans te faire voir'),
     g3('m3rochers','Rochers','3D · esquive les rochers qui dévalent'),
-    g3('m3peche','Pêche au lac','3D · ferre et remonte les poissons')
+    g3('m3peche','Pêche au lac','3D · ferre et remonte les poissons'),
+    g3('m3parachute','Parachute','3D · saute de l\'avion et atterris sur la cible')
   ];
 })();

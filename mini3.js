@@ -207,18 +207,4 @@
     draw:function(S,g){K.bg(g,'#0e0d12');for(var i=0;i<50;i++){g.fillStyle='rgba(241,236,226,.6)';g.fillRect((i*197)%W,(i*83)%300,2,2)}var seg=W/24;g.beginPath();g.moveTo(0,H);S.terr.forEach(function(y,i){g.lineTo(i*seg,y)});g.lineTo(W,H);g.closePath();g.fillStyle='#4a4540';g.fill();g.strokeStyle=CR;g.lineWidth=2;g.stroke();
       K.box(g,S.pad*seg,S.terr[S.pad]-4,S.pw*seg,8,YEL,INK,2);var s=S.s;g.save();g.translate(s.x,s.y);g.rotate(s.a);if(s.th){g.beginPath();g.moveTo(-6,12);g.lineTo(0,26+Math.random()*10);g.lineTo(6,12);g.fillStyle=ORA;g.fill()}K.box(g,-12,-14,24,22,'#d0d0d0',INK,2,6);K.circ(g,0,-6,5,BLU);K.line(g,-10,8,-16,16,CR,2);K.line(g,10,8,16,16,CR,2);g.restore()}});
 
-  /* ===== 45. PARACHUTE ===== */
-  function pjump(S){S.p={x:K.rnd(200,W-200),y:-20,vx:0,open:false};S.tx=K.rnd(100,W-100);S.wind=K.rnd(-50,50)*(1+S.j*.1)}
-  PP.mini({id:'mjparachute',intro:'10 sauts. Ouvre le parachute au bon moment, puis dirige-toi jusqu\'à la cible malgré le vent. Plus tu atterris près du centre, plus tu marques.',keys:'<kbd>Espace</kbd> ou clic : ouvrir · <kbd>←</kbd><kbd>→</kbd> ou souris : se diriger',
-    init:function(S){S.j=0;pjump(S);S.mx=null;S.wait=0},
-    hud:function(S){return '<span>Saut <b>'+Math.min(10,S.j+1)+' / 10</b></span><span>Score <b>'+S.score+'</b></span><span>Vent <b>'+(S.wind>0?'→':'←')+' '+Math.abs(Math.round(S.wind/10))+'</b></span>'},
-    step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){S.j++;if(S.j>=10)S.end();else pjump(S)}return}var p=S.p,v=lr(C);if(v)S.mx=null;var steer=S.mx!=null?K.clamp((S.mx-p.x)/60,-1,1):v;
-      if(p.open){p.vx+=(steer*140+S.wind-p.vx)*2*dt;p.y+=80*dt}else{p.y+=(140+p.y*.6)*dt;p.vx+=(S.wind*.3-p.vx)*dt}p.x+=p.vx*dt;
-      if(p.y>=470){var d=Math.abs(p.x-S.tx),sc=!p.open||p.y<0?0:Math.max(0,Math.round(100-d));if(!p.open){K.sfx('crash');S.C.pop('Pas ouvert !','#e2361b')}else{S.add(sc);S.C.pop(sc>=90?'Pile ! +'+sc:'+'+sc,sc>=90?'#e2361b':null);K.sfx(sc>50?'pickup':'ui')}p.y=470;S.wait=1.2}},
-    key:function(S,k,down){if(down&&(k==='Space'||k==='Enter')&&S.wait<=0)S.p.open=true},
-    mouse:function(S,t,x){if(t==='move')S.mx=x;if(t==='down'&&S.wait<=0){S.p.open=true;S.mx=x}},
-    draw:function(S,g){K.bg(g,'#a9d6ef');K.box(g,0,480,W,60,'#6c9a4a');[[100,RED],[60,CR],[20,RED]].forEach(function(r){g.beginPath();g.ellipse(S.tx,485,r[0],r[0]*.18,0,0,6.283);g.fillStyle=r[1];g.fill()});
-      var p=S.p;if(p.open){g.beginPath();g.arc(p.x,p.y-60,46,Math.PI,0);g.fillStyle=RED;g.fill();g.strokeStyle=INK;g.lineWidth=3;g.stroke();K.line(g,p.x-46,p.y-60,p.x,p.y-12,INK,1.5);K.line(g,p.x+46,p.y-60,p.x,p.y-12,INK,1.5)}
-      K.circ(g,p.x,p.y-12,8,'#d9a47a',INK,2);K.line(g,p.x,p.y-4,p.x,p.y+10,INK,5);K.line(g,p.x,p.y+10,p.x-6,p.y+20,INK,3);K.line(g,p.x,p.y+10,p.x+6,p.y+20,INK,3);
-      for(var i=0;i<4;i++){var wx=((S.t*S.wind*1.5+i*260)%1200+1200)%1200-120;K.line(g,wx,80+i*70,wx+50,80+i*70,'rgba(255,255,255,.7)',3)}}});
 })();
