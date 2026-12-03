@@ -91,8 +91,8 @@
     function guestKeys(){var a=abs(C.keys),s=JSON.stringify(a);if(s!==lastSent){lastSent=s;net.send({t:'ag-k',g:g,k:a})}}
     C.duo={
       btn:function(){if(host())start();else{net.send({t:'ag-req',g:g});var m=PP.$(g+'-msg');if(m)m.innerHTML+='<br><i>Demande envoyée à l\'hôte…</i>'}},
-      key:function(e){if(host()){if(e.type==='keydown'&&!e.repeat&&d.key){for(var b in AB)if(AB[b].indexOf(e.code)>=0&&D.j1[b])hostRun(function(){d.key(C,codeFor('j1',b),true,e)})}}
-        else if(net.slot(net.me.id)===1)guestKeys()},
+      key:function(e){if(host()){if(e.type==='keydown'&&!e.repeat&&d.key){var mapped=false;for(var b in AB)if(AB[b].indexOf(e.code)>=0&&D.j1[b]){mapped=true;hostRun(function(){d.key(C,codeFor('j1',b),true,e)})}if(!mapped&&D.raw)hostRun(function(){d.key(C,e.code,true,e)})}}
+        else{if(D.local&&e.type==='keydown'&&!e.repeat)D.local(C,e.code);if(net.slot(net.me.id)===1)guestKeys()}},
       step:function(dt){if(host()){var K0=C.keys;C.inp=[abs(K0),p2()?rem:null];C.keys=keysFor(C.inp[0],rem);try{hostRun(function(){d.step(C,dt)})}finally{C.keys=K0}
           sT+=dt;if(sT>=.033){sT=0;net.broadcast({t:'ag-s',g:g,s:snap(),e:ev,h:hudH});ev=[]}}
         else if(sn){d.duo.set(sn.s,C);if(sn.h)hud0(sn.h);sn.e.forEach(function(x){if(x[0]==='a')PP.sfx.play(x[1]);else if(x[0]==='p')pop0(x[1],x[2],x[3]);else if(x[0]==='s')shake0(x[1])});sn=null}}};
