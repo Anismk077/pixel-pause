@@ -113,4 +113,42 @@
     key:function(S,k,down){if(!down||!S.built)return;var row=S.R[S.me.r+1];if(!row)return;var n=row.c,c=-1;
       if(k==='ArrowLeft'||k==='KeyA'||k==='KeyQ'||k==='Digit1')c=0;else if(k==='ArrowRight'||k==='KeyD')c=n-1;else if(n===3&&(k==='ArrowUp'||k==='KeyW'||k==='KeyZ'||k==='ArrowDown'||k==='KeyS'||k==='Digit2'))c=1;else if(k==='Digit2'&&n===2)c=1;else if(k==='Digit3'&&n===3)c=2;if(c>=0)pvJump(S,S.me,c)},
     mouse:function(S,t,x,y,C){if(!S.built)return;S.hov=pvHov(S,C,x,y);if(t==='down'&&S.hov>=0)pvJump(S,S.me,S.hov)}});
+
+  /* ===== ESCALADE : duel de vitesse, clique sur la prise allumée ===== */
+  var TOP=30,LW=5.2;
+  function esHolds(seed){var r=rng(seed),h=[],y=1.2;for(var i=0;i<TOP;i++){y+=.62+r()*.38;h.push([(r()*2-1)*1.7,y])}return h}
+  function esSize(n){return .5-.33*Math.min(1,n/(TOP-4))}
+  function esWall(S,x,col){M3.box(S,null,LW-.4,TOP*.85+6,.8,0xb9b2a6,x,(TOP*.85+6)/2,-1.4);M3.box(S,null,LW-.2,.3,1.2,col,x,TOP*.85+6,-1.2);
+    var n=70,im=new T.InstancedMesh(new T.IcosahedronGeometry(.18,0),new T.MeshStandardMaterial({roughness:.7}),n),m=new T.Matrix4(),c=new T.Color(),cols=[0x6d6860,0x8a8378,0x5a5650];for(var i=0;i<n;i++){var s=K.rnd(.6,1.3);m.makeScale(s,s*.7,s*.6);m.setPosition(x+K.rnd(-2.2,2.2),K.rnd(.5,TOP*.85+5),-.95);im.setMatrixAt(i,m);im.setColorAt(i,c.setHex(K.pick(cols)))}S.scene.add(im);
+    var fl=M3.group(S,null,x,TOP*.85+6.2,-1.2);M3.cyl(S,fl,.05,.05,2,0x444444,0,1,0);M3.box(S,fl,1,.6,.05,col,.5,1.6,0);M3.box(S,null,LW-.2,.25,2.5,0x3a5a8a,x,.12,.2)}
+  function esLane(S,i,n){return (i-(n-1)/2)*LW}
+  function esClimber(S,o){var a={n:0,stun:0,y:0,x:o.x,p:M3.perso(S,{x:o.x,z:-.65,random:o.random,av:o.av}),name:o.name,bot:o.bot,me:o.me,t:K.rnd(.6,1)};a.p.g.rotation.y=0;if(o.name&&!o.me){var lb=M3.label(o.name,'#141210');lb.position.set(0,2.5,.3);lb.scale.set(1.6,.4,1);a.p.g.add(lb)}
+    var rp=new T.Mesh(new T.CylinderGeometry(.03,.03,1,5),M3.mat(S,RED));S.scene.add(rp);a.rope=rp;return a}
+  function esPose(S,a,dt){var h=S.H[Math.min(TOP-1,a.n)],prev=a.n>0?S.H[a.n-1]:[0,1.2],ty=(a.n>0?prev[1]:1.2)-1.9;if(a.stun>0)ty-=.4;a.y+=(Math.max(0,ty)-a.y)*Math.min(1,dt*8);var g=a.p.g.position;g.y=a.y;var tx=a.x+(a.n>0?prev[0]*.6:0);g.x+=(tx-g.x)*Math.min(1,dt*6);
+    var up=a.n%2;M3.arms(a.p,0,up?-2.9:-2.2,0,up?2.2:2.9);if(a.p.P)a.p.P.legs.forEach(function(l,i){l.rotation.x=(i===up?-.6:.2)});M3.anim(a.p,dt,{});
+    var top=TOP*.85+6,len=top-(g.y+1.2);a.rope.scale.y=Math.max(.1,len);a.rope.position.set(g.x,g.y+1.2+len/2,-.7)}
+  function esStep(S,a){if(a.n>=TOP)return;a.n++;if(a.me){K.sfx('tick');S.score=a.n*10;if(S.room)try{net.relay({t:'es-s',n:a.n})}catch(e){}}if(a.n>=TOP)esFin(S,a)}
+  function esSlip(S,a){a.n=Math.max(0,a.n-2);a.stun=.7;if(a.me){K.sfx('hurt');S.C.shake(6);S.C.pop('Raté ! Tu glisses','#e2361b');S.score=a.n*10;if(S.room)try{net.relay({t:'es-s',n:a.n})}catch(e){}}}
+  function esFin(S,a){if(S.done)return;S.done=true;var C=S.C;
+    if(a.me){S.score=TOP*10+Math.max(0,600-Math.round(S.t*10));if(S.room){try{net.relay({t:'es-fin'})}catch(e){}esRoomEnd(S,C,'Tu as atteint le sommet en premier en <b>'+S.t.toFixed(1)+' s</b> !');return}S.win('Sommet atteint en <b>'+S.t.toFixed(1)+' s</b> ! Le robot était à '+S.opp[0].n+' / '+TOP+'.');return}
+    if(S.room){esRoomEnd(S,C,PP.esc(a.name)+' a atteint le sommet en premier. Tu étais à <b>'+S.me.n+' / '+TOP+'</b>.');return}S.end('Le robot est arrivé en haut avant toi ! Tu étais à <b>'+S.me.n+' / '+TOP+'</b>.')}
+  function esRoomEnd(S,C,msg){S.over=true;C.stop();S.endMsg=msg;PP.mini.room.send(S,{id:'m3escalade'},true);PP.mini.room.over(S,{id:'m3escalade'},C)}
+  function esBuild(S,seed,ids){S.H=esHolds(seed);var n=Math.max(2,ids.length),cols=[RED,BLU,GRN,YEL,0xff8a3d,0xa06bff];S.opp=[];
+    ids.forEach(function(id,i){var x=esLane(S,i,n);esWall(S,x,cols[i%cols.length]);if(id==='me'||(net&&net.me&&id===net.me.id)){S.me=esClimber(S,{x:x,me:true})}else if(id==='bot'){S.opp.push(esClimber(S,{x:x,bot:true,random:true,name:'Robot'}))}else{var pl=(net.players||[]).filter(function(q){return q.id===id})[0];var c=esClimber(S,{x:x,av:pl&&pl.av,random:!(pl&&pl.av),name:pl?pl.name:'?'});c.id=id;S.opp.push(c)}});
+    var mt=new T.MeshStandardMaterial({color:YEL,emissive:0x6a4a00,roughness:.5});S.hold=new T.Mesh(new T.IcosahedronGeometry(1,1),mt);S.hold.castShadow=true;S.scene.add(S.hold);
+    S.ring=new T.Mesh(new T.TorusGeometry(1,.08,8,32),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8}));S.scene.add(S.ring);S.built=true}
+  PP.mini({id:'m3escalade',three:true,ownOnline:true,
+    intro:function(m){return 'Course d\'escalade en duel ! Une prise jaune s\'allume au-dessus de toi : clique pile dessus pour monter. Si tu rates, tu glisses de deux prises. Plus tu montes, plus les prises rétrécissent. Le premier en haut gagne.<br><br>'+(m==='online'?'<b>En salon</b> : chaque joueur a son mur, mêmes prises pour tous.':'Tu affrontes un robot sur le mur d\'à côté.')},
+    keys:'Clic (ou toucher) sur la prise jaune',
+    init:function(S,C){M3.world(S,{sky:0xbfe3f5,ground:0x7fb069,near:30,far:90,shadow:22});S.room=S.mode==='online'&&S.live&&net&&net.inRoom();S.done=false;
+      if(!S.room){esBuild(S,K.ri(1,1e9),['me','bot']);return}
+      S.st0='wait';var ids=(net.players||[]).map(function(p){return p.id});C.listen(function(m,from){if(m.t==='es-seed'&&!S.built){esBuild(S,m.seed,m.ids||ids);C.pop('3, 2, 1… grimpe !')}
+        if(m.t==='rel'&&m.d&&S.built){var o=S.opp.filter(function(a){return a.id===m.from})[0];if(o){if(m.d.t==='es-s'){if(m.d.n<o.n)o.stun=.7;o.n=m.d.n}if(m.d.t==='es-fin'&&!S.over){o.n=TOP;esFin(S,o)}}}PP.mini.room.msg(m,from,S,{id:'m3escalade'},C)});
+      if(net.isHost){var sd=K.ri(1,1e9);[700,2000,4000].forEach(function(t){setTimeout(function(){if(S.room&&!S.over)net.all({t:'es-seed',seed:sd,ids:ids})},t)})}},
+    hud:function(S){if(!S.built)return '<span><b>En attente du chef du salon…</b></span>';return '<span>Toi <b>'+S.me.n+' / '+TOP+'</b></span>'+S.opp.slice(0,3).map(function(o){return '<span>'+PP.esc(o.name)+' <b>'+o.n+' / '+TOP+'</b></span>'}).join('')+'<span>Temps <b>'+S.t.toFixed(1)+' s</b></span>'},
+    step:function(S,C,dt){if(!S.built){M3.cam(C,0,4,9,0,3,-1,Math.min(1,dt*3));return}var a=S.me;a.stun=Math.max(0,a.stun-dt);
+      S.opp.forEach(function(o){o.stun=Math.max(0,o.stun-dt);if(o.bot&&!S.done&&o.stun<=0){o.t-=dt;if(o.t<=0){var pr=o.n/TOP;if(Math.random()<.08+pr*.12)esSlip(S,o);else esStep(S,o);o.t=(K.rnd(.45,.8)+pr*.3)*(o.n<S.me.n-3?.7:o.n>S.me.n+4?1.25:1)}}esPose(S,o,dt)});esPose(S,a,dt);
+      if(S.over)return;var h=S.H[Math.min(TOP-1,a.n)],sz=esSize(a.n),pu=1+Math.sin(S.t*8)*.08;S.hold.position.set(a.x+h[0],h[1],-.85);S.hold.scale.set(sz,sz*.8,sz*.6);S.hold.visible=a.stun<=0&&a.n<TOP;S.ring.position.copy(S.hold.position);S.ring.position.z=-.8;S.ring.scale.setScalar(sz*1.35*pu);S.ring.visible=S.hold.visible;S.ring.material.opacity=a.stun>0?.2:.8;
+      var cy=Math.max(2.5,a.y+2.6);M3.cam(C,a.x+1.2,cy+.6,8.5,a.x+.6,cy,-1,Math.min(1,dt*4));M3.follow(S,a.x,0);if(S.sun)S.sun.position.y=cy+14},
+    mouse:function(S,t,x,y,C){if(t!=='down'||!S.built||S.done)return;var a=S.me;if(a.stun>0||a.n>=TOP)return;var hit=M3.pick(C,x,y,[S.hold]);if(hit)esStep(S,a);else esSlip(S,a)}});
 })();

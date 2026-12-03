@@ -65,7 +65,7 @@
     g3('m3stand','Stand de tir','3D · les canards de la fête foraine'),
     g3('m3curling','Curling','3D · lance et frotte la glace'),
     g3('m3plongeon','Plongeon','3D · saltos et entrée bien droite'),
-    g3('m3escalade','Escalade','3D · 60 secondes pour grimper'),
+    g3('m3escalade','Escalade','3D · duel de grimpe, clique la bonne prise'),
     g3('m3slalom','Slalom','3D · descente à ski entre les portes'),
     g3('m3neige','Boules de neige','3D · bataille contre 3 bots'),
     g3('m3poules','Attrape les poules','3D · ramène les poules échappées'),

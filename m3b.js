@@ -152,18 +152,6 @@
     mouse:function(S,t){if(t==='down'){S.hold=true;djump(S)}if(t==='up')S.hold=false}});
   function djump(S){if(S.st!=='ready')return;S.st='air';S.vy=5;S.w=1.2;S.rot=0;K.sfx('ui')}
 
-  /* ===== 3D 18. ESCALADE ===== */
-  PP.mini({id:'m3escalade',three:true,intro:'60 secondes pour grimper le plus haut possible. Une prise s\'allume à gauche ou à droite : appuie sur le bon côté. Une erreur et tu glisses !',keys:'<kbd>←</kbd> / <kbd>→</kbd> ou clic à gauche / à droite',
-    init:function(S,C){M3.world(S,{sky:0x9fd0ee,ground:0x7fb069,near:30,far:90});M3.box(S,null,6,80,1,0x8a8378,0,40,-1.1);S.holds=[];for(var i=0;i<200;i++){var side=K.ri(0,1);var h=M3.sph(S,null,.16,K.pick([RED,YEL,BLU,GRN]),side?.5:-.5,1.2+i*.55,-.55,{seg:8});h.userData={side:side};S.holds.push(h)}
-      S.p=M3.perso(S,{z:-.3});S.p.yaw=Math.PI;S.i=0;S.y=0;S.slip=0;S.hl=M3.sph(S,null,.24,WHITE,0,0,-.5,{noShadow:true});S.hl.material=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5})},
-    hud:function(S){return '<span>Hauteur <b>'+S.score+' m</b></span><span>Temps <b>'+Math.max(0,60-S.t).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){if(S.t>=60){S.end('Tu es monté à <b>'+S.score+' m</b>.');return}var p=S.p,h=S.holds[S.i];S.hl.position.copy(h.position);S.hl.position.z=-.48;S.hl.scale.setScalar(1+Math.sin(S.t*10)*.15);
-      var ty=Math.max(0,(S.i-1)*.55);S.y+=(ty-S.y)*Math.min(1,dt*10);if(S.slip>0){S.slip-=dt}p.g.position.y=S.y;M3.anim(p,dt,{});var s=Math.sin(S.i*Math.PI/2);M3.arms(p,0,h.userData.side?-2.8:-.4,0,h.userData.side?.4:2.8);
-      S.score=Math.round(S.i*.55);M3.cam(C,0,S.y+1.6,5.5,0,S.y+1.4,-1,Math.min(1,dt*5))},
-    key:function(S,k,down){if(!down)return;if(k==='ArrowLeft'||k==='KeyA'||k==='KeyQ')eclimb(S,0);if(k==='ArrowRight'||k==='KeyD')eclimb(S,1)},
-    mouse:function(S,t,x){if(t==='down')eclimb(S,x<480?0:1)}});
-  function eclimb(S,side){if(S.slip>0)return;var h=S.holds[S.i];if(h.userData.side===side){S.i++;K.sfx('tick')}else{S.i=Math.max(0,S.i-3);S.slip=.5;K.sfx('hurt');S.C.shake(5)}}
-
   /* ===== 3D 19. SLALOM ===== */
   PP.mini({id:'m3slalom',three:true,intro:'Descends la piste à ski et passe entre les portes (rouge et bleue). Une porte ratée = −5 s de bonus. Un sapin = chute ! Le record est le score de la descente.',keys:'<kbd>←</kbd><kbd>→</kbd> ou la souris',
     init:function(S,C){M3.world(S,{sky:0xcfe6f5,ground:0xf4f8fb,near:25,far:70,groundLight:0xd0e0ee});S.p=M3.perso(S,{});S.p.yaw=0;var sk=M3.group(S,S.p.g,0,.05,0);M3.box(S,sk,.12,.04,1.6,RED,-.15,0,0);M3.box(S,sk,.12,.04,1.6,RED,.15,0,0);
