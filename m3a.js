@@ -140,18 +140,22 @@
       M3.cam(C,0,4,8,0,2,-1,1)},
     mouse:function(S,t,x,y,C){if(t==='move'||t==='down'){var g=M3.ground(C,x,y,1);if(g)S.mx=g.x}}});
 
-  /* ===== 3D 10. MARTEAU DE FOIRE ===== */
-  PP.mini({id:'m3marteau',three:true,intro:'Tape au bon moment : quand le curseur est au sommet de la jauge, le palet monte jusqu\'à la cloche ! 5 coups.',keys:'<kbd>Espace</kbd> ou clic au bon moment',
+  /* ===== 3D 10. MARTEAU DE FOIRE : on charge en tapant comme un fou, puis méga coup au bon moment ===== */
+  PP.mini({id:'m3marteau',three:true,intro:'3 coups. D\'abord <b>tape Espace le plus vite possible</b> pendant 3 secondes pour charger la force. Ensuite, le méga coup : clique quand le curseur passe dans la zone rouge pour multiplier ta force. Fais sonner la cloche !',keys:'Charge : tape <kbd>Espace</kbd> (ou clique) à toute vitesse · Méga coup : <kbd>Espace</kbd> / clic dans la zone rouge',
     init:function(S,C){M3.world(S,{sky:0x2a1e3a,ground:0x5b3b22,near:20,far:50});S.scene.add(new T.AmbientLight(0xffd9a0,.6));M3.box(S,null,.5,7,.4,RED,1.5,3.5,-1);for(var i=0;i<10;i++)M3.box(S,null,.55,.05,.45,i===9?YEL:CR,1.5,.7+i*.65,-.98,{noShadow:true});S.bell=M3.sph(S,null,.35,YEL,1.5,7.2,-.9,{r:.2,m:.8});
-      M3.box(S,null,1,.25,1,0x4a4540,1.5,.12,-.3);S.puck=M3.box(S,null,.35,.2,.15,0xc9c6c0,1.5,.6,-.7,{r:.3,m:.7});S.p=M3.perso(S,{x:0,z:0});M3.face(S.p,1,0);S.hm=M3.group(S,null,.2,1.6,-.3);M3.cyl(S,S.hm,.04,.04,1.3,WOOD,0,.65,0);var hd=M3.box(S,S.hm,.5,.3,.3,0x4a4540,0,1.3,0);S.gauge=0;S.dir=1;S.hit=-1;S.tries=0;S.st='aim';S.pt=0;
-      for(var k=0;k<6;k++){var l=new T.PointLight([0xff5050,0xffd050,0x50a0ff][k%3],2.5,8);l.position.set(-3+k*1.4,4,-2);S.scene.add(l)}},
-    hud:function(S){return '<span>Coup <b>'+Math.min(5,S.tries+1)+' / 5</b></span><span>Force '+bar(S.gauge)+'</span><span>Score <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){var p=S.p;M3.anim(p,dt,{});if(S.st==='aim'){S.gauge+=S.dir*dt*(1.4+S.tries*.25);if(S.gauge>1){S.gauge=1;S.dir=-1}if(S.gauge<0){S.gauge=0;S.dir=1}S.hm.rotation.z=.3;M3.arms(p,-2.6,null,-2.6,null)}
-      if(S.st==='swing'){S.pt+=dt;S.hm.rotation.z=.3-Math.min(1,S.pt/.18)*1.9;M3.arms(p,-2.6+Math.min(1,S.pt/.18)*1.9,null,-2.6+Math.min(1,S.pt/.18)*1.9,null);if(S.pt>=.18){S.st='rise';S.h=0;S.top=.6+S.power*6.2;K.sfx('hit');C.shake(4)}}
-      if(S.st==='rise'){S.h=Math.min(S.top,S.h+dt*12);S.puck.position.y=.6+S.h;if(S.h>=S.top){var pts=Math.round(S.power*100);if(S.power>.97){pts=150;C.pop('DING ! +150','#e2361b');K.sfx('win');S.bell.scale.setScalar(1.3)}else C.pop('+'+pts);S.add(pts);S.st='down';S.pt=0}}
-      if(S.st==='down'){S.pt+=dt;S.bell.scale.setScalar(1+Math.max(0,.3-S.pt));if(S.pt>.8){S.puck.position.y=Math.max(.6,S.puck.position.y-dt*14);if(S.puck.position.y<=.6){S.tries++;if(S.tries>=5){S.end();return}S.st='aim'}}}
+      M3.box(S,null,1,.25,1,0x4a4540,1.5,.12,-.3);S.puck=M3.box(S,null,.35,.2,.15,0xc9c6c0,1.5,.6,-.7,{r:.3,m:.7});S.p=M3.perso(S,{x:0,z:0});M3.face(S.p,1,0);S.hm=M3.group(S,null,.2,1.6,-.3);M3.cyl(S,S.hm,.04,.04,1.3,WOOD,0,.65,0);M3.box(S,S.hm,.5,.3,.3,0x4a4540,0,1.3,0);
+      for(var k=0;k<6;k++){var l=new T.PointLight([0xff5050,0xffd050,0x50a0ff][k%3],2.5,8);l.position.set(-3+k*1.4,4,-2);S.scene.add(l)}S.tries=0;mready(S)},
+    hud:function(S){var h='<span>Coup <b>'+Math.min(3,S.tries+1)+' / 3</b></span><span>Score <b>'+S.score+'</b></span>';if(S.st==='ready')h+='<span>Tape <kbd>Espace</kbd> pour commencer à charger !</span>';if(S.st==='charge')h+='<span>CHARGE ! '+bar(S.ch)+' <b>'+Math.max(0,S.ct).toFixed(1)+' s</b></span>';
+      if(S.st==='mega'){var n=24,c=Math.round(S.cur*(n-1)),z0=Math.round(S.z0*n),z1=Math.round(S.z1*n),s='';for(var i=0;i<n;i++)s+='<span style="color:'+(i===c?'#f1ece2':(i>=z0&&i<z1)?'#e2361b':'#5b5048')+'">'+(i===c?'▼':'█')+'</span>';h+='<span>MÉGA COUP <b style="font-family:monospace;letter-spacing:-1px">'+s+'</b></span>'}return h},
+    step:function(S,C,dt){var p=S.p;M3.anim(p,dt,{});
+      if(S.st==='charge'){S.ct-=dt;S.ch=Math.max(0,S.ch-dt*.18);S.hm.rotation.z=.3+Math.sin(S.t*30)*S.ch*.15;M3.arms(p,-2.6,null,-2.6,null);if(S.ct<=0){S.st='mega';S.cur=0;S.dir=1;S.z0=K.rnd(.45,.75);S.z1=S.z0+Math.max(.08,.2-S.tries*.04);K.sfx('go')}}
+      if(S.st==='mega'){S.cur+=S.dir*dt*(1.3+S.tries*.3);if(S.cur>1){S.cur=1;S.dir=-1}if(S.cur<0){S.cur=0;S.dir=1}S.hm.rotation.z=.3+S.cur*.4;M3.arms(p,-2.6-S.cur*.3,null,-2.6-S.cur*.3,null)}
+      if(S.st==='swing'){S.pt+=dt;var k=Math.min(1,S.pt/.16);S.hm.rotation.z=.3-k*1.9;M3.arms(p,-2.6+k*1.9,null,-2.6+k*1.9,null);if(S.pt>=.16){S.st='rise';S.h=0;S.top=.6+Math.min(1,S.power)*6.2;K.sfx('crash');C.shake(4+S.power*8)}}
+      if(S.st==='rise'){S.h=Math.min(S.top,S.h+dt*14);S.puck.position.y=.6+S.h;if(S.h>=S.top){var pts=Math.round(Math.min(1,S.power)*100);if(S.power>=1){pts=150+Math.round((S.power-1)*100);C.pop('DING ! +'+pts,'#e2361b');K.sfx('win');S.bell.scale.setScalar(1.3)}else C.pop('+'+pts);S.add(pts);S.st='down';S.pt=0}}
+      if(S.st==='down'){S.pt+=dt;S.bell.scale.setScalar(1+Math.max(0,.3-S.pt));if(S.pt>.8){S.puck.position.y=Math.max(.6,S.puck.position.y-dt*14);if(S.puck.position.y<=.6){S.tries++;if(S.tries>=3){S.end();return}mready(S)}}}
       M3.cam(C,-1.5,3.2,6,1,2.8,-1,1)},
-    key:function(S,k,down){if(down&&(k==='Space'||k==='Enter'))hswing(S)},
-    mouse:function(S,t){if(t==='down')hswing(S)}});
-  function hswing(S){if(S.st!=='aim')return;S.power=S.gauge;S.st='swing';S.pt=0}
+    key:function(S,k,down){if(down&&(k==='Space'||k==='Enter'))mtap(S)},
+    mouse:function(S,t){if(t==='down')mtap(S)}});
+  function mready(S){S.st='ready';S.ch=0;S.ct=3;S.hm.rotation.z=.3}
+  function mtap(S){if(S.st==='ready'){S.st='charge'}if(S.st==='charge'){S.ch=Math.min(1,S.ch+.055);K.sfx('tick');return}if(S.st==='mega'){var inZ=S.cur>=S.z0&&S.cur<=S.z1,mid=(S.z0+S.z1)/2,mult=inZ?1.6+(1-Math.abs(S.cur-mid)/((S.z1-S.z0)/2))*.5:Math.max(.5,1-Math.abs(S.cur-mid)*1.2);S.power=S.ch*mult;S.C.pop(inZ?'MÉGA COUP x'+mult.toFixed(1):'x'+mult.toFixed(1),inZ?'#e2361b':null);S.st='swing';S.pt=0}}
 })();
