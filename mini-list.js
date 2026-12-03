@@ -67,7 +67,7 @@
     g3('m3plongeon','Plongeon','3D · saltos et entrée bien droite'),
     g3('m3escalade','Escalade','3D · duel de grimpe, clique la bonne prise'),
     g3('m3slalom','Slalom','3D · descente à ski entre les portes'),
-    g3('m3neige','Boules de neige','3D · bataille contre 3 bots'),
+    g3('m3neige','Boules de neige','3D · première personne, robots et potes'),
     g3('m3poules','Attrape les poules','3D · ramène les poules échappées'),
     g3('m3tondeuse','Tondeuse','3D · tonds toute la pelouse, pas les fleurs'),
     g3('m3peinture','Peinture au sol','3D · peins plus de dalles que les bots'),

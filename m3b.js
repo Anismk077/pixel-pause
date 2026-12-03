@@ -166,21 +166,4 @@
       M3.cam(C,S.x*.7,4,S.z+7,S.x,0,S.z-8,Math.min(1,dt*5));M3.follow(S,S.x,S.z)},
     mouse:function(S,t,x,y,C){if(t==='move'||t==='down'){var g=M3.ground(C,x,y,0);if(g)S.mx=g.x}}});
 
-  /* ===== 3D 20. BOULES DE NEIGE ===== */
-  PP.mini({id:'m3neige',three:true,intro:'Bataille de boules de neige contre 3 bots ! Vise et clique pour lancer, déplace-toi pour esquiver. Abrite-toi derrière les murs de neige. 3 vies.',keys:'Flèches / ZQSD pour bouger · souris pour viser, clic pour lancer',
-    init:function(S,C){M3.world(S,{sky:0xcfe6f5,ground:0xf4f8fb,near:30,far:70,groundLight:0xd0e0ee});S.walls=[[-3,-2],[3,-2],[0,1],[-4,3],[4,3]].map(function(w){var m=M3.box(S,null,2,1,.6,0xffffff,w[0],.5,w[1],{r:1});return m});
-      S.p=M3.perso(S,{z:5});S.bots=[[-5,-8],[0,-9],[5,-8]].map(function(q){var b=M3.perso(S,{random:true,x:q[0],z:q[1]});b.cd=K.rnd(1,2.5);b.hp=2;b.tx=q[0];b.tz=q[1];b.mv=0;return b});S.sb=[];S.life=3;S.cd=0;S.aim=null;S.inv=0},
-    hud:function(S){return '<span>Touches <b>'+S.score+'</b></span><span>Vies <b>'+'♥'.repeat(Math.max(0,S.life))+'</b></span><span>Bots <b>'+S.bots.filter(function(b){return b.hp>0}).length+'</b></span>'},
-    step:function(S,C,dt){var p=S.p,d=M3.dir(C);var nx=K.clamp(p.g.position.x+d[0]*5*dt,-8,8),nz=K.clamp(p.g.position.z+d[1]*5*dt,0,8);if(!S.walls.some(function(w){return Math.abs(w.position.x-nx)<1.3&&Math.abs(w.position.z-nz)<.6})){p.g.position.x=nx;p.g.position.z=nz}if(d[0]||d[1])M3.face(p,d[0],d[1]);M3.anim(p,dt,{walk:!!(d[0]||d[1]),speed:1.3});S.cd-=dt;if(S.inv>0){S.inv-=dt;p.g.visible=Math.floor(S.inv*10)%2===0}else p.g.visible=true;
-      var alive=0;S.bots.forEach(function(b){if(b.hp<=0){b.g.rotation.x=Math.min(1.5,b.g.rotation.x+dt*3);M3.anim(b,dt,{});return}alive++;b.mv-=dt;if(b.mv<=0){b.mv=K.rnd(1,2.5);b.tx=K.rnd(-7,7);b.tz=K.rnd(-9,-3)}var dx=b.tx-b.g.position.x,dz=b.tz-b.g.position.z,l=Math.hypot(dx,dz);if(l>.2){b.g.position.x+=dx/l*3*dt;b.g.position.z+=dz/l*3*dt;M3.face(b,dx,dz)}M3.anim(b,dt,{walk:l>.2,speed:1.2});
-        b.cd-=dt;if(b.cd<=0){b.cd=Math.max(.9,2.4-S.score*.08)+K.rnd(0,1);var px=p.g.position.x+K.rnd(-1,1),pz=p.g.position.z;throwSB(S,b.g.position.x,b.g.position.z,px,pz,1);M3.face(b,px-b.g.position.x,pz-b.g.position.z);b.st.jump=.4}});
-      if(!alive){S.add(10);S.win('Tous les bots sont dans la neige ! Touches : <b>'+S.score+'</b>');return}
-      S.sb=S.sb.filter(function(s){var u=s.userData;u.vy-=9.8*dt;s.position.x+=u.vx*dt;s.position.y+=u.vy*dt;s.position.z+=u.vz*dt;if(s.position.y<0)return rm(S,s);
-        if(S.walls.some(function(w){return Math.abs(w.position.x-s.position.x)<1.05&&Math.abs(w.position.z-s.position.z)<.35&&s.position.y<1.05})){K.burst&&0;return rm(S,s)}
-        if(u.foe&&S.inv<=0&&Math.hypot(s.position.x-p.g.position.x,s.position.z-p.g.position.z)<.5&&s.position.y<1.8){S.life--;S.inv=1.5;K.sfx('hurt');C.shake(6);if(S.life<=0)S.end('Touches : <b>'+S.score+'</b>');return rm(S,s)}
-        if(!u.foe)for(var i=0;i<S.bots.length;i++){var b=S.bots[i];if(b.hp>0&&Math.hypot(s.position.x-b.g.position.x,s.position.z-b.g.position.z)<.55&&s.position.y<1.8){b.hp--;S.add(1);K.sfx('hit');b.st.jump=.6;return rm(S,s)}}return true});
-      M3.cam(C,p.g.position.x*.4,7,p.g.position.z+8,p.g.position.x*.5,0,p.g.position.z-5,Math.min(1,dt*4))},
-    mouse:function(S,t,x,y,C){if(t!=='down'||S.cd>0)return;var g=M3.ground(C,x,y,0);if(!g)return;S.cd=.5;var p=S.p;M3.face(p,g.x-p.g.position.x,g.z-p.g.position.z);p.st.jump=.3;throwSB(S,p.g.position.x,p.g.position.z,g.x,g.z,0)}});
-  function throwSB(S,x,z,tx,tz,foe){var s=M3.sph(S,null,.14,0xffffff,x,1.5,z,{seg:8}),d=Math.hypot(tx-x,tz-z),tt=Math.max(.4,d/14);s.userData={vx:(tx-x)/tt,vz:(tz-z)/tt,vy:(.9-1.5)/tt+4.9*tt,foe:foe};S.sb.push(s);K.sfx('ui')}
-  function rm(S,s){S.scene.remove(s);return false}
 })();
