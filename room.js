@@ -7,6 +7,7 @@
   'use strict';
   var $=PP.$,esc=PP.esc,net=PP.net,sfx=PP.sfx,box=$('room-box'),T=function(s){return PP.t?PP.t(s):s},C=PP.cloud;
   var ONLINE=[
+    {id:'baton',name:'Coup de Bâton',desc:'Bagarre en équipe sur le même chemin',min:1,max:4},
     {id:'fps',name:'Zone Morte',desc:'Zombies en équipe, on se relève entre potes',min:1,max:8},
     {id:'arena',name:'Fight Arena',desc:'FFA, Battle Royale ou Gun Game entre potes',min:1,max:12},
     {id:'volt',name:'Voltige',desc:'Parkour et zombies à plusieurs dans la ville',min:1,max:8},

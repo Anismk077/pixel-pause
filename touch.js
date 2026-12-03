@@ -27,7 +27,7 @@
     /* v89 : Avion, Tennis et Coup de Bâton */
     plane:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','TIR'],['x','ShiftLeft','TURBO']],
     tennis:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','FRAPPE']],
-    baton:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','COUP'],['x','KeyK','SAUT'],['x','KeyL','TOUR']],
+    baton:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','COUP'],['x','KeyK','SAUT'],['x','KeyL','ESQUIVE'],['x','KeyI','TOUR']],
     bitume:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','KeyE','VOITURE'],['x','Space','COUP<br>FREIN']]
   };
   var CAS={bj:1,poker:1,roue:1,rr:1};
