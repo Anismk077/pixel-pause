@@ -37,6 +37,7 @@
     {id:'tanks',name:'Tanks',desc:'Un contre un, obus qui rebondissent',min:2,max:2},
     {id:'tennis',name:'Tennis 3D',desc:'Un set en un contre un',min:2,max:2},
     {id:'tours',name:'Guerre des Tours',desc:'Cartes et tours en un contre un',min:2,max:2},
+    {id:'bitume',name:'Bitume',desc:'La même ville, on se retrouve à pied ou en voiture',min:1,max:8},
     {id:'bowl',name:'Bowling 3D',desc:'10 frames, le meilleur score gagne',min:2},
     {id:'golf',name:'Mini-golf 3D',desc:'Le parcours, le moins de coups gagne',min:2},
     {id:'arch',name:'Tir à l\'arc 3D',desc:'10 flèches, le meilleur score gagne',min:2},
