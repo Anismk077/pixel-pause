@@ -63,3 +63,40 @@ header nav #nav-lb.on .zg-chip{background:var(--gold);color:#141210}
 .cs-cur button{font:700 12px 'IBM Plex Mono',monospace;padding:6px 10px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;border-radius:0}
 .cs-cur button.on{background:#e0a91b;color:#141210;border-color:#141210}
 .cs-cur small{flex-basis:100%;text-align:center;opacity:.8;font-size:11px}
+/* soldes de zgegcoins (accueil, casino) */
+.zd-pill{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:14px 0 4px;padding:8px 12px;border:2px solid #141210;background:var(--gold);color:#141210;font:500 13px 'IBM Plex Mono',monospace;text-align:left;width:100%;box-sizing:border-box;border-radius:0;cursor:default}
+button.zd-pill{cursor:pointer}button.zd-pill:hover{background:var(--gold2)}
+.zd-pill b{font-weight:700}
+.zd-c{width:22px;height:22px;border-radius:50%;background:var(--gold2);border:2px solid #141210;display:inline-grid;place-items:center;font:400 13px Anton,Impact,sans-serif;flex:none;color:#141210}
+.zd-sep{opacity:.7}
+.zd-more{margin-left:auto;font-weight:700}
+.zd-cpill{max-width:960px;margin:8px auto}
+/* Duel de zgeg : bouton doré flottant + panneau */
+.zd[hidden],.zd-pan[hidden]{display:none!important}
+.zd{position:fixed;left:16px;bottom:16px;z-index:8500;font:500 13px 'IBM Plex Mono',monospace;color:#141210}
+.zd-btn{display:flex;align-items:center;gap:8px;padding:9px 13px;border:2px solid #141210;background:var(--gold);color:#141210;font:700 13px 'IBM Plex Mono',monospace;cursor:pointer;box-shadow:4px 4px 0 #141210;border-radius:0}
+.zd-btn:hover{background:var(--gold2)}
+.zd-btn i{font-style:normal;background:#141210;color:var(--gold2);padding:1px 6px}
+.zd-btn.live{animation:zdPulse 1.6s ease-in-out infinite}
+@keyframes zdPulse{50%{box-shadow:4px 4px 0 #141210,0 0 0 4px rgba(224,169,27,.45)}}
+.zd-pan{position:absolute;left:0;bottom:calc(100% + 10px);width:min(340px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:#fbf8f1;border:2px solid #141210;box-shadow:5px 5px 0 #141210;padding:12px 14px}
+.zd-h{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #141210;padding-bottom:6px;margin-bottom:8px}
+.zd-h b{font:400 22px Anton,Impact,sans-serif;text-transform:uppercase;color:var(--goldk)}
+.zd-x{border:0;background:transparent;font-size:22px;cursor:pointer;color:#141210}
+.zd-rule{margin:0 0 8px;font-size:11px;opacity:.8}
+.zd-pl{list-style:none;margin:0 0 10px;padding:0}
+.zd-pl li{display:flex;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid rgba(20,18,16,.14)}
+.zd-pl li b{margin-left:auto}
+.zd-pl li.me{font-weight:700}
+.zd-pl em{font-style:normal;background:var(--gold);padding:0 5px;font-size:11px}
+.zd-cur p,.zd-new p,.zd-last{margin:4px 0}
+.zd-pot{font:400 20px Anton,Impact,sans-serif;color:var(--goldk)}
+.zd-st{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}
+.zd-st button{font:700 12px 'IBM Plex Mono',monospace;padding:5px 9px;border:2px solid #141210;background:transparent;cursor:pointer;border-radius:0;color:#141210}
+.zd-st button.on{background:#141210;color:var(--gold2)}
+.zd-st button:disabled,.zd-go:disabled{opacity:.4;cursor:not-allowed}
+.zd-go{display:block;width:100%;margin:6px 0 4px;padding:9px;border:2px solid #141210;background:var(--gold);color:#141210;font:700 13px 'IBM Plex Mono',monospace;cursor:pointer;border-radius:0}
+.zd-cancel{display:block;width:100%;margin-top:6px;padding:6px;border:2px solid #141210;background:transparent;color:#141210;font:600 11px 'IBM Plex Mono',monospace;cursor:pointer;border-radius:0}
+.zd-ok{font-weight:700;color:#1f7a3a}
+.zd small{display:block;font-size:11px;opacity:.75}
+@media (max-width:720px){.zd{left:10px;bottom:calc(72px + env(safe-area-inset-bottom))}.zd-more{margin-left:0}}

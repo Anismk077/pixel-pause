@@ -79,7 +79,7 @@
     var b=document.createElement('button');b.type='button';b.dataset.go='classement';b.id='nav-lb';
     b.innerHTML='<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 21h8M9.5 18h5"/></svg><span class="nl">Classement</span><i class="zg-chip" id="zg-chip"></i>';
     var after=n.querySelector('[data-go="menu"]');n.insertBefore(b,after?after.nextSibling:n.firstChild);updChip()}
-  function updChip(){var c=$('zg-chip');if(c)c.textContent=coins().toLocaleString('fr-FR')}
+  function updChip(){var c=$('zg-chip');if(c)c.textContent=coins().toLocaleString('fr-FR');try{document.dispatchEvent(new CustomEvent('pp-zg'))}catch(e){}}
   function pulse(){var b=$('nav-lb');if(!b)return;b.classList.remove('zg-pop');void b.offsetWidth;b.classList.add('zg-pop')}
   nav();document.addEventListener('pp-navready',nav);
 
