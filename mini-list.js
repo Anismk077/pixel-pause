@@ -79,6 +79,16 @@
     g3('m3trampoline','Trampoline','3D · rebonds et saltos'),
     g3('m3ricochets','Ricochets','3D · fais rebondir les galets sur le lac'),
     g3('m3volley','Volley de plage','3D · 1 contre 1, premier à 7'),
-    g3('m3livreur','Livreur de pizzas','3D · livre avant la fin du chrono')
+    g3('m3livreur','Livreur de pizzas','3D · livre avant la fin du chrono'),
+    g3('m3tour','Tour qui monte','3D · grimpe avant que la lave arrive'),
+    g3('m3patinoire','Patinoire','3D · ça glisse, ramasse les étoiles'),
+    g3('m3pinata','Piñata','3D · frappe-la au bon moment'),
+    g3('m3jongles','Jongles','3D · garde le ballon en l\'air'),
+    g3('m3boxe','Punching-ball','3D · frappe le coussin qui s\'allume'),
+    g3('m3danse','Danse','3D · ton perso danse sur les flèches'),
+    g3('m3tapis','Tapis roulant','3D · esquive les caisses qui arrivent'),
+    g3('m3cambriole','Cambriolage','3D · vole le diamant sans te faire voir'),
+    g3('m3rochers','Rochers','3D · esquive les rochers qui dévalent'),
+    g3('m3peche','Pêche au lac','3D · ferre et remonte les poissons')
   ];
 })();
