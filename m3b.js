@@ -8,36 +8,67 @@
   function goal(S,z){var g=M3.group(S,null,0,0,z);M3.cyl(S,g,.08,.08,2.4,WHITE,-3.6,1.2,0);M3.cyl(S,g,.08,.08,2.4,WHITE,3.6,1.2,0);var cb=M3.cyl(S,g,.08,.08,7.3,WHITE,0,2.4,0);cb.rotation.z=Math.PI/2;var net=new T.Mesh(new T.PlaneGeometry(7.2,2.4,14,5),new T.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:.35}));net.position.set(0,1.2,-1.2);g.add(net);return g}
   function pitch(S){M3.world(S,{sky:0x9fd0ee,ground:0x4f9a3a,near:30,far:90});for(var i=0;i<8;i++)M3.box(S,null,40,.01,2.5,i%2?0x58a542:0x4f9a3a,0,.005,-20+i*5,{noShadow:true});M3.box(S,null,16,.02,.12,WHITE,0,.02,-8,{noShadow:true})}
 
-  /* ===== 3D 11. TIRS AU BUT ===== */
-  PP.mini({id:'m3penalty',three:true,intro:'10 tirs au but contre un gardien de plus en plus fort. Vise dans le but avec la souris et clique pour frapper. Les coins sont plus durs à arrêter !',keys:'Vise à la souris, clic pour tirer · ou flèches pour viser et <kbd>Espace</kbd>',
-    init:function(S,C){pitch(S);goal(S,-11);S.p=M3.perso(S,{z:0,x:-.6});S.p.yaw=0;S.gk=M3.perso(S,{random:true,z:-10.6,scale:.85});S.gk.yaw=Math.PI;S.ball=M3.sph(S,null,.22,WHITE,0,.22,-1.2);S.aim={x:0,y:1};S.n=0;S.st='aim';S.tg=M3.box(S,null,.4,.4,.02,RED,0,1,-10.9,{noShadow:true});S.tg.material=new T.MeshBasicMaterial({color:RED,transparent:true,opacity:.6})},
-    hud:function(S){return '<span>Tir <b>'+Math.min(10,S.n+1)+' / 10</b></span><span>Buts <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){var p=S.p,gk=S.gk;M3.anim(gk,dt,{});M3.anim(p,dt,{walk:S.st==='run',speed:1.2});
-      if(S.st==='aim'){S.aim.x=K.clamp(S.aim.x+lrk(C)*4*dt,-3.4,3.4);S.aim.y=K.clamp(S.aim.y+((C.keys.ArrowUp?1:0)-(C.keys.ArrowDown?1:0))*3*dt,.2,2.2);S.tg.position.set(S.aim.x,S.aim.y,-10.9);S.tg.visible=true;gk.g.position.x=Math.sin(S.t*2)*.4}
-      if(S.st==='run'){S.rt+=dt;p.g.position.z=-S.rt*1.6;if(S.rt>.55){S.st='fly';S.ft=0;var lv=S.n;S.dive=Math.random()<.35+lv*.05?S.aim.x:K.rnd(-3,3);S.reach=1.3+lv*.08;K.sfx('shoot');S.tg.visible=false}}
-      if(S.st==='fly'){S.ft+=dt/.6;var u=Math.min(1,S.ft);S.ball.position.set(S.aim.x*u,.22+(S.aim.y-.22)*u+Math.sin(u*Math.PI)*.4,-1.2-9.6*u);var gu=Math.min(1,S.ft*1.6);gk.g.position.x=S.dive*gu*.85;gk.g.rotation.z=-Math.sign(S.dive)*gu*1.2*Math.min(1,Math.abs(S.dive)/1.2);gk.g.position.y=gu*.3;
-        if(u>=1){var save=Math.abs(S.aim.x-gk.g.position.x)<S.reach&&S.aim.y<2.1;if(save){C.pop('Arrêté !');K.sfx('hurt')}else{S.add(1);C.pop('BUT !','#e2361b');K.sfx('win');K.burst&&0}S.st='wait';S.wt=1.3}}
-      if(S.st==='wait'){S.wt-=dt;if(S.wt<=0){S.n++;if(S.n>=10){S.end('<b>'+S.score+'</b> buts sur 10.');return}S.st='aim';S.ball.position.set(0,.22,-1.2);p.g.position.set(-.6,0,0);gk.g.position.set(0,0,-10.6);gk.g.rotation.z=0}}
-      M3.cam(C,0,2.2,4,0,1.2,-10,1)},
-    mouse:function(S,t,x,y,C){if(S.st!=='aim')return;if(t==='move'||t==='down'){var v=new T.Vector3(x/480-1,1-y/270,.5).unproject(C.cam).sub(C.cam.position).normalize(),k=(-10.9-C.cam.position.z)/v.z,pt=C.cam.position.clone().add(v.multiplyScalar(k));S.aim.x=K.clamp(pt.x,-3.4,3.4);S.aim.y=K.clamp(pt.y,.2,2.2)}if(t==='down')pshoot(S)},
-    key:function(S,k,down){if(down&&k==='Space'&&S.st==='aim')pshoot(S)}});
-  function pshoot(S){S.st='run';S.rt=0}
+  /* ===== 3D 11. TIRS AU BUT : tireur ou gardien, seul ou à plusieurs ===== */
+  /* le but est découpé en 6 zones (3 colonnes x 2 hauteurs) : le gardien choisit une zone, le tireur vise un point */
+  function zoneOf(x,y){return {c:x<-1.2?0:x<1.2?1:2,r:y<1.2?0:1}}
+  function zoneXY(c,r){return {x:(c-1)*2.4,y:r?1.8:.6}}
+  function pkSaved(x,y,z){if(!z)return false;var a=zoneOf(x,y);return a.c===z.c&&(a.r===z.r||Math.abs(y-1.2)<.35)}
+  function pkScene(S){pitch(S);goal(S,-11);S.ball=M3.sph(S,null,.22,WHITE,0,.22,-1.2);S.ret=M3.box(S,null,.35,.35,.02,RED,0,1,-10.9,{noShadow:true});S.ret.material=new T.MeshBasicMaterial({color:RED,transparent:true,opacity:.7});
+    S.zm=[];for(var c=0;c<3;c++)for(var r=0;r<2;r++){var m=M3.box(S,null,2.3,1.15,.02,YEL,(c-1)*2.4,r?1.8:.6,-10.95,{noShadow:true});m.material=new T.MeshBasicMaterial({color:YEL,transparent:true,opacity:0});m.userData={c:c,r:r};S.zm.push(m)}}
+  function pkActors(S,shAv,gkAv,shRand,gkRand){if(S.sh)S.scene.remove(S.sh.g);if(S.gk)S.scene.remove(S.gk.g);S.sh=M3.perso(S,{z:0,x:-.6,av:shAv,random:shRand});S.sh.yaw=0;S.gk=M3.perso(S,{z:-10.6,scale:.85,av:gkAv,random:gkRand});S.gk.yaw=Math.PI}
+  function pkReset(S){S.ball.position.set(0,.22,-1.2);S.sh.g.position.set(-.6,0,0);S.gk.g.position.set(0,0,-10.6);S.gk.g.rotation.z=0;S.gk.g.position.y=0;S.aim={x:K.rnd(-2,2),y:1};S.kz=null;S.zm.forEach(function(m){m.material.opacity=0})}
+  /* lance l'animation d'un tir déjà décidé : x,y visés, z = zone du gardien */
+  function pkPlay(S,x,y,z,goalFlag,label){S.st='run';S.rt=0;S.res={x:x,y:y,z:z,goal:goalFlag,label:label}}
+  function pkAnim(S,C,dt){var sh=S.sh,gk=S.gk;M3.anim(sh,dt,{walk:S.st==='run',speed:1.2});M3.anim(gk,dt,{});
+    if(S.st==='run'){S.rt+=dt;sh.g.position.z=-S.rt*1.6;if(S.rt>.55){S.st='fly';S.ft=0;K.sfx('shoot');S.ret.visible=false}}
+    else if(S.st==='fly'){var R=S.res;S.ft+=dt/.6;var u=Math.min(1,S.ft);S.ball.position.set(R.x*u,.22+(R.y-.22)*u+Math.sin(u*Math.PI)*.4,-1.2-9.6*u);
+      var tgt=R.z?zoneXY(R.z.c,R.z.r):{x:0,y:1},gu=Math.min(1,S.ft*1.6);gk.g.position.x=tgt.x*gu*.85;gk.g.rotation.z=-Math.sign(tgt.x)*gu*(tgt.x?1.1:0);gk.g.position.y=gu*(tgt.y>1.2?.7:.2);
+      if(u>=1){S.st='res';S.wt=1.6;if(R.goal){C.pop(R.label||'BUT !','#e2361b');K.sfx('win')}else{C.pop(R.label||'Arrêté !');K.sfx('hurt')}if(S.onRes)S.onRes(R)}}
+    else if(S.st==='res'){S.wt-=dt;if(S.wt<=0){S.st='done';if(S.onNext)S.onNext()}}}
+  function aimAt(S,C,x,y){var v=new T.Vector3(x/480-1,1-y/270,.5).unproject(C.cam).sub(C.cam.position).normalize(),k=(-10.9-C.cam.position.z)/v.z,pt=C.cam.position.clone().add(v.multiplyScalar(k));return {x:K.clamp(pt.x,-4.4,4.4),y:K.clamp(pt.y,.15,3)}}
+  function pickZone(S,C,x,y){var a=aimAt(S,C,x,y);return zoneOf(K.clamp(a.x,-3.5,3.5),K.clamp(a.y,.1,2.3))}
+  function showZone(S,z){S.zm.forEach(function(m){m.material.opacity=z&&m.userData.c===z.c&&m.userData.r===z.r?.35:0})}
+  /* le tir réel dévie un peu : viser près des poteaux est risqué */
+  function shotOf(a){return {x:a.x+K.rnd(-.25,.25),y:K.clamp(a.y+K.rnd(-.15,.2),.2,3)}}
+  function inGoal(s){return Math.abs(s.x)<3.5&&s.y<2.35}
+  var net=PP.net;
+  PP.mini({id:'m3penalty',three:true,ownOnline:true,rec:false,
+    intro:function(m){return m==='gardien'?'Tu es dans les cages. Avant chaque tir, choisis la zone où plonger (clique dans le but ou flèches). Regarde bien la course du tireur… 10 tirs.':m==='online'?'Chacun son tour, un joueur tire et un autre garde les cages. Le tireur vise, le gardien choisit une zone pour plonger. 5 tirs chacun : un but ou un arrêt = 1 point.':'10 tirs au but contre un gardien de plus en plus malin. Vise dans le but avec la souris et clique pour frapper. Les coins sont plus durs à arrêter, mais attention aux poteaux !'},
+    keys:function(m){return m==='gardien'?'Clic dans le but, ou <kbd>←</kbd> <kbd>↓</kbd> <kbd>→</kbd> (+ <kbd>↑</kbd> pour haut) puis <kbd>Espace</kbd>':'Tireur : vise à la souris, clic pour frapper · Gardien : clic sur une zone du but'},
+    init:function(S,C){pkScene(S);S.n=0;S.pts={};S.st='wait';S.onRes=null;S.onNext=null;
+      if(S.mode==='online'){if(S.live&&net.inRoom())pkOnline(S,C);else{pkActors(S,null,null,false,true);pkReset(S)}return}
+      var me=S.mode==='gardien'?'gk':'sh';pkActors(S,null,null,me!=='sh',me!=='gk');S.me=me;pkReset(S);S.st='aim';S.tm=me==='gk'?3:0;S.hint=K.pick([-1,1]);
+      S.onRes=function(R){if(me==='sh'?R.goal:!R.goal)S.score++};
+      S.onNext=function(){S.n++;if(S.n>=10){var w=S.score>=6;(w?S.win:S.end)(me==='sh'?'<b>'+S.score+'</b> buts sur 10.':'<b>'+S.score+'</b> arrêts sur 10.',true);return}pkReset(S);S.st='aim';S.tm=me==='gk'?Math.max(1.6,3-S.n*.12):0;S.hint=K.pick([-1,1])}},
+    hud:function(S){if(S.mode==='online'&&S.on)return S.on.hud();return '<span>Tir <b>'+Math.min(10,S.n+1)+' / 10</b></span><span>'+(S.me==='gk'?'Arrêts':'Buts')+' <b>'+S.score+'</b></span>'+(S.me==='gk'&&S.st==='aim'?'<span>Plonge dans <b>'+Math.max(0,S.tm).toFixed(1)+' s</b></span>':'')},
+    step:function(S,C,dt){if(S.on){S.on.step(dt);pkAnim(S,C,dt);M3.cam(C,0,2.2,4,0,1.2,-10,1);return}
+      if(S.st==='aim'){if(S.me==='sh'){S.ret.visible=true;S.ret.position.set(S.aim.x,S.aim.y,-10.9);var d=(C.keys.ArrowRight?1:0)-(C.keys.ArrowLeft?1:0),e=(C.keys.ArrowUp?1:0)-(C.keys.ArrowDown?1:0);S.aim.x=K.clamp(S.aim.x+d*4*dt,-4.4,4.4);S.aim.y=K.clamp(S.aim.y+e*3*dt,.15,3);S.gk.g.position.x=Math.sin(S.t*2)*.4}
+        else{S.ret.visible=false;S.tm-=dt;S.sh.g.rotation.y=S.hint*.25*Math.min(1,(3-S.tm));if(S.tm<=0)pkFire(S,null)}}
+      pkAnim(S,C,dt);M3.cam(C,0,2.2,4,0,1.2,-10,1)},
+    mouse:function(S,t,x,y,C){if(S.on){S.on.mouse(t,x,y);return}if(S.st!=='aim')return;if(S.me==='sh'){if(t==='move'||t==='down')S.aim=aimAt(S,C,x,y);if(t==='down')pkFire(S,null)}else if(t==='down'){S.kz=pickZone(S,C,x,y);showZone(S,S.kz);pkFire(S,S.kz)}},
+    key:function(S,k,down){if(!down)return;if(S.on){S.on.key(k);return}if(S.st!=='aim')return;if(S.me==='sh'&&k==='Space')pkFire(S,null);if(S.me==='gk'){var c={ArrowLeft:0,ArrowDown:1,ArrowRight:2}[k];if(c!=null){S.kz={c:c,r:S.kz?S.kz.r:0};showZone(S,S.kz)}if(k==='ArrowUp'){S.kz={c:S.kz?S.kz.c:1,r:1};showZone(S,S.kz)}if(k==='Space'&&S.kz)pkFire(S,S.kz)}}});
+  function pkFire(S,kz){var shot,z;if(S.me==='sh'){shot=shotOf(S.aim);var smart=Math.min(.55,.25+S.n*.04),sz=zoneOf(shot.x,shot.y);z=Math.random()<smart?sz:{c:K.ri(0,2),r:K.ri(0,1)}}
+    else{var a={x:S.hint*K.rnd(.5,3.2)*(Math.random()<.7?1:-1),y:K.rnd(.4,2.1)};shot=shotOf(a);z=kz}
+    var g=inGoal(shot)&&!pkSaved(shot.x,shot.y,z);pkPlay(S,shot.x,shot.y,z,g,inGoal(shot)?null:'À côté !')}
 
-  /* ===== 3D 12. GARDIEN DE BUT ===== */
-  PP.mini({id:'m3gardien',three:true,intro:'Cette fois tu es dans les cages ! Déplace-toi et plonge pour arrêter les 12 tirs. Regarde bien le tireur.',keys:'<kbd>←</kbd><kbd>→</kbd> se déplacer · <kbd>Espace</kbd> + direction : plonger · ou clic à l\'endroit où plonger',
-    init:function(S,C){pitch(S);goal(S,0);S.p=M3.perso(S,{z:-.4});S.p.yaw=Math.PI;S.sh=M3.perso(S,{random:true,z:-11});S.sh.yaw=0;S.ball=M3.sph(S,null,.22,WHITE,0,.22,-10);S.n=0;S.st='prep';S.pt=1.2;S.dv=0;S.dt=0},
-    hud:function(S){return '<span>Tir <b>'+Math.min(12,S.n+1)+' / 12</b></span><span>Arrêts <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){var p=S.p;M3.anim(S.sh,dt,{walk:S.st==='run'});M3.anim(p,dt,{walk:false});
-      if(S.dt>0){S.dt-=dt;var u=1-S.dt/.5;p.g.position.x+=S.dv*6*dt*(1-u);p.g.rotation.z=-S.dv*Math.sin(Math.min(1,u*2)*Math.PI/2)*1.3;p.g.position.y=Math.sin(u*Math.PI)*.5}else{p.g.rotation.z*=.85;p.g.position.y=0;p.g.position.x+=lrk(C)*5*dt}p.g.position.x=K.clamp(p.g.position.x,-3.4,3.4);
-      if(S.st==='prep'){S.pt-=dt;if(S.pt<=0){S.st='run';S.rt=0;S.tx=K.rnd(-3.3,3.3);S.ty=K.rnd(.3,2.1);S.sh.g.position.x=K.rnd(-1,1)}}
-      if(S.st==='run'){S.rt+=dt;S.sh.g.position.z=-11+S.rt*1.6;if(S.rt>.6){S.st='fly';S.ft=0;S.dur=Math.max(.42,.8-S.n*.03);S.sx=S.sh.g.position.x;K.sfx('shoot')}}
-      if(S.st==='fly'){S.ft+=dt/S.dur;var f=Math.min(1,S.ft);S.ball.position.set(S.sx+(S.tx-S.sx)*f,.22+(S.ty-.22)*f+Math.sin(f*Math.PI)*.5,-10+10*f);
-        var bp=S.ball.position,hx=p.g.position.x,reachY=S.dt>0?1.3:2.1,body=Math.abs(bp.x-hx)<(S.dt>0?1.4:.6)&&bp.y<reachY+.3;if(f>.85&&body&&!S.saved){S.saved=true;S.add(1);C.pop('Arrêt !','#e2361b');K.sfx('pickup');S.st='wait';S.wt=1.2;S.ball.position.z=-.8}
-        if(f>=1&&!S.saved){C.pop('But…');K.sfx('hurt');S.st='wait';S.wt=1.2}}
-      if(S.st==='wait'){S.wt-=dt;if(S.wt<=0){S.n++;S.saved=false;if(S.n>=12){S.end('<b>'+S.score+'</b> arrêts sur 12.');return}S.st='prep';S.pt=K.rnd(.6,1.4);S.ball.position.set(0,.22,-10);S.sh.g.position.z=-11}}
-      M3.cam(C,0,2.6,4.2,0,1,-8,1)},
-    key:function(S,k,down){if(!down)return;if(k==='Space'&&S.dt<=0){var d=lrk(S.C);if(d){S.dv=d;S.dt=.5;K.sfx('ui')}}},
-    mouse:function(S,t,x,y,C){if(t!=='down'||S.dt>0)return;var g=M3.ground(C,x,y,1);if(!g)return;var dx=g.x-S.p.g.position.x;if(Math.abs(dx)<.5){S.p.st.jump=1;return}S.dv=Math.sign(dx)*Math.min(1,Math.abs(dx)/2.5);S.dt=.5;K.sfx('ui')}});
+  /* ----- à plusieurs (salon) : le chef décide de l'ordre, reçoit les choix et donne le résultat ----- */
+  function pkOnline(S,C){var me=net.me.id,host=net.isHost,O={k:0,ord:(net.players||[]).map(function(p){return p.id}),round:null,choice:null};S.on=O;S.pts={};O.ord.forEach(function(id){S.pts[id]=0});var TURNS=O.ord.length*5;
+    function name(id){if(id==='bot')return 'Robot';var p=(net.players||[]).filter(function(q){return q.id===id})[0];return p?p.name:'?'}
+    function av(id){var p=(net.players||[]).filter(function(q){return q.id===id})[0];return p&&p.av}
+    function startRound(k){var n=O.ord.length,sh=O.ord[k%n],gk=n>1?O.ord[(k+1+Math.floor(k/n))%n]:'bot';if(gk===sh)gk=O.ord[(k+1)%n];net.all({t:'pk-r',k:k,sh:sh,gk:gk,ord:O.ord})}
+    O.hud=function(){var R=O.round;var rk=Object.keys(S.pts).sort(function(a,b){return S.pts[b]-S.pts[a]}).slice(0,4).map(function(id){return PP.esc(name(id))+' <b>'+S.pts[id]+'</b>'}).join(' · ');
+      return '<span>Tir <b>'+Math.min(TURNS,O.k+1)+' / '+TURNS+'</b></span>'+(R?'<span>⚽ '+PP.esc(name(R.sh))+' contre 🧤 '+PP.esc(name(R.gk))+'</span><span>'+(R.sh===me?'<b>À toi de tirer !</b>':R.gk===me?'<b>Choisis où plonger !</b>':'Tu regardes')+' · '+Math.max(0,R.tl).toFixed(1)+' s</span>':'')+'<span>'+rk+'</span>'};
+    O.step=function(dt){var R=O.round;if(!R||S.st!=='aim')return;R.tl-=dt;if(R.sh===me){S.ret.visible=true;S.ret.position.set(S.aim.x,S.aim.y,-10.9)}else S.ret.visible=false;
+      if(host&&!R.sent&&(R.tl<=-.3||(R.gotS&&R.gotK))){R.sent=true;var s=R.s||shotOf({x:K.rnd(-2.5,2.5),y:K.rnd(.4,2)}),z=R.gk==='bot'?{c:K.ri(0,2),r:K.ri(0,1)}:R.z,g=inGoal(s)&&!pkSaved(s.x,s.y,z);if(g)S.pts[R.sh]=(S.pts[R.sh]||0)+1;else if(R.gk!=='bot'&&inGoal(s))S.pts[R.gk]=(S.pts[R.gk]||0)+1;net.all({t:'pk-res',k:R.k,x:s.x,y:s.y,z:z,g:g,out:!inGoal(s),pts:S.pts})}};
+    O.mouse=function(t,x,y){var R=O.round;if(!R||S.st!=='aim'||R.done)return;if(R.sh===me){if(t==='move'||t==='down')S.aim=aimAt(S,C,x,y);if(t==='down'){R.done=true;net.send({t:'pk-s',k:R.k,s:shotOf(S.aim)});K.sfx('ui')}}else if(R.gk===me&&t==='down'){var z=pickZone(S,C,x,y);showZone(S,z);R.done=true;net.send({t:'pk-k',k:R.k,z:z});K.sfx('ui')}};
+    O.key=function(k){var R=O.round;if(!R||S.st!=='aim'||R.done)return;if(R.sh===me&&k==='Space'){R.done=true;net.send({t:'pk-s',k:R.k,s:shotOf(S.aim)})}if(R.gk===me){var c={ArrowLeft:0,ArrowDown:1,ArrowRight:2}[k];if(c!=null){R.kz={c:c,r:R.kz?R.kz.r:0};showZone(S,R.kz)}if(k==='ArrowUp'){R.kz={c:R.kz?R.kz.c:1,r:1};showZone(S,R.kz)}if(k==='Space'&&R.kz){R.done=true;net.send({t:'pk-k',k:R.k,z:R.kz})}}};
+    C.listen(function(m,from){if(m.t==='pk-r'){O.k=m.k;O.ord=m.ord||O.ord;O.round={k:m.k,sh:m.sh,gk:m.gk,tl:6};pkActors(S,av(m.sh),m.gk==='bot'?null:av(m.gk),false,m.gk==='bot');pkReset(S);S.st='aim'}
+      if(host&&m.t==='pk-s'&&O.round&&m.k===O.round.k&&from===O.round.sh){O.round.s=m.s;O.round.gotS=true}
+      if(host&&m.t==='pk-k'&&O.round&&m.k===O.round.k&&from===O.round.gk){O.round.z=m.z;O.round.gotK=true}
+      if(m.t==='pk-res'&&O.round&&m.k===O.round.k){S.pts=m.pts;O.round.tl=0;pkPlay(S,m.x,m.y,m.z,m.g,m.out?'À côté !':m.g?'BUT de '+name(O.round.sh)+' !':'Arrêt de '+name(O.round.gk)+' !')}});
+    S.onNext=function(){if(!host)return;var k=O.k+1;if(k>=TURNS){net.all({t:'pk-end',pts:S.pts});return}startRound(k)};
+    C.listen(function(m){if(m.t!=='pk-end')return;S.pts=m.pts;var rk=Object.keys(S.pts).sort(function(a,b){return S.pts[b]-S.pts[a]});S.score=S.pts[me]||0;var html='<b>Classement</b><br>'+rk.map(function(id,i){return (i+1)+'. '+PP.esc(name(id))+' : <b>'+S.pts[id]+'</b>'}).join('<br>');if(rk[0]===me&&rk.length>1)S.win(html,true);else S.end(html,true)});
+    pkActors(S,null,null,false,true);pkReset(S);S.st='wait';if(host)setTimeout(function(){startRound(0)},600)}
 
   /* ===== 3D 13. PÉTANQUE ===== */
   PP.mini({id:'m3petanque',three:true,rec:false,intro:'3 mènes contre l\'ordi, 3 boules chacun. Vise le cochonnet (petite boule jaune) : vise à la souris, maintiens pour doser la force, relâche pour lancer. La boule la plus proche marque.',keys:'Vise à la souris · maintiens le clic (ou <kbd>Espace</kbd>) pour la force, relâche pour lancer',

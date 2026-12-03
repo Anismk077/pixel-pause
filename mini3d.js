@@ -23,7 +23,7 @@
     if(o.ground!==false){var g=new T.Mesh(new T.PlaneGeometry(o.size||200,o.size||200),mat(S,o.ground||0x7fb069,.95));g.rotation.x=-Math.PI/2;g.receiveShadow=true;sc.add(g);S.ground=g}return sc};
   M3.follow=function(S,x,z){if(S.sun){S.sun.position.set(x+8,14,z+10);S.sun.target.position.set(x,0,z)}};
   /* ton perso (ou un perso au hasard pour les bots) : groupe qu'on déplace, modèle qu'on anime */
-  M3.perso=function(S,o){o=o||{};var g=M3.group(S,o.par,o.x,o.y,o.z),md=null,a=o.random?PP.perso.random():PP.perso.get();
+  M3.perso=function(S,o){o=o||{};var g=M3.group(S,o.par,o.x,o.y,o.z),md=null,a=o.av?o.av:o.random?PP.perso.random():PP.perso.get();
     try{md=PP.perso.build(a)}catch(e){md=null}
     if(!md){md=new T.Group();M3.cyl(S,md,.25,.3,1.1,o.random?0x3fa9ff:0xe2361b,0,.9,0);M3.sph(S,md,.22,0xd9a47a,0,1.65,0);md.userData.parts=null}
     md.scale.setScalar(o.scale||.8);md.traverse(function(m){if(m.isMesh)m.castShadow=true});g.add(md);var sh=new T.Mesh(new T.CircleGeometry(.45,20),new T.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.25,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.02;g.add(sh);

@@ -39,7 +39,7 @@
   if(net&&net.on)net.on(function(m){if(!m||m.t!=='mj-go'||!m.id)return;if(PP.cur&&PP.cur()===m.id&&CT[m.id]&&CT[m.id].C.mode==='online'){CT[m.id].go();return}PEND[m.id]=1;try{PP.go(m.id)}catch(e){}});
   PP.mini=function(d){
     var S={score:0,t:0,mode:''};
-    function fresh(C){if(d.three&&PP.M3)PP.M3.reset(S,C);S={score:0,t:0,mode:C.mode,fx:[],C:C,over:false,board:{}};if(d.three&&PP.M3)PP.M3.setup(S,C,d);
+    function fresh(C,live){if(live&&d.ownOnline){C.subs.forEach(function(u){try{u()}catch(e){}});C.subs=[]}if(d.three&&PP.M3)PP.M3.reset(S,C);S={score:0,t:0,mode:C.mode,fx:[],C:C,over:false,board:{},live:!!live};if(d.three&&PP.M3)PP.M3.setup(S,C,d);
       S.end=function(msg,noRec){if(S.over)return;S.over=true;C.stop();var rec='';
         if(!noRec&&d.rec!==false){var k=d.recKey?d.recKey(S):S.mode,v=d.recVal?d.recVal(S):S.score,nw=C.best(k,v,d.low);rec=nw?'<br><b>Nouveau record !</b>':'<br>Record : <b>'+C.best(k)+'</b>';if(nw)K.sfx('win');else K.sfx('lose')}
         if(ON(S,d)){S.endMsg=(msg||('Score : <b>'+S.score+'</b>'));onSend(S,d,true);onOver(S,d,C);return}
@@ -49,10 +49,10 @@
       if(d.init)d.init(S,C)}
     PP.arcade({id:d.id,three:!!d.three,
       setup:function(C){fresh(C);C.keysText(typeof d.keys==='function'?d.keys(C.mode):(d.keys||''));C.hud('');CT[d.id]={C:C,go:function(){onStart(C)}};
-        if(C.mode==='online'&&!d.ownOnline){C.listen(function(m,from){onMsg(m,from,S,d,C)});var host=net.isHost;C.over(d.title||C.L.n,(typeof d.intro==='function'?d.intro('solo'):(d.intro||''))+'<br><br><b>En salon</b> : tout le salon joue en même temps, le meilleur score gagne.'+(host?'':'<br><i>Le chef du salon lance la partie.</i>'),host?'Lancer pour tout le salon':false,host?function(){net.all({t:'mj-go',id:d.id})}:null);if(PEND[d.id]){delete PEND[d.id];setTimeout(function(){onStart(C)},300)}return}
+        if(C.mode==='online'){if(!d.ownOnline)C.listen(function(m,from){onMsg(m,from,S,d,C)});var host=net.isHost;C.over(d.title||C.L.n,(typeof d.intro==='function'?d.intro(d.ownOnline?'online':'solo'):(d.intro||''))+(d.ownOnline?'':'<br><br><b>En salon</b> : tout le salon joue en même temps, le meilleur score gagne.')+(host?'':'<br><i>Le chef du salon lance la partie.</i>'),host?'Lancer pour tout le salon':false,host?function(){net.all({t:'mj-go',id:d.id})}:null);if(PEND[d.id]){delete PEND[d.id];setTimeout(function(){onStart(C)},300)}return}
         var r=d.rec===false?'':'<br>Record : <b>'+(C.best(d.recKey?d.recKey(S):C.mode)||'—')+'</b>';
         C.over(d.title||C.L.n,(typeof d.intro==='function'?d.intro(C.mode):(d.intro||''))+r,'Jouer')},
-      start:function(C){fresh(C)},
+      start:function(C){fresh(C,true)},
       step:function(C,dt){if(S.over)return;S.t+=dt;if(d.step)d.step(S,C,dt);if(ON(S,d)){S.sendT=(S.sendT||0)-dt;if(S.sendT<=0){S.sendT=.5;onSend(S,d,false)}}if(!S.over)C.hud((d.hud?d.hud(S):'<span>Score <b>'+S.score+'</b></span>')+(ON(S,d)?onHud(S,d):''))},
       draw:function(C,dt){if(d.three){if(d.draw)d.draw(S,null,C,C.running?dt:0);if(C.R&&S.scene)C.R.render(S.scene,C.cam);return}if(!C.g)return;C.g.save();if(d.draw)d.draw(S,C.g,C,C.running?dt:0);K.fx(S,C.g,C.running?dt:0);C.g.restore()},
       key:function(C,k,down,e){if(d.key&&C.running&&!S.over)d.key(S,k,down,C,e)},
