@@ -29,7 +29,8 @@
     {id:'chess',name:'Échecs',desc:'Un contre un, deux plateaux si vous êtes 4',min:2,max:8},
     {id:'potion',name:'Potions (duel)',desc:'Même casse-tête, le premier qui finit gagne',min:2,max:8},
     {id:'garde',name:'DEFEND MONTREUIL',desc:'Tower defense en duo, en équipe',min:1,max:2},
-    {id:'navale',name:'Bataille navale',desc:'De 2 à 4 flottes, grille au choix',min:2,max:4}
+    {id:'navale',name:'Bataille navale',desc:'De 2 à 4 flottes, grille au choix',min:2,max:4},
+    {id:'blocs',name:'Blocs (duel)',desc:'Tes lignes montent chez les autres',min:2,max:8}
   ];
   var GN={};ONLINE.forEach(function(g){GN[g.id]=g.name});
   var curGame=null;
