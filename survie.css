@@ -42,3 +42,29 @@
 .sv-dfi i{display:block;height:6px;background:#3a3631;margin-top:5px}.sv-dfi i b{display:block;height:100%;background:#ffd060;transition:width .3s}
 .sv-dfi em{display:block;font:600 10px 'IBM Plex Mono',monospace;font-style:normal;margin-top:3px;opacity:.8}
 .sv-dfi.ok{border-left-color:#7bd46a}.sv-dfi.ok i b{background:#7bd46a}.sv-dfi.ko{border-left-color:#e2361b;opacity:.7}
+/* v93 : barre de 5 cases (l'objet choisi est tenu en main) */
+.sv-bar{align-items:flex-end}
+.sv-bar span.sv-hs{position:relative;width:52px;height:52px;padding:0;display:grid;place-items:center;background:rgba(20,18,16,.82);border:2px solid #5a5650;pointer-events:auto;cursor:pointer;transition:transform .12s,border-color .12s}
+.sv-bar span.sv-hs img{width:32px;height:32px;image-rendering:auto}
+.sv-bar span.sv-hs>i{position:absolute;left:2px;top:2px;margin:0;padding:0 3px;font-size:9px;line-height:13px}
+.sv-bar span.sv-hs>b{position:absolute;right:3px;bottom:1px;font-size:11px;font-weight:800;color:#ffd060;text-shadow:1px 1px 0 #141210}
+.sv-bar span.sv-hs>em{display:none;position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:#141210;color:#f1ece2;font:700 11px 'IBM Plex Mono',monospace;font-style:normal;padding:3px 7px;white-space:nowrap}
+.sv-bar span.sv-hs.on{border-color:#ffd060;transform:translateY(-5px);box-shadow:0 0 0 2px rgba(255,208,96,.35)}
+.sv-bar span.sv-hs.on>em{display:block}
+.sv-bar span.sv-hs.empty{opacity:.7}
+.sv-bar span.sv-hk{padding:4px 6px;font-size:10px;opacity:.85;margin-left:2px}
+.sv-bar span.sv-hk:first-of-type{margin-left:10px}
+@media (max-width:700px){.sv-bar span.sv-hs{width:42px;height:42px}.sv-bar span.sv-hs img{width:26px;height:26px}.sv-bar span.sv-hk{display:none}}
+.iv-hot{margin:8px 0 0;font:500 11px/1.5 'IBM Plex Mono',monospace;opacity:.85}
+.iv-hot button{margin-left:4px;font:700 11px 'IBM Plex Mono',monospace;padding:3px 8px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.iv-hot button:hover{background:#e2361b;border-color:#e2361b;color:#fff}
+/* v93 : réglage des touches */
+.sv-invp.sv-kp{z-index:8;width:min(94%,620px)}
+.kp-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px 14px;margin-top:10px}
+.kp-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font:500 12px 'IBM Plex Mono',monospace}
+.kp-key{min-width:96px;padding:5px 8px;border:2px solid #141210;background:#fff;color:#141210;font:700 12px 'IBM Plex Mono',monospace;cursor:pointer;box-shadow:2px 2px 0 #141210}
+.kp-key:hover{background:#ffd060}
+.kp-key.wait{background:#e2361b;color:#fff;animation:kpBlink .8s infinite}
+@keyframes kpBlink{50%{opacity:.6}}
+.kp-foot{margin-top:12px;justify-content:flex-end}
+@media (max-width:640px){.kp-grid{grid-template-columns:1fr}}
