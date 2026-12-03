@@ -59,6 +59,16 @@
     g3('m3chamboule','Chamboule-tout','3D · fête foraine, fais tomber les boîtes'),
     g3('m3sol','Sol qui tombe','3D · les dalles tombent derrière toi'),
     g3('m3verger','Verger','3D · attrape les pommes dans ton panier'),
-    g3('m3marteau','Marteau de foire','3D · tape au bon moment pour sonner la cloche')
+    g3('m3marteau','Marteau de foire','3D · tape au bon moment pour sonner la cloche'),
+    g3('m3penalty','Tirs au but','3D · 10 penalties contre le gardien'),
+    g3('m3gardien','Gardien de but','3D · plonge pour arrêter les tirs'),
+    g3('m3petanque','Pétanque','3D · 3 mènes contre l\'ordi'),
+    g3('m3flechettes','Fléchettes','3D · vise malgré le tremblement'),
+    g3('m3stand','Stand de tir','3D · les canards de la fête foraine'),
+    g3('m3curling','Curling','3D · lance et frotte la glace'),
+    g3('m3plongeon','Plongeon','3D · saltos et entrée bien droite'),
+    g3('m3escalade','Escalade','3D · 60 secondes pour grimper'),
+    g3('m3slalom','Slalom','3D · descente à ski entre les portes'),
+    g3('m3neige','Boules de neige','3D · bataille contre 3 bots')
   ];
 })();
