@@ -89,7 +89,7 @@
     '<div class="cl-wallet"><div class="cl-bal">'+COIN+'<b id="cl-coins">0</b><span>zgegcoins</span></div><p class="cl-shop">Boutique bientôt : pour l\'instant, on les garde au chaud.</p></div></div>'+
     '<details class="cl-how"><summary>Comment gagner des zgegcoins ?</summary><ul>'+
     '<li><b>+10</b> bonus du jour, à ta première visite</li><li><b>+1</b> par partie lancée</li><li><b>+5</b> par victoire</li><li><b>+10</b> quand tu bats ton record</li>'+
-    '<li><b>+50 / +25 / +10</b> pour chaque podium (1er, 2e, 3e) à la fin de la semaine</li><li class="cl-cap">Parties, victoires et records : 150 zgegcoins max par jour. Le podium demande un compte.</li></ul></details>'+
+    '<li>Au casino (Blackjack, Poker, La Roue, Roulette russe), tu peux miser tes zgegcoins pour en gagner plus… ou les perdre</li><li><b>+50 / +25 / +10</b> pour chaque podium (1er, 2e, 3e) à la fin de la semaine</li><li class="cl-cap">Parties, victoires et records : 150 zgegcoins max par jour. Le podium demande un compte.</li></ul></details>'+
     '<p class="cl-note" id="cl-note"></p><div class="cl-grid" id="cl-grid"></div></div>';
   (document.querySelector('main')||document.body).appendChild(view);
 
@@ -115,5 +115,5 @@
     grid.querySelectorAll('[data-clt]').forEach(function(s){s.onchange=function(){tabs[s.dataset.clt]=+s.value;var c=s.closest('.cl-card'),n=document.createElement('div');n.innerHTML=card(s.dataset.clt);var nc=n.firstChild;c.replaceWith(nc);fill(nc);nc.querySelector('[data-clt]').onchange=s.onchange}})}
   var tick=null;
   PP.games.classement={open:function(){render();clearInterval(tick);tick=setInterval(renderTop,60000)},close:function(){clearInterval(tick);if(io)io.disconnect()}};
-  PP.zg={coins:coins,earn:earn,week:weekKey};
+  PP.zg={coins:coins,earn:earn,week:weekKey,refresh:function(){updChip();if(PP.cur()==='classement')renderTop()}};
 })();

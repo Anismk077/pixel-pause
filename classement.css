@@ -58,3 +58,8 @@ header nav #nav-lb.on .zg-chip{background:var(--gold);color:#141210}
 .cl-pic{width:34px;height:34px;border-radius:50%;background:#e8e0d0;object-fit:cover;flex:none}
 .cl-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .cl-wait,.cl-empty{justify-content:center;opacity:.65;font-size:12px!important;padding:14px 0!important}
+/* choix de la monnaie au casino */
+.cs-cur{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;font:600 12px 'IBM Plex Mono',monospace}
+.cs-cur button{font:700 12px 'IBM Plex Mono',monospace;padding:6px 10px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;border-radius:0}
+.cs-cur button.on{background:#e0a91b;color:#141210;border-color:#141210}
+.cs-cur small{flex-basis:100%;text-align:center;opacity:.8;font-size:11px}

@@ -8,11 +8,21 @@
   function mono(g,s,x,y,size,col,al){g.font='700 '+size+'px "IBM Plex Mono", monospace';g.fillStyle=col||CR;g.textAlign=al||'center';g.textBaseline='middle';g.fillText(s,x,y)}
 
   /* ---------- jetons partagés ---------- */
-  var BANK={get:function(){if(!PP.store('cs-init')){PP.store('cs-init',1);PP.store('cs-chips',1000)}return Math.max(0,Math.round(PP.store('cs-chips')))},
-    set:function(v){PP.store('cs-chips',Math.max(0,Math.round(v)))},add:function(d){BANK.set(BANK.get()+d)}};
-  function refillOk(){return BANK.get()<10}
-  function refill(C){BANK.set(1000);sfx.play('pickup');C.pop('+1000 JETONS',YEL,'54px')}
-  function record(C){C.best('chips',BANK.get())}
+  /* v2 : on peut miser ses zgegcoins (monnaie du site, PP.store('zg')) au lieu des jetons gratuits.
+     En zgegcoins : pas de recharge gratuite, et ce qui est gagné ou perdu va directement sur le solde. */
+  function ZG(){return PP.text('cs-cur')==='zg'}
+  function UNIT(){return ZG()?'zgegcoins':'jetons'}
+  var BANK={get:function(){if(ZG())return Math.max(0,Math.round(PP.store('zg')));if(!PP.store('cs-init')){PP.store('cs-init',1);PP.store('cs-chips',1000)}return Math.max(0,Math.round(PP.store('cs-chips')))},
+    set:function(v){if(ZG()){PP.store('zg',Math.max(0,Math.round(v)));if(PP.zg&&PP.zg.refresh)PP.zg.refresh();return}PP.store('cs-chips',Math.max(0,Math.round(v)))},add:function(d){BANK.set(BANK.get()+d)}};
+  function refillOk(){return !ZG()&&BANK.get()<10}
+  function refill(C){if(ZG())return;BANK.set(1000);sfx.play('pickup');C.pop('+1000 JETONS',YEL,'54px')}
+  function record(C){if(!ZG())C.best('chips',BANK.get())}
+  /* le choix de la monnaie, sur l'écran d'accueil de chaque jeu du casino */
+  function curBar(id){var ov=document.getElementById(id+'-ov');if(!ov||ov.querySelector('.cs-cur'))return;var d=document.createElement('div');d.className='cs-cur';
+    function paint(){var z=ZG();d.innerHTML='<span>Miser avec :</span><button type="button" data-c=""'+(z?'':' class="on"')+'>Jetons gratuits</button><button type="button" data-c="zg"'+(z?' class="on"':'')+'>Zgegcoins ('+Math.round(PP.store('zg'))+')</button>'+(z?'<small>Tes vrais zgegcoins du site : ce que tu gagnes s\'ajoute, ce que tu perds est perdu. Pas de recharge.</small>':'');
+      d.querySelectorAll('button').forEach(function(b){b.onclick=function(e){e.stopPropagation();PP.text('cs-cur',b.dataset.c);paint();var m=ov.querySelector('p, [id$="-msg"]');if(m)m.innerHTML=m.innerHTML.replace(/<b>\d+ (jetons|zgegcoins)<\/b>/,'<b>'+BANK.get()+' '+UNIT()+'</b>')}})}
+    paint();ov.insertBefore(d,ov.firstChild);document.addEventListener('pp-go',function(e){if(e.detail===id)paint()})}
+  setTimeout(function(){['bj','poker','roue','rr'].forEach(curBar)},0);
 
   /* ---------- boutons dessinés sur le canvas (souris, doigt et clavier) ---------- */
   function UI(){return {btns:[],mx:-1,my:-1}}
@@ -50,7 +60,7 @@
   function table(g,title){var gr=g.createRadialGradient(480,250,60,480,270,620);gr.addColorStop(0,'#2a7a52');gr.addColorStop(1,FELT2);g.fillStyle=gr;g.fillRect(0,0,W,H);
     g.strokeStyle='rgba(243,198,35,.35)';g.lineWidth=3;g.beginPath();g.ellipse(480,250,420,205,0,0,7);g.stroke();
     if(title){g.globalAlpha=.12;txt(g,title,480,250,74,CR);g.globalAlpha=1}}
-  function bankBar(g,extra){g.fillStyle='rgba(20,18,16,.75)';rr(g,12,12,220,40,10);g.fill();chip(g,36,32,100,13);mono(g,BANK.get()+' jetons',58,32,16,YEL,'left');if(extra)mono(g,extra,948,32,14,CR,'right')}
+  function bankBar(g,extra){g.fillStyle='rgba(20,18,16,.75)';rr(g,12,12,220,40,10);g.fill();chip(g,36,32,100,13);mono(g,BANK.get()+' '+(ZG()?'zgeg':'jetons'),58,32,16,YEL,'left');if(extra)mono(g,extra,948,32,14,CR,'right')}
 
   /* =====================================================================
      BLACKJACK
@@ -317,7 +327,7 @@
           C.over('Poker à plusieurs','Texas Hold\'em avec tout le salon (6 max). S\'il y a moins de 4 joueurs, des bots complètent la table. Chacun joue avec ses propres jetons (virtuels). Le chef distribue.',C.net.isHost?'Ouvrir la table':'Rejoindre la table');return}
         C.keysText('Clique les boutons · <kbd>F</kbd> se coucher · <kbd>C</kbd> suivre / parole · <kbd>R</kbd> relancer · <kbd>A</kbd> tapis · jetons virtuels, pas d\'argent réel');
         C.over('Poker','Texas Hold\'em contre 3 bots. 2 cartes pour toi, 5 au milieu : fais la meilleure main de 5 cartes. Blindes 10 / 20. Tu joues avec tes <b>'+BANK.get()+' jetons</b> (virtuels).','Jouer')},
-      start:function(C){if(BANK.get()<20){BANK.set(1000);C.pop('+1000 JETONS',YEL,'54px')}
+      start:function(C){if(BANK.get()<20){if(ZG()){PP.toast('Pas assez de zgegcoins pour le poker (20 minimum) : tu joues avec les jetons gratuits.','warn');PP.text('cs-cur','')}if(BANK.get()<20){BANK.set(1000);C.pop('+1000 JETONS',YEL,'54px')}}
         if(online(C)){if(C.net.isHost){S=roomTable(C);S.phase='idle';S.msg='Le chef lance la première main.';bump()}else C.net.send({t:'pk-sit',st:BANK.get()});return}
         S=soloTable();newHand(C)},
       close:function(C){if(S&&S.pl&&meIdx(C)>=0)syncMe(C)},
@@ -355,7 +365,7 @@
         if(mi<0){mono(g,'La table est pleine : tu regardes (tu joueras à la main suivante s\'il y a une place)',480,500,13,CR);return}
         var me=S.pl[mi];
         if(S.phase==='end'||S.phase==='broke'||S.phase==='idle'){
-          if(me.st<=0){button(U,g,355,486,250,46,'Recharger 1000 jetons',function(){BANK.set(1000);sfx.play('pickup');if(online(C)){if(C.net.isHost){me.st=1000;bump()}else C.net.send({t:'pk-sit',st:1000})}else{me.st=1000;S.msg='';newHand(C)}},{col:'#7b3fd1',key:['Space','Enter']})}
+          if(me.st<=0&&!ZG()){button(U,g,355,486,250,46,'Recharger 1000 jetons',function(){BANK.set(1000);sfx.play('pickup');if(online(C)){if(C.net.isHost){me.st=1000;bump()}else C.net.send({t:'pk-sit',st:1000})}else{me.st=1000;S.msg='';newHand(C)}},{col:'#7b3fd1',key:['Space','Enter']})}
           else if(isHost(C))button(U,g,620,486,190,46,S.phase==='idle'?'Distribuer':'Main suivante',function(){newHand(C)},{key:['Space','Enter'],sub:'Espace'});
           else mono(g,'Le chef lance la main suivante',720,505,13,'rgba(241,236,226,.75)');return}
         if(myTurn(C)){var call=myCall(C),rt=myRaiseTo(C);
