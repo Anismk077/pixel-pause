@@ -112,7 +112,8 @@
      Tout le salon joue la même épreuve en même temps, chacun sur son appareil ; à la fin, classement et victoire au meilleur.
      m = mode de jeu utilisé, low = le plus petit score gagne. Le score est lu dans l'écran de fin du jeu. */
   var RACE={bowl:{m:'solo',u:' pts'},golf:{m:'solo',low:1,u:' coups'},arch:{m:'solo',u:' pts'},hoops:{m:'solo',u:' pts'},
-    pool:{m:'solo',low:1,u:' coups'},memory:{m:'solo',low:1,u:' coups'},mines:{m:'mid',low:1,u:' s'}};
+    pool:{m:'solo',low:1,u:' coups'},memory:{m:'solo',low:1,u:' coups'},mines:{m:'mid',low:1,u:' s'},
+    bricks:{m:'solo',u:' pts'},stack:{m:'solo',u:' étages'},flap:{m:'solo',u:' cheminées'},snakeio:{m:'solo',u:' de taille'},maze:{m:'mid',low:1,u:' s'},wire:{m:'solo',u:' panneaux'},marz:{m:'solo',u:' kg'}};
   PP.arcRace=RACE;
   function raceIntro(C){var h=net.isHost;
     C.keysText('En ligne : tout le salon joue en même temps, chacun sur son appareil');
@@ -122,7 +123,7 @@
   function raceStart(C,rd,b){var R0=RACE[C.id],view=$('v-'+C.id);C._race={rd:rd,b:b,done:false,me:null};
     if(view)view.querySelectorAll('.ag-modes .mode').forEach(function(x){x.classList.toggle('on',x.dataset.m==='online')});
     C.running=false;C.mode=R0.m;C._rgo=1;try{C.d.setup(C)}finally{C._rgo=0}
-    if(!C._ro){var o=C.over;C._ro=o;C.over=function(t,msg,btn,cb){var R=C._race;if(R&&!R.done&&!cb&&btn&&/Rejouer|Revanche/.test(btn))return raceFinish(C,t,msg);return o.apply(C,arguments)}}
+    if(!C._ro){var o=C.over;C._ro=o;C.over=function(t,msg,btn,cb){var R=C._race;if(R&&!R.done&&!cb&&btn&&/Rejouer|Revanche|Recommencer|Nouveau labyrinthe/.test(btn))return raceFinish(C,t,msg);return o.apply(C,arguments)}}
     C.d.start(C);C.go()}
   function raceScore(msg){var m=/<b>\s*(-?\d+(?:[.,]\d+)?)/.exec(String(msg||''));return m?parseFloat(m[1].replace(',','.')):null}
   function raceFinish(C,t,msg){var R=C._race;R.done=true;R.me={t:t,msg:msg,s:raceScore(msg)};net.send({t:'ar-sc',g:C.id,rd:R.rd,s:R.me.s});raceShow(C)}

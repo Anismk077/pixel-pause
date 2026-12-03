@@ -42,7 +42,14 @@
     {id:'hoops',name:'Basket 3D',desc:'Le plus de paniers gagne',min:2},
     {id:'pool',name:'Billard',desc:'Nettoie la table en moins de coups',min:2},
     {id:'memory',name:'Memory',desc:'Le moins de coups gagne',min:2},
-    {id:'mines',name:'Démineur',desc:'Le plus rapide à déminer gagne',min:2}
+    {id:'mines',name:'Démineur',desc:'Le plus rapide à déminer gagne',min:2},
+    {id:'bricks',name:'Casse-Briques Néon',desc:'Le meilleur score gagne',min:2},
+    {id:'stack',name:'Tour Infinie',desc:'Le plus haut gagne',min:2},
+    {id:'flap',name:'Envol',desc:'Le plus de cheminées gagne',min:2},
+    {id:'snakeio',name:'Serpents',desc:'Le plus gros serpent gagne',min:2},
+    {id:'maze',name:'Labyrinthe 3D',desc:'Le premier sorti gagne',min:2},
+    {id:'wire',name:'Câbles',desc:'Le plus de panneaux en 60 s',min:2},
+    {id:'marz',name:'Marzoukeur',desc:'Le plus lourd gagne',min:2}
   ];
   var GN={};ONLINE.forEach(function(g){GN[g.id]=g.name});
   var curGame=null;
