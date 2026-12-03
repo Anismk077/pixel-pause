@@ -361,7 +361,7 @@
     var up=!dead&&!P.down;Object.keys(remotes).forEach(function(k){if(remotes[k].al===1&&fresh5(remotes[k]))up=true});
     if(!up&&wave>0){overSent=true;var msg={t:'zc-over',w:wave};net.broadcast(msg);coopEnd(msg)}
   }
-  function coopEnd(m){if(!running)return;var best=PP.store('fps-zombie'),better=kills>best,gain=Math.floor(P.earned/50);if(gain)coins(coins()+gain);if(better){PP.store('fps-zombie',kills);PP.refreshHi()}setPrompt('');
+  function coopEnd(m){if(!running)return;var best=PP.store('fps-zombie'),better=kills>best,_wk=PP.score&&PP.score('fps-zombie',kills),gain=Math.floor(P.earned/50);if(gain)coins(coins()+gain);if(better){PP.store('fps-zombie',kills);PP.refreshHi()}setPrompt('');
     showEnd('Toute l\'équipe est tombée','Vague '+m.w+'. Tu as eu '+kills+' zombie'+(kills>1?'s':'')+'. +'+gain+' pièces pour les skins.'+(better?' Nouveau record !':' Record : '+best+'.')+(net.isHost?' Clique sur Rejouer pour relancer tout le salon.':' Le chef peut relancer une partie.'));
     if(!net.isHost)$('fps-start').hidden=true}
   /* l'hôte envoie la partie : au départ, et à chaque joueur qui arrive en cours de route */
@@ -2580,7 +2580,7 @@
   function die(by){
     dead=true;aiming=false;mouseDown=false;P.hp=0;sfx.play('lose');P.deathS=performance.now();P.deathSide=Math.random()<.5?-1:1;try{deathFx(by)}catch(e){}
     if(online){net.relay({g:'fbdie',by:by||''});var t=(by?by+' a éliminé ':'Éliminé : ')+(net.me.name||'toi');addFeed(t);center('ÉLIMINÉ'+(by?' PAR '+String(by).toUpperCase():'')+' · TU REJOUES À LA PROCHAINE MANCHE');var pl=aliveCount();var b=PP.store('fps-br');if(!b||pl+1<b)PP.store('fps-br',pl+1);sendState(1)}
-    else if(mode==='zombie'){var best=PP.store('fps-zombie'),better=kills>best,gain=Math.floor(P.earned/50);if(gain)coins(coins()+gain);if(better){PP.store('fps-zombie',kills);PP.refreshHi()}setPrompt('');var P0=P;setTimeout(function(){if(P!==P0||!dead)return;deathFxOff();showEnd('Dévoré','Vague '+wave+', '+kills+' zombie'+(kills>1?'s':'')+', '+Object.keys(UNL).length+' zone'+(Object.keys(UNL).length>1?'s':'')+' ouverte'+(Object.keys(UNL).length>1?'s':'')+'. +'+gain+' pièces pour les skins.'+(better?' Nouveau record !':' Record : '+best+'.'))},2300)}
+    else if(mode==='zombie'){var best=PP.store('fps-zombie'),better=kills>best,_wk=PP.score&&PP.score('fps-zombie',kills),gain=Math.floor(P.earned/50);if(gain)coins(coins()+gain);if(better){PP.store('fps-zombie',kills);PP.refreshHi()}setPrompt('');var P0=P;setTimeout(function(){if(P!==P0||!dead)return;deathFxOff();showEnd('Dévoré','Vague '+wave+', '+kills+' zombie'+(kills>1?'s':'')+', '+Object.keys(UNL).length+' zone'+(Object.keys(UNL).length>1?'s':'')+' ouverte'+(Object.keys(UNL).length>1?'s':'')+'. +'+gain+' pièces pour les skins.'+(better?' Nouveau record !':' Record : '+best+'.'))},2300)}
     else{var place=aliveCount()+1,bb=PP.store('fps-br');if(!bb||place<bb)PP.store('fps-br',place);showEnd('Éliminé','Par '+(by||'?')+'. Place : '+place+'e. '+kills+' frag'+(kills>1?'s':'')+'.')}
     hud();
   }

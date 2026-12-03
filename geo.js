@@ -189,7 +189,7 @@
     $('geo-res').innerHTML='<div class="result"><h3>C\'était '+esc(p.n)+'</h3><p>Tu étais à <b>'+km(d)+'</b> : +'+pts.toLocaleString('fr-FR')+' points.</p><button type="button" id="geo-next">'+(last?'Voir le score final':'Manche suivante')+'</button></div>';
     $('geo-next').onclick=function(){
       if(!last){solo.ri++;soloRender();return}
-      var tot=solo.score,best=PP.store('geo-best');if(tot>best){best=tot;PP.store('geo-best',tot);PP.refreshHi()}
+      var tot=solo.score,best=PP.store('geo-best');if(PP.score)PP.score('geo-best',tot);if(tot>best){best=tot;PP.store('geo-best',tot);PP.refreshHi()}
       $('geo-res').innerHTML='<div class="result" style="text-align:center"><h3>Score final</h3><p style="font:400 32px var(--px);margin:10px 0;color:var(--y)">'+tot.toLocaleString('fr-FR')+' / 25 000</p><p>Record : '+best.toLocaleString('fr-FR')+'</p><button type="button" id="geo-again">Rejouer</button></div>';
       $('geo-again').onclick=soloNew;
     };

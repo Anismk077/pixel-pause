@@ -1203,7 +1203,7 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
   function die(){
     if(P.dying)return;P.dying=true;setTimeout(function(){P.dying=false},500);
     if(P.boat){P.boat.v=0;P.boat=null}P.under=null;P.swim=false;P.vy=0;
-    sfx.play('lose');var best=PP.store('sv-best');if(day>best){PP.store('sv-best',day);PP.refreshHi()}
+    sfx.play('lose');var best=PP.store('sv-best');if(PP.score)PP.score('sv-best',day);if(day>best){PP.store('sv-best',day);PP.refreshHi()}
     if(P.spawn){var lost={};['bois','pierre','fer','baies','viande','cuite','conserve','cuir'].forEach(function(k){var n=Math.floor((inv[k]||0)/2);if(n){lost[k]=n;inv[k]-=n}});dropAt(P.x,P.z,lost);P.x=P.spawn.x;P.z=P.spawn.z;P.y=groundAt(P.x,P.z);P.hp=60;P.food=Math.max(P.food,40);P.water=Math.max(P.water,40);msg('Tu te réveilles dans ton lit. Ton sac est resté là où tu es tombé.');save();return}
     if(online){var lost2={};['bois','pierre','fer','baies','viande','cuite','conserve','cuir'].forEach(function(k){var n=Math.floor((inv[k]||0)/2);if(n){lost2[k]=n;inv[k]-=n}});dropAt(P.x,P.z,lost2);var rs=Object.keys(remotes).map(function(k){return remotes[k]}).filter(function(r){return r.hp>0})[0],sp=rs?{x:rs.x+2,z:rs.z+2}:findSpawn();P.x=sp.x;P.z=sp.z;P.y=groundAt(P.x,P.z);P.hp=60;P.food=Math.max(P.food,40);P.water=Math.max(P.water,40);msg('Tu réapparais près de tes potes. Ton sac est resté là où tu es tombé.');return}
     running=false;cancelAnimationFrame(raf);unlock();exitFull();dropSlot(curSlot);
@@ -1271,7 +1271,7 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
   }
   function victory(){
     won=true;PP.stat('surv','win');running=false;cancelAnimationFrame(raf);unlock();exitFull();sfx.play('win');
-    var best=PP.store('sv-best');if(day>best)PP.store('sv-best',day);dropSlot(curSlot);
+    var best=PP.store('sv-best');if(PP.score)PP.score('sv-best',day);if(day>best)PP.store('sv-best',day);dropSlot(curSlot);
     $('sv-title').textContent='Sauvé !';$('sv-msg').textContent='L\'hélicoptère t\'a trouvé après '+day+' jours sur l\'île. '+st.kills+' créatures abattues. Bravo.';$('sv-start').textContent='Nouvelle île';$('sv-cont').hidden=true;$('sv-ov').hidden=false;
   }
   var cDay=new THREE.Color(0x3d7cc9),cDayH=new THREE.Color(0xbfdcf0),cDusk=new THREE.Color(0x5a4a7a),cDuskH=new THREE.Color(0xf0a060),cNight=new THREE.Color(0x050914),cNightH=new THREE.Color(0x101a30),cBlood=new THREE.Color(0x3a0a0a),cBloodH=new THREE.Color(0x6a1a12),tA=new THREE.Color(),tB=new THREE.Color(),sv=new THREE.Vector3();

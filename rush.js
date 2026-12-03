@@ -150,7 +150,7 @@
     sfx.play('crash');dead=true;running=false;cancelAnimationFrame(raf);
     spark(laneX,1,0,0xe2361b);spark(laneX,1.6,0,0xffd23f);player.rotation.x=-.6;shakeT=.5;place();renderer.render(scene,camera);shakeT=0;
     var score=Math.floor(dist)+coins*10,best=PP.store('rn-best');
-    if(score>best){best=score;PP.store('rn-best',score);$('rn-best').textContent=score;PP.refreshHi()}
+    if(PP.score)PP.score('rn-best',score);if(score>best){best=score;PP.store('rn-best',score);$('rn-best').textContent=score;PP.refreshHi()}
     $('rn-title').textContent='Crash !';$('rn-msg').textContent=Math.floor(dist)+' m et '+coins+' pièce'+(coins>1?'s':'')+' : '+score+' points. Record : '+best+'.';
     $('rn-start').textContent='Recourir';$('rn-ov').hidden=false;$('rn-start').focus();
     if(mp.on()){net.relay({g:'run',d:score,dead:true});$('rn-start').hidden=!net.isHost;$('rn-start').textContent='Relancer pour tout le salon';onlineEnd()}

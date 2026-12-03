@@ -13,7 +13,7 @@
       C.hide=function(){ov.hidden=true};
       C.hud=function(h){$(L.id+'-hud').innerHTML=h};
       C.keysText=function(h){$(L.id+'-keys').innerHTML=h};
-      C.best=function(k,v,low){var key='ag-'+L.id+'-'+k,b=PP.store(key);if(v==null)return b;if(!b||(low?v<b:v>b)){PP.store(key,v);return true}return false};
+      C.best=function(k,v,low){var key='ag-'+L.id+'-'+k,b=PP.store(key);if(v==null)return b;if(PP.score)PP.score(key,v);if(!b||(low?v<b:v>b)){PP.store(key,v);return true}return false};
       C.win=function(){PP.stat(L.id,'win')};
       /* grosse annonce animée au centre (STRIKE !, +10, etc.) et tremblement d'écran */
       C.pop=function(t,col,size){var st=cv.parentNode,e=document.createElement('div');e.className='ag-pop';e.textContent=t;if(col)e.style.color=col;if(size)e.style.fontSize=size;st.appendChild(e);setTimeout(function(){e.remove()},1300)};

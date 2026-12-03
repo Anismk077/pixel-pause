@@ -194,7 +194,7 @@
   function pop(t){var st=cv.parentNode,e=document.createElement('div');e.className='ag-pop';e.textContent=t;st.appendChild(e);setTimeout(function(){e.remove()},1300)}
   function finishCheck(){var mine=K.filter(function(q){return q.me});if(mine.every(function(q){return q.done})&&!S.over){S.over=true;setTimeout(results,2200)}}
   function results(){running=false;cancelAnimationFrame(raf);var rk=rank(),me=K.filter(function(q){return q.me})[0];var pos=rk.indexOf(me)+1;
-    if(!mp.on()&&humans===1&&me.done){var bk='kt-best-'+mapId,b=PP.store(bk);if(!b||me.done<b){PP.store(bk,me.done)}if(pos===1)PP.stat&&PP.stat('kart','win')}
+    if(!mp.on()&&humans===1&&me.done){var bk='kt-best-'+mapId,b=PP.store(bk);if(PP.score)PP.score(bk,me.done);if(!b||me.done<b){PP.store(bk,me.done)}if(pos===1)PP.stat&&PP.stat('kart','win')}
     $('kt-title').textContent=pos===1?'Victoire !':pos+'e place';var t0=rk[0]&&rk[0].done,bl=me.laps&&me.laps.length?Math.min.apply(null,me.laps):0;$('kt-msg').innerHTML=rk.map(function(q,i){var t=(i+1)+'. '+PP.esc(q.name)+(q.done?' · '+(i&&t0?'+'+(q.done-t0).toFixed(1)+' s':PP.fmtTime(q.done)):' · en course');return q===me?'<b>'+t+'</b>':t}).join('<br>')+(bl?'<br>Ton meilleur tour : <b>'+bl.toFixed(1)+' s</b>':'');$('kt-start').hidden=mp.on()&&!net.isHost;$('kt-start').textContent='Rejouer';$('kt-ov').hidden=false;sfx.play(pos===1?'win':'lose')}
   function rank(){return K.slice().sort(function(a,b){if(a.done&&b.done)return a.done-b.done;if(a.done)return -1;if(b.done)return 1;return b.prog-a.prog})}
   function step(dt){S.t+=dt;var prevT=S.t-dt;if(prevT<0&&Math.floor(prevT)!==Math.floor(S.t)&&S.t<1){sfx.play(S.t>=0?'go':'count');if(S.t>=0)pop('GO !');else pop(String(-Math.floor(S.t)))}

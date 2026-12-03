@@ -96,7 +96,7 @@
   function burst(x,y,c){for(var i=0;i<10;i++)parts.push({x:x*S+S/2,y:y*S+S/2,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,t:.5,c:c})}
   function finish(msg){
     state.over=true;state.msg=msg;stop();
-    if(mode==='solo'){var sc=state.ps[0].score,best=PP.store('sn-best');if(sc>best){PP.store('sn-best',sc);PP.refreshHi();msg+=' Nouveau record !';sfx.play('win')}}
+    if(mode==='solo'){var sc=state.ps[0].score,best=PP.store('sn-best');if(PP.score)PP.score('sn-best',sc);if(sc>best){PP.store('sn-best',sc);PP.refreshHi();msg+=' Nouveau record !';sfx.play('win')}}
     $('sn-title').textContent='Game over';$('sn-msg').textContent=msg;$('sn-start').textContent='Rejouer';
     if(mode!=='online'||net.isHost){$('sn-ov').hidden=false;$('sn-start').focus()}
     else $('sn-ov').hidden=false;

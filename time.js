@@ -99,7 +99,7 @@
   }
   function finish(){
     var max=G.ids.length*10000,html='<div class="tg-card final"><span class="lbl">Ton score</span><div class="tg-big">'+fmt(G.score)+'<small> / '+fmt(max)+'</small></div>';
-    if(!G.online){var best=PP.store('tg-best'),nb=G.cfg.n===5&&G.score>best;if(nb){PP.store('tg-best',G.score);PP.refreshHi()}if(G.score>=max*.7)PP.stat('time','win');
+    if(!G.online){var best=PP.store('tg-best'),nb=G.cfg.n===5&&G.score>best;if(G.cfg.n===5&&PP.score)PP.score('tg-best',G.score);if(nb){PP.store('tg-best',G.score);PP.refreshHi()}if(G.score>=max*.7)PP.stat('time','win');
       html+='<p>'+(nb?'Nouveau record !':G.cfg.n===5?'Record (5 manches) : '+fmt(Math.max(best,G.score)):G.ids.length+' manches · '+G.cfg.from+'–'+G.cfg.to)+'</p><div class="row"><button type="button" class="primary" id="tg-again">Rejouer</button><button type="button" class="ghost" id="tg-set">Changer les réglages</button></div></div>';
       $('tg-res').innerHTML=html;$('tg-again').onclick=function(){startGame(PP.shuffle(pool(G.cfg)).slice(0,G.cfg.n),G.cfg,false)};$('tg-set').onclick=function(){idle(false)};return}
     html+='<span class="lbl" style="margin-top:10px;display:block">Classement</span><div class="tg-board" id="tg-live"></div>'+(net.isHost?'<button type="button" class="primary" id="tg-again">Nouvelle partie</button>':'<p class="wait">Les scores arrivent quand les autres finissent</p>')+'</div>';
