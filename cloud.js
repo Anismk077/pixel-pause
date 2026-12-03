@@ -23,7 +23,7 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
   function low(n){return clean(n).toLowerCase()}
   C.cleanName=clean;
   function av(){try{return PP.perso?JSON.parse(JSON.stringify(PP.perso.get())):null}catch(e){return null}}
-  var ERR={'auth/email-already-in-use':'Un compte existe déjà avec ce mail. Connecte-toi.','auth/invalid-email':'Adresse mail invalide.','auth/weak-password':'Mot de passe trop faible.','auth/invalid-credential':'Mail ou mot de passe incorrect.','auth/invalid-login-credentials':'Mail ou mot de passe incorrect.','auth/wrong-password':'Mail ou mot de passe incorrect.','auth/user-not-found':'Mail ou mot de passe incorrect.','auth/too-many-requests':'Trop d\'essais. Attends quelques minutes puis réessaie.','auth/network-request-failed':'Pas de connexion Internet.','auth/popup-closed-by-user':'Fenêtre Google fermée.','auth/cancelled-popup-request':'Fenêtre Google fermée.','auth/popup-blocked':'Le navigateur a bloqué la fenêtre Google.','auth/user-disabled':'Ce compte est désactivé.','auth/requires-recent-login':'Reconnecte-toi puis recommence.','auth/invalid-action-code':'Lien expiré ou déjà utilisé.','auth/expired-action-code':'Lien expiré.','auth/missing-password':'Entre ton mot de passe.','permission-denied':'Action refusée.','unavailable':'Serveur injoignable, réessaie.'};
+  var ERR={'auth/email-already-in-use':'Un compte existe déjà avec ce mail. Connecte-toi.','auth/invalid-email':'Adresse mail invalide.','auth/weak-password':'Mot de passe trop faible.','auth/invalid-credential':'Mail ou mot de passe incorrect.','auth/invalid-login-credentials':'Mail ou mot de passe incorrect.','auth/wrong-password':'Mail ou mot de passe incorrect.','auth/user-not-found':'Mail ou mot de passe incorrect.','auth/too-many-requests':'Trop d\'essais. Attends quelques minutes puis réessaie.','auth/network-request-failed':'Pas de connexion Internet.','auth/popup-closed-by-user':'Fenêtre Google fermée.','auth/cancelled-popup-request':'Fenêtre Google fermée.','auth/popup-blocked':'Le navigateur a bloqué la fenêtre Google.','auth/user-disabled':'Ce compte est désactivé.','auth/requires-recent-login':'Reconnecte-toi puis recommence.','auth/invalid-action-code':'Lien expiré ou déjà utilisé.','auth/expired-action-code':'Lien expiré.','auth/missing-password':'Entre ton mot de passe.','permission-denied':'Action refusée par le serveur. Recharge la page puis réessaie.','unavailable':'Serveur injoignable, réessaie.'};
   C.msg=function(e){return ERR[e&&e.code]||(e&&e.message)||String(e)};
   function fail(m){return Promise.reject({message:m})}
 
@@ -205,23 +205,45 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
       },noop);
     });
   }
+  /* v-amis : si le serveur refuse (jeton de connexion périmé, par ex. juste après avoir confirmé son mail),
+     on recharge le jeton et on réessaie une fois avant d'afficher une erreur */
+  function denied(e){return e&&e.code==='permission-denied'}
+  function retry(fn){return fn().catch(function(e){if(!denied(e)||!auth.currentUser)throw e;var u=auth.currentUser;
+    return u.reload().then(function(){return u.getIdToken(true)}).then(function(){C.verified=!!u.emailVerified;if(!C.verified)throw {message:'Confirme ton adresse mail (lien reçu par mail), puis réessaie.'};return fn()})})}
+  C.retry=retry;
+  function sendReq(o){
+    var t=Date.now();
+    function commit(){var b=db.batch();b.set(fdoc(C.user.uid,o.uid),{status:'pending_out',name:o.name,t:t});b.set(fdoc(o.uid,C.user.uid),{status:'pending_in',name:C.name,t:t});return b.commit()}
+    /* une vieille fiche peut rester chez lui (demande d'avant) : on l'efface puis on recommence */
+    return retry(commit).catch(function(e){if(!denied(e))throw e;return fdoc(o.uid,C.user.uid).delete().then(commit)})
+      .then(function(){return o.name},function(e){console.warn('ami',e);throw {message:denied(e)?'Impossible d\'envoyer la demande à '+o.name+'. Recharge la page puis réessaie.':C.msg(e)}});
+  }
   C.addFriend=function(name){
     if(!C.user||!C.verified)return fail('Connecte-toi et confirme ton mail d\'abord.');
     var key=low(name);if(key.length<2)return fail('Entre le pseudo de ton ami.');
     return db.collection('usernames').doc(key).get().then(function(d){
       if(!d.exists)throw {message:'Aucun joueur avec ce pseudo.'};var o=d.data();
       if(o.uid===C.user.uid)throw {message:'C\'est ton propre pseudo !'};
-      return db.collection('profiles').doc(o.uid).get().then(function(pd){var ex0=friend(o.uid);if(pd.exists&&pd.data().noReq&&!(ex0&&ex0.status==='pending_in'))throw {message:o.name+' n\'accepte pas les demandes d\'ami pour l\'instant.'};return o})}).then(function(o){
+      return db.collection('profiles').doc(o.uid).get().then(function(pd){var ex0=friend(o.uid);if(pd.exists&&pd.data().noReq&&!(ex0&&ex0.status==='pending_in'))throw {message:o.name+' n\'accepte pas les demandes d\'ami pour l\'instant.'};if(pd.exists&&pd.data().name)o.name=pd.data().name;return o})}).then(function(o){
       var ex=friend(o.uid);if(ex&&ex.status==='friends')throw {message:'Vous êtes déjà amis.'};
       if(ex&&ex.status==='pending_in')return C.accept(o.uid).then(function(){return o.name});
       if(ex&&ex.status==='pending_out')throw {message:'Demande déjà envoyée.'};
-      var b=db.batch(),t=Date.now();b.set(fdoc(C.user.uid,o.uid),{status:'pending_out',name:o.name,t:t});b.set(fdoc(o.uid,C.user.uid),{status:'pending_in',name:C.name,t:t});
-      return b.commit().then(function(){return o.name},function(){throw {message:'Impossible d\'envoyer la demande à '+o.name+'.'}});
+      return sendReq(o);
     });
   };
   C.addFriendUid=function(uid){return db.collection('profiles').doc(uid).get().then(function(d){if(!d.exists)throw {message:'Joueur introuvable.'};return C.addFriend(d.data().name)})};
-  C.accept=function(uid){var b=db.batch();b.update(fdoc(C.user.uid,uid),{status:'friends'});b.update(fdoc(uid,C.user.uid),{status:'friends'});return b.commit()};
-  C.remove=function(uid){var b=db.batch();b.delete(fdoc(C.user.uid,uid));b.delete(fdoc(uid,C.user.uid));return b.commit()};
+  C.accept=function(uid){
+    function commit(){var b=db.batch();b.update(fdoc(C.user.uid,uid),{status:'friends'});b.update(fdoc(uid,C.user.uid),{status:'friends'});return b.commit()}
+    return retry(commit).catch(function(e){
+      if(!denied(e))throw e;
+      /* sa demande n'existe plus de son côté (annulée, ou fiches qui ne correspondent plus) :
+         on enlève la demande périmée et on lui envoie une demande à notre tour */
+      var f=friend(uid);
+      return db.collection('profiles').doc(uid).get().then(function(pd){var o={uid:uid,name:(pd.exists&&pd.data().name)||(f&&f.name)||'?'};
+        return fdoc(C.user.uid,uid).delete().then(function(){return sendReq(o)}).then(function(){throw {message:'Sa demande n\'était plus valable : on vient de lui renvoyer une demande. Dès qu\'il accepte, vous êtes amis.'}})});
+    });
+  };
+  C.remove=function(uid){return retry(function(){var b=db.batch();b.delete(fdoc(C.user.uid,uid));b.delete(fdoc(uid,C.user.uid));return b.commit()})};
 
   /* ---------- Messages privés ---------- */
   function cid(uid){return [C.user.uid,uid].sort().join('_')}
@@ -231,5 +253,5 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
     openUn=chatCol(uid).orderBy('t','desc').limit(60).onSnapshot(function(s){var l=[];s.forEach(function(d){l.push(d.data())});l.reverse();markRead(uid);cb(l)},function(e){cb(null,e)})};
   C.closeChat=function(){if(openUn)openUn();openUn=null;C.openChat=null};
   C.sendDM=function(uid,text,extra){if(!C.user||!C.verified)return fail('Pas connecté');text=String(text||'').trim().slice(0,500);if(!text)return Promise.resolve();
-    var m={from:C.user.uid,text:text,t:Date.now()};if(extra)Object.keys(extra).forEach(function(k){m[k]=extra[k]});return chatCol(uid).add(m)};
+    var m={from:C.user.uid,text:text,t:Date.now()};if(extra)Object.keys(extra).forEach(function(k){m[k]=extra[k]});return retry(function(){return chatCol(uid).add(m)})};
 })();
