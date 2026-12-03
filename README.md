@@ -2,7 +2,7 @@
 
 # PIXEL PAUSE.
 
-**52 mini-jeux jouables dans le navigateur, seul, sur le même clavier ou entre potes en ligne.**
+**200 jeux jouables dans le navigateur, seul, sur le même clavier ou entre potes en ligne.**
 
 [![Site en ligne](https://img.shields.io/badge/site-pixelpause.fr-111111?style=for-the-badge)](https://pixelpause.fr)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#stack-technique)
@@ -41,7 +41,7 @@
 Pixel Pause est un site de jeux que j'ai conçu et développé seul, de l'idée à la mise en ligne.
 L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que ce soit, sur PC comme sur téléphone, et jouer avec ses amis grâce à un simple code de salon.
 
-- **52 jeux** : FPS en 3D, course de karts, tower defense, jeux d'ambiance, échecs, casino, quiz…
+- **200 jeux** (dont 146 mini-jeux, 40 en 3D avec ton perso) : FPS en 3D, course de karts, tower defense, jeux d'ambiance, échecs, casino, quiz…
 - **Multijoueur en ligne** : salons à code, chat, invitations, votes pour le prochain jeu.
 - **Comptes en ligne** : inscription, personnage 3D personnalisable, amis, messages privés, classements.
 - **Aucun framework, aucune étape de build** : du HTML, du CSS et du JavaScript écrits à la main, servis tels quels par GitHub Pages.
@@ -83,6 +83,8 @@ L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que
 | **Stratégie et réflexion** | DEFEND MONTREUIL, Guerre des Tours, Échecs, Quatre en ligne, Bataille navale, Démineur, Memory, Blocs, Potions, Débouche moi, Câbles |
 | **Arcade** | Paquet Snake, Serpents, Saute-Pixel, Casse-Briques Néon, Pong néon, Tanks, Envol, Tour Infinie, Marzoukeur |
 | **Casino (jetons fictifs)** | Blackjack, Poker Texas Hold'em, La Roue, Roulette russe |
+| **Mini-jeux 3D avec ton perso (40)** | Parachute, Pont de verre, Escalade, Boules de neige, Tirs au but, Marteau de foire, Trampoline, Curling, Plongeon, Pêche au lac… |
+| **Mini-jeux 2D (106)** | Invasion, Croque-points, Flipper, Othello, Yams, Picross, Caisses, Tuyaux, Motos lumière, Escrime, Défense du château… tous jouables en salon |
 | **Apprendre** | **Terminal** : un faux terminal pour apprendre les vraies commandes Linux |
 
 ## Fonctionnalités
@@ -211,7 +213,7 @@ Le fichier `CNAME` relie le site au domaine **pixelpause.fr**, avec HTTPS activ�
 
 | Compétence | Dans ce projet |
 |---|---|
-| Concevoir et développer une solution applicative | Site complet, 52 jeux, architecture modulaire un fichier par jeu |
+| Concevoir et développer une solution applicative | Site complet, 200 jeux, architecture modulaire un fichier par jeu |
 | Gérer le patrimoine informatique | Versionnage Git, numéros de version des fichiers, gestion du cache |
 | Mettre à disposition un service informatique | Hébergement GitHub Pages, nom de domaine, DNS, HTTPS |
 | Travailler en mode projet | Évolutions par versions successives, audit des bugs, corrections suivies |
