@@ -28,7 +28,9 @@
     plane:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','TIR'],['x','ShiftLeft','TURBO']],
     tennis:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','FRAPPE']],
     baton:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','COUP'],['x','KeyK','SAUT'],['x','KeyL','ESQUIVE'],['x','KeyI','TOUR']],
-    bitume:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','KeyE','VOITURE'],['x','Space','COUP<br>FREIN']]
+    bitume:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','KeyE','VOITURE'],['x','Space','COUP<br>FREIN']],
+    /* Tir à l'arc 3D : marcher, sauter, sprint, boutique (on vise et on tire en glissant le doigt sur le jeu) */
+    arch:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','Space','SAUT'],['x','ShiftLeft','SPRINT'],['x','KeyB','ARCS']]
   };
   var CAS={bj:1,poker:1,roue:1,rr:1};
   var KEY={KeyW:'z',KeyA:'q',KeyS:'s',KeyD:'d',Space:' ',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight'};
