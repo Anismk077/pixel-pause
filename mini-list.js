@@ -33,6 +33,21 @@
     g('mjpendu','Pendu','Mots · devine le mot lettre par lettre'),
     g('mjmot','Mot mystère','Mots · 5 lettres, 6 essais'),
     g('mjanagramme','Anagrammes','Mots · remets les lettres dans l\'ordre'),
-    g('mjhelico','Hélico','Arcade · traverse la grotte sans toucher')
+    g('mjhelico','Hélico','Arcade · traverse la grotte sans toucher'),
+    g('mjglouton','Glouton','Arcade · mange les petites bulles, fuis les grosses'),
+    g('mjlaser','Lasers','Esquive · les lasers balaient l\'arène'),
+    g('mjpasserelle','Passerelle','Adresse · fais pousser le pont pile à la bonne taille'),
+    g('mjcorde','Corde à sauter','Rythme · saute quand la corde passe'),
+    g('mjcrepes','Crêpes','Cuisine · retourne et sers au bon moment'),
+    g('mjtri','Tri sélectif','Réflexes · chaque déchet dans sa poubelle'),
+    g('mjbouclier','Bouclier','Arcade · protège les villes des missiles'),
+    g('mjtraversee','Traversée','Arcade · la route puis la rivière'),
+    g('mjwestern','Western','Duel · dégaine au signal',[['solo','Contre les bandits','De plus en plus rapides'],['duel','2 joueurs','A contre L, même clavier']],'1–2','pc'),
+    g('mjinondation','Inondation','Casse-tête · remplis la grille d\'une couleur'),
+    g('mjcases','Points et cases','Duel · ferme les cases',[['solo','Contre l\'ordi','Un adversaire coriace'],['facile','Ordi facile','Il fait des erreurs'],['duel','2 joueurs','Même écran, chacun son tour']],'1–2','pc'),
+    g('mjballons','Ballons','Réflexes · éclate-les avant qu\'ils s\'envolent'),
+    g('mjrythme','Rythme','Musique · 4 colonnes, D F J K'),
+    g('mjalunissage','Alunissage','Pilotage · pose le module en douceur'),
+    g('mjparachute','Parachute','Adresse · atterris au centre de la cible')
   ];
 })();
