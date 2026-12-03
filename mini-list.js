@@ -3,6 +3,7 @@
   var S=[['solo','Solo','Bats ton record']];
   function g(id,n,sub,modes,pl,cat){return {id:id,n:n,sub:sub,pl:pl||'1',cat:'mini solo'+(cat?' '+cat:''),modes:modes||S,img:'mini/t/'+id+'.jpg?v=1'}}
   var IA=[['solo','Contre l\'ordi','Un adversaire coriace'],['facile','Ordi facile','Il fait des erreurs'],['duel','2 joueurs','Même écran, chacun son tour']];
+  function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat='mini solo 3d perso'+(cat?' '+cat:'');return o}
   window.MINI_LIST=[
     g('mjpluie','Pluie de blocs','Esquive · tiens le plus longtemps possible'),
     g('mjpanier','Panier','Adresse · attrape les fruits, pas les bombes'),
@@ -48,6 +49,16 @@
     g('mjballons','Ballons','Réflexes · éclate-les avant qu\'ils s\'envolent'),
     g('mjrythme','Rythme','Musique · 4 colonnes, D F J K'),
     g('mjalunissage','Alunissage','Pilotage · pose le module en douceur'),
-    g('mjparachute','Parachute','Adresse · atterris au centre de la cible')
+    g('mjparachute','Parachute','Adresse · atterris au centre de la cible'),
+    g3('m3nuages','Saut de nuage','3D · ton perso saute de nuage en nuage'),
+    g3('m3pieces','Chasse aux pièces','3D · ramasse les pièces, fuis les boules à pics'),
+    g3('m3soleil','1, 2, 3, Soleil !','3D · avance quand il a le dos tourné'),
+    g3('m3sprint','100 mètres','3D · alterne gauche-droite pour sprinter'),
+    g3('m3pont','Pont de verre','3D · gauche ou droite ? une vitre casse'),
+    g3('m3prisonniers','Balle aux prisonniers','3D · esquive les ballons des 4 lanceurs'),
+    g3('m3chamboule','Chamboule-tout','3D · fête foraine, fais tomber les boîtes'),
+    g3('m3sol','Sol qui tombe','3D · les dalles tombent derrière toi'),
+    g3('m3verger','Verger','3D · attrape les pommes dans ton panier'),
+    g3('m3marteau','Marteau de foire','3D · tape au bon moment pour sonner la cloche')
   ];
 })();
