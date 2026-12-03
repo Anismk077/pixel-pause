@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confidentialité — Pixel Pause</title>
+<meta name="theme-color" content="#f1ece2">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Inter+Tight:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f1ece2;--panel:#fbf8f2;--ink:#141210;--mute:#6b645a;--acc:#e2361b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter Tight","Helvetica Neue",Arial,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:32px 20px 60px}
+a{color:var(--acc)}
+.back{font:600 13px "IBM Plex Mono",monospace;text-decoration:none;color:var(--ink)}
+h1{font:400 clamp(40px,8vw,72px)/1 "Anton",Impact,sans-serif;text-transform:uppercase;margin:24px 0 8px}
+h2{font:400 26px/1.1 "Anton",Impact,sans-serif;text-transform:uppercase;margin:36px 0 10px;border-top:2px solid var(--ink);padding-top:14px}
+.muted{color:var(--mute);font:13px "IBM Plex Mono",monospace}
+table{width:100%;border-collapse:collapse;background:var(--panel);border:2px solid var(--ink);font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-top:1px solid rgba(20,18,16,.15);vertical-align:top}
+th{font:600 12px "IBM Plex Mono",monospace;text-transform:uppercase;background:#efe9dc;border-top:0}
+ul{padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<a class="back" href="/">← Retour aux jeux</a>
+<h1>Confidentialité</h1>
+<p class="muted">Dernière mise à jour : 3 décembre 2026</p>
+
+<p>Pixel Pause est un site de jeux gratuit fait par Anis Marzouk. Cette page explique quelles données le site enregistre quand tu joues, pourquoi, et comment les faire supprimer.</p>
+
+<h2>Ce qui est enregistré</h2>
+<table>
+<tr><th>Donnée</th><th>Quand</th><th>Pourquoi</th></tr>
+<tr><td>Pseudo, personnage, amis, messages, scores</td><td>Si tu crées un compte</td><td>Faire marcher le compte, les amis et les classements</td></tr>
+<tr><td>Adresse e-mail</td><td>Si tu crées un compte</td><td>Connexion, vérification, mot de passe oublié</td></tr>
+<tr><td>Un identifiant au hasard pour ton navigateur</td><td>À chaque visite, avec ou sans compte</td><td>Reconnaître un même joueur invité d'une visite à l'autre</td></tr>
+<tr><td>Visites, durée, jeux lancés, salons rejoints</td><td>À chaque visite</td><td>Statistiques du site, repérer les bugs et les abus</td></tr>
+<tr><td>Appareil : navigateur et version, système, modèle de téléphone, taille d'écran, langue, fuseau horaire</td><td>À chaque visite</td><td>Adapter les jeux aux appareils utilisés</td></tr>
+<tr><td>Site ou lien d'où tu arrives, première page ouverte</td><td>À chaque visite</td><td>Savoir comment les joueurs découvrent le site</td></tr>
+<tr><td>Adresse IP et localisation approximative déduite de l'IP (pays, région, ville, fournisseur d'accès)</td><td>À chaque visite</td><td>Statistiques par pays et par ville, sécurité (repérer les comptes multiples et les abus)</td></tr>
+</table>
+<p>La localisation vient uniquement de l'adresse IP : elle est approximative (souvent la ville de ton fournisseur d'accès) et le site ne demande jamais ta position GPS ni ton adresse. Pour la trouver, ton navigateur interroge le service <a href="https://www.geojs.io/" rel="noopener">GeoJS</a> (ou, s'il ne répond pas, <a href="https://ipapi.co/privacy/" rel="noopener">ipapi.co</a>), qui voit donc ton adresse IP au moment de la requête.</p>
+
+<h2>Qui peut voir ces données</h2>
+<p>Les données de visite, d'appareil et de localisation ne sont visibles que par l'administrateur du site (et les admins qu'il a nommés), dans une page réservée. Elles ne sont ni vendues ni partagées. Les autres joueurs ne voient que ton pseudo, ton personnage, ton statut et tes scores.</p>
+<p>Les données sont stockées chez Google Firebase (Firestore). Le site est hébergé par GitHub Pages. Le multijoueur passe en pair à pair (PeerJS) : les joueurs d'un même salon échangent directement entre eux.</p>
+
+<h2>Base légale et durée</h2>
+<p>Le compte repose sur ton inscription (exécution du service). Les statistiques, l'appareil, la provenance et la localisation approximative reposent sur l'intérêt légitime du site à se mesurer et à se protéger des abus. Elles sont gardées au plus 13 mois, puis supprimées.</p>
+
+<h2>Tes droits</h2>
+<ul>
+<li>Voir, corriger ou faire supprimer les données qui te concernent.</li>
+<li>T'opposer à l'enregistrement de tes statistiques de visite.</li>
+<li>Déposer une réclamation auprès de la <a href="https://www.cnil.fr/fr/plaintes" rel="noopener">CNIL</a>.</li>
+</ul>
+<p>Pour tout ça, écris à Anis par un message privé sur le site, ou via son portfolio <a href="https://anismk.fr" rel="noopener">anismk.fr</a>. Tu peux aussi effacer les données de ton navigateur (stockage local du site) pour repartir avec un nouvel identifiant invité.</p>
+</div>
+</body>
+</html>

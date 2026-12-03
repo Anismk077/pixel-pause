@@ -33,7 +33,7 @@ PP.site=(function(){
       return p.then(function(n){S.online=Math.max(1,n);emit();return S.online}).catch(function(){})}
     S.refresh=count;count();setInterval(function(){if(!document.hidden&&(PP.cur()==='room'||PP.cur()==='menu'||PP.cur()==='admin'))count()},45000);
     /* jeux bloqués par l'admin */
-    db.collection('config').doc('site').onSnapshot(function(d){S.blocked=(d.exists&&d.data().blocked)||[];applyBlock();emit()},function(){});
+    db.collection('config').doc('site').onSnapshot(function(d){S.blocked=(d.exists&&d.data().blocked)||[];S.adm=(d.exists&&d.data().adm)||[];applyBlock();emit()},function(){});
   });
   /* temps de jeu : 10 s comptées toutes les 10 s passées dans un jeu, onglet visible */
   setInterval(function(){var v=PP.cur();if(v&&!PAGES[v]&&!document.hidden)PP.store('play-time',PP.store('play-time')+10)},10000);

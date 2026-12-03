@@ -58,6 +58,8 @@
 
   /* qui peut entrer : amis seulement, comptes seulement (sauf ceux qui étaient déjà là, en cas de changement de chef) */
   net.setGate(function(d){var nm=String(d.name||'').slice(0,14);if(known.indexOf(nm)>=0)return true;
+    /* v3 admin : les comptes admins (config/site.adm, voir admin.js) peuvent entrer dans n'importe quel salon */
+    if(d.uid&&PP.site&&PP.site.adm&&PP.site.adm.indexOf(d.uid)>=0)return true;
     if(rs.acc&&!d.uid)return 'acc';if(rs.vis==='friends'&&!isFriend(d.uid))return 'friends';return true});
 
   /* ---------- Annuaire des salons (Firestore) : publics et entre amis ---------- */
@@ -280,7 +282,7 @@
 
   PP.games.room={open:render,close:unwatchDir};
   PP.games.join={open:function(){$('join-name').value=(C&&C.name)||PP.myName();var m=/[?&]salon=(\d{3})/.exec(location.search);if(m)$('join-code').value=m[1];($('join-code').value?$('join-name'):$('join-code')).focus()}};
-  PP.room={say:say,propose:propose,info:function(){return {code:net.code,name:rs.name||defName(),vis:rs.vis}},
+  PP.room={say:say,propose:propose,join:function(c){joinCode(String(c))},info:function(){return {code:net.code,name:rs.name||defName(),vis:rs.vis}},
     kick:function(id){var p=pl(id);if(!p||!net.isHost||!confirm(T('Exclure ')+p.name+' ?'))return;net.kick(p.id);sysMsg(p.name+' '+T('a été exclu'))},
     chef:function(id){var p=pl(id);if(!p||!net.isHost)return;curGame=null;net.handover(p.id,false);PP.toast(p.name+' '+T('devient le chef'),'ok')}};
   if(C&&C.on){var fsig='';C.on(function(){var s=(C.verified?1:0)+'|'+(C.friends||[]).map(function(f){return f.uid+f.status+(f.prof&&f.prof.room?f.prof.room.code:'')}).join(',');if(s===fsig)return;fsig=s;if(PP.cur()!=='room')return;if(!net.inRoom())lists();else if(!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render()})}
