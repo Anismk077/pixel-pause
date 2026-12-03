@@ -65,21 +65,6 @@
     mouse:function(S,t,x){if(t==='down')tap(S,x<480?'L':'R')}});
   function tap(S,s){if(S.go>0)return;if(s!==S.last){S.v=Math.min(11,S.v+.9);S.last=s}}
 
-  /* ===== 3D 5. PONT DE VERRE ===== */
-  var ROWS=10;
-  PP.mini({id:'m3pont',three:true,intro:'Un pont de 10 rangées de vitres. Dans chaque rangée, une vitre casse sous ton poids. Choisis gauche ou droite… 3 vies, et une vitre cassée reste cassée !',keys:'<kbd>←</kbd> / <kbd>→</kbd> ou clic sur une vitre',
-    init:function(S,C){M3.world(S,{sky:0x1d2a3a,ground:false,near:15,far:60});S.scene.add(new T.AmbientLight(0x8899bb,.6));M3.box(S,null,6,1,4,0x4a4540,0,-.5,1.5);M3.box(S,null,6,1,4,0x4a4540,0,-.5,-ROWS*2.4-1.5);
-      S.g=[];for(var r=0;r<ROWS;r++){var bad=K.ri(0,1),row=[];for(var s=0;s<2;s++){var gl=M3.box(S,null,1.6,.12,1.6,new T.MeshStandardMaterial({color:0xbfe8ff,transparent:true,opacity:.55,roughness:.1,metalness:.2}),s?1.1:-1.1,0,-(r+1)*2.4);gl.userData={bad:s===bad,broken:false};row.push(gl)}[-1.95,-.25,.25,1.95].forEach(function(x){M3.box(S,null,.08,.08,2.4,0x9a9aa0,x,0,-(r+1)*2.4)});S.g.push(row)}
-      S.p=M3.perso(S,{z:0});S.safe={x:0,z:0};S.row=-1;S.side=0;S.life=3;S.st='idle'},
-    hud:function(S){return '<span>Rangée <b>'+(S.row+1)+' / '+ROWS+'</b></span><span>Vies <b>'+'♥'.repeat(Math.max(0,S.life))+'</b></span>'},
-    step:function(S,C,dt){var p=S.p;if(S.st==='jump'){S.jt+=dt/.5;var u=Math.min(1,S.jt);p.g.position.x=S.fx+(S.tx-S.fx)*u;p.g.position.z=S.fz+(S.tz-S.fz)*u;p.g.position.y=Math.sin(u*Math.PI)*1;if(u>=1){var gl=S.g[S.row][S.side];if(gl.userData.bad){gl.userData.broken=true;gl.visible=false;K.sfx('crash');C.shake(10);for(var i=0;i<14;i++){var sh=M3.box(S,null,.3,.05,.3,0xbfe8ff,gl.position.x+K.rnd(-.6,.6),0,gl.position.z+K.rnd(-.6,.6));sh.userData.v=K.rnd(-2,0);(S.shards=S.shards||[]).push(sh)}S.st='fall';S.vy=0}else{S.st='idle';S.safe={x:gl.position.x,z:gl.position.z};K.sfx('hit');S.score=S.row+1;if(S.row===ROWS-1){S.st='done';S.score=ROWS+S.life*2;S.win('Traversé avec <b>'+S.life+'</b> vie(s) restantes !')}}}}
-      if(S.st==='fall'){S.vy-=18*dt;p.g.position.y+=S.vy*dt;if(p.g.position.y<-8){S.life--;if(S.life<=0){S.end('Tombé à la rangée <b>'+(S.row+1)+'</b>.');return}S.row--;S.st='idle';p.g.position.set(S.safe.x,0,S.safe.z)}}
-      (S.shards||[]).forEach(function(s){s.userData.v-=14*dt;s.position.y+=s.userData.v*dt;s.rotation.x+=dt*4});
-      M3.anim(p,dt,{});var z=p.g.position.z;M3.cam(C,0,3.6,z+4.6,0,.4,z-5,Math.min(1,dt*4));M3.follow(S,0,z)},
-    key:function(S,k,down){if(!down)return;if(k==='ArrowLeft'||k==='KeyA'||k==='KeyQ')pjump(S,0);if(k==='ArrowRight'||k==='KeyD')pjump(S,1)},
-    mouse:function(S,t,x){if(t==='down')pjump(S,x<480?0:1)}});
-  function pjump(S,s){if(S.st!=='idle'||S.row>=ROWS-1)return;var nr=S.row+1,gl=S.g[nr][s];if(gl.userData.broken)return;S.fx=S.p.g.position.x;S.fz=S.p.g.position.z;S.tx=gl.position.x;S.tz=gl.position.z;S.row=nr;S.side=s;S.st='jump';S.jt=0;S.p.st.jump=1;M3.face(S.p,S.tx-S.fx,S.tz-S.fz);K.sfx('ui')}
-
   /* ===== 3D 6. BALLE AUX PRISONNIERS ===== */
   PP.mini({id:'m3prisonniers',three:true,intro:'Quatre lanceurs t\'entourent et te visent. Bouge sans arrêt pour esquiver les ballons ! Ils lancent de plus en plus vite. 3 vies.',keys:'Flèches / ZQSD, ou clic sur le sol',
     init:function(S,C){M3.world(S,{sky:0xbfe3f5,ground:0x3a8cc4,shadow:12});M3.box(S,null,14,.03,14,0x5aa0d0,0,.01,0,{noShadow:true});[[-7,0,.1,14],[7,0,.1,14],[0,-7,14,.1],[0,7,14,.1]].forEach(function(l){M3.box(S,null,l[2],.04,l[3],CR,l[0],.03,l[1],{noShadow:true})});

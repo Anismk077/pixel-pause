@@ -59,4 +59,5 @@
       mouse:function(C,t,x,y,e){if(d.mouse&&C.running&&!S.over)d.mouse(S,t,x,y,C,e)},
       close:function(C){if(d.close)d.close(S,C)}});
   };
+  PP.mini.room={send:onSend,over:onOver,msg:onMsg,hud:onHud};
 })();
