@@ -57,8 +57,8 @@
   function add(n,why){if(!(n>0))return;orig('zg',coins()+n);updChip();if(why){PP.toast('+'+n+' zgegcoins · '+why,'ok');pulse()}if(PP.cur()==='classement')renderTop()}
   function earn(n,why,show){var d=day();n=Math.min(n,CAP-d.n);if(n<=0)return;d.n+=n;PP.text('zg-day',JSON.stringify(d));add(n,show?why:'')}
   function daily(){var d=day();if(d.b)return;d.b=1;PP.text('zg-day',JSON.stringify(d));add(10,'bonus du jour')}
-  /* podium de la semaine passée : 100 / 50 / 25 zgegcoins par jeu, distribués à la première visite de la semaine suivante */
-  var POD=[100,50,25],claiming=false;
+  /* podium de la semaine passée : 50 / 25 / 10 zgegcoins par jeu, distribués à la première visite de la semaine suivante */
+  var POD=[50,25,10],claiming=false;
   function claim(){var C=cloud();if(!C||claiming)return;var pw=prevWeekKey();if(PP.text('zg-claim')===pw)return;claiming=true;
     var me=C.user.uid,tot=0,got=[];
     var jobs=GAMES.map(function(g){var b=IDX[B[g].filter(function(x){return !/^st-/.test(x[0])})[0][0]];
@@ -89,7 +89,7 @@
     '<div class="cl-wallet"><div class="cl-bal">'+COIN+'<b id="cl-coins">0</b><span>zgegcoins</span></div><p class="cl-shop">Boutique bientôt : pour l\'instant, on les garde au chaud.</p></div></div>'+
     '<details class="cl-how"><summary>Comment gagner des zgegcoins ?</summary><ul>'+
     '<li><b>+10</b> bonus du jour, à ta première visite</li><li><b>+1</b> par partie lancée</li><li><b>+5</b> par victoire</li><li><b>+10</b> quand tu bats ton record</li>'+
-    '<li><b>+100 / +50 / +25</b> pour chaque podium (1er, 2e, 3e) à la fin de la semaine</li><li class="cl-cap">Parties, victoires et records : 150 zgegcoins max par jour. Le podium demande un compte.</li></ul></details>'+
+    '<li><b>+50 / +25 / +10</b> pour chaque podium (1er, 2e, 3e) à la fin de la semaine</li><li class="cl-cap">Parties, victoires et records : 150 zgegcoins max par jour. Le podium demande un compte.</li></ul></details>'+
     '<p class="cl-note" id="cl-note"></p><div class="cl-grid" id="cl-grid"></div></div>';
   (document.querySelector('main')||document.body).appendChild(view);
 
