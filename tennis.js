@@ -56,17 +56,19 @@
     var me=person(0xe2361b,0xf1ece2,0xe8b98c,0x141210),ai=person(0x2f7fd6,0x141210,0xc68a5a,0xf3c623);sc.add(me);sc.add(ai);ai.rotation.y=Math.PI;
     return {ball:ball,sh:sh,mark:mark,me:me,ai:ai}}
 
-  function fresh(C){var D=DIF[C.mode]||DIF.moyen;S={D:D,pts:[0,0],games:[0,0],server:0,state:'serve',t:0,ball:{x:0,y:1,z:0,vx:0,vy:0,vz:0},last:-1,bounces:0,side:1,netHit:false,me:{x:1,z:12.6,sw:0,swDir:1,hit:false,run:0},ai:{x:-1,z:-12.6,sw:0,swDir:1,run:0,tx:0,tz:-12,react:0},msg:'',serveBall:false,landX:null,ended:false,rally:0,GW:4};placeServe()}
+  function fresh(C){var D=DIF[C.mode]||DIF.moyen;S={duo:C.mode==='duel',D:D,pts:[0,0],games:[0,0],server:0,state:'serve',t:0,ball:{x:0,y:1,z:0,vx:0,vy:0,vz:0},last:-1,bounces:0,side:1,netHit:false,me:{x:1,z:12.6,sw:0,swDir:1,hit:false,run:0},ai:{x:-1,z:-12.6,sw:0,swDir:1,run:0,tx:0,tz:-12,react:0},msg:'',serveBall:false,landX:null,ended:false,rally:0,GW:4};placeServe()}
   function placeServe(){var tot=S.pts[0]+S.pts[1],right=tot%2===0,sv=S.server;S.state='serve';S.t=0;S.last=-1;S.bounces=0;S.netHit=false;S.serveBall=false;S.rally=0;
     var sx=right?1.4:-1.4;/* côté droit vu par chaque serveur */
     if(sv===0){S.me.x=sx;S.me.z=12.4;S.ai.x=-sx*1.6;S.ai.z=-12.2}else{S.ai.x=-sx;S.ai.z=-12.4;S.me.x=sx*1.6;S.me.z=12.2}
     var p=sv===0?S.me:S.ai;S.ball.x=p.x+(sv===0?.35:-.35);S.ball.y=1.1;S.ball.z=p.z+(sv===0?-.3:.3);S.ball.vx=S.ball.vy=S.ball.vz=0}
-  function scoreText(){var a=S.pts[0],b=S.pts[1];if(a>=3&&b>=3){if(a===b)return 'Égalité';return 'Avantage '+(a>b?'toi':'ordi')}return PTS[Math.min(a,3)]+' – '+PTS[Math.min(b,3)]}
-  function point(C,w,why){if(S.state==='point')return;S.state='point';S.t=0;S.msg=why;S.pts[w]++;sfx.play(w===0?'pickup':'hurt');var a=S.pts[0],b=S.pts[1];
-    if((a>=4||b>=4)&&Math.abs(a-b)>=2){S.games[w]++;S.pts=[0,0];S.server=1-S.server;var g=S.games;C.pop(w===0?'JEU POUR TOI':'JEU ORDI',w===0?'#3fe09a':'#e2361b','46px');
+  /* en ligne à deux : J1 = l'hôte (côté proche), J2 = l'invité (côté du fond) */
+  function nm(i){if(S.duo){var p=PP.net.players[i];return p?p.name:'J'+(i+1)}return i===0?'toi':'l\'ordi'}
+  function scoreText(){var a=S.pts[0],b=S.pts[1];if(a>=3&&b>=3){if(a===b)return 'Égalité';return 'Avantage '+(S.duo?nm(a>b?0:1):(a>b?'toi':'ordi'))}return PTS[Math.min(a,3)]+' – '+PTS[Math.min(b,3)]}
+  function point(C,w,why){if(S.state==='point')return;S.state='point';S.t=0;if(S.duo)why=why.replace(/L'ordi n'a pas pu la reprendre/,nm(1)+' n\'a pas pu la reprendre').replace(/Deux rebonds : trop tard/,nm(0)+' : deux rebonds').replace(/L'ordi/g,nm(1));S.msg=why;S.pts[w]++;sfx.play(w===0?'pickup':'hurt');var a=S.pts[0],b=S.pts[1];
+    if((a>=4||b>=4)&&Math.abs(a-b)>=2){S.games[w]++;S.pts=[0,0];S.server=1-S.server;var g=S.games;C.pop(S.duo?'JEU '+nm(w).toUpperCase():w===0?'JEU POUR TOI':'JEU ORDI',w===0?'#3fe09a':'#e2361b','46px');
       if((g[w]>=S.GW&&g[w]-g[1-w]>=2)||g[w]>=S.GW+2){S.ended=true;setTimeout(function(){endMatch(C,w)},1300)}}
-    else C.pop(w===0?'Point !':'Point ordi',w===0?'#3fe09a':'#e2361b','40px')}
-  function endMatch(C,w){C.stop();var g=S.games;if(w===0){C.win();sfx.play('win');var k='w-'+C.mode;PP.store('tennis-'+k,(PP.store('tennis-'+k)|0)+1)}else sfx.play('lose');
+    else C.pop(S.duo?'Point '+nm(w):w===0?'Point !':'Point ordi',w===0?'#3fe09a':'#e2361b','40px')}
+  function endMatch(C,w){C.stop();var g=S.games;if(S.duo||C.mode==='online'){sfx.play('win');C.over(w===0?'J1 gagne !':'J2 gagne !','Set : <b>'+g[0]+' – '+g[1]+'</b>','Revanche');return}if(w===0){C.win();sfx.play('win');var k='w-'+C.mode;PP.store('tennis-'+k,(PP.store('tennis-'+k)|0)+1)}else sfx.play('lose');
     C.over(w===0?'Victoire !':'Défaite…','Set : <b>'+g[0]+' – '+g[1]+'</b> ('+S.D.name+')<br>Victoires en '+S.D.name.toLowerCase()+' : <b>'+(PP.store('tennis-w-'+C.mode)|0)+'</b>','Rejouer')}
 
   /* tir : vitesse pour que la balle tombe en (tx,tz) après T secondes, en passant le filet */
@@ -77,6 +79,8 @@
     if(who===0){var k=C.keys,L=k.ArrowLeft||k.KeyA,R=k.ArrowRight||k.KeyD,U=k.ArrowUp||k.KeyW,Dn=k.ArrowDown||k.KeyS,late=cl((b.z-S.me.z)/1.2,0,1);
       var tx=L?-3.1:R?3.1:cl(-S.me.x*.4,-2,2)+(Math.random()-.5)*1.6,tz=U?-9.6:Dn?-4.2:-8,T=U?.95:Dn?1.35:1.12;tx+=(Math.random()-.5)*(.5+late*2.2);tz+=(Math.random()-.5)*(.8+late*1.5);
       if(S.serveBall){tx=S.me.x>0?-2.2:2.2;tz=-4.5;T=.85;tx+=(Math.random()-.5)*.8}shot(b,tx,tz,T)}
+    else if(S.duo){var gi=CC.inp&&CC.inp[1]||{},gl=cl((S.ai.z-b.z)/1.2,0,1);var tx2=gi.L?3.1:gi.R?-3.1:cl(-S.ai.x*.4,-2,2)+(Math.random()-.5)*1.6,tz2=gi.U?9.6:gi.D?4.2:8,T2=gi.U?.95:gi.D?1.35:1.12;tx2+=(Math.random()-.5)*(.5+gl*2.2);tz2+=(Math.random()-.5)*(.8+gl*1.5);
+      if(S.serveBall){tx2=S.ai.x>0?2.2:-2.2;tz2=4.5;T2=.85;tx2+=(Math.random()-.5)*.8}shot(b,tx2,tz2,T2)}
     else{var A=D.aim,ax=(Math.random()*2-1)*A;if(D.name==='Difficile'&&Math.random()<.6)ax=S.me.x>0?-A:A;var az=6+Math.random()*4,aT=1.05+Math.random()*.3-(D.name==='Difficile'?.12:0);
       if(Math.random()<D.out){if(Math.random()<.5)ax=Math.sign(ax||1)*(HW+.6+Math.random());else az=HL+.8+Math.random()*1.5}
       if(S.serveBall){ax=S.ai.x>0?2.0:-2.0;az=4.6;aT=.9}shot(b,ax,az,aT)}
@@ -88,8 +92,9 @@
       C.keysText('<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer · <kbd>Espace</kbd> frapper / servir · la direction tenue au moment de frapper choisit le coup : côté = vers la ligne, avant = long et fort, arrière = amorti');
       C.over('Tennis · '+S.D.name,'Un set contre l\'ordi : le premier à <b>4 jeux</b> (avec 2 d\'écart) gagne.<br>Place-toi près de la balle et frappe au bon moment.'+(S.D.auto?'<br>En Facile, ton perso frappe tout seul : occupe-toi juste de te placer.':'')+'<br>Victoires : <b>'+(PP.store('tennis-w-'+C.mode)|0)+'</b>','Jouer')},
     start:function(C){fresh(C)},
-    key:function(C,code,down){if(!down||!C.running||!S)return;if(code==='Space'||code==='Enter'||code==='KeyJ'){if(S.state==='serve'&&S.server===0&&S.t>.4){serve(C);return}if(S.me.sw<=0)S.me.sw=.32}},
-    mouse:function(C,t){if(t==='down'&&C.running&&S){if(S.state==='serve'&&S.server===0&&S.t>.4){serve(C);return}if(S.me.sw<=0)S.me.sw=.32}},
+    duo:{j1:{U:['KeyW','KeyZ','ArrowUp'],D:['KeyS','ArrowDown'],L:['KeyA','KeyQ','ArrowLeft'],R:['KeyD','ArrowRight'],F:['Space']},j2:{F:['KeyP']},sides:['côté proche','côté du fond'],get:function(){return S},set:function(s){S=s}},duoSolo:'moyen',
+    key:function(C,code,down){if(!down||!C.running||!S)return;if(code==='KeyP'){if(!S.duo)return;if(S.state==='serve'&&S.server===1&&S.t>.4){serve(C);return}if(S.ai.sw<=0)S.ai.sw=.32;return}if(code==='Space'||code==='Enter'||code==='KeyJ'){if(S.state==='serve'&&S.server===0&&S.t>.4){serve(C);return}if(S.me.sw<=0)S.me.sw=.32}},
+    mouse:function(C,t){if(C.duo&&!PP.net.isHost)return;if(t==='down'&&C.running&&S){if(S.state==='serve'&&S.server===0&&S.t>.4){serve(C);return}if(S.me.sw<=0)S.me.sw=.32}},
     step:function(C,dt){var k=C.keys,b=S.ball,me=S.me,ai=S.ai,D=S.D;S.t+=dt;
       /* moi */
       var mx=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),mz=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW?1:0);
@@ -99,6 +104,13 @@
       var near=function(p){var dx=b.x-p.x,dz=b.z-p.z;return Math.hypot(dx,dz)<D.reach&&b.y<2.5&&b.y>.05};
       if(S.state==='play'&&S.last!==0&&b.z>0&&!(S.serveBall&&S.bounces<1)&&near(me)){if(me.sw>.05||D.auto){if(D.auto&&me.sw<=0)me.sw=.3;me.swDir=b.x<me.x?-1:1;hit(C,0)}}
       /* service de l'ordi */
+      if(S.duo){var gi=C.inp&&C.inp[1]||{},gx=(gi.R?1:0)-(gi.L?1:0),gz=(gi.D?1:0)-(gi.U?1:0);
+        if(S.state!=='serve'||S.server!==1){var L2=Math.hypot(gx,gz)||1;ai.x=cl(ai.x-gx/L2*7*dt,-7,7);ai.z=cl(ai.z-gz/L2*7*dt,-15.5,-1.2);ai.run=gx||gz?ai.run+dt*12:0}
+        else ai.x=cl(ai.x-gx*3*dt,ai.x>0?.3:-4,ai.x>0?4:-.3);
+        if(ai.sw>0)ai.sw-=dt;
+        if(S.state==='serve'&&S.server===1){S.ball.x=ai.x-.3;S.ball.z=ai.z+.3;S.ball.y=1.1+Math.abs(Math.sin(S.t*3))*.5}
+        if(S.state==='play'&&S.last!==1&&b.z<0&&!(S.serveBall&&S.bounces<1)&&near(ai)&&ai.sw>.05){ai.swDir=b.x<ai.x?1:-1;hit(C,1)}}
+      else{
       if(S.state==='serve'&&S.server===1&&S.t>1.1)serve(C);
       if(S.state==='serve'&&S.server===0){S.ball.x=me.x+.3;S.ball.z=me.z-.3;S.ball.y=1.1+Math.abs(Math.sin(S.t*3))*.5}
       /* l'ordi */
@@ -107,7 +119,7 @@
       if(S.state!=='serve'){var ddx=ai.tx-ai.x,ddz=ai.tz-ai.z,dl=Math.hypot(ddx,ddz),st=Math.min(dl,D.sp*dt);if(dl>.05){ai.x+=ddx/dl*st;ai.z+=ddz/dl*st;ai.run+=dt*12}else ai.run=0}
       if(ai.sw>0)ai.sw-=dt;
       if(S.state==='play'&&S.last===0&&b.z<0&&!(S.serveBall&&S.bounces<1)&&near(ai)&&S.bounces<2){if(ai.decided==null)ai.decided=Math.random()>=D.miss;if(ai.decided){ai.sw=.3;ai.swDir=b.x<ai.x?1:-1;hit(C,1)}}
-      if(S.last!==1)/*nouvelle décision au prochain échange*/;if(S.last===1)ai.decided=null;
+      if(S.last===1)ai.decided=null;}
       /* balle */
       if(S.state==='play'||S.state==='point'){var pz=b.z;b.vy-=G*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
         /* filet */
@@ -121,11 +133,11 @@
             else if(S.bounces>=2){point(C,side===0?1:0,side===0?'Deux rebonds : trop tard':'L\'ordi n\'a pas pu la reprendre')}}}
         if(S.state==='play'&&(Math.abs(b.z)>22||Math.abs(b.x)>14)){if(S.bounces>=1&&!S.netHit)point(C,S.last,S.last===0?'Imparable !':'Trop tard');else point(C,1-S.last,'Dehors')}}
       if(S.state==='point'&&S.t>1.5&&!S.ended)placeServe();
-      C.hud('<span>Toi <b>'+S.games[0]+'</b> jeux</span><span><b>'+scoreText()+'</b></span><span>Ordi <b>'+S.games[1]+'</b> jeux</span><span>'+(S.state==='serve'?(S.server===0?'À toi de servir (Espace)':'Service ordi'):S.state==='point'?S.msg:'Échange '+S.rally)+'</span>')},
+      C.hud('<span>'+(S.duo?'J1':'Toi')+' <b>'+S.games[0]+'</b> jeux</span><span><b>'+scoreText()+'</b></span><span>'+(S.duo?'J2':'Ordi')+' <b>'+S.games[1]+'</b> jeux</span><span>'+(S.state==='serve'?(S.duo?'Service de '+(S.server===0?'J1':'J2')+' (Espace)':S.server===0?'À toi de servir (Espace)':'Service ordi'):S.state==='point'?S.msg:'Échange '+S.rally)+'</span>')},
     draw:function(C){if(!S||!WORLD)return;var w=WORLD,b=S.ball,t=performance.now()/1000;
       w.ball.position.set(b.x,b.y,b.z);w.sh.position.set(b.x,.012,b.z);var hs=cl(1-b.y/6,.3,1);w.sh.scale.setScalar(hs);w.sh.material.opacity=.38*hs;
       if(S.landX){w.mark.position.set(S.landX.x,.015,S.landX.z);w.mark.material.opacity=Math.max(0,w.mark.material.opacity-.01)}if(S.landX&&S.landX.fresh!==1){S.landX.fresh=1;w.mark.material.opacity=.9}
       [[w.me,S.me,1],[w.ai,S.ai,-1]].forEach(function(o){var m=o[0],p=o[1],ud=m.userData;m.position.set(p.x,0,p.z);var r=Math.sin(p.run)*.6;ud.legs[0].rotation.x=r;ud.legs[1].rotation.x=-r;m.position.y=Math.abs(Math.sin(p.run))*.05;
         var sw=p.sw>0?1-p.sw/.32:0;ud.arm.rotation.set(-.3-Math.sin(sw*Math.PI)*.9,0,.35);ud.arm.rotation.y=p.sw>0?(sw*2.6-1.3)*(p.swDir||1):-.6;ud.armL.rotation.x=Math.sin(p.run)*.4});
-      var cx=S.me.x*.45;C.cam.position.set(cx,4.8,S.me.z+5.6);C.cam.lookAt(cx*.4,.5,-2.5);C.R.render(C.scene,C.cam)}});
+      if(C.duo&&!PP.net.isHost){var gx2=S.ai.x*.45;C.cam.position.set(gx2,4.8,S.ai.z-5.6);C.cam.lookAt(gx2*.4,.5,2.5)}else{var cx=S.me.x*.45;C.cam.position.set(cx,4.8,S.me.z+5.6);C.cam.lookAt(cx*.4,.5,-2.5)}C.R.render(C.scene,C.cam)}});
 })();

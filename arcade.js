@@ -92,7 +92,7 @@
       btn:function(){if(host())start();else{net.send({t:'ag-req',g:g});var m=PP.$(g+'-msg');if(m)m.innerHTML+='<br><i>Demande envoyée à l\'hôte…</i>'}},
       key:function(e){if(host()){if(e.type==='keydown'&&!e.repeat&&d.key){for(var b in AB)if(AB[b].indexOf(e.code)>=0&&D.j1[b])hostRun(function(){d.key(C,codeFor('j1',b),true,e)})}}
         else if(net.slot(net.me.id)===1)guestKeys()},
-      step:function(dt){if(host()){var K0=C.keys;C.keys=keysFor(abs(K0),rem);try{hostRun(function(){d.step(C,dt)})}finally{C.keys=K0}
+      step:function(dt){if(host()){var K0=C.keys;C.inp=[abs(K0),p2()?rem:null];C.keys=keysFor(C.inp[0],rem);try{hostRun(function(){d.step(C,dt)})}finally{C.keys=K0}
           sT+=dt;if(sT>=.033){sT=0;net.broadcast({t:'ag-s',g:g,s:snap(),e:ev,h:hudH});ev=[]}}
         else if(sn){d.duo.set(sn.s,C);if(sn.h)hud0(sn.h);sn.e.forEach(function(x){if(x[0]==='a')PP.sfx.play(x[1]);else if(x[0]==='p')pop0(x[1],x[2],x[3]);else if(x[0]==='s')shake0(x[1])});sn=null}}};
     C.listen(function(m,from){if(m.g!==g)return;
@@ -102,7 +102,7 @@
       if(m.t==='ag-s'){if(sn)m.e=sn.e.concat(m.e||[]);sn=m;if(!C.running){C.running=true}}
       if(m.t==='ag-ov'){C.stop();over0(m.ti,m.m,'Revanche',function(){C.duo.btn()})}});
     /* l'invité ne fait pas tourner la partie : il affiche l'état reçu de l'hôte */
-    var b=p2(),i=net.slot(net.me.id),who=host()?'Tu es J1 (à gauche) : '+(b?'contre '+PP.esc(b.name):'en attente d\'un 2e joueur, l\'ordi joue en face'):i===1?'Tu es J2 (à droite) contre '+PP.esc(net.players[0].name):'Tu regardes le match : seuls les 2 premiers du salon jouent.';
+    var b=p2(),i=net.slot(net.me.id),who=host()?'Tu es J1 ('+(D.sides?D.sides[0]:'à gauche')+') : '+(b?'contre '+PP.esc(b.name):'en attente d\'un 2e joueur, l\'ordi joue en face'):i===1?'Tu es J2 ('+(D.sides?D.sides[1]:'à droite')+') contre '+PP.esc(net.players[0].name):'Tu regardes le match : seuls les 2 premiers du salon jouent.';
     C.keysText('En ligne · <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches'+(D.j1.F?' · <kbd>Espace</kbd> ou <kbd>Entrée</kbd> tirer':''));
     over0(L0(C)+' · en ligne',who+'<br>'+(host()?'Lance quand ton adversaire est prêt.':'L\'hôte lance la partie.'),host()?'Lancer':i===1?'Je suis prêt':false)}
   function L0(C){return C.L.n}

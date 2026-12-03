@@ -33,7 +33,8 @@
     {id:'blocs',name:'Blocs (duel)',desc:'Tes lignes montent chez les autres',min:2,max:8},
     {id:'pong',name:'Pong néon',desc:'Un contre un, raquettes et balle qui accélère',min:2,max:2},
     {id:'hockey',name:'Air Hockey',desc:'Un contre un, premier à 7',min:2,max:2},
-    {id:'tanks',name:'Tanks',desc:'Un contre un, obus qui rebondissent',min:2,max:2}
+    {id:'tanks',name:'Tanks',desc:'Un contre un, obus qui rebondissent',min:2,max:2},
+    {id:'tennis',name:'Tennis 3D',desc:'Un set en un contre un',min:2,max:2}
   ];
   var GN={};ONLINE.forEach(function(g){GN[g.id]=g.name});
   var curGame=null;
