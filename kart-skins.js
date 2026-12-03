@@ -184,6 +184,6 @@
   document.addEventListener('pp-go',function(){close()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&bg)close()});
 
-  PP.ktSkins={tick:function(t){uT.value=t},isAdmin:isAdmin,list:SKINS,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,build:build,bodyMat:bodyMat,addButton:addButton,open:open,onChange:function(f){subs.push(f)},
+  PP.ktSkins={tick:function(t){uT.value=t},isAdmin:isAdmin,css:css,list:SKINS,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,build:build,bodyMat:bodyMat,addButton:addButton,open:open,onChange:function(f){subs.push(f)},
     color:function(id){var s=BY[id];return s?s.c:null}};
 })();
