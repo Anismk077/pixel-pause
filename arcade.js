@@ -113,18 +113,19 @@
      m = mode de jeu utilisé, low = le plus petit score gagne. Le score est lu dans l'écran de fin du jeu. */
   var RACE={bowl:{m:'solo',u:' pts'},golf:{m:'solo',low:1,u:' coups'},arch:{m:'solo',u:' pts'},hoops:{m:'solo',u:' pts'},
     pool:{m:'solo',low:1,u:' coups'},memory:{m:'solo',low:1,u:' coups'},mines:{m:'mid',low:1,u:' s'},
-    bricks:{m:'solo',u:' pts'},stack:{m:'solo',u:' étages'},flap:{m:'solo',u:' cheminées'},snakeio:{m:'solo',u:' de taille'},maze:{m:'mid',low:1,u:' s'},wire:{m:'solo',u:' panneaux'},marz:{m:'solo',u:' kg'}};
+    bricks:{m:'solo',u:' pts'},stack:{m:'solo',u:' étages'},flap:{m:'solo',u:' cheminées'},snakeio:{m:'solo',u:' de taille'},maze:{m:'mid',low:1,u:' s'},wire:{m:'solo',u:' panneaux'},marz:{m:'solo',u:' kg'},
+    debouche:{m:'mid',low:1,u:' coups',cb:1}};
   PP.arcRace=RACE;
   function raceIntro(C){var h=net.isHost;
     C.keysText('En ligne : tout le salon joue en même temps, chacun sur son appareil');
     C.over(C.L.n+' · en ligne','Tout le salon joue la même épreuve en même temps, chacun sur son appareil. '+(RACE[C.id].low?'Le plus petit score gagne.':'Le meilleur score gagne.')+'<br>'+(h?net.players.length+' joueur'+(net.players.length>1?'s':'')+' dans le salon.':'L\'hôte lance la partie (tu peux la demander).'),h?'Lancer pour tout le salon':'Demander le départ',function(){raceAsk(C)})}
   function raceAsk(C){if(net.isHost)raceLaunch(C);else{net.send({t:'ar-ask',g:C.id});var m=PP.$(C.id+'-msg');if(m)m.innerHTML+='<br><i>Demande envoyée à l\'hôte…</i>'}}
-  function raceLaunch(C){var ids=net.players.map(function(p){return p.id}),b={};net.players.forEach(function(p){b[p.id]={n:p.name,s:null,o:0}});C._rh={rd:Date.now(),b:b,ids:ids};net.all({t:'ar-go',g:C.id,rd:C._rh.rd,b:b})}
-  function raceStart(C,rd,b){var R0=RACE[C.id],view=$('v-'+C.id);C._race={rd:rd,b:b,done:false,me:null};
+  function raceLaunch(C){var ids=net.players.map(function(p){return p.id}),b={};net.players.forEach(function(p){b[p.id]={n:p.name,s:null,o:0}});C._rh={rd:Date.now(),b:b,ids:ids};net.all({t:'ar-go',g:C.id,rd:C._rh.rd,b:b,seed:Math.floor(Math.random()*1e6)})}
+  function raceStart(C,rd,b,seed){var R0=RACE[C.id],view=$('v-'+C.id);C._race={rd:rd,b:b,done:false,me:null};
     if(view)view.querySelectorAll('.ag-modes .mode').forEach(function(x){x.classList.toggle('on',x.dataset.m==='online')});
     C.running=false;C.mode=R0.m;C._rgo=1;try{C.d.setup(C)}finally{C._rgo=0}
-    if(!C._ro){var o=C.over;C._ro=o;C.over=function(t,msg,btn,cb){var R=C._race;if(R&&!R.done&&!cb&&btn&&/Rejouer|Revanche|Recommencer|Nouveau labyrinthe/.test(btn))return raceFinish(C,t,msg);return o.apply(C,arguments)}}
-    C.d.start(C);C.go()}
+    if(!C._ro){var o=C.over;C._ro=o;C.over=function(t,msg,btn,cb){var R=C._race;if(R&&!R.done&&(!cb||RACE[C.id].cb)&&btn&&/Rejouer|Revanche|Recommencer|Nouveau labyrinthe|Niveau /.test(btn))return raceFinish(C,t,msg);return o.apply(C,arguments)}}
+    if(C.d.race&&C.d.race.prep)C.d.race.prep(C,seed|0);else C.d.start(C);C.go()}
   function raceScore(msg){var m=/<b>\s*(-?\d+(?:[.,]\d+)?)/.exec(String(msg||''));return m?parseFloat(m[1].replace(',','.')):null}
   function raceFinish(C,t,msg){var R=C._race;R.done=true;R.me={t:t,msg:msg,s:raceScore(msg)};net.send({t:'ar-sc',g:C.id,rd:R.rd,s:R.me.s});raceShow(C)}
   function raceRank(C){var R=C._race,R0=RACE[C.id],here={};net.players.forEach(function(p){here[p.id]=1});
@@ -137,7 +138,7 @@
   function raceNet(C){net.on(function(m,from){if(!m||m.g!==C.id)return;var H=C._rh;
     if(net.isHost&&H){if(m.t==='ar-sc'&&m.rd===H.rd&&H.b[from]){H.b[from].s=m.s;H.b[from].o=1;net.all({t:'ar-b',g:C.id,rd:H.rd,b:H.b})}}
     if(net.isHost&&m.t==='ar-ask'&&(!C._race||C._race.done))raceLaunch(C);
-    if(m.t==='ar-go'){if(PP.cur()!==C.id){PP.go(C.id);setTimeout(function(){raceStart(C,m.rd,m.b)},300)}else raceStart(C,m.rd,m.b)}
+    if(m.t==='ar-go'){if(PP.cur()!==C.id){PP.go(C.id);setTimeout(function(){raceStart(C,m.rd,m.b,m.seed)},300)}else raceStart(C,m.rd,m.b,m.seed)}
     if(m.t==='ar-b'&&C._race&&m.rd===C._race.rd){C._race.b=m.b;if(C._race.done&&PP.cur()===C.id)raceShow(C)}});
     /* un joueur qui quitte le salon ne bloque pas le classement */
     net.on(function(m){if(m&&m.t==='players'&&C._race&&C._race.done&&PP.cur()===C.id)raceShow(C)})}

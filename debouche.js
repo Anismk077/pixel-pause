@@ -87,6 +87,7 @@
       ag.mono(g,open?String(i+1):'🔒',cx+20,cy+16,open?(i>=99?12:14):11,cur?INK:open?CR:'#6a645c');var s2=+(PP.store('debouche-st-'+S.mode+'-'+(i+1))||0);if(s2)ag.mono(g,'★★★'.slice(0,s2),cx+20,cy+32,8,cur?INK:YEL);
       if(open&&!cur)S.btns.push([cx,cy,40,40,function(){if(!S.exit){begin(C,i);sfx.play('ui')}}])})(i)}
   PP.arcade({id:'debouche',
+    race:{prep:function(C,n){begin(C,n%60)}},
     setup:function(C){CC=C;S={mode:MODES[C.mode]?C.mode:'easy',mx:-1,my:-1,btns:[]};begin(C,Math.min(done(),LV[S.mode].length-1));
       C.keysText('Attrape une voiture (souris ou doigt) et fais-la glisser dans son sens · libère la <b>voiture blanche</b> par la sortie · <kbd>U</kbd> annuler · <kbd>R</kbd> recommencer · <kbd>H</kbd> indice');
       C.over('Débouche moi','Le parking est bouché ! Fais glisser les voitures (chacune avance ou recule seulement dans son sens) pour ouvrir un passage à la <b>voiture blanche</b>, puis fais-la sortir à droite.<br>'+MODES[S.mode]+' : niveau <b>'+(S.lv+1)+'</b> sur '+LV[S.mode].length+'. Moins de coups = plus d\'étoiles.','Jouer')},
