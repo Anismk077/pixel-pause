@@ -38,7 +38,7 @@
       /* souris « capturée » : dans les jeux d'action, la souris reste dans le jeu (pointer lock).
          Hors plein écran, Échap la libère (règle du navigateur) et un clic la reprend ; en plein écran il faut maintenir Échap. */
       /* v23 : plus de capture sauf Voltige — la flèche reste visible et le jeu suit la souris même hors du cadre */
-      var LOCK={volt:1,arena:1,m3neige:1}[L.id],DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,vp=[C.W/2,C.H/2];
+      var LOCK={volt:1,arena:1,m3neige:1,arch:1}[L.id],DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,vp=[C.W/2,C.H/2];
       function locked(){return document.pointerLockElement===cv}
       function grab(){if(!LOCK||!DESK||locked()||!cv.requestPointerLock)return;try{var r=cv.requestPointerLock();if(r&&r.catch)r.catch(function(){})}catch(e){}}
       function unlock(){if(locked())try{document.exitPointerLock()}catch(e){}}
@@ -111,7 +111,7 @@
   /* ---------- Course au score en ligne (Bowling, Mini-golf, Billard, Memory…) ----------
      Tout le salon joue la même épreuve en même temps, chacun sur son appareil ; à la fin, classement et victoire au meilleur.
      m = mode de jeu utilisé, low = le plus petit score gagne. Le score est lu dans l'écran de fin du jeu. */
-  var RACE={bowl:{m:'solo',u:' pts'},golf:{m:'solo',low:1,u:' coups'},arch:{m:'solo',u:' pts'},hoops:{m:'solo',u:' pts'},
+  var RACE={bowl:{m:'solo',u:' pts'},golf:{m:'solo',low:1,u:' coups'},hoops:{m:'solo',u:' pts'},
     pool:{m:'solo',low:1,u:' coups'},memory:{m:'solo',low:1,u:' coups'},mines:{m:'mid',low:1,u:' s'},
     bricks:{m:'solo',u:' pts'},stack:{m:'solo',u:' étages'},flap:{m:'solo',u:' cheminées'},snakeio:{m:'solo',u:' de taille'},maze:{m:'mid',low:1,u:' s'},wire:{m:'solo',u:' panneaux'},marz:{m:'solo',u:' kg'},
     debouche:{m:'mid',low:1,u:' coups',cb:1}};
