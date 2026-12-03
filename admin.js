@@ -6,7 +6,7 @@
   'use strict';
   var $=PP.$,esc=PP.esc,C=PP.cloud,box=$('adm-box'),isAdmin=false,timer=0;
   if(!C||!C.on)return;
-  var PERMS=[['stats','Voir les statistiques et les salons'],['players','Voir les joueurs et leur historique'],['ban','Bannir / débannir'],['rename','Renommer un joueur'],['block','Bloquer un jeu'],['admins','Gérer les admins']];
+  var PERMS=[['stats','Voir les statistiques et les salons'],['players','Voir les joueurs et leur historique'],['ban','Bannir / débannir'],['rename','Renommer un joueur'],['block','Bloquer un jeu'],['msgs','Lire les messages et propositions'],['admins','Gérer les admins']];
   var me={owner:false,perms:{},role:''},tab='home',fiche=null,cache={};
   function can(p){return me.owner||!!me.perms[p]}
   /* l'onglet Admin n'apparaît que si Firestore accepte la lecture de admin/ping (règle réservée aux admins).
@@ -54,12 +54,12 @@
   /* ---------- squelette : onglets ---------- */
   function render(){
     if(!isAdmin){box.innerHTML='<div class="panel"><p class="muted">Page réservée aux admins.</p></div>';return}
-    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['admins','Admins','admins']].filter(function(t){return can(t[2])});
+    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return can(t[2])});
     if(!T.length){box.innerHTML='<div class="panel"><p class="muted">Tu es admin, mais aucune permission ne t\'a encore été donnée.</p></div>';return}
     if(!T.some(function(t){return t[0]===tab}))tab=T[0][0];
     box.innerHTML='<div class="ad-top"><div class="ad-tabs" role="tablist">'+T.map(function(t){return '<button type="button" role="tab" class="'+(t[0]===tab?'on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><span class="ad-me">'+esc(C.name||'')+' · '+esc(me.role||'Admin')+'</span></div><div class="ad-body"><p class="wait">Chargement…</p></div>';
     box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;render()}});
-    ({home:home,players:players,rooms:rooms,admins:admins})[tab]();
+    ({home:home,players:players,rooms:rooms,msgs:msgs,admins:admins})[tab]();
   }
 
   /* ---------- Vue d'ensemble ---------- */
@@ -237,6 +237,9 @@
       h+='<div class="panel ad-wide"><div class="acc-h"><b>Derniers salons créés</b><span class="muted">'+log.length+' (suivis depuis le 29/11/2026)</span></div><ul class="ad-list ad-long">'+(log.map(function(x){return '<li'+(cP&&x.pid?' class="ad-click" data-pid="'+esc(x.pid)+'"':'')+'><b>'+esc(x.name||('Salon '+x.code))+'</b><span>'+esc(x.code)+' · créé par '+esc(x.host||'?')+' · '+when(x.t)+'</span><i>'+esc(VIS[x.vis]||x.vis||'')+'</i></li>'}).join('')||'<li class="muted">Aucun salon enregistré pour l\'instant.</li>')+'</ul></div></div>';
       box.querySelector('.ad-body').innerHTML=h;wirePids(box);wireJoin(box);
     }).catch(fail)}
+
+  /* ---------- Messages (page Soutenir) : la liste et les réglages sont dans soutien.js ---------- */
+  function msgs(){var b=box.querySelector('.ad-body');if(PP.soutien)PP.soutien.adminTab(b,{fiche:can('players'),wire:wirePids});else b.innerHTML='<p class="muted">Module indisponible.</p>'}
 
   /* ---------- Admins et permissions ---------- */
   function admins(){var db=C.db;

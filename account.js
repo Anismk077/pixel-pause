@@ -32,6 +32,32 @@
       (fr.length?'<div class="acc-frl">'+fr.slice(0,8).map(function(f){var on=CL.online(f);return '<button type="button" class="acc-fi" data-go="friends" title="'+esc((f.prof&&f.prof.name)||f.name)+'">'+PP.perso.img(f.prof&&f.prof.av,44,'perso-pic')+'<i class="'+(on?'on':'')+'"></i><span>'+esc((f.prof&&f.prof.name)||f.name)+'</span></button>'}).join('')+'</div>'
         :'<p class="muted">Pas encore d\'amis. Ajoute tes potes avec leur pseudo.</p><button type="button" class="ghost" data-go="friends">Ajouter un ami</button>')+'</div>';
   }
+  /* ---------- Mot de passe : changer (avec l'ancien), mail si oublié, ou en ajouter un (compte Google) ---------- */
+  var PWOK=function(v){return v.length>=8&&/[a-zA-Z]/.test(v)&&/\d/.test(v)};
+  function pwBox(CL){var has=CL.hasPw?CL.hasPw():CL.user.providerData.some(function(p){return p.providerId==='password'});
+    return '<div class="acc-box2 acc-pw"><div class="acc-h"><b>Mot de passe</b></div>'+
+      (has?'<p class="muted">Change ton mot de passe ici. Tu ne connais plus l\'ancien ? Reçois un lien par mail pour en choisir un nouveau.</p>'
+        :'<p class="muted">Tu te connectes avec Google. Ajoute un mot de passe pour pouvoir aussi te connecter avec ton mail '+esc(CL.user.email||'')+'.</p>')+
+      '<form class="acc-pwf" id="acc-pwf" hidden autocomplete="on">'+
+        '<input type="email" name="u" value="'+esc(CL.user.email||'')+'" autocomplete="username" hidden>'+
+        (has?'<label class="lbl">Mot de passe actuel<input type="password" name="o" autocomplete="current-password" required></label>':'')+
+        '<label class="lbl">Nouveau mot de passe<input type="password" name="n" autocomplete="new-password" placeholder="8 caractères, une lettre et un chiffre" required></label>'+
+        '<label class="lbl">Retape le nouveau<input type="password" name="c" autocomplete="new-password" required></label>'+
+        '<p class="err" id="acc-pwe"></p><div class="row"><button type="submit" class="primary">'+(has?'Changer mon mot de passe':'Ajouter ce mot de passe')+'</button><button type="button" class="ghost" id="acc-pwx">Annuler</button></div></form>'+
+      '<div class="row" id="acc-pwb"><button type="button" class="ghost" id="cl-pw">'+(has?'Changer de mot de passe':'Ajouter un mot de passe')+'</button>'+
+        (has?'<button type="button" class="ghost" id="cl-pwm">Mot de passe oublié : recevoir un mail</button>':'')+'</div></div>'}
+  function pwWire(CL){var f=$('acc-pwf'),b=$('acc-pwb');if(!f)return;var e=$('acc-pwe');
+    $('cl-pw').onclick=function(){f.hidden=false;b.hidden=true;var i=f.querySelector('input[type=password]');if(i)i.focus()};
+    $('acc-pwx').onclick=function(){f.reset();f.hidden=true;b.hidden=false;e.textContent=''};
+    var m=$('cl-pwm');if(m)m.onclick=function(){CL.reset(CL.user.email).then(function(){PP.toast('Mail envoyé à '+CL.user.email+' : clique sur le lien pour choisir un nouveau mot de passe','ok')}).catch(function(x){PP.toast(CL.msg(x),'warn')})};
+    f.onsubmit=function(ev){ev.preventDefault();e.textContent='';var o=f.o?f.o.value:'',n=f.n.value,c=f.c.value;
+      if(f.o&&!o)return e.textContent='Entre ton mot de passe actuel.';
+      if(!PWOK(n))return e.textContent='Le nouveau mot de passe doit faire au moins 8 caractères, avec une lettre et un chiffre.';
+      if(n!==c)return e.textContent='Les deux nouveaux mots de passe ne sont pas pareils.';
+      if(f.o&&o===n)return e.textContent='Choisis un mot de passe différent de l\'ancien.';
+      var btn=f.querySelector('[type=submit]');btn.disabled=true;
+      (f.o?CL.changePw(o,n):CL.addPw(n)).then(function(){PP.toast(f.o?'Mot de passe changé':'Mot de passe ajouté : tu peux aussi te connecter avec ton mail','ok');render()})
+        .catch(function(x){btn.disabled=false;var c2=x&&x.code;e.textContent=(c2==='auth/invalid-credential'||c2==='auth/wrong-password'||c2==='auth/invalid-login-credentials')?'Mot de passe actuel incorrect.':CL.msg(x)})}}
   function render(){
     var CL=PP.cloud,cur=PP.profile(),list=profiles(),tot={p:0,w:0,g:0};
     GAMES.forEach(function(g){var p=PP.store('st-'+g.id+'-parties');tot.p+=p;tot.w+=PP.store('st-'+g.id+'-win');if(p)tot.g++});
@@ -50,7 +76,9 @@
     x+='<div class="acc-stats">'+[[tot.p,'parties'],[tot.w,'victoires'],[tot.g,'jeux essayés'],[PP.store('st-surv-kills'),'créatures abattues']].map(function(s,i){return '<div class="acc-st" style="--d:'+(i*60)+'ms"><b data-count="'+s[0]+'">0</b><span>'+s[1]+'</span></div>'}).join('')+'</div>';
     x+=friendsHtml(CL);
     if(online)x+='<div class="acc-box2"><div class="acc-h"><b>Sauvegarde</b><span class="muted" id="acc-sync">'+(CL.state==='error'?'Problème : '+esc(CL.err||''):CL.lastSync?'Sauvegardé à '+new Date(CL.lastSync).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Sauvegarde automatique')+'</span></div><p class="muted">Tout est sauvegardé en ligne automatiquement, dès que ça change.</p><div class="row">'+
-      (CL.user.providerData.some(function(p){return p.providerId==='password'})?'<button type="button" class="ghost" id="cl-pw">Changer de mot de passe</button>':'')+'<button type="button" class="ghost" id="cl-out">Se déconnecter</button></div></div>';
+      '<button type="button" class="ghost" id="cl-out">Se déconnecter</button></div></div>';
+    if(online)x+=pwBox(CL);
+    x+='<div class="acc-box2 acc-sout"><div class="acc-h"><b>Soutenir Pixel Pause</b></div><p class="muted">Fais un don pour aider le site, ou propose un jeu, une idée, un bug à corriger.</p><div class="row"><button type="button" class="primary" data-go="soutien">Soutenir / proposer un jeu →</button></div></div>';
     x+='</div></div>';
     /* stats par jeu */
     var gl=GAMES.map(function(g){return {g:g,p:PP.store('st-'+g.id+'-parties'),w:PP.store('st-'+g.id+'-win'),r:g.rec()}}).sort(function(a,b){return (b.p-a.p)||(b.r?1:0)-(a.r?1:0)});
@@ -71,7 +99,7 @@
     if(CL){
       on('cl-out',function(){CL.logout()});
       on('cl-ren',function(){var n=prompt('Ton nouveau pseudo (2 à 14 caractères) :',CL.name||'');if(n===null)return;CL.rename(n).then(function(v){PP.toast('Ton pseudo est maintenant '+v,'ok');render()}).catch(function(e){PP.toast(CL.msg?CL.msg(e):(e&&e.message)||'Impossible','warn')})});
-      on('cl-pw',function(){CL.reset(CL.user.email).then(function(){PP.toast('Mail envoyé à '+CL.user.email+' pour changer ton mot de passe','ok')}).catch(function(e){PP.toast(CL.msg(e),'warn')})});
+      if(online)pwWire(CL);
       on('cl-rev',function(){CL.resendVerify().then(function(){PP.toast('Mail renvoyé','ok')}).catch(function(e){PP.toast(CL.msg(e),'warn')})});
       on('cl-chk',function(){CL.checkVerified().then(function(ok){PP.toast(ok?'Adresse confirmée, merci !':'Pas encore confirmée : clique sur le lien dans le mail.',ok?'ok':'warn');render()})});
     }

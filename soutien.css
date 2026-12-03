@@ -1,0 +1,42 @@
+/* Pixel Pause — page Soutenir (don + messages) et onglet Admin › Messages. Style du site : papier, encre, rouge. */
+.sout{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:22px;align-items:start}
+@media (max-width:820px){.sout{grid-template-columns:1fr}}
+.sout-k{margin:0;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.08em;color:var(--acc)}
+.sout h3{margin:6px 0 10px;font:400 clamp(30px,4.6vw,46px)/1 var(--display,Impact),Impact,sans-serif;text-transform:uppercase}
+.sout h3 span{color:var(--acc)}
+.sout-don{border:2px solid var(--line);background:var(--text);color:var(--bg);padding:22px;box-shadow:6px 6px 0 var(--acc)}
+.sout-don p{opacity:.88;max-width:46ch}
+.sout-btn{display:inline-block;margin-top:8px;padding:13px 20px;background:var(--acc);color:#fff;border:2px solid var(--acc);font:700 15px var(--mono);text-transform:uppercase;letter-spacing:.04em;text-decoration:none}
+.sout-btn:hover{background:var(--bg);color:var(--text);border-color:var(--bg)}
+.sout-soon{font:600 13px var(--mono);border:1px dashed var(--bg);padding:10px 12px;display:inline-block}
+.sout-form{border:2px solid var(--line);background:var(--panel);padding:22px;display:flex;flex-direction:column}
+.sout-form .lbl{display:block;margin-top:14px;font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.sout-form textarea,.sout-form input:not([type=radio]){display:block;width:100%;box-sizing:border-box;margin-top:6px;border:2px solid var(--line);border-radius:0;padding:10px 12px;font:500 15px/1.45 var(--font);background:var(--bg);color:var(--text);text-transform:none;letter-spacing:0;resize:vertical}
+.sout-cnt{align-self:flex-end;font:500 11px var(--mono);color:var(--mute);margin-top:4px}
+.sout-types{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.sout-types label{cursor:pointer}
+.sout-types input{position:absolute;opacity:0;pointer-events:none}
+.sout-types span{display:inline-block;padding:8px 12px;border:2px solid var(--line);font:600 13px var(--mono);background:var(--bg)}
+.sout-types input:checked+span{background:var(--text);color:var(--bg)}
+.sout-types input:focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.sout-form .primary{margin-top:14px;align-self:flex-start}
+.sout-who{margin:12px 0 0}
+.sout-ok .ghost{align-self:flex-start;margin-top:10px}
+footer a{color:inherit;text-decoration:underline;text-underline-offset:3px;margin-left:6px}
+.cl-sout{margin-top:10px}
+.acc-sout .primary{white-space:normal}
+.acc-pwf{display:flex;flex-direction:column;gap:2px;margin:6px 0 4px}
+.acc-pwf .lbl{display:block;margin-top:8px}
+.acc-pwf input{margin-top:4px}
+.acc-pwf .row{margin-top:10px}
+/* admin */
+#nav-adm{position:relative}
+#nav-adm .adm-n{position:absolute;top:-4px;right:-6px;min-width:16px;height:16px;border-radius:8px;background:var(--acc);color:#fff;font:700 10px/16px var(--mono);font-style:normal;text-align:center;padding:0 4px}
+#nav-adm .adm-n[hidden]{display:none}
+.sout-adl li{display:flex;gap:12px;align-items:flex-start}
+.sout-adl .sout-am{flex:1;min-width:0}
+.sout-adl .sout-am span{display:block;font:500 12px var(--mono);color:var(--mute)}
+.sout-adl .sout-am p{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.sout-adl .sout-aa{display:flex;gap:6px;flex-shrink:0}
+.sout-adl li.sout-new{border-left:4px solid var(--acc);padding-left:10px}
+#adm-box .ad-wide .lbl input{display:block;width:100%;margin-top:6px}

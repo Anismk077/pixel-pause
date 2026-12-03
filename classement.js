@@ -86,7 +86,7 @@
   /* ---------- La page ---------- */
   var view=document.createElement('section');view.className='view';view.id='v-classement';
   view.innerHTML='<div class="cl-wrap"><div class="cl-head"><div><p class="cl-kick">Classement de la semaine</p><h2 class="cl-title">Le podium<span>.</span></h2><p class="cl-week" id="cl-week"></p></div>'+
-    '<div class="cl-wallet"><div class="cl-bal">'+COIN+'<b id="cl-coins">0</b><span>zgegcoins</span></div><p class="cl-shop">Boutique bientôt : pour l\'instant, on les garde au chaud.</p></div></div>'+
+    '<div class="cl-wallet"><div class="cl-bal">'+COIN+'<b id="cl-coins">0</b><span>zgegcoins</span></div><p class="cl-shop">Boutique bientôt : pour l\'instant, on les garde au chaud.</p><button type="button" class="ghost mini cl-sout" data-go="soutien">Soutenir le site · proposer un jeu →</button></div></div>'+
     '<details class="cl-how"><summary>Comment gagner des zgegcoins ?</summary><ul>'+
     '<li><b>+10</b> bonus du jour, à ta première visite</li><li><b>+1</b> par partie lancée</li><li><b>+5</b> par victoire</li><li><b>+10</b> quand tu bats ton record</li>'+
     '<li>Au casino (Blackjack, Poker, La Roue, Roulette russe), tu peux miser tes zgegcoins pour en gagner plus… ou les perdre</li><li><b>+50 / +25 / +10</b> pour chaque podium (1er, 2e, 3e) à la fin de la semaine</li><li class="cl-cap">Parties, victoires et records : 150 zgegcoins max par jour. Le podium demande un compte.</li></ul></details>'+
