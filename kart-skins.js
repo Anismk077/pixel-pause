@@ -8,7 +8,7 @@
 (function(){
   'use strict';
   var $=PP.$,esc=PP.esc;
-  var PRICE={c:100,e:300,l:1000},RAR={c:'Classique',e:'Épique',l:'Légendaire'};
+  var PRICE={c:100,e:300,l:1000,m:10000},RAR={c:'Classique',e:'Épique',l:'Légendaire',m:'Mythique'};
   var SKINS=[
     {id:'c-rouge',r:'c',n:'Rouge feu',c:0xe2361b},
     {id:'c-bleu',r:'c',n:'Bleu électrique',c:0x2f6bff},
@@ -26,16 +26,19 @@
     {id:'e-rallye',r:'e',n:'Rallye',d:'Phares et gros aileron',m:'rallye',c:0xf4f1ea,a:0x2a5bd7,b:0xf3c623},
     {id:'l-stallone',r:'l',n:'Stallone Rosso',d:'Supercar italienne rouge',m:'stallone',c:0xc8102e,a:0xf3c623},
     {id:'l-toro',r:'l',n:'Toro Verde',d:'Hypercar taillée comme une flèche',m:'toro',c:0x8fd400,a:0x1a1a1c},
-    {id:'l-royale',r:'l',n:'Royale Bleue',d:'Hypercar bicolore de luxe',m:'royale',c:0x14284b,a:0x4a8be0}];
+    {id:'l-royale',r:'l',n:'Royale Bleue',d:'Hypercar bicolore de luxe',m:'royale',c:0x14284b,a:0x4a8be0},
+    /* v2 : une seule voiture mythique, offerte d'office aux admins (liste config/site.adm, voir admin.js) */
+    {id:'m-mirage',r:'m',n:'Mirage Céleste',d:'Dégradé animé rose, violet, orange et traînée de lumière',m:'mirage',c:0xff4fb4,trail:true}];
   var BY={};SKINS.forEach(function(s){BY[s.id]=s});
 
   /* ---------- skins achetés / équipé (sauvegardés sur le profil, donc sur le compte) ---------- */
-  function data(){var o=null;try{o=JSON.parse(PP.text('kt-skins'))}catch(e){}if(!o||typeof o!=='object')o={};if(!Array.isArray(o.o))o.o=[];o.o=o.o.filter(function(id){return BY[id]});if(o.e&&o.o.indexOf(o.e)<0)o.e='';return o}
+  function data(){var o=null;try{o=JSON.parse(PP.text('kt-skins'))}catch(e){}if(!o||typeof o!=='object')o={};if(!Array.isArray(o.o))o.o=[];o.o=o.o.filter(function(id){return BY[id]});if(o.e&&o.o.indexOf(o.e)<0&&!(BY[o.e].r==='m'&&isAdmin()))o.e='';return o}
   function save(o){PP.text('kt-skins',JSON.stringify({o:o.o,e:o.e||''}))}
-  function owns(id){return data().o.indexOf(id)>=0}
+  function isAdmin(){var C=PP.cloud,u=C&&C.user&&C.user.uid,a=PP.site&&PP.site.adm;return !!(u&&a&&a.indexOf(u)>=0)}
+  function owns(id){return data().o.indexOf(id)>=0||(BY[id]&&BY[id].r==='m'&&isAdmin())}
   function equipped(){return data().e||''}
   var subs=[];function changed(){subs.forEach(function(f){try{f()}catch(e){console.error(e)}})}
-  function equip(id){var o=data();if(id&&o.o.indexOf(id)<0)return;o.e=id||'';save(o);changed()}
+  function equip(id){var o=data();if(id&&!owns(id))return;o.e=id||'';save(o);changed()}
   function coins(){return Math.max(0,Math.round(PP.zg?PP.zg.coins():PP.store('zg')))}
   function buy(id){var s=BY[id],p=s&&PRICE[s.r];if(!s||owns(id))return false;var c=coins();if(c<p){PP.toast('Pas assez de zgegcoins ('+c+' / '+p+')','warn');return false}
     PP.store('zg',c-p);if(PP.zg)PP.zg.refresh();var o=data();o.o.push(id);o.e=id;save(o);
@@ -52,6 +55,15 @@
   function bar(par,a,b,r,mat){var A=new THREE.Vector3(a[0],a[1],a[2]),B=new THREE.Vector3(b[0],b[1],b[2]),d=B.clone().sub(A),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,d.length(),6),mat);
     m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());par.add(m);return m}
   function both(f){f(-1);f(1)}
+  /* matière « mythique » : dégradé rose → violet → orange qui défile (couleur calculée dans le shader, animée par uT) */
+  var uT={value:0},GRAD=null;
+  function gradMat(o){var m=new THREE.MeshPhongMaterial(Object.assign({color:0xffffff,shininess:60,specular:0x332233,emissive:0x000000},o||{}));
+    m.onBeforeCompile=function(sh){sh.uniforms.uT=uT;
+      sh.vertexShader='varying vec3 vGp;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGp=position;');
+      sh.fragmentShader='uniform float uT;varying vec3 vGp;\nvec3 ktGrad(float t){t=fract(t)*3.0;vec3 a=vec3(1.0,.08,.5),b=vec3(.42,.08,.9),c=vec3(1.0,.38,.0);return t<1.0?mix(a,b,t):t<2.0?mix(b,c,t-1.0):mix(c,a,t-2.0);}\n'+
+        sh.fragmentShader.replace('vec4 diffuseColor = vec4( diffuse, opacity );','vec4 diffuseColor = vec4( diffuse*ktGrad(vGp.z*.22+vGp.y*.35+vGp.x*.12-uT*.45), opacity );').replace('vec3 totalEmissiveRadiance = emissive;','vec3 totalEmissiveRadiance = emissive+ktGrad(vGp.z*.22+vGp.y*.35+vGp.x*.12-uT*.45)*.16;')};
+    m.customProgramCacheKey=function(){return 'ktgrad'};return m}
+  function gradBody(){return GRAD||(GRAD=gradMat())}
   /* chaque modèle ajoute sa carrosserie dans « b » et renvoie où mettre les roues, les flammes du turbo, le pilote et la plaque */
   var MODELS={
     formule:function(b,s,M){var c=M.c,a=M.lam(s.a),dk=M.dk;
@@ -109,10 +121,19 @@
       box(b,.05,.06,1.6,me,0,.86,-1.35);box(b,.05,.06,1.1,me,0,.95,1.7);box(b,1.7,.42,.05,glass(),0,1.05,-.6,-.6);
       box(b,1.6,.06,.04,glow(0xff2020),0,.72,2.38);both(function(x){box(b,.5,.06,.08,glow(0xfff6d0),x*.7,.62,-2.38,0,x*.2)});
       box(b,1.4,.2,.25,dk,0,.33,2.3);both(function(x){add(b,new THREE.CylinderGeometry(.09,.09,.3,10),me,x*.25,.42,2.42,Math.PI/2)});
-      return {wh:[[-1.04,.42,-1.45,0,1.06],[1.04,.42,-1.45,0,1.06],[-1.06,.48,1.42,1,1.16],[1.06,.48,1.42,1,1.16]],exh:[[-.25,.42,2.7],[.25,.42,2.7]],drv:[0,.44,.3],plate:null,rim:'chrome',glow:s.a}}};
+      return {wh:[[-1.04,.42,-1.45,0,1.06],[1.04,.42,-1.45,0,1.06],[-1.06,.48,1.42,1,1.16],[1.06,.48,1.42,1,1.16]],exh:[[-.25,.42,2.7],[.25,.42,2.7]],drv:[0,.44,.3],plate:null,rim:'chrome',glow:s.a}},
+    /* mythique : longue flèche basse, ailerons jumeaux, carénages de roues et filets lumineux */
+    mirage:function(b,s,M){var g=gradBody(),dk=M.dk,wt=glow(0xffffff);
+      add(b,profile([[-2.7,.3],[-2.75,.44],[-2.3,.58],[-1.1,.74],[-.5,.8],[1.0,.82],[1.7,.9],[2.45,.8],[2.55,.5],[2.45,.3]],1.8,.16),g);
+      both(function(x){add(b,profile([[-2.0,.3],[-2.0,.6],[-1.0,.72],[-.75,.62],[-.75,.3]],.42,.1),g,x*1.12,0,0);add(b,profile([[.75,.3],[.75,.66],[1.2,.8],[2.1,.74],[2.1,.3]],.46,.1),g,x*1.14,0,0);
+        add(b,profile([[1.3,.85],[2.2,1.75],[2.6,1.75],[2.4,.82]],.08,.03),g,x*.62,0,0,0,0,x*.12);
+        box(b,.04,.04,3.6,wt,x*.93,.7,.15);box(b,.6,.05,.06,glow(0xffd0f0),x*.62,.6,-2.7,0,x*.18);box(b,.7,.05,.05,glow(0xff7a2a),x*.55,.72,2.5)});
+      box(b,1.9,.07,.55,g,0,1.78,2.4);box(b,1.75,.4,.05,glass(),0,1.02,-.6,-.7);box(b,.05,.05,1.6,wt,0,.83,-1.5);
+      box(b,1.5,.18,.3,dk,0,.33,2.45);
+      return {wh:[[-1.12,.42,-1.5,0,1.04],[1.12,.42,-1.5,0,1.04],[-1.14,.47,1.45,1,1.12],[1.14,.47,1.45,1,1.12]],exh:[[0,.5,2.75]],drv:[0,.44,.3],plate:null,rim:'grad',glow:0xb84cff,trail:true}}};
   /* M = {c: matière principale, dk, me, cr, G: géométries du kart, lam} */
   function build(id,b,M){var s=BY[id];if(!s||!s.m||!MODELS[s.m])return null;return MODELS[s.m](b,s,M)}
-  function bodyMat(id){var s=BY[id];if(!s||s.r==='c')return null;return s.r==='l'?phong(s.c,{shininess:120,specular:0x888888}):new THREE.MeshLambertMaterial({color:s.c})}
+  function bodyMat(id){var s=BY[id];if(!s||s.r==='c')return null;if(s.r==='m')return gradBody();return s.r==='l'?phong(s.c,{shininess:120,specular:0x888888}):new THREE.MeshLambertMaterial({color:s.c})}
 
   /* ---------- boutique ---------- */
   function css(){if($('kts-css'))return;var st=document.createElement('style');st.id='kts-css';st.textContent=
@@ -133,6 +154,9 @@
     '.kts-c .tx{padding:8px 10px 4px;flex:1}.kts-c b{display:block;font-size:14px}.kts-c small{color:#6a645a}.kts-c button{margin:6px 10px 10px;border:2px solid #141210;background:#f1ece2;font:700 12px "IBM Plex Mono",monospace;padding:7px;cursor:pointer;color:#141210}'+
     '.kts-c button.buy{background:var(--gold,#e0a91b)}.kts-c button.sure{background:#141210;color:var(--gold2,#f4cf5a)}.kts-c button.eq{background:#3fbf6a}.kts-c button:disabled{opacity:.5;cursor:not-allowed}'+
     '.kts-sw{width:58%;aspect-ratio:2;border:2px solid #141210;border-radius:10px 10px 4px 4px}'+
+    '.kts-sec.r-m h4 i{background:linear-gradient(90deg,#ff4fb4,#8c40f2,#ff8c1f,#ff4fb4);background-size:300% 100%;color:#fff;animation:ktsgr 4s linear infinite}'+
+    '.kts-sec.r-m .kts-g{grid-template-columns:1fr}.r-m .kts-c{border-width:3px}.r-m .kts-c .im{aspect-ratio:13/5;background:linear-gradient(120deg,#ff4fb4,#8c40f2,#ff8c1f,#ff4fb4);background-size:300% 300%;animation:ktsgr 6s linear infinite}.r-m .kts-c .im img{object-fit:contain}'+
+    '@keyframes ktsgr{to{background-position:300% 0}}'+
     '.kts-f{padding:8px 16px 16px;color:#6a645a;font-size:12px}';document.head.appendChild(st)}
   var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 15.5v-2.2c0-.7.4-1.2 1-1.4l3-1 2.6-3.1c.3-.4.8-.6 1.3-.6h4.2c.5 0 1 .2 1.3.6l2.4 3 2.3.6c.7.2 1.2.8 1.2 1.5v2.6z" fill="#141210"/><circle cx="7" cy="16.3" r="2.3" fill="#141210" stroke="#f4cf5a" stroke-width="1.4"/><circle cx="17" cy="16.3" r="2.3" fill="#141210" stroke="#f4cf5a" stroke-width="1.4"/><path d="M10.4 8.3h2.3v2.6H8.3zM13.8 8.3h1.2l1.9 2.6h-3.1z" fill="#f4cf5a"/><path d="M19.5 2.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#141210"/></svg>';
   function addButton(){var ov=$('kt-ov');if(!ov||ov.querySelector('.kts-btn'))return;css();var b=document.createElement('button');b.type='button';b.className='kts-btn';b.title='Boutique de skins';b.setAttribute('aria-label','Boutique de skins');b.innerHTML=ICON;
@@ -142,12 +166,12 @@
   function card(s){var own=!s||owns(s.id),on=(s?s.id:'')===equipped(),p=s?PRICE[s.r]:0,id=s?s.id:'',im=thumb(id),btn;
     if(on)btn='<button type="button" class="eq" disabled>Équipé ✓</button>';
     else if(own)btn='<button type="button" data-eq="'+id+'">Équiper</button>';
-    else if(sure===id)btn='<button type="button" class="sure" data-buy="'+id+'">Confirmer : −'+p+' ?</button>';
-    else btn='<button type="button" class="buy" data-ask="'+id+'"'+(coins()<p?' disabled':'')+'>'+(coins()<p?'Il faut ':'Acheter · ')+p+' zgeg</button>';
+    else if(sure===id)btn='<button type="button" class="sure" data-buy="'+id+'">Confirmer : −'+p.toLocaleString('fr-FR')+' ?</button>';
+    else btn='<button type="button" class="buy" data-ask="'+id+'"'+(coins()<p?' disabled':'')+'>'+(coins()<p?'Il faut ':'Acheter · ')+p.toLocaleString('fr-FR')+' zgeg</button>';
     var sw=s&&s.r==='c'?'<span class="kts-sw" style="background:#'+('00000'+s.c.toString(16)).slice(-6)+'"></span>':'';
     return '<div class="kts-c'+(on?' on':'')+'"><div class="im">'+(im?'<img alt="" src="'+im+'">':sw)+'</div><div class="tx"><b>'+esc(s?s.n:'Kart de base')+'</b><small>'+esc(s?(s.d||'Kart de base, couleur '+s.n.toLowerCase()):'Gratuit · ta couleur de départ')+'</small></div>'+btn+'</div>'}
   function render(){if(!bg)return;var h='<div class="kts" role="dialog" aria-modal="true" aria-label="Boutique de skins Pixel Kart"><div class="kts-h"><h3>Garage Pixel Kart<small>Boutique de skins</small></h3><span class="kts-bal">'+coins().toLocaleString('fr-FR')+' zgegcoins</span><button type="button" class="kts-x" data-x aria-label="Fermer">×</button></div>';
-    ['c','e','l'].forEach(function(r){var l=SKINS.filter(function(s){return s.r===r});h+='<div class="kts-sec r-'+r+'"><h4>'+(r==='c'?'Couleurs':r==='e'?'Modèles épiques':'Légendaires')+' <i>'+RAR[r]+' · '+PRICE[r]+' zgegcoins</i></h4><div class="kts-g">'+(r==='c'?card(null):'')+l.map(card).join('')+'</div></div>'});
+    ['m','c','e','l'].forEach(function(r){var l=SKINS.filter(function(s){return s.r===r});h+='<div class="kts-sec r-'+r+'"><h4>'+(r==='c'?'Couleurs':r==='e'?'Modèles épiques':r==='m'?'Voiture mythique':'Légendaires')+' <i>'+RAR[r]+' · '+PRICE[r].toLocaleString('fr-FR')+' zgegcoins'+(r==='m'?' · offerte aux admins':'')+'</i></h4><div class="kts-g">'+(r==='c'?card(null):'')+l.map(card).join('')+'</div></div>'});
     var C=PP.cloud;h+='<p class="kts-f">'+(C&&C.user?'Tes skins sont enregistrés sur ton compte.':'Connecte-toi à ton compte pour retrouver tes skins sur tous tes appareils.')+' En salon, les autres joueurs voient ton skin pendant la course. Les noms et modèles sont inventés.</p></div>';
     var sc=bg.firstChild?bg.firstChild.scrollTop:0;bg.innerHTML=h;bg.firstChild.scrollTop=sc}
   function open(){css();if(bg)return;sure='';bg=document.createElement('div');bg.className='kts-bg';document.body.appendChild(bg);render();var x=bg.querySelector('[data-x]');if(x)x.focus();try{PP.sfx&&PP.sfx.play('ui')}catch(e){}
@@ -160,6 +184,6 @@
   document.addEventListener('pp-go',function(){close()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&bg)close()});
 
-  PP.ktSkins={list:SKINS,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,build:build,bodyMat:bodyMat,addButton:addButton,open:open,onChange:function(f){subs.push(f)},
+  PP.ktSkins={tick:function(t){uT.value=t},isAdmin:isAdmin,list:SKINS,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,build:build,bodyMat:bodyMat,addButton:addButton,open:open,onChange:function(f){subs.push(f)},
     color:function(id){var s=BY[id];return s?s.c:null}};
 })();
