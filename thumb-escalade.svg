@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" width="640" height="360">
+  <rect width="640" height="360" fill="#9fcbe8"/>
+  <path d="M0 250 L90 150 L170 230 L260 120 L350 210 L440 110 L540 200 L640 140 V360 H0Z" fill="#8a96a6"/>
+  <path d="M240 140 L260 120 L282 142 Z M420 130 L440 110 L462 132 Z" fill="#f4f7fb"/>
+  <rect y="300" width="640" height="60" fill="#6f9a52"/>
+  <g stroke="#141210" stroke-width="4" stroke-linejoin="round">
+    <path d="M150 360 L170 90 L230 40 L420 40 L470 90 L490 360 Z" fill="#c0673f"/>
+    <path d="M200 120 H440 M190 190 H455 M180 260 H470" stroke="#e0a070" stroke-width="6" opacity=".6"/>
+    <rect x="175" y="196" width="292" height="16" fill="#8a6a48"/>
+  </g>
+  <g stroke="#141210" stroke-width="3">
+    <circle cx="250" cy="110" r="11" fill="#3fa9ff"/><circle cx="330" cy="80" r="12" fill="#3fa9ff"/><circle cx="400" cy="130" r="10" fill="#3fa9ff"/>
+    <circle cx="225" cy="160" r="9" fill="#3fa9ff"/><circle cx="380" cy="170" r="12" fill="#3fa9ff"/><circle cx="300" cy="150" r="10" fill="#f3c623"/>
+    <circle cx="240" cy="250" r="11" fill="#3fa9ff"/><circle cx="420" cy="245" r="10" fill="#3fa9ff"/><circle cx="330" cy="290" r="12" fill="#3fa9ff"/>
+  </g>
+  <circle cx="330" cy="80" r="22" fill="none" stroke="#3fe09a" stroke-width="5"/>
+  <g stroke="#141210" stroke-width="4" stroke-linejoin="round">
+    <path d="M120 360 L200 250 L236 262 L168 360 Z" fill="#e2361b"/>
+    <path d="M190 236 h44 v34 h-44 z" fill="#3a3630"/>
+    <path d="M520 360 L440 250 L404 262 L472 360 Z" fill="#e2361b"/>
+    <path d="M406 236 h44 v34 h-44 z" fill="#3a3630"/>
+  </g>
+  <rect x="24" y="22" width="216" height="58" fill="#f1ece2" stroke="#141210" stroke-width="4"/>
+  <text x="132" y="64" font-family="Anton, Impact, sans-serif" font-size="40" text-anchor="middle" fill="#141210">ESCALADE</text>
+</svg>
