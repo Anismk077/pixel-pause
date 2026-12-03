@@ -1,4 +1,5 @@
-/* Pixel Pause — Pixel Kart 3D v24 : 6 circuits (Ville, Désert, Neige, Plage, Forêt, Volcan), chacun avec ses pièges
+/* Pixel Pause — Pixel Kart 3D v25 : boutique de skins (kart-skins.js, icône dorée du salon) ; le skin se voit en course pour tout le salon.
+   v24 : 6 circuits (Ville, Désert, Neige, Plage, Forêt, Volcan), chacun avec ses pièges
    (cônes, virevoltants, plaques de glace, crabes, boue, rochers qui roulent) et des plaques d'accélération ;
    karts redessinés (carrosserie arrondie, vraies roues qui braquent, flammes du turbo, fumée de dérapage),
    objets en plus (bouclier, triple turbo), interface refaite (objet, position, tours, mauvais sens) et décor fusionné
@@ -106,21 +107,40 @@
     var tube=new THREE.CylinderGeometry(.06,.06,2,6);tube.rotateZ(Math.PI/2);var exh=new THREE.CylinderGeometry(.08,.11,.5,8);exh.rotateX(Math.PI/2);var fl=new THREE.ConeGeometry(.15,.7,8);fl.rotateX(Math.PI/2);fl.translate(0,0,.35);
     KG={body:body,pod:pod,tire:tire,tireR:tireR,rim:rim,rimR:rimR,tube:tube,exh:exh,fl:fl,wing:new THREE.BoxGeometry(1.9,.08,.4),strut:new THREE.BoxGeometry(.07,.42,.2),seat:new THREE.BoxGeometry(.8,.7,.22),plate:new THREE.PlaneGeometry(.62,.44),ring:new THREE.TorusGeometry(1.9,.06,6,36)};return KG}
   function numTex(n,col){return tex(64,46,function(g,w,h){g.fillStyle='#f1ece2';g.fillRect(0,0,w,h);g.strokeStyle='#141210';g.lineWidth=5;g.strokeRect(2,2,w-4,h-4);g.font='400 34px Anton, Impact';g.fillStyle='#141210';g.textAlign='center';g.textBaseline='middle';g.fillText(String(n),w/2,h/2+2)})}
-  function kartMesh(col,av,num){var G=kartGeo(),g=new THREE.Group(),body=new THREE.Group();g.add(body);var c=lam(col),dk=mc(0x1f1d1b),me=mc(0xc9c9cf),cr=mc(0xf1ece2);
-    body.add(new THREE.Mesh(G.body,c));[-1,1].forEach(function(s){var pd=new THREE.Mesh(G.pod,cr);pd.position.x=s*.78;body.add(pd)});
-    var fb=new THREE.Mesh(G.tube,dk);fb.position.set(0,.36,-2.08);body.add(fb);var rb=new THREE.Mesh(G.tube,dk);rb.position.set(0,.36,1.8);body.add(rb);
-    var wing=new THREE.Mesh(G.wing,c);wing.position.set(0,1.22,1.5);body.add(wing);[-1,1].forEach(function(s){var st=new THREE.Mesh(G.strut,dk);st.position.set(s*.55,1.0,1.5);body.add(st);var ex=new THREE.Mesh(G.exh,me);ex.position.set(s*.28,.72,1.78);body.add(ex)});
-    var seat=new THREE.Mesh(G.seat,dk);seat.position.set(0,.86,.6);seat.rotation.x=-.2;body.add(seat);
-    var plate=new THREE.Mesh(G.plate,new THREE.MeshLambertMaterial({map:numTex(num||1)}));plate.position.set(0,.71,-1.28);plate.rotation.x=-1.4;body.add(plate);
-    var wh=[];[[-.95,.4,-1.2,0],[.95,.4,-1.2,0],[-1.0,.45,1.15,1],[1.0,.45,1.15,1]].forEach(function(p){var w=new THREE.Group(),spin=new THREE.Group();spin.add(new THREE.Mesh(p[3]?G.tireR:G.tire,dk));spin.add(new THREE.Mesh(p[3]?G.rimR:G.rim,cr));var hub=new THREE.Mesh(new THREE.BoxGeometry(p[3]?.52:.42,.08,.32),c);spin.add(hub);w.add(spin);w.position.set(p[0],p[1],p[2]);body.add(w);wh.push(w)});
-    var sw=new THREE.Mesh(new THREE.TorusGeometry(.2,.04,6,14),dk);sw.position.set(0,1.05,-.35);sw.rotation.x=-1.1;body.add(sw);
-    var drv=null;if(av&&PP.perso&&PP.perso.build){drv=PP.perso.build(av);drv.scale.setScalar(.5);drv.position.set(0,.55,.45);var P=drv.userData.parts;P.legs.forEach(function(l){l.rotation.x=1.45});P.knees.forEach(function(k){k.rotation.x=-.9});P.arms.forEach(function(a){a.rotation.x=1.05});P.elbows.forEach(function(e){e.rotation.x=.5});body.add(drv)}
-    var sp=new THREE.Group();[-1,1].forEach(function(s){var f=new THREE.Mesh(new THREE.SphereGeometry(.18,6,4),new THREE.MeshBasicMaterial({color:0x6fc8ff}));f.position.set(s*1.0,.2,1.25);sp.add(f)});sp.visible=false;body.add(sp);
-    var flm=new THREE.Group();[-1,1].forEach(function(s){var f=new THREE.Mesh(G.fl,new THREE.MeshBasicMaterial({color:0xff8a1e}));f.position.set(s*.28,.72,2.0);flm.add(f);var f2=new THREE.Mesh(G.fl,new THREE.MeshBasicMaterial({color:0xf3c623}));f2.scale.set(.55,.55,.6);f2.position.set(s*.28,.72,2.02);flm.add(f2)});flm.visible=false;body.add(flm);
-    var shd=new THREE.Mesh(G.ring,new THREE.MeshBasicMaterial({color:0xf3c623}));shd.rotation.x=Math.PI/2;shd.position.y=.7;shd.visible=false;g.add(shd);
-    g.traverse(function(o){if(o.isMesh&&o!==shd&&o.parent!==flm&&o.parent!==sp)o.castShadow=true});return {g:g,body:body,wh:wh,drv:drv,sp:sp,fl:flm,shd:shd}}
-  function mkKart(i,name,col,av,me,remote,pid){var k={i:i,name:name,col:col,me:me,remote:remote,pid:pid,x:0,z:0,h:0,v:0,si:0,lat:0,lap:0,half:false,prog:0,item:null,roll:0,boost:0,spin:0,drift:0,driftT:0,hop:0,done:0,lapT:0,ai:{lane:(Math.random()-.5)*8,skill:.9+Math.random()*.1,itemT:1+Math.random()*3},mesh:kartMesh(col,av,i+1)};
+  /* v25 : skins de la boutique (kart-skins.js) : couleur seule (classique) ou autre modèle (épique, légendaire) */
+  function kartMesh(col,av,num,skin){var G=kartGeo(),g=new THREE.Group(),body=new THREE.Group();g.add(body);var SK=PP.ktSkins,sk=skin&&SK?SK.get(skin):null;if(sk&&sk.r==='c')col=sk.c;
+    var c=(sk&&SK.bodyMat(skin))||lam(col),dk=mc(0x1f1d1b),me=mc(0xc9c9cf),cr=mc(0xf1ece2),L=null;
+    if(sk&&sk.r!=='c')L=SK.build(skin,body,{c:c,dk:dk,me:me,cr:cr,G:G,lam:lam});
+    if(!L){body.add(new THREE.Mesh(G.body,c));[-1,1].forEach(function(s){var pd=new THREE.Mesh(G.pod,cr);pd.position.x=s*.78;body.add(pd)});
+      var fb=new THREE.Mesh(G.tube,dk);fb.position.set(0,.36,-2.08);body.add(fb);var rb=new THREE.Mesh(G.tube,dk);rb.position.set(0,.36,1.8);body.add(rb);
+      var wing=new THREE.Mesh(G.wing,c);wing.position.set(0,1.22,1.5);body.add(wing);[-1,1].forEach(function(s){var st=new THREE.Mesh(G.strut,dk);st.position.set(s*.55,1.0,1.5);body.add(st);var ex=new THREE.Mesh(G.exh,me);ex.position.set(s*.28,.72,1.78);body.add(ex)});
+      var seat=new THREE.Mesh(G.seat,dk);seat.position.set(0,.86,.6);seat.rotation.x=-.2;body.add(seat);
+      var sw=new THREE.Mesh(new THREE.TorusGeometry(.2,.04,6,14),dk);sw.position.set(0,1.05,-.35);sw.rotation.x=-1.1;body.add(sw);
+      L={wh:[[-.95,.4,-1.2,0,1],[.95,.4,-1.2,0,1],[-1.0,.45,1.15,1,1],[1.0,.45,1.15,1,1]],exh:[[-.28,.72,2.0],[.28,.72,2.0]],drv:[0,.55,.45],plate:[0,.71,-1.28,-1.4]}}
+    if(L.plate){var plate=new THREE.Mesh(G.plate,new THREE.MeshLambertMaterial({map:numTex(num||1)}));plate.position.set(L.plate[0],L.plate[1],L.plate[2]);plate.rotation.x=L.plate[3];body.add(plate)}
+    var rimM=L.rim==='gold'?new THREE.MeshPhongMaterial({color:0xe0a91b,shininess:90,specular:0xfff0b0}):L.rim==='dark'?mc(0x3a3a40):L.rim==='chrome'?new THREE.MeshPhongMaterial({color:0xd8dce2,shininess:120,specular:0xffffff}):cr;
+    var wh=[];L.wh.forEach(function(p){var w=new THREE.Group(),spin=new THREE.Group();spin.add(new THREE.Mesh(p[3]?G.tireR:G.tire,dk));spin.add(new THREE.Mesh(p[3]?G.rimR:G.rim,rimM));var hub=new THREE.Mesh(new THREE.BoxGeometry(p[3]?.52:.42,.08,.32),c);spin.add(hub);w.add(spin);w.position.set(p[0],p[1],p[2]);if(p[4]&&p[4]!==1)w.scale.setScalar(p[4]);body.add(w);wh.push(w)});
+    var drv=null;if(av&&PP.perso&&PP.perso.build){drv=PP.perso.build(av);drv.scale.setScalar(.5);drv.position.set(L.drv[0],L.drv[1],L.drv[2]);var P=drv.userData.parts;P.legs.forEach(function(l){l.rotation.x=1.45});P.knees.forEach(function(k){k.rotation.x=-.9});P.arms.forEach(function(a){a.rotation.x=1.05});P.elbows.forEach(function(e){e.rotation.x=.5});body.add(drv)}
+    var rz=L.wh[2][2]+.1,sp=new THREE.Group();[-1,1].forEach(function(s){var f=new THREE.Mesh(new THREE.SphereGeometry(.18,6,4),new THREE.MeshBasicMaterial({color:0x6fc8ff}));f.position.set(s*Math.abs(L.wh[2][0]),.2,rz);sp.add(f)});sp.visible=false;body.add(sp);
+    var flm=new THREE.Group();L.exh.forEach(function(e){var f=new THREE.Mesh(G.fl,new THREE.MeshBasicMaterial({color:0xff8a1e}));f.position.set(e[0],e[1],e[2]);flm.add(f);var f2=new THREE.Mesh(G.fl,new THREE.MeshBasicMaterial({color:0xf3c623}));f2.scale.set(.55,.55,.6);f2.position.set(e[0],e[1],e[2]+.02);flm.add(f2)});flm.visible=false;body.add(flm);
+    var shd=new THREE.Mesh(G.ring,new THREE.MeshBasicMaterial({color:0xf3c623}));shd.rotation.x=Math.PI/2;shd.position.y=.7;shd.visible=false;if(L.glow)shd.scale.setScalar(1.25);g.add(shd);
+    /* légendaires : halo coloré sous la voiture */
+    var ug=null;if(L.glow){ug=new THREE.Mesh(new THREE.PlaneGeometry(2.6,5.2),new THREE.MeshBasicMaterial({color:L.glow,transparent:true,opacity:.26,depthWrite:false}));ug.rotation.x=-Math.PI/2;ug.position.y=.06;g.add(ug)}
+    g.traverse(function(o){if(o.isMesh&&o!==shd&&o!==ug&&o.parent!==flm&&o.parent!==sp)o.castShadow=true});return {g:g,body:body,wh:wh,drv:drv,sp:sp,fl:flm,shd:shd}}
+  function mkKart(i,name,col,av,me,remote,pid,skin){skin=skinOk(skin);var k={i:i,name:name,col:col,av:av,skin:skin,me:me,remote:remote,pid:pid,x:0,z:0,h:0,v:0,si:0,lat:0,lap:0,half:false,prog:0,item:null,roll:0,boost:0,spin:0,drift:0,driftT:0,hop:0,done:0,lapT:0,ai:{lane:(Math.random()-.5)*8,skill:.9+Math.random()*.1,itemT:1+Math.random()*3},mesh:kartMesh(col,av,i+1,skin)};k.col0=col;if(skin&&PP.ktSkins.get(skin).r==='c')k.col=PP.ktSkins.color(skin);
     var row=Math.floor(i/2),side=i%2?1:-1,si=(NS-6-row*5)%NS,p=TRK.P[si],n=TRK.N[si];k.si=si;k.x=p.x+n.x*side*3.4;k.z=p.z+n.z*side*3.4;k.h=Math.atan2(-TRK.T[si].x,-TRK.T[si].z);k.lap=-1;k.half=true;scene.add(k.mesh.g);return k}
+  function skinOk(id){return id&&PP.ktSkins&&PP.ktSkins.get(id)?id:''}
+  function mySkin(){return PP.ktSkins?skinOk(PP.ktSkins.equipped()):''}
+  /* change le skin d'un kart déjà sur la piste (le mien depuis la boutique, ou celui d'un autre joueur du salon) */
+  function reskin(k,id){id=skinOk(id);if(k.skin===id)return;k.skin=id;var old=k.mesh.g,nm=kartMesh(k.col0,k.av,k.i+1,id);k.col=id&&PP.ktSkins.get(id).r==='c'?PP.ktSkins.color(id):k.col0;
+    nm.g.position.copy(old.position);nm.g.rotation.copy(old.rotation);if(old.parent)old.parent.remove(old);scene.add(nm.g);k.mesh=nm}
+  /* aperçu d'un skin pour la boutique (petit rendu à part) */
+  var TR=null,TS=null,TC=null;
+  PP.ktThumb=function(id){if(!window.THREE)return '';if(!TR){TR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});TR.setPixelRatio(1);TR.setSize(390,240,false);TR.outputColorSpace=THREE.SRGBColorSpace;TR.toneMapping=THREE.ACESFilmicToneMapping;
+      TS=new THREE.Scene();TS.add(new THREE.HemisphereLight(0xffffff,0x707060,1.1));var dl=new THREE.DirectionalLight(0xfff0d6,1.4);dl.position.set(-4,8,-6);TS.add(dl);TC=new THREE.PerspectiveCamera(30,390/240,.1,100);TC.position.set(-5.4,2.9,-5.6);TC.lookAt(0,.6,0)}
+    var m=kartMesh(id?0xe2361b:COLS[0],myAv(),1,skinOk(id));m.g.rotation.y=-.25;TS.add(m.g);TR.render(TS,TC);var u=TR.domElement.toDataURL('image/png');TS.remove(m.g);return u};
+  function p2sk(id,sk){try{net.players.forEach(function(p){if(p.id===id)p.sk=sk})}catch(e){}}
+  if(PP.ktSkins)PP.ktSkins.onChange(function(){var k=K.filter(function(q){return q.me})[0];if(!k||!scene)return;reskin(k,mySkin());if(!running)render()});
   function randAv(){var O=PP.perso&&PP.perso.OPT,a={};if(!O)return null;Object.keys(O).forEach(function(k){a[k]=O[k][Math.floor(Math.random()*O[k].length)]});a.back='aucun';return a}
   function myAv(){try{return PP.perso.get()}catch(e){return null}}
   /* ---------- pièges : cônes (Ville), virevoltants (Désert), glace (Neige), crabes (Plage), boue (Forêt), rochers (Volcan) ---------- */
@@ -148,8 +168,8 @@
       K.forEach(function(k){if(k.remote||h.cd>0)return;if(Math.hypot(k.x-h.x,k.z-h.z)<(h.t==='rocher'?2.3:1.7)){h.cd=1.2;if(h.t==='herbe'){k.v*=.6;if(k.me)sfx.play('hit')}else spinOut(k)}})})}
   /* ---------- course ---------- */
   function setup(){buildTrack();S={t:-3.2,over:false,fin:[]};buildScene();K=[];cams=[];
-    if(mp.on()){var pl=net.players.slice(0,8);pl.forEach(function(p,i){var me=p.id===net.me.id;K.push(mkKart(i,p.name,COLS[i%8],me?myAv():(p.av||randAv()),me,!me,p.id))})}
-    else{for(var i=0;i<6;i++){var hum=i<humans;K.push(mkKart(i,hum?(humans>1?'J'+(i+1):'Toi'):NAMES[i-humans],COLS[i],hum&&i===0?myAv():randAv(),hum,false,null))}}
+    if(mp.on()){var pl=net.players.slice(0,8);pl.forEach(function(p,i){var me=p.id===net.me.id;K.push(mkKart(i,p.name,COLS[i%8],me?myAv():(p.av||randAv()),me,!me,p.id,me?mySkin():(p.sk||'')))})}
+    else{for(var i=0;i<6;i++){var hum=i<humans;K.push(mkKart(i,hum?(humans>1?'J'+(i+1):'Toi'):NAMES[i-humans],COLS[i],hum&&i===0?myAv():randAv(),hum,false,null,hum&&i===0?mySkin():''))}}
     K.forEach(function(k){if(k.me)cams.push({k:k,c:new THREE.PerspectiveCamera(68,16/9,.1,600)})});cams.forEach(function(c){placeCam(c,1)});
     if(!R){R=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.outputColorSpace=THREE.SRGBColorSpace}
     VW=0;fitSize();ui();render()}
@@ -211,7 +231,7 @@
       var best=1e9,bi=b.si;for(var o=-5;o<=30;o++){var ii=(b.si+o+NS)%NS,q=TRK.P[ii],dd=(q.x-b.x)*(q.x-b.x)+(q.z-b.z)*(q.z-b.z);if(dd<best){best=dd;bi=ii}}b.si=bi;b.m.position.set(b.x,.6,b.z);
       K.forEach(function(k){if(k===b.by||b.t<=0)return;if(Math.hypot(k.x-b.x,k.z-b.z)<1.8){if(!k.remote)spinOut(k);b.t=0}});if(b.t<=0)scene.remove(b.m)});S.balls=S.balls.filter(function(b){return b.t>0});
     /* envoi en salon */
-    if(mp.on()){S.sendT=(S.sendT||0)-dt;if(S.sendT<=0){S.sendT=.066;var m=K.filter(function(q){return q.me})[0];if(m)net.relay({g:'kart',x:+m.x.toFixed(2),z:+m.z.toFixed(2),h:+m.h.toFixed(3),v:+m.v.toFixed(1),lap:m.lap,si:m.si,sp:m.spin>0?1:0,dr:m.drift,b:m.boost>0?1:0})}}
+    if(mp.on()){S.sendT=(S.sendT||0)-dt;if(S.sendT<=0){S.sendT=.066;var m=K.filter(function(q){return q.me})[0];if(m)net.relay({g:'kart',x:+m.x.toFixed(2),z:+m.z.toFixed(2),h:+m.h.toFixed(3),v:+m.v.toFixed(1),lap:m.lap,si:m.si,sp:m.spin>0?1:0,dr:m.drift,b:m.boost>0?1:0,sk:m.skin||''})}}
     K.forEach(function(k){if(k.remote&&k.tx!=null){k.x+=(k.tx-k.x)*Math.min(1,dt*12);k.z+=(k.tz-k.z)*Math.min(1,dt*12);var dh=k.th-k.h;dh=Math.atan2(Math.sin(dh),Math.cos(dh));k.h+=dh*Math.min(1,dt*12);k.prog=k.lap*NS+k.si}});
     hud()}
   /* ---------- caméra : 3 vues (touche C), et la souris (ou le doigt) la fait tourner autour du kart ----------
@@ -273,7 +293,7 @@
     var mm=$('kt-maps');if(!mm){mm=document.createElement('div');mm.id='kt-maps';mm.className='modes kt-maps';mo.parentNode.insertBefore(mm,mo.nextSibling)}
     mm.innerHTML=MAPIDS.map(function(id){var b=PP.store('kt-best-'+id);return '<button type="button" class="mode'+(id===mapId?' on':'')+'" data-map="'+id+'"><b>'+MAPS[id].n+'</b><span>'+(b?'Record '+PP.fmtTime(b):'3 tours')+'</span></button>'}).join('');mm.hidden=mp.on()&&!net.isHost}
   document.addEventListener('click',function(e){var b=e.target.closest('#kt-modes [data-n],#kt-maps [data-map]');if(!b)return;if(b.dataset.n)humans=+b.dataset.n;if(b.dataset.map){mapId=b.dataset.map;PP.store('kt-map',mapId)}menus();if(running){running=false;cancelAnimationFrame(raf)}setup();intro();sfx.play('ui')});
-  function intro(){$('kt-title').textContent='Pixel Kart · '+MAPS[mapId].n+' ('+{cone:'cônes',herbe:'virevoltants',glace:'plaques de glace',crabe:'crabes',boue:'boue',rocher:'rochers qui roulent'}[HZ[mapId]]+')';$('kt-msg').innerHTML=humans===2&&!mp.on()?'J1 : <b>Z Q S D</b>, Maj gauche pour déraper, E pour l\'objet.<br>J2 : <b>flèches</b>, Maj droite pour déraper, Entrée pour l\'objet.':'Flèches ou ZQSD. Maintiens <b>Maj</b> (ou Espace) en tournant pour déraper : plus tu tiens, plus le turbo est fort (bleu puis orange). Passe dans les caisses <b>?</b> et lance ton objet avec <b>E</b> (turbo, triple turbo, huile, boule chercheuse, bouclier). Les plaques jaunes donnent un coup de turbo. 3 tours.<br>Caméra : <b>glisse la souris</b> sur l\'écran pour la tourner, molette pour zoomer, <b>C</b> change de vue, <b>R</b> recentre.';$('kt-start').hidden=false;$('kt-start').textContent='Démarrer';$('kt-ov').hidden=false;mp.lobby('kt','Pixel Kart')}
+  function intro(){$('kt-title').textContent='Pixel Kart · '+MAPS[mapId].n+' ('+{cone:'cônes',herbe:'virevoltants',glace:'plaques de glace',crabe:'crabes',boue:'boue',rocher:'rochers qui roulent'}[HZ[mapId]]+')';$('kt-msg').innerHTML=humans===2&&!mp.on()?'J1 : <b>Z Q S D</b>, Maj gauche pour déraper, E pour l\'objet.<br>J2 : <b>flèches</b>, Maj droite pour déraper, Entrée pour l\'objet.':'Flèches ou ZQSD. Maintiens <b>Maj</b> (ou Espace) en tournant pour déraper : plus tu tiens, plus le turbo est fort (bleu puis orange). Passe dans les caisses <b>?</b> et lance ton objet avec <b>E</b> (turbo, triple turbo, huile, boule chercheuse, bouclier). Les plaques jaunes donnent un coup de turbo. 3 tours.<br>Caméra : <b>glisse la souris</b> sur l\'écran pour la tourner, molette pour zoomer, <b>C</b> change de vue, <b>R</b> recentre.';$('kt-start').hidden=false;$('kt-start').textContent='Démarrer';$('kt-ov').hidden=false;mp.lobby('kt','Pixel Kart');if(PP.ktSkins)PP.ktSkins.addButton()}
   function start(fromNet){if(mp.on()&&net.isHost&&!fromNet)net.broadcast({t:'kart-go',map:mapId});setup();$('kt-ov').hidden=true;running=true;last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)}
   $('kt-start').addEventListener('click',function(){start(false)});
   net.on(function(m,from){if(PP.cur()!=='kart'||!mp.on())return;
@@ -281,7 +301,7 @@
     if(m.t==='rel'&&m.d&&m.d.g==='kart'&&K.length){var d=m.d,k=K.filter(function(q){return q.pid===m.from})[0];
       if(d.ev==='slick'){dropSlick(d.x,d.z,false);return}if(d.ev==='ball'){var mm2=new THREE.Mesh(new THREE.SphereGeometry(.5,14,10),new THREE.MeshStandardMaterial({color:0xe2361b}));scene.add(mm2);S.balls.push({m:mm2,x:d.x,z:d.z,si:d.si,tg:K.filter(function(q){return q.pid===d.tg})[0]||null,t:6,by:k});return}
       if(d.ev==='done'&&k){k.done=d.t;return}
-      if(k){k.tx=d.x;k.tz=d.z;k.th=d.h;k.v=d.v;k.lap=d.lap;k.si=d.si;k.drift=d.dr||0;k.spin=d.sp?.2:0;k.boost=d.b?.1:0;if(k.x===0&&k.z===0){k.x=d.x;k.z=d.z}}}});
+      if(k&&typeof d.sk==='string'&&d.sk!==k.skin){reskin(k,d.sk);p2sk(m.from,k.skin)}if(k){k.tx=d.x;k.tz=d.z;k.th=d.h;k.v=d.v;k.lap=d.lap;k.si=d.si;k.drift=d.dr||0;k.spin=d.sp?.2:0;k.boost=d.b?.1:0;if(k.x===0&&k.z===0){k.x=d.x;k.z=d.z}}}});
   /* touches (e.code : marche en AZERTY comme en QWERTY) */
   document.addEventListener('keydown',function(e){if(PP.cur()!=='kart'||/INPUT|TEXTAREA/.test(e.target.tagName))return;KEYS[e.code]=true;if(running&&/^(Arrow|Space|ShiftRight|Enter)/.test(e.code))e.preventDefault();
     if(!e.repeat&&e.code==='KeyC')camView();if(!e.repeat&&e.code==='KeyR'){CAM.yaw=CAM.pit=0;CAM.zoom=1}});
