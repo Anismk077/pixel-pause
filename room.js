@@ -41,7 +41,7 @@
     {id:'bowl',name:'Bowling 3D',desc:'10 frames, le meilleur score gagne',min:2},
     {id:'golf',name:'Mini-golf 3D',desc:'Le parcours, le moins de coups gagne',min:2},
     {id:'arch',name:'Tir à l\'arc 3D',desc:'Concours de 3 min dans le village, le meilleur score gagne',min:2},
-    {id:'hoops',name:'Basket 3D',desc:'Le plus de paniers gagne',min:2},
+    {id:'hoops',name:'Basket 3D',desc:'Toute la ville, matchs entre potes',min:2},
     {id:'pool',name:'Billard',desc:'Nettoie la table en moins de coups',min:2},
     {id:'memory',name:'Memory',desc:'Le moins de coups gagne',min:2},
     {id:'mines',name:'Démineur',desc:'Le plus rapide à déminer gagne',min:2},

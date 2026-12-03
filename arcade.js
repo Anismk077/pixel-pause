@@ -38,7 +38,7 @@
       /* souris « capturée » : dans les jeux d'action, la souris reste dans le jeu (pointer lock).
          Hors plein écran, Échap la libère (règle du navigateur) et un clic la reprend ; en plein écran il faut maintenir Échap. */
       /* v23 : plus de capture sauf Voltige — la flèche reste visible et le jeu suit la souris même hors du cadre */
-      var LOCK={volt:1,arena:1,m3neige:1,arch:1,escalade:1}[L.id],DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,vp=[C.W/2,C.H/2];
+      var LOCK={volt:1,arena:1,m3neige:1,arch:1,escalade:1,hoops:1}[L.id],DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,vp=[C.W/2,C.H/2];
       function locked(){return document.pointerLockElement===cv}
       function grab(){if(!LOCK||!DESK||locked()||!cv.requestPointerLock)return;try{var r=cv.requestPointerLock();if(r&&r.catch)r.catch(function(){})}catch(e){}}
       function unlock(){if(locked())try{document.exitPointerLock()}catch(e){}}
@@ -48,7 +48,7 @@
       function pt(e){var r=cv.getBoundingClientRect();if(locked())return [vp[0],vp[1]];var p=[(e.clientX-r.left)/r.width*C.W,(e.clientY-r.top)/r.height*C.H];vp=[Math.max(0,Math.min(C.W,p[0])),Math.max(0,Math.min(C.H,p[1]))];return p}
       cv.addEventListener('pointermove',function(e){if(!locked())return;var r=cv.getBoundingClientRect();vp[0]=Math.max(0,Math.min(C.W,vp[0]+e.movementX/r.width*C.W));vp[1]=Math.max(0,Math.min(C.H,vp[1]+e.movementY/r.height*C.H))},true);
       /* pas de flèche de souris dans les jeux : un viseur dessiné quand le jeu en a besoin */
-      var CUR={c4:'dot',memory:'dot',mines:'dot',navale:'dot',quiz:'dot',draw:'brush',pool:'aim',golf:'aim',hoops:'center'}[L.id]||'none';if(LOCK)cv.classList.add('nocur');else{if(CUR==='aim')cv.style.cursor='crosshair';if(CUR==='dot'||CUR==='aim')CUR='none'}
+      var CUR={c4:'dot',memory:'dot',mines:'dot',navale:'dot',quiz:'dot',draw:'brush',pool:'aim',golf:'aim'}[L.id]||'none';if(LOCK)cv.classList.add('nocur');else{if(CUR==='aim')cv.style.cursor='crosshair';if(CUR==='dot'||CUR==='aim')CUR='none'}
       var cur=document.createElement('div');cur.className='ag-cur '+CUR;cur.hidden=true;cv.parentNode.appendChild(cur);
       function curShow(e){if(CUR==='none'||!C.running){cur.hidden=true;return}cur.hidden=false;if(CUR==='center'){cur.style.left='50%';cur.style.top='50%';return}if(locked()){cur.style.left=(vp[0]/C.W*100)+'%';cur.style.top=(vp[1]/C.H*100)+'%';return}var r=cv.getBoundingClientRect();cur.style.left=((e.clientX-r.left)/r.width*100)+'%';cur.style.top=((e.clientY-r.top)/r.height*100)+'%'}
       cv.addEventListener('pointermove',curShow);cv.addEventListener('pointerenter',curShow);cv.addEventListener('pointerleave',function(){if(CUR!=='center')cur.hidden=true});
@@ -111,7 +111,7 @@
   /* ---------- Course au score en ligne (Bowling, Mini-golf, Billard, Memory…) ----------
      Tout le salon joue la même épreuve en même temps, chacun sur son appareil ; à la fin, classement et victoire au meilleur.
      m = mode de jeu utilisé, low = le plus petit score gagne. Le score est lu dans l'écran de fin du jeu. */
-  var RACE={bowl:{m:'solo',u:' pts'},golf:{m:'solo',low:1,u:' coups'},hoops:{m:'solo',u:' pts'},
+  var RACE={bowl:{m:'solo',u:' pts'},golf:{m:'solo',low:1,u:' coups'},
     pool:{m:'solo',low:1,u:' coups'},memory:{m:'solo',low:1,u:' coups'},mines:{m:'mid',low:1,u:' s'},
     bricks:{m:'solo',u:' pts'},stack:{m:'solo',u:' étages'},flap:{m:'solo',u:' cheminées'},snakeio:{m:'solo',u:' de taille'},maze:{m:'mid',low:1,u:' s'},wire:{m:'solo',u:' panneaux'},marz:{m:'solo',u:' kg'},
     debouche:{m:'mid',low:1,u:' coups',cb:1}};
