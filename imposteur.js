@@ -202,14 +202,17 @@
   }
   function hostGuess(id,txt){
     var g=H.game,p=g.players.filter(function(x){return x.id===id})[0];
-    if(norm(txt)===norm(g.pair[0]))return hostEnd('Mr White a deviné « '+g.pair[0]+' » : '+p.name+' gagne seul !');
+    if(norm(txt)===norm(g.pair[0]))return hostEnd('Mr White a deviné « '+g.pair[0]+' » : '+p.name+' gagne seul !',[p.id]);
     net.broadcast({t:'imp-phase',phase:'info',msg:p.name+' a proposé « '+txt+' » : raté !'});
     box.innerHTML='<div class="panel"><p class="err">'+esc(p.name)+' a proposé « '+esc(txt)+' » : raté !</p><button type="button" id="imp-next">Continuer</button></div>';$('imp-next').onclick=hostNext;
   }
   function hostNext(){var v=verdict(H.game);if(v)return hostEnd(v);H.game.round++;hostDiscuss()}
-  function hostEnd(msg){
+  function hostEnd(msg,win){
     var g=H.game;
-    net.broadcast({t:'imp-phase',phase:'end',msg:msg,pair:g.pair,players:g.players.map(function(p){return {name:p.name,role:p.role,out:p.out}})});
+    /* gagnants (pour les zgegcoins) : Mr White seul s'il devine, sinon le camp vainqueur */
+    if(!win){var civWin=/civils !$/.test(msg);win=g.players.filter(function(p){return civWin?p.role==='civ':p.role!=='civ'}).map(function(p){return p.id})}
+    if(win.indexOf('host')>=0)PP.stat('imp','win');
+    net.broadcast({t:'imp-phase',phase:'end',msg:msg,win:win,pair:g.pair,players:g.players.map(function(p){return {name:p.name,role:p.role,out:p.out}})});
     box.innerHTML=endHtml(g,msg)+'<div class="row" style="margin-top:14px"><button type="button" id="imp-again">Nouvelle partie</button><button type="button" class="ghost" data-go="room">Retour au salon</button></div></div>';
     $('imp-again').onclick=hostLobby;
   }
@@ -239,7 +242,7 @@
         m.tally.map(function(t){return '<div class="bar"><span>'+esc(t.name)+'</span><i style="width:'+(t.n*40)+'px"></i><span>'+t.n+'</span></div>'}).join('')+'</div><p class="wait">Suite</p></div>';
     }
     if(m.phase==='info'){box.innerHTML='<div class="panel">'+guestCard()+'<p class="err">'+esc(m.msg)+'</p><p class="wait">Suite</p></div>'}
-    if(m.phase==='end'){
+    if(m.phase==='end'){if(m.win&&net.me&&m.win.indexOf(net.me.id)>=0)PP.stat('imp','win');
       box.innerHTML='<div class="panel"><h3 class="t">Fin de partie</h3><p style="font-size:18px;font-weight:600">'+esc(m.msg)+'</p><p>Mot des civils : <b>'+esc(m.pair[0])+'</b> · Mot de l\'imposteur : <b>'+esc(m.pair[1])+'</b></p><ul class="plist">'+
         m.players.map(function(p){return '<li'+(p.out?' style="opacity:.5"':'')+'>'+esc(p.name)+' · '+roleName(p.role)+'</li>'}).join('')+'</ul><p class="wait">L\'hôte peut relancer une partie</p></div>';
     }

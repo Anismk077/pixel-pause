@@ -165,7 +165,7 @@
     draw:function(S,g){K.bg(g,'#f1ece2');var st={};Object.keys(S.g).forEach(function(l){st[l]=S.w.indexOf(l)>=0?'ok':'no'});kbDraw(g,380,st);
       var m=S.miss;K.line(g,90,330,250,330,INK,5);if(m>0)K.line(g,130,330,130,60,INK,5);if(m>1)K.line(g,130,60,230,60,INK,5);if(m>2)K.line(g,230,60,230,95,INK,3);if(m>3)K.circ(g,230,115,20,null,INK,4);if(m>4)K.line(g,230,135,230,210,INK,4);if(m>5){K.line(g,230,155,205,185,INK,4);K.line(g,230,155,255,185,INK,4)}if(m>6){K.line(g,230,210,210,255,INK,4);K.line(g,230,210,250,255,INK,4)}
       var n=S.w.length,cw=Math.min(52,560/n);for(var i=0;i<n;i++){var x=330+i*cw,c=S.w[i];K.line(g,x+4,250,x+cw-6,250,INK,4);if(S.g[c]||S.wait>0)K.txt(g,c,x+cw/2,220,40,S.g[c]?INK:RED)}}});
-  function pguess(S,l){if(S.wait>0||S.g[l])return;S.g[l]=1;if(S.w.indexOf(l)<0){S.miss++;K.sfx('hurt');if(S.miss>=7){S.wait=99;setTimeout(function(){S.end('Le mot était <b>'+S.w+'</b>. Mots trouvés : <b>'+S.score+'</b>')},1200)}}else{K.sfx('hit');if(S.w.split('').every(function(c){return S.g[c]})){S.add(1);K.sfx('win');S.C.pop('Trouvé !');S.wait=1.2}}}
+  function pguess(S,l){if(S.wait>0||S.g[l])return;S.g[l]=1;if(S.w.indexOf(l)<0){S.miss++;K.sfx('hurt');if(S.miss>=7){S.wait=99;setTimeout(function(){S.end('Le mot était <b>'+S.w+'</b>. Mots trouvés : <b>'+S.score+'</b>')},1200)}}else{K.sfx('hit');if(S.w.split('').every(function(c){return S.g[c]})){S.add(1);S.C.win();K.sfx('win');S.C.pop('Trouvé !');S.wait=1.2}}}
 
   /* ===== 28. MOT MYSTÈRE (5 lettres) ===== */
   function mnew(S){S.w=K.pick(W5);S.rows=[];S.cur='';S.st={}}
@@ -179,7 +179,7 @@
       kbDraw(g,380,S.st);K.box(g,W/2-300,484,120,44,'#4a4540',CR,2,6);K.mono(g,'EFFACER',W/2-240,506,14,CR);K.box(g,W/2+180,484,120,44,RED,CR,2,6);K.mono(g,'VALIDER',W/2+240,506,14,CR)}});
   function msub(S){if(S.cur.length<5){S.msg='5 lettres !';return}var w=S.w,c=[],rest={};for(var i=0;i<5;i++){if(S.cur[i]===w[i])c[i]='ok';else rest[w[i]]=(rest[w[i]]||0)+1}
     for(i=0;i<5;i++){if(c[i])continue;var l=S.cur[i];if(rest[l]){c[i]='mid';rest[l]--}else c[i]='no'}for(i=0;i<5;i++){var L=S.cur[i],o=S.st[L];if(c[i]==='ok'||(c[i]==='mid'&&o!=='ok')||!o)S.st[L]=c[i]}
-    S.rows.push({w:S.cur,c:c});var won=S.cur===w;S.cur='';S.msg='';if(won){S.add(1);K.sfx('win');S.C.pop('Bravo !');S.wait=1.4}else if(S.rows.length>=6){K.sfx('lose');S.wait=99;setTimeout(function(){S.end('Le mot était <b>'+w+'</b>. Mots trouvés : <b>'+S.score+'</b>')},800)}else K.sfx('ui')}
+    S.rows.push({w:S.cur,c:c});var won=S.cur===w;S.cur='';S.msg='';if(won){S.add(1);S.C.win();K.sfx('win');S.C.pop('Bravo !');S.wait=1.4}else if(S.rows.length>=6){K.sfx('lose');S.wait=99;setTimeout(function(){S.end('Le mot était <b>'+w+'</b>. Mots trouvés : <b>'+S.score+'</b>')},800)}else K.sfx('ui')}
 
   /* ===== 29. ANAGRAMMES ===== */
   function anew(S){var w;do{w=K.pick(W5.concat(WL.filter(function(x){return x.length<=8})))}while(w===S.w);S.w=w;var m;do{m=K.shuffle(w.split('')).join('')}while(m===w);S.mix=m;S.cur=''}

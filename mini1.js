@@ -87,7 +87,7 @@
     hud:function(S){return '<span>Niveau <b>'+S.lv+'</b></span><span>Coups <b>'+S.mv+'</b></span><span>Temps <b>'+Math.max(0,180-S.t).toFixed(0)+'</b></span>'},
     step:function(S){if(S.t>=180)S.end('Tu as réussi <b>'+S.score+'</b> grilles.')},
     mouse:function(S,t,x,y){if(t!=='down')return;var c=Math.floor((x-W/2+225)/90),r=Math.floor((y-45)/90);if(c<0||c>4||r<0||r>4)return;lflip(S,r*5+c);S.mv++;K.sfx('ui');
-      if(S.L.every(function(v){return !v})){S.score++;S.lv++;K.sfx('win');S.C.pop('Bravo !');lnew(S)}},
+      if(S.L.every(function(v){return !v})){S.score++;S.C.win();S.lv++;K.sfx('win');S.C.pop('Bravo !');lnew(S)}},
     draw:function(S,g){K.bg(g,'#1b1a2a');S.L.forEach(function(v,i){var x=W/2-225+(i%5)*90,y=45+Math.floor(i/5)*90;K.box(g,x+5,y+5,80,80,v?YEL:'#2e2c44',INK,3,12);if(v)K.circ(g,x+45,y+45,16,'#fff6c8')})}});
 
   /* ===== 8. TAQUIN : remets les nombres dans l'ordre ===== */
@@ -136,7 +136,7 @@
   PP.mini({id:'mjpfc',intro:'La pierre casse les ciseaux, les ciseaux coupent la feuille, la feuille couvre la pierre. L\'ordi apprend tes habitudes ! Partie en 10 manches : le record compte tes victoires.',keys:'<kbd>1</kbd> Pierre · <kbd>2</kbd> Feuille · <kbd>3</kbd> Ciseaux, ou clic',
     init:function(S){S.r=0;S.me=-1;S.ai=-1;S.hist=[];S.wait=0;S.res='';S.l=0;S.d=0},
     hud:function(S){return '<span>Manche <b>'+Math.min(10,S.r+1)+' / 10</b></span><span>Gagnées <b>'+S.score+'</b> · nulles <b>'+S.d+'</b> · perdues <b>'+S.l+'</b></span>'},
-    step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){S.r++;S.me=S.ai=-1;S.res='';if(S.r>=10)S.end('<b>'+S.score+'</b> victoires, '+S.d+' nulles, '+S.l+' défaites.')}}},
+    step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){S.r++;S.me=S.ai=-1;S.res='';if(S.r>=10)(S.score>S.l?S.win:S.end)('<b>'+S.score+'</b> victoires, '+S.d+' nulles, '+S.l+' défaites.')}}},
     key:function(S,k,down){var m=/^(Digit|Numpad)([1-3])$/.exec(k);if(down&&m)pfplay(S,+m[2]-1)},
     mouse:function(S,t,x,y){if(t==='down'&&y>380)for(var i=0;i<3;i++)if(Math.abs(x-(W/2+(i-1)*200))<80)pfplay(S,i)},
     draw:function(S,g){K.bg(g,'#2b2622');K.mono(g,'TOI',W/2-200,60,20,CR);K.mono(g,'ORDI',W/2+200,60,20,CR);if(S.me>=0)pfdraw(g,S.me,W/2-200,200,1.6);if(S.ai>=0)pfdraw(g,S.ai,W/2+200,200,1.6);if(S.res)K.txt(g,S.res,W/2,330,40,S.res==='Gagné !'?GRN:S.res==='Perdu'?RED:YEL);

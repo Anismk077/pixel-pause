@@ -149,7 +149,7 @@
     key:function(S,k,down){var m=/^(Digit|Numpad)([1-6])$/.exec(k);if(down&&m)fpick(S,+m[2]-1)},
     mouse:function(S,t,x,y){if(t!=='down')return;if(x>700){var i=Math.floor((y-40)/76);if(i>=0&&i<6)fpick(S,i)}else{var c=Math.floor((x-200)/40),r=Math.floor((y-30)/40);if(c>=0&&c<12&&r>=0&&r<12)fpick(S,S.g[r*12+c])}},
     draw:function(S,g){K.bg(g,'#2b2622');S.g.forEach(function(v,i){K.box(g,200+(i%12)*40,30+Math.floor(i/12)*40,40,40,FC[v])});K.box(g,200,30,480,480,null,CR,3);FC.forEach(function(c,i){K.box(g,730,46+i*76,150,64,c,CR,3,10);K.mono(g,String(i+1),750,78+i*76,16,INK)})}});
-  function fpick(S,c){if(c===S.g[0])return;Object.keys(S.own).forEach(function(i){S.g[i]=c});S.mv++;K.sfx('ui');var n=fgrow(S);if(n===144){S.add(1);K.sfx('win');S.C.pop('Grille remplie !');fnew(S)}else if(S.mv>=S.max)S.end('Plus de coups ! Grilles réussies : <b>'+S.score+'</b>')}
+  function fpick(S,c){if(c===S.g[0])return;Object.keys(S.own).forEach(function(i){S.g[i]=c});S.mv++;K.sfx('ui');var n=fgrow(S);if(n===144){S.add(1);S.C.win();K.sfx('win');S.C.pop('Grille remplie !');fnew(S)}else if(S.mv>=S.max)S.end('Plus de coups ! Grilles réussies : <b>'+S.score+'</b>')}
 
   /* ===== 41. POINTS ET CASES ===== */
   var DN=5;

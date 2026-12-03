@@ -80,7 +80,7 @@
     dead.forEach(function(p){p.alive=false;sfx.play('die');burst(p.body[0].x,p.body[0].y,'#ff3b3b')});
     var hum=st.ps.filter(function(p){return !p.bot}),alive=hum.filter(function(p){return p.alive});
     if(hum.length===1){if(!alive.length)finish('Perdu ! '+st.ps[0].score+' paquet'+(st.ps[0].score>1?'s':'')+'.')}
-    else if(alive.length<=1){finish(alive.length?alive[0].name+' gagne avec '+alive[0].score+' paquet'+(alive[0].score>1?'s':'')+' !':'Égalité : tout le monde s\'est planté en même temps.')}
+    else if(alive.length<=1){st.wid=alive.length?alive[0].id:null;finish(alive.length?alive[0].name+' gagne avec '+alive[0].score+' paquet'+(alive[0].score>1?'s':'')+' !':'Égalité : tout le monde s\'est planté en même temps.')}
     if(mode==='online'&&net.isHost)net.broadcast({t:'sn-s',s:pack(st)});
     hud();draw();
   }
@@ -100,7 +100,8 @@
     $('sn-title').textContent='Game over';$('sn-msg').textContent=msg;$('sn-start').textContent='Rejouer';
     if(mode!=='online'||net.isHost){$('sn-ov').hidden=false;$('sn-start').focus()}
     else $('sn-ov').hidden=false;
-    if(mode==='online'&&net.isHost)net.broadcast({t:'sn-end',msg:msg});
+    if(mode==='online'&&net.isHost)net.broadcast({t:'sn-end',msg:msg,w:state.wid});
+    if(mode==='online'&&net.isHost&&state.wid&&net.me&&state.wid===net.me.id)PP.stat('snake','win');
   }
   function restartTimer(){clearInterval(timer);timer=setInterval(tick,speed)}
   function start(){
@@ -171,7 +172,7 @@
       }else{
         if(m.t==='sn-start'){if($('sn-game').hidden)startMode('online');state=unpack(m.s);running=true;$('sn-ov').hidden=true;hud();draw();countdown(function(){})}
         if(m.t==='sn-s'){state=unpack(m.s);hud();draw()}
-        if(m.t==='sn-end'){running=false;$('sn-title').textContent='Game over';$('sn-msg').textContent=m.msg+' L\'hôte peut relancer.';$('sn-start').hidden=true;$('sn-ov').hidden=false}
+        if(m.t==='sn-end'){running=false;if(m.w&&net.me&&m.w===net.me.id)PP.stat('snake','win');$('sn-title').textContent='Game over';$('sn-msg').textContent=m.msg+' L\'hôte peut relancer.';$('sn-start').hidden=true;$('sn-ov').hidden=false}
       }
     });
   }
