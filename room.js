@@ -35,7 +35,14 @@
     {id:'pong',name:'Pong néon',desc:'Un contre un, raquettes et balle qui accélère',min:2,max:2},
     {id:'hockey',name:'Air Hockey',desc:'Un contre un, premier à 7',min:2,max:2},
     {id:'tanks',name:'Tanks',desc:'Un contre un, obus qui rebondissent',min:2,max:2},
-    {id:'tennis',name:'Tennis 3D',desc:'Un set en un contre un',min:2,max:2}
+    {id:'tennis',name:'Tennis 3D',desc:'Un set en un contre un',min:2,max:2},
+    {id:'bowl',name:'Bowling 3D',desc:'10 frames, le meilleur score gagne',min:2},
+    {id:'golf',name:'Mini-golf 3D',desc:'Le parcours, le moins de coups gagne',min:2},
+    {id:'arch',name:'Tir à l\'arc 3D',desc:'10 flèches, le meilleur score gagne',min:2},
+    {id:'hoops',name:'Basket 3D',desc:'Le plus de paniers gagne',min:2},
+    {id:'pool',name:'Billard',desc:'Nettoie la table en moins de coups',min:2},
+    {id:'memory',name:'Memory',desc:'Le moins de coups gagne',min:2},
+    {id:'mines',name:'Démineur',desc:'Le plus rapide à déminer gagne',min:2}
   ];
   var GN={};ONLINE.forEach(function(g){GN[g.id]=g.name});
   var curGame=null;
