@@ -77,6 +77,50 @@
   var ZR={walker:.55,runner:.5,crawler:.8,tank:.95,spitter:.6,exploder:.62,brute:1.25,armored:.6,ghoul:.5,toxic:.55,shocker:.55,siren:.52,stone:.85,shadow:.52,leaper:.5,giant:1.35,spiderling:.45};
   /* points gagnés quand on tue chaque sorte de zombie (tir dans la tête : +40) */
   var ZPTS={brute:500,giant:650,stone:150,tank:120,armored:90};
+  /* v114 : 38 variantes (60 espèces avec les boss). Chacune garde le corps et le comportement de sa base,
+     avec sa couleur, un accessoire et un trait : feu, glace, vampire, régénère, se divise, explose, bouclier, aura de vitesse ou de soin, blindé, spectre, invocateur, berserk */
+  var ZV=[
+    ['pompier','Pompier brûlé','walker',0xd8641c,1,90,2.4,13,3,['fire'],'helmet',0xc42a1a,'Ses coups te mettent le feu.','Venu éteindre l\'incendie du centre-ville. Il brûle encore.'],
+    ['gele','Gelé','walker',0x9fd8ff,1,80,2.1,11,4,['ice'],'ice',0xbfe8ff,'Ses coups te gèlent et te ralentissent.','Resté trois jours dans la chambre froide du supermarché.'],
+    ['vampire','Vampire','runner',0x7a1020,1,45,4.7,9,5,['vampire'],'horns',0x2a0a0a,'Se soigne en te mordant.','Il ne sort que la nuit. Ici, il fait toujours nuit.'],
+    ['regen','Régénérant','walker',0x4ad884,1,85,2.3,12,4,['regen'],'glow',0x6aff9a,'Se soigne tout seul si tu arrêtes de tirer.','Ses plaies se referment à vue d\'œil. Ne lui laisse pas de répit.'],
+    ['scindeur','Scindeur','walker',0xb07ad0,1.05,90,2.2,12,5,['split'],'spikes',0x6a3a8a,'Se divise en deux larves en mourant.','On l\'a coupé en deux une fois. Il en est ressorti deux.'],
+    ['larve','Larve','crawler',0xd8c8a0,.62,18,3.6,5,5,[],'',0,'Minuscule, rampe vite, arrive en nombre.','Ce qui sort des Scindeurs et des Nécromanciens.'],
+    ['bombe','Bombe ambulante','runner',0xff9a2a,1,45,4.2,8,6,['bomb'],'tank',0x3a3a3a,'Explose quand il meurt : tue-le de loin.','Il porte une bouteille de gaz sur le dos. Elle est pleine.'],
+    ['emeute','Anti-émeute','walker',0x2a3a5a,1.05,110,2.1,14,6,['shield'],'shield',0x1a1a22,'Bouclier devant lui : vise la tête ou prends-le de côté.','La police du centre-ville. Le bouclier a survécu, pas l\'agent.'],
+    ['tambour','Tambour','walker',0xffb03a,1,80,2.4,10,7,['haste'],'drum',0xc42a1a,'Accélère les zombies autour de lui.','La fanfare du village joue encore. Le rythme les rend fous.'],
+    ['infirmier','Infirmier','walker',0xf0f0f0,1,75,2.3,9,7,['heal'],'cross',0xe2361b,'Soigne les zombies autour de lui : tue-le en premier.','Il soigne toujours ses patients. Ils ne sont plus humains.'],
+    ['chevalier','Chevalier','armored',0xb8b8c8,1.08,240,1.9,20,8,['armor'],'helmet',0x9a9aa8,'Armure complète : vise la tête.','Il est sorti du musée en armure. Les balles glissent dessus.'],
+    ['spectre','Spectre','shadow',0xc8e0ff,1,60,3,13,8,['ghost'],'',0,'Transparent : un tir sur trois le traverse.','Une silhouette pâle qui flotte entre les murs.'],
+    ['necro','Nécromancien','walker',0x3a2a5a,1.05,110,2,10,9,['summon'],'hood',0x1a1222,'Fait sortir des larves du sol.','L\'élève du Nécromant. Il a appris le principal.'],
+    ['berserk','Berserker','runner',0xc4281a,1.05,70,4.4,12,6,['berserk'],'horns',0xe8e0d0,'Enragé quand il est blessé : plus vite, plus fort.','Plus tu le blesses, plus il est en colère.'],
+    ['ouvrier','Ouvrier','walker',0xe0a030,1.05,120,2.2,13,3,['armor'],'helmet',0xffd23b,'Casque de chantier : il encaisse plus.','Le chantier de la Métropole ne s\'est jamais arrêté.'],
+    ['chirurgien','Chirurgien','ghoul',0x9ac8b8,1,40,5.6,7,6,['fire'],'mask',0xe8f0f0,'Ses coups te font saigner.','Le bloc opératoire de l\'hôpital. Il opère encore, à sa façon.'],
+    ['marathon','Marathonien','runner',0x3a8ad8,.95,30,6.2,7,4,[],'band',0xe2361b,'Le plus rapide des coureurs.','Le dossard 42. Il n\'a jamais franchi la ligne.'],
+    ['gros','Gros Bill','tank',0x8a9a5a,1.1,300,1.4,28,7,['split','split'],'',0,'Libère trois larves en mourant.','Il a mangé tout ce qu\'il trouvait. Vraiment tout.'],
+    ['cracheufeu','Cracheur de feu','spitter',0xff6a1a,1,60,2,10,6,['fire','bomb'],'glow',0xff8a2a,'Te brûle et explose en mourant.','Il a avalé l\'essence de la station-service.'],
+    ['crachegel','Cracheur de glace','spitter',0x7ac8ff,1,60,2,10,7,['ice'],'ice',0xbfe8ff,'Ses coups te gèlent.','Sa bave gèle en touchant le sol.'],
+    ['kamigel','Kamikaze gelé','exploder',0x9fd8ff,1,50,3.5,0,7,['ice'],'ice',0xbfe8ff,'Explose et te gèle.','Une bombe de glace qui court.'],
+    ['megabombe','Mégabombe','exploder',0xffd23b,1.25,95,3,0,10,['bomb'],'tank',0x3a3a3a,'Double explosion : recule loin.','Deux fois plus de gaz. Deux fois plus de bruit.'],
+    ['garde','Garde d\'élite','armored',0x2a2a30,1.08,210,2.2,17,9,['shield'],'shield',0x3a3a44,'Bouclier et gilet : vise la tête.','La garde rapprochée du bunker.'],
+    ['sergent','Sergent','armored',0x5a6a3a,1.1,220,2.2,18,9,['haste'],'helmet',0x3a4a2a,'Donne des ordres : les zombies autour accélèrent.','Il crie encore ses ordres. Les morts obéissent.'],
+    ['alpha','Goule alpha','ghoul',0xe8e8f0,1.1,70,6,10,9,['haste','berserk'],'horns',0x2a2a30,'Mène la meute et la rend plus rapide.','La première goule. Les autres la suivent partout.'],
+    ['goulepale','Goule pâle','ghoul',0xf0f0ff,1,40,5.6,7,8,['ghost'],'',0,'Transparente et très rapide.','On la voit seulement quand elle mord.'],
+    ['toxgeant','Toxique géant','toxic',0x5ab82a,1.3,190,1.8,16,10,['regen'],'glow',0x7aff3a,'Énorme, laisse de l\'acide et se régénère.','Il a grandi dans les égouts. Beaucoup grandi.'],
+    ['toxeclat','Toxique éclaté','toxic',0x9cff4a,1,70,2.3,10,8,['split'],'glow',0x9cff4a,'Se divise en larves en mourant.','Il éclate comme un fruit trop mûr.'],
+    ['survolte','Survolté','shocker',0xffe84a,1,80,3,13,9,['berserk'],'glow',0xfff27a,'Électrique et enragé quand il est blessé.','Le courant monte quand il a mal.'],
+    ['electroblinde','Électro-blindé','shocker',0x8a8a40,1.08,180,2.3,14,11,['armor'],'helmet',0x5a5a2a,'Électrique et blindé : vise la tête.','Un technicien d\'EDF dans sa tenue de sécurité.'],
+    ['pleureuse','Pleureuse','siren',0xa8c8f0,1,70,2.4,8,9,['heal'],'hood',0x3a3a5a,'Ses larmes soignent les zombies autour.','Elle pleure sans arrêt. Ses larmes referment les plaies des morts.'],
+    ['banshee','Banshee','siren',0xe8d0ff,1,60,2.6,9,10,['ghost'],'hood',0xd8c8f0,'Transparente, son cri enrage la zone.','Une voix sans corps qui hante le manoir.'],
+    ['granit','Granit','stone',0x6a6a70,1.1,480,1.5,28,12,['regen'],'',0,'Carapace qui se répare toute seule.','Plus dur que la pierre. Et il se répare.'],
+    ['lave','Lave','stone',0xd84a1a,1.05,420,1.7,26,12,['fire'],'glow',0xff6a1a,'Carapace brûlante : ses coups te mettent le feu.','Il est sorti de la chaufferie du bunker en fusion.'],
+    ['ombrevamp','Ombre vampire','shadow',0x4a0a1a,1,65,3.3,13,10,['vampire'],'',0,'Invisible de loin, se soigne en mordant.','Une ombre qui a soif.'],
+    ['ombredouble','Ombre double','shadow',0x2a2a3a,1,60,3.2,12,11,['split'],'',0,'Se divise en deux quand elle meurt.','Tu en tues une, il en reste deux.'],
+    ['sautgel','Sauteur gelé','leaper',0x9fd8ff,.95,55,3.6,12,9,['ice'],'ice',0xbfe8ff,'Saute sur toi et te gèle.','Tombé dans le fleuve gelé. Il saute toujours aussi loin.'],
+    ['sautbombe','Sauteur explosif','leaper',0xff7a2a,.95,50,3.6,10,11,['bomb'],'tank',0x3a3a3a,'Saute sur toi et explose en mourant.','Il porte une bombe et il sait sauter. Mauvaise combinaison.']
+  ];
+  var VB={};ZV.forEach(function(v){ZT[v[0]]={n:v[1],base:v[2],col:v[3],rs:v[4],sc:v[4]*(ZT[v[2]].sc||1),hp:v[5],sp:v[6],dmg:v[7],w:v[8],tr:v[9],acc:v[10],ac:v[11],a:v[12],l:v[13]};ZR[v[0]]=ZR[v[2]];if(v[5]>=150)ZPTS[v[0]]=Math.round(v[5]/2);(VB[v[2]]=VB[v[2]]||[]).push(v[0])});
+  function hasTr(e,t){return !!(e.tr&&e.tr.indexOf(t)>=0)}
   var CH_SKINS=[{n:'Commando',c:0x56643a,p:0},{n:'Urbain',c:0x3a3f4a,p:0},{n:'Désert',c:0xb89a6a,p:30},{n:'Neige',c:0xe6ebf0,p:60},{n:'Néon',c:0xe2361b,p:120},{n:'Or',c:0xd4a32a,p:250}];
   var GUN_SKINS=[{n:'Acier',c:0x2b2b30,p:0},{n:'Sable',c:0x9c8659,p:0},{n:'Camo',c:0x4f5d33,p:40},{n:'Rouge',c:0xc22d16,p:80},{n:'Glace',c:0x9fd0e6,p:120},{n:'Or',c:0xd4a32a,p:200}];
   var MAPS={bunker:'Bunker',entrepot:'Entrepôt',village:'Village',ville:'Centre-ville'};
@@ -406,10 +450,10 @@
   function applyZ(m){if(LOBBY)return;if(m.md)modeApply(m.md);
     var seen={},now=performance.now();
     m.z.forEach(function(s){seen[s[0]]=1;var e=null;for(var i=0;i<ents.length;i++)if(ents[i].kind==='z'&&ents[i].id===s[0]){e=ents[i];break}
-      if(!e){var ty=s[1];if(!ZT[ty])return;var zb=!!ZT[ty].boss,mm=zombieModel(ty,s[0]);mm.position.set(s[2],zb?0:-1.9,s[3]);fitCeil(mm);scene.add(mm);e={kind:'z',id:s[0],type:ty,x:s[2],z:s[3],y:0,yaw:s[4],hp:1,max:1,m:mm,r:zb?ZT[ty].r:(ZR[ty]||.55)*Math.max(1,mm.userData.szv||1),alive:true,hit:0,rise:zb?1:(s[7]<1?s[7]:0),cd:0};mm.userData.ent=e;ents.push(e);if(s[7]<1)dust(s[2],s[3])}
+      if(!e){var ty=s[1],vk=0;if(!ZT[ty])return;if(ZT[ty].base){vk=ty;ty=ZT[ty].base}var zb=!!ZT[ty].boss,mm=zombieModel(vk||ty,s[0]);mm.position.set(s[2],zb?0:-1.9,s[3]);fitCeil(mm);scene.add(mm);e={kind:'z',id:s[0],type:ty,vk:vk||undefined,tr:vk?ZT[vk].tr:undefined,x:s[2],z:s[3],y:0,yaw:s[4],hp:1,max:1,m:mm,r:zb?ZT[ty].r:(ZR[ty]||.55)*Math.max(1,mm.userData.szv||1),alive:true,hit:0,rise:zb?1:(s[7]<1?s[7]:0),cd:0};mm.userData.ent=e;ents.push(e);if(s[7]<1)dust(s[2],s[3])}
       e.tx=s[2];e.tz=s[3];e.tyaw=s[4];e.mvN=!!s[5];if(s[8]!=null)e.hpF=s[8];if(s[9]&&!e.boss){e.boss=s[9];if(!ZT[e.type].boss)e.m.scale.multiplyScalar(1.25)}
       var na=s[10]||0;if(na!==(e.actN||0)){e.actN=na;if(na){setAct(e,na,ACTD[na]||1)}}e.untarget=na==='under';e.ty=s[11]||0;e.sh=s[12]||0;if(s[6]&&!(e.atkN)){e.atk=.45;A.swipe(e)}e.atkN=!!s[6];e.seenT=now});
-    ents.forEach(function(e){if(e.kind==='z'&&e.alive&&!seen[e.id]){if(e.lastMine&&now-e.lastMine<1500)bstKill(e.type);e.alive=false;e.dieT=4.5;startDeath(e);A.zdie(e);if(e.type==='exploder'){var ex=e.x,ez=e.z;explode(ex,1,ez,4.2,0,'',false,false)}}});
+    ents.forEach(function(e){if(e.kind==='z'&&e.alive&&!seen[e.id]){if(e.lastMine&&now-e.lastMine<1500)bstKill(e.vk||e.type);if(hasTr(e,'bomb'))explode(e.x,1,e.z,3.6,0,'',false,false);e.alive=false;e.dieT=4.5;startDeath(e);A.zdie(e);if(e.type==='exploder'){var ex=e.x,ez=e.z;explode(ex,1,ez,4.2,0,'',false,false)}}});
     if(m.w!==wave){var nw=m.w;wave=nw;if(nw>0){A.wave();PP.toast('Vague '+nw,'warn')}hud()}
     waveLeft=m.wl;if(!m.z.length&&!m.wl&&m.wt>0&&wave){var tt=Math.ceil(m.wt);if(tt!==P.wcd){P.wcd=tt;center('VAGUE '+(wave+1)+' DANS '+tt)}}else if(P.wcd){P.wcd=0;if(/^VAGUE/.test(UI.center.textContent))center('')}
   }
@@ -441,7 +485,7 @@
       if(m.t==='zc-drop'&&running&&GUNS[m.ty]){addItem(m.ty,+m.x,+m.z);return}
       if(m.t==='zc-hello'){if(running&&P)coopStart(from);return}
       if(m.t==='zc-hit'){var e=null;for(var i=0;i<ents.length;i++)if(ents[i].kind==='z'&&ents[i].id===m.id){e=ents[i];break}
-        if(e&&e.alive){var pl=net.players.filter(function(q){return q.id===from})[0];var rr=remotes[from];damageEnt(e,m.d,pl?pl.name:'?',false,!!m.h,m.x!=null?{x:+m.x,z:+m.z}:rr&&rr.x!=null?{x:rr.x,z:rr.z}:null);if(!e.alive)net.to(from,{t:'zc-kill',h:m.h,ty:e.type})}return}
+        if(e&&e.alive){var pl=net.players.filter(function(q){return q.id===from})[0];var rr=remotes[from];damageEnt(e,m.d,pl?pl.name:'?',false,!!m.h,m.x!=null?{x:+m.x,z:+m.z}:rr&&rr.x!=null?{x:rr.x,z:rr.z}:null);if(!e.alive)net.to(from,{t:'zc-kill',h:m.h,ty:e.vk||e.type})}return}
     }else{
       if(m.t==='zc-s'&&running){applyZ(m);return}
       if(m.t==='zc-fx'&&running){try{fxRun(m.k,m.o)}catch(er){console.error('zc-fx',er)}return}
@@ -450,7 +494,7 @@
       if(m.t==='zc-over'){coopEnd(m);return}
     }
     if(m.t==='zc-give'&&running){gotItem(m);return}
-    if(m.t==='zc-dmg'&&running&&!dead){hurt(m.d,m.by,m.x,m.z);return}
+    if(m.t==='zc-dmg'&&running&&!dead){hurt(m.d,m.by,m.x,m.z);if(m.fe)zHitFx(m.fe,m.by);return}
     if(m.t==='zc-revive'&&P&&P.down){P.down=false;P.hp=40;P.dcs=0;center('RELEVÉ PAR '+String(m.by||'').toUpperCase());setTimeout(function(){if(/^RELEVÉ/.test(UI.center.textContent))center('')},1500);sfx.play('win');sendAcc=0;sendState(1);hud();return}
   });
   /* ---------- Rendu ---------- */
@@ -1036,6 +1080,7 @@
   var ZEYE={spitter:0xc070ff,toxic:0x9cff4a,shocker:0xfff27a,siren:0xff70c0,stone:0xffa030,shadow:0xffffff,leaper:0xff3010,giant:0xffd040,ghoul:0x9fd8ff};
   var SKINP=[0x9aa88a,0x8fb070,0xc8c078,0xd8a0b0,0xa8a8a8,0x6a6a70,0x4a4550,0xa8b098,0xb8a888,0x7a9a6a];
   function zombieModel(type,seed){
+    var VV=ZT[type];if(VV&&VV.base){var vm=zombieModel(VV.base,seed);try{zVar(vm,VV,seed)}catch(er){}vm.userData.zt=type;return vm}
     if(ZT[type]&&ZT[type].boss)return bossModel(type,seed);if(type==='spiderling')return spiderModel(seed);
     var R=seed!=null?rng(((seed+1)*7919+31)>>>0):Math.random;
     var T={toxic:{shirt:0x4a5a2a,skin:0x8fc24a,pants:0x3a4028,sc:1},shocker:{shirt:0x3a3a40,skin:0xd8c450,pants:0x2a2a30,sc:1},siren:{shirt:0x6a2a4a,skin:0xe8a8c8,pants:0x3a2a38,sc:.96},stone:{shirt:0x5a5a58,skin:0x9a9a94,pants:0x4a4a48,sc:1.32},shadow:{shirt:0x0e0c10,skin:0x24202a,pants:0x0e0c10,sc:1},leaper:{shirt:0x5a2a20,skin:0xc8705a,pants:0x3a2a28,sc:.94},giant:{shirt:0x5a4a38,skin:0x7a8a60,pants:0x3a3428,sc:2.25},walker:{shirt:0x6a7a58,skin:0x9aa88a,pants:0x4a4a58,sc:1},runner:{shirt:0x8a4a3a,skin:0xa8b098,pants:0x3a3a48,sc:.92},tank:{shirt:0x4a5040,skin:0x7a8a68,pants:0x33333a,sc:1.55},spitter:{shirt:0x6a4a7a,skin:0xa8a8c0,pants:0x3a3848,sc:1},crawler:{shirt:0x5a6a58,skin:0x98a88a,pants:0x4a4a58,sc:.95},exploder:{shirt:0x6a4c2a,skin:0xb0a088,pants:0x3a342e,sc:1},brute:{shirt:0x6a5a4a,skin:0x8a9a78,pants:0x3a3a42,sc:1.95},armored:{shirt:0x3a4250,skin:0x8a9a80,pants:0x2a2e36,sc:1.08},ghoul:{shirt:0x2a2a30,skin:0xb8bccc,pants:0x2a2a30,sc:.86}}[type]||{shirt:0x6a7a58,skin:0x9aa88a,pants:0x4a4a58,sc:1};
@@ -1108,6 +1153,25 @@
     var szv=base?(.86+R()*.32):(.95+R()*.1);if(base&&R()<.06)szv*=.8;g.scale.setScalar(T.sc*szv);g.userData.szv=szv;
     g.userData.parts={legs:legs,arms:arms,knees:knees,elbows:elbows,torso:torso,head:head,jaw:jaw,root:root,body:body};g.userData.zt=type;
     return g;
+  }
+  /* v114 : habillage des variantes : teinte, taille, accessoire, spectre transparent */
+  function zVar(g,V,seed){var R=rng(((seed||1)+3)*911),tx=zTex(),col=new THREE.Color(V.col),P0=g.userData.parts||{},hd=P0.head,to=P0.torso;
+    g.traverse(function(o){if(!o.isMesh||!o.material||o.material===ZOUT||o.material===BLOBM||!o.material.isMeshLambertMaterial)return;var m=o.material;if(m.map===tx.skin)m.color.lerp(col,.5);else if(m.map===tx.cloth&&m.color.getHex()!==0x3a2a1e)m.color.lerp(col,.6);if(hasTr({tr:V.tr},'ghost')){m.transparent=true;m.opacity=.42;m.depthWrite=false}});
+    if(V.rs&&V.rs!==1){g.scale.multiplyScalar(V.rs);g.userData.szv=(g.userData.szv||1)*V.rs}
+    var ac=V.ac||0x222222,am=new THREE.MeshLambertMaterial({color:ac}),gm=new THREE.MeshBasicMaterial({color:ac});function add(geo,mat,x,y,z,par){if(!par)return null;var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);return m}
+    var a=V.acc;
+    if(a==='helmet'){add(new THREE.SphereGeometry(.215,14,8,0,Math.PI*2,0,Math.PI/2),am,0,.13,0,hd);add(new THREE.CylinderGeometry(.24,.24,.025,16),am,0,.13,-.02,hd)}
+    else if(a==='horns'){[-1,1].forEach(function(s){var h=add(new THREE.ConeGeometry(.045,.22,6),am,s*.12,.3,0,hd);if(h)h.rotation.z=-s*.5})}
+    else if(a==='hood'){var hh=add(new THREE.ConeGeometry(.27,.5,10,1,true),new THREE.MeshLambertMaterial({color:ac,side:THREE.DoubleSide}),0,.22,.03,hd)}
+    else if(a==='mask'){add(new THREE.BoxGeometry(.2,.13,.04),am,0,.02,-.19,hd)}
+    else if(a==='band'){add(new THREE.CylinderGeometry(.2,.2,.05,14),am,0,.2,0,hd)}
+    else if(a==='ice'){for(var i=0;i<5;i++){var c=add(new THREE.ConeGeometry(.04,.18+R()*.12,4),gm,(R()-.5)*.4,.55+R()*.2,.05+R()*.12,to);if(c)c.rotation.set((R()-.5)*.8,0,(R()-.5)*.8)}}
+    else if(a==='glow'){for(var j=0;j<4;j++)add(new THREE.SphereGeometry(.05+R()*.03,8,6),gm,(R()-.5)*.4,.2+R()*.5,-.2,to)}
+    else if(a==='spikes'){for(var k=0;k<5;k++){var sp=add(new THREE.ConeGeometry(.04,.16,5),am,(R()-.5)*.3,.25+k*.1,.2,to);if(sp)sp.rotation.x=Math.PI/2}}
+    else if(a==='tank'){add(new THREE.CylinderGeometry(.1,.1,.46,10),new THREE.MeshLambertMaterial({color:0xe2361b}),.08,.45,.26,to);add(new THREE.CylinderGeometry(.03,.03,.08,6),am,.08,.72,.26,to)}
+    else if(a==='shield'){var sh=add(new THREE.BoxGeometry(.56,.86,.05),new THREE.MeshLambertMaterial({color:0x1a1e26,transparent:true,opacity:.85}),0,.3,-.42,to);add(new THREE.BoxGeometry(.5,.08,.055),new THREE.MeshLambertMaterial({color:0xf1ece2}),0,.5,-.44,to)}
+    else if(a==='drum'){var dr=add(new THREE.CylinderGeometry(.2,.2,.18,14),new THREE.MeshLambertMaterial({color:0xf1ece2}),0,.18,-.28,to);if(dr)dr.rotation.x=Math.PI/2;add(new THREE.CylinderGeometry(.205,.205,.04,14),am,0,.18,-.28,to).rotation.x=Math.PI/2}
+    else if(a==='cross'){add(new THREE.BoxGeometry(.06,.2,.03),am,0,.52,-.2,to);add(new THREE.BoxGeometry(.2,.06,.03),am,0,.52,-.2,to)}
   }
   /* animations des zombies : démarche boiteuse propre à chacun, coureurs penchés bras en arrière, rampants au sol,
      attaque en deux temps (armé puis griffe), recul quand on les touche, kamikaze qui gonfle avant d'exploser */
@@ -1471,9 +1535,12 @@
   /* v104 : un modèle trop grand pour le plafond est réduit (avant, les grosses brutes et le boss passaient à travers) */
   function fitCeil(m){if(!m||world0==='village'||world0==='ville')return;var bb=new THREE.Box3().setFromObject(m),h=bb.max.y-Math.max(0,bb.min.y);if(h>WH-.3)m.scale.multiplyScalar((WH-.3)/h)}
   function addZombie(type,mult,pos){
-    var t=ZT[type],s=pos||spawnFar(14),id=zid++,m=zombieModel(type,id);
+    if(VB[type]&&!LOBBY){var lv=ZMODE==='story'&&MST?3+(MST.i||0)*2:wave,cand=VB[type].filter(function(k){return ZT[k].w<=lv&&k!=='larve'});if(cand.length&&Math.random()<Math.min(.5,.08+lv*.03))type=PP.pick(cand)}
+    var V=ZT[type]&&ZT[type].base?ZT[type]:null,VK=V?type:null;if(V)type=V.base;
+    var t=ZT[type],s=pos||spawnFar(14),id=zid++,m=zombieModel(VK||type,id);
     m.position.set(s.x,t.boss?0:-1.9,s.z);fitCeil(m);scene.add(m);dust(s.x,s.z);
     mult*=D().hp;var e={kind:'z',type:type,x:s.x,z:s.z,y:0,yaw:0,hp:t.hp*mult,max:t.hp*mult,sp:t.sp*(.9+Math.random()*.25)*D().sp,dmg:t.dmg*D().dmg,cd:0,spit:2+Math.random()*2,m:m,r:t.boss?t.r:(ZR[type]||.55)*Math.max(1,(m.userData.szv||1)),alive:true,hit:0,rise:t.boss?1:0};
+    if(V){e.vk=VK;e.tr=V.tr;e.hp=e.max=V.hp*mult;e.sp=V.sp*(.9+Math.random()*.25)*D().sp;e.dmg=V.dmg*D().dmg}
     e.id=id;m.userData.ent=e;ents.push(e);return e;
   }
   /* un gros zombie coincé dans un coin : on le recentre sur la case libre la plus proche au lieu de le téléporter ailleurs */
@@ -1699,12 +1766,12 @@
   }
   var lastKill=0;
   function damageEnt(e,dmg,by,mine,head,src){
-    if(!e.alive)return;if(!(dmg>0))return;if(e.untarget)return;if(e.type==='armored'&&!head)dmg*=.45;if(e.type==='stone'&&!head)dmg*=.4;if(e.boss&&e.shield>0)dmg*=.4;if(!isFinite(e.hp))e.hp=0;e.hp-=dmg;e.hit=.15;e.flinch=Math.min(.45,.18+dmg/250)*(e.type==='brute'||e.type==='giant'||e.type==='stone'?.25:1)*(e.boss?0:1);
+    if(!e.alive)return;if(!(dmg>0))return;if(e.untarget)return;if(e.type==='armored'&&!head)dmg*=.45;if(e.type==='stone'&&!head)dmg*=.4;if(e.boss&&e.shield>0)dmg*=.4;if(e.tr){if(hasTr(e,'ghost')&&Math.random()<.33)return;if(hasTr(e,'armor')&&!head)dmg*=.55;if(hasTr(e,'shield')&&!head){var shx=src&&src.x!=null?src.x:P?P.x:e.x,shz=src&&src.z!=null?src.z:P?P.z:e.z;if(Math.cos(Math.atan2(shx-e.x,shz-e.z)-e.yaw)>.35){dmg*=.2;if(Math.random()<.4)puff(e.x,1.3,e.z,0xd8d8e0,3,2,.6)}}e.calm=0}if(!isFinite(e.hp))e.hp=0;e.hp-=dmg;e.hit=.15;e.flinch=Math.min(.45,.18+dmg/250)*(e.type==='brute'||e.type==='giant'||e.type==='stone'?.25:1)*(e.boss?0:1);
     if(e.kind==='z'&&P&&e.type!=='brute'&&e.type!=='tank'&&e.type!=='giant'&&e.type!=='stone'&&!e.boss){/* v64 : recul calculé depuis le joueur qui a tiré (avant : toujours depuis le chef) */var sx=src&&src.x!=null?src.x:P.x,sz=src&&src.z!=null?src.z:P.z,ka=Math.atan2(e.x-sx,e.z-sz),kf=Math.min(6,dmg/12);e.kbx=(e.kbx||0)+Math.sin(ka)*kf;e.kbz=(e.kbz||0)+Math.cos(ka)*kf}
     if(e.kind==='z'&&mine)addPts(10);
     if(e.hp<=0){e.alive=false;e.headshot=!!head;
-      if(mine){kills++;A.kill(head);lastKill=performance.now();if(head)addFeed('Tir dans la tête !');if(e.kind==='z')addPts(e.boss?2000:(ZPTS[e.type]||50)+(head?40:0))}
-      if(e.kind==='z'){if(mine)bstKill(e.type);try{modeKill(e)}catch(er){}}
+      if(mine){kills++;A.kill(head);lastKill=performance.now();if(head)addFeed('Tir dans la tête !');if(e.kind==='z')addPts(e.boss?2000:(ZPTS[e.vk]||ZPTS[e.type]||50)+(head?40:0))}
+      if(e.kind==='z'){if(mine)bstKill(e.vk||e.type);if(e.tr)try{zTrDeath(e)}catch(er){}try{modeKill(e)}catch(er){}}
       if(e.kind==='z'){try{zDeathFx(e)}catch(er){}if(e.boss)bossDeath(e)}
       if(e.kind==='z'){var r=Math.random();if(e.type==='brute'||e.type==='giant'||e.boss){addItem('coin',e.x,e.z);addItem('ammo',e.x+1,e.z);addItem('med',e.x-1,e.z)}else if(r<.3)addItem('coin',e.x,e.z);else if(r<.39)addItem('ammo',e.x,e.z);else if(r<.435)addItem('med',e.x,e.z);/* v80 : munitions et soins -10 %, et 7 % de chance d'un loot spécial (v102) */if(Math.random()<.07)addItem(PP.pick(PWK),e.x+.7,e.z+.4)}
       if(e.type==='exploder'){var ex=e.x,ez=e.z;setTimeout(function(){explode(ex,1,ez,4.2,110,'un kamikaze',true)},60)}
@@ -1922,7 +1989,7 @@
     tracers.forEach(function(s){s.t-=dt;s.m.material.opacity=Math.max(0,s.t/.09*.9)});tracers=tracers.filter(function(s){if(s.t<=0){scene.remove(s.m);s.m.geometry.dispose();return false}return true});
     sparks.forEach(function(s){s.t-=dt;s.v.y-=9*dt;s.m.position.addScaledVector(s.v,dt)});sparks=sparks.filter(function(s){if(s.t<=0){scene.remove(s.m);if(s.m.material&&s.m.material.dispose)s.m.material.dispose();if(s.m.geometry&&!s.m.geometry.userData.keep)s.m.geometry.dispose();return false}return true});
     feed.forEach(function(f){f.ttl-=dt});if(feed.length&&feed[feed.length-1].ttl<=0){feed.pop();renderFeed()}
-    stepNades(dt);stepBooms(dt);stepDoors(dt);stepDeps(dt);stepFx(dt);if(P){if(P.shockT>0)P.shockT-=dt;if(P.slowT>0)P.slowT-=dt}
+    stepNades(dt);stepBooms(dt);stepDoors(dt);stepDeps(dt);stepFx(dt);if(P){if(P.shockT>0)P.shockT-=dt;if(P.slowT>0)P.slowT-=dt;if(P.burnT>0){P.burnT-=dt;P.bAcc=(P.bAcc||0)+dt;if(P.bAcc>=.5){P.bAcc=0;hurtMe(2,P.burnBy||'le feu');puff(P.x,1,P.z,0xff7a1a,3,2,.5)}}}
     if(mode==='zombie')secretStep(dt);
     /* v102 : la mitrailleuse garde 2154 munitions au maximum (chargeur + réserve) */
     if(P&&P.guns&&P.guns.lmg){var lg=P.guns.lmg;if(lg.mag+lg.res>2154)lg.res=Math.max(0,2154-lg.mag)}
@@ -2520,7 +2587,19 @@
   /* cible d'une attaque (soi-même ou un pote) → identifiant à envoyer */
   function tgId(T){return T.me?myId():T.id}
   /* frappe au corps à corps d'un zombie sur sa cible */
-  function zMelee(e,T,dmg,by){if(T.none)return;if(T.me)hurt(dmg,by||ZT[e.type].n,e.x,e.z);else net.to(T.id,{t:'zc-dmg',d:dmg,by:by||ZT[e.type].n,x:e.x,z:e.z})}
+  /* v114 : traits des variantes (côté hôte) */
+  function zTrait(e,dt,d){e.calm=(e.calm||0)+dt;e.trA=(e.trA||0)+dt;
+    if(hasTr(e,'regen')&&e.calm>2&&e.hp<e.max){e.hp=Math.min(e.max,e.hp+e.max*.06*dt)}
+    if(hasTr(e,'berserk')&&!e.bz&&e.hp<e.max*.4){e.bz=1;e.sp*=1.5;e.dmg*=1.3;e.rage=1e4;A.roar(e,d);puff(e.x,1.4,e.z,0xe2361b,8,3,.8)}
+    if(e.trA>=.5){e.trA=0;var hs=hasTr(e,'haste'),hl=hasTr(e,'heal');
+      if(hs||hl)ents.forEach(function(o){if(o===e||o.kind!=='z'||!o.alive||o.boss||Math.hypot(o.x-e.x,o.z-e.z)>7)return;if(hs)o.rage=Math.max(o.rage||0,.7);if(hl&&o.hp<o.max){o.hp=Math.min(o.max,o.hp+o.max*.05);if(Math.random()<.3)puff(o.x,1.6,o.z,0x6aff9a,2,1.5,.5)}});
+      if(hasTr(e,'summon')&&d<26){e.smT=(e.smT||6)-.5;if(e.smT<=0&&(e.smN||0)<5){e.smT=8;e.smN=(e.smN||0)+1;var nz=0;ents.forEach(function(o){if(o.kind==='z'&&o.alive)nz++});if(nz<34){for(var q=0;q<2;q++){var a2=Math.random()*6.28,x=e.x+Math.sin(a2)*1.4,z=e.z+Math.cos(a2)*1.4;if(freeAt(x,z,.4))addZombie('larve',zHpMul(),{x:x,z:z})}puff(e.x,.3,e.z,0x6a3a8a,10,2.5,.7)}}}}}
+  function zTrDeath(e){var auth2=!coop||auth,ex=e.x,ez=e.z,nm=ZT[e.vk]?ZT[e.vk].n:'';
+    var ns=e.tr.filter(function(t){return t==='split'}).length;if(ns&&auth2){var n=ns>1?3:2;for(var i=0;i<n;i++){var a=i*6.283/n,x=ex+Math.sin(a)*.8,z=ez+Math.cos(a)*.8;addZombie('larve',zHpMul(),freeAt(x,z,.4)?{x:x,z:z}:{x:ex,z:ez})}}
+    if(hasTr(e,'bomb')){var big=e.vk==='megabombe';setTimeout(function(){explode(ex,1,ez,big?5:3.6,big?120:70,nm,auth2)},80);if(big)setTimeout(function(){explode(ex,1,ez,4,80,nm,auth2)},650)}
+    if(hasTr(e,'ice')&&e.type==='exploder'&&P&&Math.hypot(P.x-ex,P.z-ez)<5)zHitFx('i',nm)}
+  function zMelee(e,T,dmg,by){if(T.none)return;var nm=by||ZT[e.vk||e.type].n,fe=hasTr(e,'fire')?'f':hasTr(e,'ice')?'i':0;if(hasTr(e,'vampire'))e.hp=Math.min(e.max,e.hp+dmg*2);if(T.me){hurt(dmg,nm,e.x,e.z);zHitFx(fe,nm)}else net.to(T.id,{t:'zc-dmg',d:dmg,by:nm,x:e.x,z:e.z,fe:fe})}
+  function zHitFx(fe,nm){if(!P||!fe)return;if(fe==='f'){P.burnT=2.5;P.burnBy=nm}else{P.shockT=Math.max(P.shockT||0,1.8);P.iceT=1.8}}
   /* pouvoirs des zombies de couleur (chez le chef ou en solo). Renvoie un angle de marche forcé, 'stop' pour rester sur place, ou null */
   function zAbility(e,T,TX,TZ,d,dt,a){var ty=e.type,see=d<30&&los(e.x,e.z,TX,TZ);
     if(e.rage>0)e.rage-=dt;
@@ -2561,6 +2640,7 @@
       if(e.type==='brute'){e.chargeCd=(e.chargeCd===undefined?3:e.chargeCd)-dt;if(!(e.charge>0)&&e.chargeCd<=0&&d>5&&d<17&&los(e.x,e.z,TX,TZ)){e.charge=1.4;e.chargeCd=6+Math.random()*3;A.roar(e,d)}if(e.charge>0){e.charge-=dt;a=Math.atan2(TX-e.x,TZ-e.z)}
         e.stepT=(e.stepT||0)-dt;if(e.stepT<=0){e.stepT=e.charge>0?.22:.55;if(d<20)shakeT=Math.max(shakeT,.08*(1-d/20))}}
       if(e.type==='exploder'&&!T.none){if(!(e.fuse>0)&&d<2.4){e.fuse=.7;A.fuse(e)}if(e.fuse>0){e.fuse-=dt;if(e.fuse<=0){damageEnt(e,99999,'',false,false);return}}}
+      if(e.tr&&!(e.rise<1))zTrait(e,dt,d);
       if(!(e.rise<1)){var ab=zAbility(e,T,TX,TZ,d,dt,a);if(ab==='stop')stopMove=true;else if(ab!=null)a=ab}if(!e.alive)return;
       if(e.slowT>0)e.slowT-=dt;var mv=(d>1.1||e.type==='spitter'||e.type==='siren')&&!(e.fuse>0)&&!stopMove,spd2=e.sp*(e.charge>0?2.7:1)*(e.slowT>0?.35:1)*(e.rage>0?1.45:1)*(e.burstT>0?1.8:1);
       e.mvF=mv;if(mv){moveEnt(e,Math.sin(a)*spd2*dt,Math.cos(a)*spd2*dt,e.r)}
@@ -2709,7 +2789,7 @@
   function sendState(dt){
     sendAcc-=dt;if(sendAcc>0)return;sendAcc=.045;
     net.relay({g:'fb',ts:Math.round(performance.now()),x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),yw:+P.yaw.toFixed(3),pt:+P.pitch.toFixed(2),hp:Math.ceil(P.hp),al:dead?0:(P.down?2:1),w:P.gun,c:+(P.crouch||0).toFixed(2),am:aiming?1:0,sl:P.slide>0?1:0,sk:skins.ch,em:P.emote?P.emote.id+1:0,afk:P.afk?1:0,n:net.me.name,sh:P.shotN,k:kills,mh:maxHp(),r:round?round.n:0});
-    if(coop&&auth){zAcc-=.045;if(zAcc<=0){zAcc=.066;net.broadcast({t:'zc-s',md:modeMsg(),w:wave,wl:waveLeft,wt:+waveT.toFixed(1),z:ents.filter(function(e){return e.kind==='z'&&e.alive}).map(function(e){return [e.id,e.type,+e.x.toFixed(2),+e.z.toFixed(2),+e.yaw.toFixed(2),e.mvF?1:0,e.atk>0?1:0,e.rise<1?+e.rise.toFixed(2):1,+Math.max(0,Math.min(1,e.hp/(e.max||1))).toFixed(3),e.boss||0,e.act||0,+(e.y||0).toFixed(2),e.shield>0?1:0]})})}}
+    if(coop&&auth){zAcc-=.045;if(zAcc<=0){zAcc=.066;net.broadcast({t:'zc-s',md:modeMsg(),w:wave,wl:waveLeft,wt:+waveT.toFixed(1),z:ents.filter(function(e){return e.kind==='z'&&e.alive}).map(function(e){return [e.id,e.vk||e.type,+e.x.toFixed(2),+e.z.toFixed(2),+e.yaw.toFixed(2),e.mvF?1:0,e.atk>0?1:0,e.rise<1?+e.rise.toFixed(2):1,+Math.max(0,Math.min(1,e.hp/(e.max||1))).toFixed(3),e.boss||0,e.act||0,+(e.y||0).toFixed(2),e.shield>0?1:0]})})}}
     if(auth&&!coop){stateAcc-=.066;if(stateAcc<=0){stateAcc=.1;net.broadcast({t:'fb-s',r:round?round.n:0,z:[+zone.x.toFixed(1),+zone.z.toFixed(1),+zone.r.toFixed(1),+zone.target.toFixed(1),+zone.t.toFixed(1)],b:ents.filter(function(e){return e.kind==='b'}).map(function(e){return [e.i,+e.x.toFixed(2),+e.z.toFixed(2),+e.yaw.toFixed(2),Math.ceil(e.hp),e.alive?1:0,e.flash>0?1:0]})})}}
   }
   var stateAcc=0;
@@ -3107,7 +3187,7 @@
     b_necro:{l:'Il commande les morts. Tant qu\'ils vivent, rien ne l\'atteint.'},
     b_hound:{l:'Le chien de garde du bunker. Il ne lâche jamais une piste.'}
   };
-  var BSTK=['walker','runner','crawler','ghoul','spitter','exploder','armored','tank','toxic','shocker','siren','stone','shadow','leaper','spiderling','brute','giant'];
+  var BSTK=['walker','runner','crawler','ghoul','spitter','exploder','armored','tank','toxic','shocker','siren','stone','shadow','leaper','spiderling'].concat(ZV.map(function(v){return v[0]}),['brute','giant']);ZV.forEach(function(v){ZLORE[v[0]]={a:v[12],l:v[13]}});
   var BST=null;function bst(){if(!BST){try{BST=JSON.parse(localStorage.getItem(PP.key('fps-bst'))||'null')}catch(e){}BST=BST||{};BST.k=BST.k||{};BST.runs=BST.runs||[];BST.g=BST.g||0;BST.best=BST.best||{};BST.tk=BST.tk||0}return BST}
   function bstSave(){try{localStorage.setItem(PP.key('fps-bst'),JSON.stringify(bst()))}catch(e){}}
   function bstKill(t){if(LOBBY||!ZT[t])return;var b=bst();b.k[t]=(b.k[t]||0)+1;b.tk++;if(!bstKill.tm)bstKill.tm=setTimeout(function(){bstKill.tm=0;bstSave()},1500)}
@@ -3359,7 +3439,7 @@
   PP._fps=function(){return {reload:reload,fire:fire,P:P,ents:ents,zone:zone,items:items,remotes:remotes,round:round,online:online,setMode:function(m){mode=m},doors:DOORS,stands:STANDS,perks:function(){return PERKS},buyPerk:function(p){buyPerk(p)},addZ:function(t){addZombie(t,1)},use:use,interact:interact,give:giveGun,keys:keys,explode:explode,addZombie:addZombie,mapId:mapId,unl:UNL,setAim:function(v){aiming=v},paused:function(){return paused},dbg:function(){return {waveT:waveT,wave:wave,waveLeft:waveLeft,mode:mode,cdT:cdT,shopOpen:shopOpen,running:running}}}};
   /* v104 : Échap ferme l'inventaire ou l'armurerie au lieu de mettre le jeu en pause */
   try{PP.pauseGuard&&PP.pauseGuard('fps',function(){return !(invOpen||shopOpen||lbOpen)})}catch(e){}
-  PP._fps=function(){return {genZ:genZoneMap,vg:function(){return viewGun},fbIn:fbIn,remote:remote,stepRemotes:stepRemotes,remotes:remotes,P:P,doorsL:function(){return DOORS},ents:ents,explode:explode,addItem:addItem,wave:function(n){wave=n;nextWave()},pw:PW,deps:function(){return DEPS},ghost:function(){return ghost},add:addZombie,cam:cam,shop:openShop,stands:STANDS,spawnPerk:spawnPerk,perks:function(){return PERKS},buyPerk:buyPerk,standTier:setStandTier,secret:function(){return SECRET},give:function(t){giveGun(t,true);switchGun(t)},aim:function(v){aiming=!!v},emote:function(i){P.emote=null;startEmote(i)},inv:function(v){invToggle(v)},deploy:deploy,die:function(b){die(b)},doors:DOORS,free:function(x,z){return freeAt(x,z,.5)&&!solid(x,z)},hl:function(){return HL&&HL.parent?HL.parent.uuid:0},shopTab:function(t){shopTab=t},fire:fire,lobby:enterLobby,lbPanel:lbPanel,launch:launchMode,mst:function(){return MST},st:function(){return {LOBBY:LOBBY,ZMODE:ZMODE,lbOpen:lbOpen,running:running,dead:dead,mode:mode}},bst:bst,win:modeWin,objDone:function(){objDone()}}};
+  PP._fps=function(){return {genZ:genZoneMap,vg:function(){return viewGun},fbIn:fbIn,remote:remote,stepRemotes:stepRemotes,remotes:remotes,P:P,doorsL:function(){return DOORS},ents:ents,explode:explode,addItem:addItem,wave:function(n){wave=n;nextWave()},pw:PW,deps:function(){return DEPS},ghost:function(){return ghost},add:addZombie,cam:cam,shop:openShop,stands:STANDS,spawnPerk:spawnPerk,perks:function(){return PERKS},buyPerk:buyPerk,standTier:setStandTier,secret:function(){return SECRET},give:function(t){giveGun(t,true);switchGun(t)},aim:function(v){aiming=!!v},emote:function(i){P.emote=null;startEmote(i)},inv:function(v){invToggle(v)},deploy:deploy,die:function(b){die(b)},doors:DOORS,free:function(x,z){return freeAt(x,z,.5)&&!solid(x,z)},hl:function(){return HL&&HL.parent?HL.parent.uuid:0},shopTab:function(t){shopTab=t},fire:fire,lobby:enterLobby,lbPanel:lbPanel,launch:launchMode,mst:function(){return MST},st:function(){return {LOBBY:LOBBY,ZMODE:ZMODE,lbOpen:lbOpen,running:running,dead:dead,mode:mode}},bst:bst,win:modeWin,objDone:function(){objDone()},zt:ZT,bstk:BSTK,dmg:damageEnt,zm:zombieModel}};
   PP.games.fps={
     restart:function(){return quick()},
     open:function(){if(!init())return;buildTouch();$('fps-lockhint').hidden=true;$('fps-skins').hidden=true;
