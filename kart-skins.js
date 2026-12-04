@@ -155,8 +155,11 @@
     '.kts-c button.buy{background:var(--gold,#e0a91b)}.kts-c button.sure{background:#141210;color:var(--gold2,#f4cf5a)}.kts-c button.eq{background:#3fbf6a}.kts-c button:disabled{opacity:.5;cursor:not-allowed}'+
     '.kts-sw{width:58%;aspect-ratio:2;border:2px solid #141210;border-radius:10px 10px 4px 4px}'+
     '.kts-sec.r-m h4 i{background:linear-gradient(90deg,#ff4fb4,#8c40f2,#ff8c1f,#ff4fb4);background-size:300% 100%;color:#fff;animation:ktsgr 4s linear infinite}'+
-    '.kts-sec.r-m .kts-g{grid-template-columns:1fr}.r-m .kts-c{border-width:3px}.r-m .kts-c .im{aspect-ratio:13/5;background:linear-gradient(120deg,#ff4fb4,#8c40f2,#ff8c1f,#ff4fb4);background-size:300% 300%;animation:ktsgr 6s linear infinite}.r-m .kts-c .im img{object-fit:contain}'+
+    '.kts-sec.r-m .kts-g{grid-template-columns:minmax(0,440px)}.r-m .kts-c{border-width:3px}.r-m .kts-c .im{aspect-ratio:13/8;background:linear-gradient(120deg,#ff4fb4,#8c40f2,#ff8c1f,#ff4fb4);background-size:300% 300%;animation:ktsgr 6s linear infinite}.r-m .kts-c .im img{object-fit:contain}'+
     '@keyframes ktsgr{to{background-position:300% 0}}'+
+    '.kts-pv{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:3px solid #141210;background:radial-gradient(ellipse at 35% 60%,#fffaf0,#e6dcc8)}.kts-pvc{flex:none;width:min(390px,55%);aspect-ratio:390/240}.kts-pvc canvas{width:100%;height:100%;display:block}'+
+    '.kts-pvt{display:flex;flex-direction:column;gap:6px}.kts-pvt b{font:400 30px/1 Anton,Impact,sans-serif}.kts-pvt i{align-self:flex-start;font:700 11px "IBM Plex Mono",monospace;font-style:normal;padding:3px 7px;border:2px solid #141210;background:#fff}.kts-pvt i.rr-e{background:#7c46c8;color:#fff}.kts-pvt i.rr-l{background:var(--gold,#e0a91b)}.kts-pvt i.rr-m{background:linear-gradient(90deg,#ff4fb4,#8c40f2,#ff8c1f);color:#fff}'+
+    '@media (max-width:560px){.kts-pv{flex-direction:column;align-items:stretch}.kts-pvc{width:100%}}'+
     '.kts-f{padding:8px 16px 16px;color:#6a645a;font-size:12px}';document.head.appendChild(st)}
   var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 15.5v-2.2c0-.7.4-1.2 1-1.4l3-1 2.6-3.1c.3-.4.8-.6 1.3-.6h4.2c.5 0 1 .2 1.3.6l2.4 3 2.3.6c.7.2 1.2.8 1.2 1.5v2.6z" fill="#141210"/><circle cx="7" cy="16.3" r="2.3" fill="#141210" stroke="#f4cf5a" stroke-width="1.4"/><circle cx="17" cy="16.3" r="2.3" fill="#141210" stroke="#f4cf5a" stroke-width="1.4"/><path d="M10.4 8.3h2.3v2.6H8.3zM13.8 8.3h1.2l1.9 2.6h-3.1z" fill="#f4cf5a"/><path d="M19.5 2.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#141210"/></svg>';
   function addButton(){var ov=$('kt-ov');if(!ov||ov.querySelector('.kts-btn'))return;css();var b=document.createElement('button');b.type='button';b.className='kts-btn';b.title='Boutique de skins';b.setAttribute('aria-label','Boutique de skins');b.innerHTML=ICON;
@@ -169,16 +172,22 @@
     else if(sure===id)btn='<button type="button" class="sure" data-buy="'+id+'">Confirmer : −'+p.toLocaleString('fr-FR')+' ?</button>';
     else btn='<button type="button" class="buy" data-ask="'+id+'"'+(coins()<p?' disabled':'')+'>'+(coins()<p?'Il faut ':'Acheter · ')+p.toLocaleString('fr-FR')+' zgeg</button>';
     var sw=s&&s.r==='c'?'<span class="kts-sw" style="background:#'+('00000'+s.c.toString(16)).slice(-6)+'"></span>':'';
-    return '<div class="kts-c'+(on?' on':'')+'"><div class="im">'+(im?'<img alt="" src="'+im+'">':sw)+'</div><div class="tx"><b>'+esc(s?s.n:'Kart de base')+'</b><small>'+esc(s?(s.d||'Kart de base, couleur '+s.n.toLowerCase()):'Gratuit · ta couleur de départ')+'</small></div>'+btn+'</div>'}
-  function render(){if(!bg)return;var h='<div class="kts" role="dialog" aria-modal="true" aria-label="Boutique de skins Pixel Kart"><div class="kts-h"><h3>Garage Pixel Kart<small>Boutique de skins</small></h3><span class="kts-bal">'+coins().toLocaleString('fr-FR')+' zgegcoins</span><button type="button" class="kts-x" data-x aria-label="Fermer">×</button></div>';
+    return '<div class="kts-c'+(on?' on':'')+'" data-pv="'+id+'"><div class="im">'+(im?'<img alt="" src="'+im+'">':sw)+'</div><div class="tx"><b>'+esc(s?s.n:'Kart de base')+'</b><small>'+esc(s?(s.d||'Kart de base, couleur '+s.n.toLowerCase()):'Gratuit · ta couleur de départ')+'</small></div>'+btn+'</div>'}
+  function render(){if(!bg)return;var h='<div class="kts" role="dialog" aria-modal="true" aria-label="Boutique de skins Pixel Kart"><div class="kts-h"><h3>Garage Pixel Kart<small>Boutique de skins</small></h3><span class="kts-bal">'+coins().toLocaleString('fr-FR')+' zgegcoins</span><button type="button" class="kts-x" data-x aria-label="Fermer">×</button></div><div class="kts-pv"><div class="kts-pvc"></div><div class="kts-pvt"></div></div>';
     ['m','c','e','l'].forEach(function(r){var l=SKINS.filter(function(s){return s.r===r});h+='<div class="kts-sec r-'+r+'"><h4>'+(r==='c'?'Couleurs':r==='e'?'Modèles épiques':r==='m'?'Voiture mythique':'Légendaires')+' <i>'+RAR[r]+' · '+PRICE[r].toLocaleString('fr-FR')+' zgegcoins'+(r==='m'?' · offerte aux admins':'')+'</i></h4><div class="kts-g">'+(r==='c'?card(null):'')+l.map(card).join('')+'</div></div>'});
     var C=PP.cloud;h+='<p class="kts-f">'+(C&&C.user?'Tes skins sont enregistrés sur ton compte.':'Connecte-toi à ton compte pour retrouver tes skins sur tous tes appareils.')+' En salon, les autres joueurs voient ton skin pendant la course. Les noms et modèles sont inventés.</p></div>';
-    var sc=bg.firstChild?bg.firstChild.scrollTop:0;bg.innerHTML=h;bg.firstChild.scrollTop=sc}
-  function open(){css();if(bg)return;sure='';bg=document.createElement('div');bg.className='kts-bg';document.body.appendChild(bg);render();var x=bg.querySelector('[data-x]');if(x)x.focus();try{PP.sfx&&PP.sfx.play('ui')}catch(e){}
+    var sc=bg.firstChild?bg.firstChild.scrollTop:0;bg.innerHTML=h;bg.firstChild.scrollTop=sc;pvText()}
+  /* aperçu 3D qui tourne : le skin survolé, sinon celui équipé */
+  var pv=null,pvRaf=0;function pvId(){return pv!=null?pv:equipped()}
+  function pvText(){var t=bg&&bg.querySelector('.kts-pvt');if(!t)return;var s=BY[pvId()];t.innerHTML='<i class="rr-'+(s?s.r:'c')+'">'+(s?RAR[s.r]:'Gratuit')+'</i><b>'+esc(s?s.n:'Kart de base')+'</b><small>'+esc(s?(s.d||'Kart de base, couleur '+s.n.toLowerCase()):'Ta couleur de départ')+'</small>'+(s&&s.r==='m'?'<small>Offerte aux admins</small>':'')}
+  function pvLoop(t){if(!bg){pvRaf=0;return}var box=bg.querySelector('.kts-pvc'),c=PP.ktTurn?PP.ktTurn(pvId(),t/1000):null;if(c&&box&&c.parentNode!==box){box.innerHTML='';box.appendChild(c)}pvRaf=requestAnimationFrame(pvLoop)}
+  function open(){css();if(bg)return;sure='';pv=null;bg=document.createElement('div');bg.className='kts-bg';document.body.appendChild(bg);render();var x=bg.querySelector('[data-x]');if(x)x.focus();try{PP.sfx&&PP.sfx.play('ui')}catch(e){}
     bg.addEventListener('click',function(e){if(e.target===bg||e.target.closest('[data-x]'))return close();var t=e.target.closest('button');if(!t||t.disabled)return;
-      if(t.dataset.eq!=null){equip(t.dataset.eq);sure='';render();try{PP.sfx&&PP.sfx.play('pickup')}catch(_){}}
+      if(t.dataset.eq!=null){equip(t.dataset.eq);sure='';pv=null;render();try{PP.sfx&&PP.sfx.play('pickup')}catch(_){}}
       else if(t.dataset.ask!=null){sure=t.dataset.ask;render()}
       else if(t.dataset.buy!=null){sure='';buy(t.dataset.buy);render()}});
+    bg.addEventListener('mouseover',function(e){var c=e.target.closest('[data-pv]');if(c&&c.dataset.pv!==pv){pv=c.dataset.pv;pvText()}});
+    pvRaf=requestAnimationFrame(pvLoop);
     bg.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')close()})}
   function close(){if(bg){bg.remove();bg=null}}
   document.addEventListener('pp-go',function(){close()});
