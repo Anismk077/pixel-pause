@@ -30,7 +30,7 @@
   net.on(function(m,from){
     if(!m||typeof m.t!=='string'||m.t.indexOf('zd-')!==0)return;
     if(net.isHost){
-      if(m.t==='zd-bal'){BAL[from]=Math.max(0,Math.round(+m.z||0));hostBals();if(H)hostPush()}
+      if(m.t==='zd-bal'){BAL[from]=Math.max(0,Math.round(+m.z||0));hostBals();if(H&&(H.st==='open'||H.st==='live'))hostPush()}
       if(m.t==='zd-prop'&&(!H||H.st==='done'||H.st==='cancel')){var s=Math.round(+m.s);if(STAKES.indexOf(s)<0)return;
         H={id:Date.now().toString(36)+Math.random().toString(36).slice(2,5),s:s,by:from,acc:[],st:'open',g:typeof m.g==='string'?m.g.slice(0,20):''};hostPush()}
       if(m.t==='zd-acc'&&H&&H.id===m.id&&H.st!=='done'&&H.st!=='cancel'&&H.acc.indexOf(from)<0){H.acc.push(from);if(H.acc.length>=2)H.st='live';hostPush()}
@@ -42,9 +42,11 @@
     if(m.t==='zd-st'){got(m.d)}
   });
   function got(d){var old=D;D=d;var me=myId();
-    if(ESC&&ESC.id===d.id){
-      if(d.st==='done'){if(d.win===me){setCoins(coins()+d.pot);PP.toast('Duel de zgeg gagné : +'+d.pot+' zgegcoins !','ok');try{PP.sfx&&PP.sfx.play('win')}catch(e){}}else PP.toast(pname(d.win)+' remporte le duel de zgeg ('+d.pot+' zgegcoins)','warn');ESC=null;keepEsc();sendBal()}
-      else if(d.st==='cancel'){setCoins(coins()+ESC.s);PP.toast('Duel de zgeg annulé : mise rendue','ok');ESC=null;keepEsc();sendBal()}}
+    /* v2 : on libère la mise AVANT de créditer : créditer relance l'envoi du solde, et chez le chef la réponse
+       revenait tout de suite ici avec ESC encore rempli (mise rendue en boucle, message répété sans fin) */
+    if(ESC&&ESC.id===d.id&&(d.st==='done'||d.st==='cancel')){var E=ESC;ESC=null;keepEsc();
+      if(d.st==='done'){if(d.win===me){setCoins(coins()+d.pot);PP.toast('Duel de zgeg gagné : +'+d.pot+' zgegcoins !','ok');try{PP.sfx&&PP.sfx.play('win')}catch(e){}}else PP.toast(pname(d.win)+' remporte le duel de zgeg ('+d.pot+' zgegcoins)','warn');sendBal()}
+      else{setCoins(coins()+E.s);PP.toast('Duel de zgeg annulé : mise rendue','ok');sendBal()}}
     /* un nouveau duel proposé : on ouvre le panneau pour que chacun puisse relever */
     if(d.st==='open'&&(!old||old.id!==d.id)&&d.by!==me){open=true;try{PP.sfx&&PP.sfx.play('ui')}catch(e){}}
     if(d.st==='open'&&d.by===me&&!ESC&&(!old||old.id!==d.id))accept();

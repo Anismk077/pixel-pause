@@ -204,7 +204,7 @@ window.PP=(function(){
   PP_pause=setPause;
   /* ---------- Toasts ---------- */
   var toastBox=document.createElement('div');toastBox.className='toasts';document.body.appendChild(toastBox);
-  function toast(msg,kind){var t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;toastBox.appendChild(t);setTimeout(function(){t.classList.add('out');setTimeout(function(){t.remove()},400)},2600)}
+  var lastToast={m:'',t:0};function toast(msg,kind){var now=Date.now();if(msg===lastToast.m&&now-lastToast.t<2500)return;lastToast={m:msg,t:now};while(toastBox.children.length>=4)toastBox.removeChild(toastBox.firstChild);var t=document.createElement('div');t.className='toast '+(kind||'');t.textContent=msg;toastBox.appendChild(t);setTimeout(function(){t.classList.add('out');setTimeout(function(){t.remove()},400)},2600)}
 
   /* ---------- Avatars : petite tête pixel colorée selon le pseudo ---------- */
   var AV_COLS=['#3cff6e','#3fa9ff','#ff5fd2','#ff8a3d','#ffd23f','#36d6c3','#ff3b3b','#b89bff'];
