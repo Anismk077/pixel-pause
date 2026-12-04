@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-04 18:50", "quoi": "Zone Morte : la Métropole (mode Zones) passe de nuit, avec fenêtres allumées, enseignes néon, lampadaires et flaques sur l'asphalte, pour ne plus la confondre avec le Centre-ville.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-metropole-nuit.jpg", "commit": "ca2761b"},
     {"date": "2026-12-04 18:44", "quoi": "Mini-golf 3D refait en monde ouvert : un grand parc en 3e personne avec 9 parcours à thème (moulin, lac, flipper, tremplin, château…), caméra de côté qui suit la balle, boutique de clubs, à plusieurs chacun son tour ou en salon.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-minigolf-parc.jpg", "commit": "7287c5b"},
     {"date": "2026-12-04 18:43", "quoi": "Zone Morte : le mode Histoire devient une évasion façon Resident Evil dans le Manoir abandonné (clés, fusibles, pièces de voiture, boss de la crypte, fuite en voiture) avec plein de petits zombies. Plus de choix de carte inutile pour Histoire et Zones.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-histoire-voiture.jpg", "commit": "f32d839"},
     {"date": "2026-12-04 18:45", "quoi": "Nouvelles miniatures pour Avion 3D, Tanks, Basket 3D, Escalade 3D et 4 mini-jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-miniatures.jpg", "commit": ""},
