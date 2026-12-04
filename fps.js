@@ -2983,7 +2983,7 @@
   var BST=null;function bst(){if(!BST){try{BST=JSON.parse(localStorage.getItem(PP.key('fps-bst'))||'null')}catch(e){}BST=BST||{};BST.k=BST.k||{};BST.runs=BST.runs||[];BST.g=BST.g||0;BST.best=BST.best||{};BST.tk=BST.tk||0}return BST}
   function bstSave(){try{localStorage.setItem(PP.key('fps-bst'),JSON.stringify(bst()))}catch(e){}}
   function bstKill(t){if(LOBBY||!ZT[t])return;var b=bst();b.k[t]=(b.k[t]||0)+1;b.tk++;if(!bstKill.tm)bstKill.tm=setTimeout(function(){bstKill.tm=0;bstSave()},1500)}
-  function recordRun(win){if(runSaved||LOBBY||mode!=='zombie'||!P)return;runSaved=true;var b=bst();b.g++;
+  function recordRun(win){if(runSaved||LOBBY||mode!=='zombie'||!P)return;runSaved=true;try{if(kills>0){if(!PP.store('st-fps-kills')){var k0=0;(bst().runs||[]).forEach(function(r){k0+=+r.k||0});if(k0)PP.store('st-fps-kills',k0)}PP.stat('fps','kills',kills)}}catch(e){}var b=bst();b.g++;
     b.runs.unshift({m:ZMODE,map:mapId,d:diff,w:wave,k:kills,win:win?1:0,st:MST&&MST.zs?Math.min(MST.zs.length,(MST.i||0)+1):0,n:MST&&MST.zs?MST.zs.length:0,pc:MST&&MST.k==='push'?Math.round((MST.prog||0)*100):0,ts:Date.now()});b.runs=b.runs.slice(0,15);
     var c=b.best[ZMODE]||{};if(ZMODE==='waves'&&(!c.w||wave>c.w))c.w=wave;if(!c.k||kills>c.k)c.k=kills;if(win)c.win=(c.win||0)+1;c.n=(c.n||0)+1;b.best[ZMODE]=c;bstSave()}
 

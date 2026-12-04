@@ -90,3 +90,4 @@
 
 /* v2 fluidité : les cartes hors de l'écran ne sont pas dessinées (accueil de 200 jeux plus léger sur téléphone) */
 .gridv .row-game{content-visibility:auto;contain-intrinsic-size:auto 160px}
+#tiles .row-game.hide{display:none!important}

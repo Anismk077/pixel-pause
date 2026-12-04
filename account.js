@@ -58,6 +58,11 @@
       var btn=f.querySelector('[type=submit]');btn.disabled=true;
       (f.o?CL.changePw(o,n):CL.addPw(n)).then(function(){PP.toast(f.o?'Mot de passe changé':'Mot de passe ajouté : tu peux aussi te connecter avec ton mail','ok');render()})
         .catch(function(x){btn.disabled=false;var c2=x&&x.code;e.textContent=(c2==='auth/invalid-credential'||c2==='auth/wrong-password'||c2==='auth/invalid-login-credentials')?'Mot de passe actuel incorrect.':CL.msg(x)})}}
+  /* v2 : total des ennemis abattus dans tous les jeux (Zone Morte + Survie). Les parties de Zone Morte jouées avant
+     ce compteur sont reprises depuis l'historique des parties */
+  function killsTotal(){var k=PP.store('st-surv-kills')+PP.store('st-fps-kills');
+    if(!PP.store('st-fps-kills'))try{var b=JSON.parse(localStorage.getItem(PP.key('fps-bst'))||'null');if(b&&b.runs)b.runs.forEach(function(r){k+=+r.k||0})}catch(e){}
+    return k}
   function render(){
     var CL=PP.cloud,cur=PP.profile(),list=profiles(),tot={p:0,w:0,g:0};
     GAMES.forEach(function(g){var p=PP.store('st-'+g.id+'-parties');tot.p+=p;tot.w+=PP.store('st-'+g.id+'-win');if(p)tot.g++});
@@ -73,7 +78,7 @@
     if(online&&!CL.verified)x+='<div class="cl-warn"><b>Confirme ton adresse mail.</b> On t\'a envoyé un lien à '+esc(CL.user.email)+'. Tant que ce n\'est pas fait, les amis, les messages et les notes sont bloqués.<div class="row"><button type="button" class="primary" id="cl-chk">J\'ai cliqué sur le lien</button><button type="button" class="ghost" id="cl-rev">Renvoyer le mail</button></div></div>';
     if(!online&&CL&&CL.state!=='off')x+='<div class="acc-cta"><b class="cl-big">'+(loading?'Connexion…':cur?'Sauvegarde « '+esc(cur)+' » en ligne':'Crée ton compte')+'</b><p>'+(cur?'Ton profil est gardé seulement sur cet appareil. Crée ton compte en ligne avec le même pseudo : tes records, ta survie et ton perso sont gardés, et tu peux avoir des amis.':'Garde tes records, ta survie et ton perso sur tous tes appareils, ajoute tes potes et parle-leur.')+'</p>'+
       (loading?'':'<div class="row"><button type="button" class="primary big" data-auth="signup">Créer mon compte</button><button type="button" class="ghost big" data-auth="login">Se connecter</button></div>')+'</div>';
-    x+='<div class="acc-stats">'+[[tot.p,'parties'],[tot.w,'victoires'],[tot.g,'jeux essayés'],[PP.store('st-surv-kills'),'créatures abattues']].map(function(s,i){return '<div class="acc-st" style="--d:'+(i*60)+'ms"><b data-count="'+s[0]+'">0</b><span>'+s[1]+'</span></div>'}).join('')+'</div>';
+    x+='<div class="acc-stats">'+[[tot.p,'parties'],[tot.w,'victoires'],[tot.g,'jeux essayés'],[killsTotal(),'zombies et créatures abattus']].map(function(s,i){return '<div class="acc-st" style="--d:'+(i*60)+'ms"><b data-count="'+s[0]+'">0</b><span>'+s[1]+'</span></div>'}).join('')+'</div>';
     x+=friendsHtml(CL);
     if(online)x+='<div class="acc-box2"><div class="acc-h"><b>Sauvegarde</b><span class="muted" id="acc-sync">'+(CL.state==='error'?'Problème : '+esc(CL.err||''):CL.lastSync?'Sauvegardé à '+new Date(CL.lastSync).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Sauvegarde automatique')+'</span></div><p class="muted">Tout est sauvegardé en ligne automatiquement, dès que ça change.</p><div class="row">'+
       '<button type="button" class="ghost" id="cl-out">Se déconnecter</button></div></div>';
