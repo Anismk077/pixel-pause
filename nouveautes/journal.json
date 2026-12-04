@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-04 18:43", "quoi": "Zone Morte : le mode Histoire devient une évasion façon Resident Evil dans le Manoir abandonné (clés, fusibles, pièces de voiture, boss de la crypte, fuite en voiture) avec plein de petits zombies. Plus de choix de carte inutile pour Histoire et Zones.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-histoire-voiture.jpg", "commit": "f32d839"},
     {"date": "2026-12-04 18:45", "quoi": "Nouvelles miniatures pour Avion 3D, Tanks, Basket 3D, Escalade 3D et 4 mini-jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-miniatures.jpg", "commit": ""},
     {"date": "2026-12-04 18:40", "quoi": "Escalade 3D v3 : grimpe bien plus facile (Z maintenu = grimpe toute seule, endurance plus douce) et 3 nouvelles cartes de vraies montagnes : Alpes (Mont Blanc, Cervin), Yosemite (El Capitan, Half Dome), Himalaya (Everest).", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-escalade-v3.jpg", "commit": "f6415a1"},
     {"date": "2026-12-04 18:38", "quoi": "Zone Morte : le mode Histoire se joue dans un Manoir abandonné (clé à trouver, courant à rétablir, pièce à tenir, boss), la Zone mouvante sur une grande Métropole de 16 quartiers.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-zone-morte-manoir.jpg", "commit": "3286013"},
