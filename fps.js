@@ -81,6 +81,7 @@
   var GUN_SKINS=[{n:'Acier',c:0x2b2b30,p:0},{n:'Sable',c:0x9c8659,p:0},{n:'Camo',c:0x4f5d33,p:40},{n:'Rouge',c:0xc22d16,p:80},{n:'Glace',c:0x9fd0e6,p:120},{n:'Or',c:0xd4a32a,p:200}];
   var MAPS={bunker:'Bunker',entrepot:'Entrepôt',village:'Village',ville:'Centre-ville'};
   /* v113 : cartes propres aux modes : le Manoir pour l'Histoire, la Métropole (4 × 4 zones) pour la Zone mouvante. Les Vagues gardent les 4 cartes ci-dessus */
+  var XDESC={manoir:'Une vieille maison remplie de zombies. Fouille les pièces, trouve les clés, rétablis le courant, récupère les pièces de la voiture et fuis.',metropole:'Une immense ville de nuit, 16 quartiers à traverser en suivant la zone.'};
   var XMAPS={manoir:'Manoir abandonné',metropole:'Métropole'},STYLEOF={metropole:'ville'},ZN=3,MAPK='bunker';function mapName(k){return MAPS[k]||XMAPS[k]||''}
   var skins=(function(){try{var s=JSON.parse(localStorage.getItem(PP.key('fps-skins')));if(s&&s.owned)return s}catch(e){}return {owned:['c0','c1','g0','g1'],ch:0,gun:0}})();
   function saveSkins(){try{localStorage.setItem(PP.key('fps-skins'),JSON.stringify(skins))}catch(e){}}
@@ -186,7 +187,7 @@
     entrepot:['Quai de chargement','Allée A','Allée B','Chambre froide','Bureaux','Atelier','Zone de tri','Garage','Mezzanine'],
     village:['Place du village','Verger','Ferme','Cimetière','Église','Moulin','Lavoir','Lisière','École'],
     ville:['Carrefour','Supermarché','Station-service','Commissariat','Hôpital','Parking','Métro','Parc','Chantier'],
-    manoir:['Hall d\'entrée','Grand salon','Salle à manger','Cuisine','Bibliothèque','Galerie des portraits','Chambres','Grenier','Crypte'],
+    manoir:['Hall d\'entrée','Grand salon','Salle à manger','Cuisine','Bibliothèque','Galerie des portraits','Chambres','Crypte','Garage du manoir'],
     metropole:['Périphérique','Station-service','Supermarché','Carrefour','Parking','Commissariat','Gare','Place centrale','Métro','Hôpital','Chantier','Parc','Quartier chinois','Stade','Port','Pont du fleuve']};
   function genZoneMap(style,seed){if(LOBBY)return lobbyGrid();
     var R=rng(seed||1),N=MAPK==='metropole'?4:3,Z=ZS,w=N*Z+1,h=w,g=[],zg=[],x,y,k,i,CH=null;ZN=N;
@@ -427,7 +428,7 @@
     if(m.t==='zc-start'&&!net.isHost&&net.inRoom()){if(coop&&running&&!dead&&m.seed===gameSeed)return;try{coopJoin(m)}catch(e){console.error('zc-start',e)}return}
     if(!coop)return;
     if(m.t==='zc-win'&&!auth){modeWin();return}
-    if(m.t==='zc-obj'&&auth){if(MST&&MST.k==='story'&&m.i===MST.i&&MST.o!=='clear'&&MST.o!=='boss')objDone();return}
+    if(m.t==='zc-obj'&&auth){if(MST&&MST.k==='story'&&m.i===MST.i){if(m.p!=null&&MST.o==='car')carPick(m.p);else if(MST.o!=='clear'&&MST.o!=='boss')objDone()}return}
     if(m.t==='rel'&&m.d){var d=m.d;
       if(d.g==='zstand'){var ss=STANDS[d.i];if(ss&&(ss.tier||0)<d.t){setStandTier(ss,d.t);addFeed((d.n||'Un pote')+' a amélioré une armurerie');if(shopOpen&&shopStand===ss)shopRefresh()}}
       if(d.g==='zchest'){openChest(false,d.n);return}
@@ -809,7 +810,7 @@
     'Parking':{w:0xa8a8b0,f:0xa0a0aa,p:'car'},'Métro':{w:0xe0e478,f:0xc8c8b8,p:'bench'},'Parc':{w:0xc0d0a8,f:0x9ab080,p:'log'},'Chantier':{w:0xf0b868,f:0xd0b898,p:'pallet'},
     'Place du village':{w:0xffffff,f:0xffffff,p:'crate'},'Verger':{w:0xe0c090,f:0x80b048,p:'hay'},'Ferme':{w:0xd89a68,f:0xb09060,p:'hay'},'Cimetière':{w:0xa0a0a0,f:0x5a6a48,p:'grave'},'Église':{w:0xf0e8d8,f:0xb0aca0,p:'pew'},'Moulin':{w:0xe0d0a8,f:0xc0b080,p:'sack'},'Lavoir':{w:0xa8c8d8,f:0x7a9ab0,p:'well'},'Lisière':{w:0xb0a080,f:0x4a7030,p:'log'},'École':{w:0xf0d488,f:0xc0a070,p:'desk'},
     "Hall d'entrée":{w:0xffffff,f:0xffffff,p:'statue'},'Grand salon':{w:0xf0c0b0,f:0xffffff,p:'sofa'},'Salle à manger':{w:0xe8d0b0,f:0xf0e0c8,p:'table'},'Cuisine':{w:0xc8d8c0,f:0xd8d8d0,p:'stove'},'Bibliothèque':{w:0x98c098,f:0xd0b898,p:'bookcase'},
-    'Galerie des portraits':{w:0xf0d098,f:0xffffff,p:'statue'},'Chambres':{w:0xb0b0e8,f:0xe0d0c0,p:'wardrobe'},'Grenier':{w:0xc8a888,f:0xc0a080,p:'crate'},'Crypte':{w:0x8a8a98,f:0x80808a,p:'coffin'},
+    'Galerie des portraits':{w:0xf0d098,f:0xffffff,p:'statue'},'Chambres':{w:0xb0b0e8,f:0xe0d0c0,p:'wardrobe'},'Grenier':{w:0xc8a888,f:0xc0a080,p:'crate'},'Crypte':{w:0x8a8a98,f:0x80808a,p:'coffin'},'Garage du manoir':{w:0xb0b0b8,f:0xa0a0a8,p:'crate'},
     'Périphérique':{w:0xd0d0d0,f:0xffffff,p:'car'},'Gare':{w:0xe0c8a8,f:0xd8d0c0,p:'bench'},'Place centrale':{w:0xf0e0c0,f:0xe8e0d0,p:'bench'},'Quartier chinois':{w:0xf0a090,f:0xe0c8b8,p:'crate'},'Stade':{w:0xa8d0a0,f:0x9ab88a,p:'bench'},'Port':{w:0xa0b8d0,f:0xb0b8c0,p:'pallet'},'Pont du fleuve':{w:0xc0c0b8,f:0xc8c8c0,p:'car'}
   };
   /* détails des cartes : néons au plafond (certains clignotent), tuyaux le long des murs, barils, affiches,
@@ -1907,10 +1908,11 @@
     STANDS.forEach(function(s){var dd=Math.hypot(s.x-P.x,s.z-P.z);if(dd<3.1&&dd<best){best=dd;near={stand:s}}});
     perkVis();if(invOpen&&(dead||P.down))invToggle(false);
     PERKS.forEach(function(p){if(p.x==null||perkGone(p))return;var dd=Math.hypot(p.x-P.x,p.z-P.z);if(dd<2.9&&dd<best){best=dd;near={perk:p}}});
+    if(MST&&MST.o==='car'&&MST.car&&(MST.parts||0)>=3&&!MST.fon){var dcr=Math.hypot(MST.car.x-P.x,MST.car.z-P.z);if(dcr<4&&dcr<best){best=dcr;near={fuse:1,car:1}}}
     if(MST&&MST.o==='fuse'&&MST.ob&&!MST.fon){var dfz=Math.hypot(MST.ob.x-P.x,MST.ob.z-P.z);if(dfz<2.6&&dfz<best){best=dfz;near={fuse:1}}}
     if(SECRET&&SECRET.g&&!SECRET.open){var dc=Math.hypot(SECRET.x-P.x,SECRET.z-P.z);if(dc<2.4&&dc<best){best=dc;near={chest:1}}}
     if(!near)setPrompt('');
-    else if(near.fuse)setPrompt('<kbd>E</kbd><span>Réparer <b>le disjoncteur</b></span><em>reste à côté</em>');
+    else if(near.fuse)setPrompt('<kbd>E</kbd><span>Réparer <b>'+(near.car?'la voiture':'le disjoncteur')+'</b></span><em>reste à côté</em>');
     else if(near.chest)setPrompt('<kbd>E</kbd><span>Coffre verrouillé · <b>entrer le code</b></span>');
     else if(near.perk){var pkd=PK[near.perk.id],own=P.perks&&P.perks[near.perk.id];setPrompt(own?'<span><b>'+esc(pkd.n)+'</b> : déjà bue</span>':pkN()>=PK_MAX?'<span>Tu as déjà <b>4 boissons</b> (maximum)</span>':'<kbd>E</kbd><span>Boire <b>'+esc(pkd.n)+'</b> · '+esc(pkd.d)+'</span><em class="'+(P.pts>=pkPrice()?'':'no')+'">'+pkPrice()+'</em>')}
     else if(near.door&&ZMODE!=='waves')setPrompt('<span>Porte verrouillée · '+(ZMODE==='story'?'nettoie la zone pour l\'ouvrir':'la zone l\'ouvrira en passant')+'</span>');
@@ -2545,6 +2547,8 @@
     else if(!alive){waveT-=dt;if(waveT>0&&wave){var tt=Math.ceil(waveT);if(tt!==P.wcd){P.wcd=tt;center('VAGUE '+(wave+1)+' DANS '+tt)}}if(waveT<=0)nextWave()}
   }
   /* v104 : les zombies de couleur arrivent petit à petit : toxique (vague 3), bondisseur (4), électrique (5), hurleuse (6), ombre (7), pierre (8) */
+  /* v113 : Histoire : surtout des petits zombies rapides (rampants, coureurs, goules, araignées), quelques gros de temps en temps */
+  function storyType(){var r=Math.random(),i=MST?MST.i:0;if(r<.22)return 'crawler';if(r<.4)return 'runner';if(r<.5&&i>=1)return 'ghoul';if(r<.6&&i>=2)return 'spiderling';if(r<.66&&i>=3)return PP.pick(['toxic','leaper','shadow']);if(r<.7&&i>=4)return 'armored';return 'walker'}
   function pickType(){var r=Math.random(),r2=Math.random();
     if(wave>=3&&r2<.42){var c=[];if(wave>=3)c.push('toxic');if(wave>=4)c.push('leaper');if(wave>=5)c.push('shocker');if(wave>=6)c.push('siren');if(wave>=7)c.push('shadow');if(wave>=8&&Math.random()<.5)c.push('stone');if(Math.random()<Math.min(.55,.12+wave*.03))return PP.pick(c)}
     if(wave>=5&&r<.08)return 'ghoul';if(wave>=4&&r>.9)return 'armored';if(wave>=2&&r<.2)return 'runner';if(wave>=3&&r<.3)return 'crawler';if(wave>=4&&r<.39)return 'spitter';if(wave>=4&&r<.47)return 'exploder';if(wave>=6&&r<.53)return 'tank';return 'walker'}
@@ -3201,7 +3205,8 @@
     if(kind==='mode'){var M=ZMODES[arg],guest=coop&&!auth,bm=b.best[arg]||{};lbSel.d=lbSel.d||diff;
       h+=head('Zone Morte · '+esc(M.t),esc(M.n),M.c)+'<div class="lbp-body"><p class="lbp-desc">'+esc(M.d)+'</p>';
       h+='<div class="lbp-rec"><span><b>'+(bm.n||0)+'</b>parties</span><span><b>'+(arg==='waves'?(bm.w||0):(bm.win||0))+'</b>'+(arg==='waves'?'meilleure vague':'victoires')+'</span><span><b>'+(bm.k||0)+'</b>record de kills</span></div>';
-      h+='<h5>Carte</h5><div class="lbp-opts">'+(arg==='waves'?[['rand','Au hasard']].concat(Object.keys(MAPS).map(function(k){return [k,MAPS[k]]})):[[arg==='story'?'manoir':'metropole',XMAPS[arg==='story'?'manoir':'metropole']]]).map(function(o){return '<button type="button" data-lb="map" data-v="'+o[0]+'" class="'+(lbSel.map===o[0]||arg!=='waves'?'on':'')+'"'+(guest?' disabled':'')+'>'+esc(o[1])+'</button>'}).join('')+'</div>';
+      if(arg==='waves')h+='<h5>Carte</h5><div class="lbp-opts">'+[['rand','Au hasard']].concat(Object.keys(MAPS).map(function(k){return [k,MAPS[k]]})).map(function(o){return '<button type="button" data-lb="map" data-v="'+o[0]+'" class="'+(lbSel.map===o[0]?'on':'')+'"'+(guest?' disabled':'')+'>'+esc(o[1])+'</button>'}).join('')+'</div>';
+      else{var XK=arg==='story'?'manoir':'metropole';h+='<div class="lbp-map"><small>Carte de ce mode</small><b>'+esc(XMAPS[XK])+'</b><p>'+esc(XDESC[XK])+'</p></div>'}
       h+='<h5>Difficulté</h5><div class="lbp-opts diff">'+Object.keys(DIFF).map(function(k){return '<button type="button" data-lb="diff" data-v="'+k+'" class="'+(lbSel.d===k?'on':'')+'"'+(guest?' disabled':'')+'><b>'+esc(DIFF[k].n)+'</b><small>'+esc(DIFF[k].d)+'</small></button>'}).join('')+'</div>';
       h+=guest?'<p class="lbp-wait">Le chef du salon choisit le mode et lance la partie. Tu seras emmené avec lui.</p>':'<button type="button" class="lbp-go" data-lb="go" data-v="'+arg+'" style="--c:'+M.c+'">'+(coop?'Lancer pour tout le salon':'Lancer la partie')+' <i>→</i></button>';
       h+='</div>'}
@@ -3231,7 +3236,7 @@
   function needN(i){return Math.max(6,Math.round((MAPK==='manoir'?6+i*2:7+i*4)*D().cnt))}
   function modeInit(){MST=null;if(LOBBY||ZMODE==='waves'||!ZG)return;var pa=modePath();
     if(ZMODE==='story'){MST={k:'story',zs:pa.zs,ds:pa.ds,i:0,got:0,need:needN(0),exitOn:false,boss:false};objSetup(0);
-      var lz=pa.zs[pa.zs.length-1],ld=pa.ds[pa.ds.length-1],bc=null,bd=-1;ALLOPEN.forEach(function(c){if(ZG[c[1]][c[0]]!==lz)return;var w=cellC(c);if(!freeAt(w.x,w.z,1.2))return;var d=ld?Math.hypot(w.x-ld.cx,w.z-ld.cz):Math.random();if(d>bd){bd=d;bc=w}});MST.exit=bc||zCenter(lz);exitBuild()}
+      var lz=pa.zs[pa.zs.length-1],ld=pa.ds[pa.ds.length-1],bc=null,bd=-1;ALLOPEN.forEach(function(c){if(ZG[c[1]][c[0]]!==lz)return;var w=cellC(c);if(!freeAt(w.x,w.z,1.2))return;var d=ld?Math.hypot(w.x-ld.cx,w.z-ld.cz):Math.random();if(d>bd){bd=d;bc=w}});MST.exit=bc||zCenter(lz);if(!objList())exitBuild()}
     else{var pts=[{x:P.x,z:P.z}],stop=[0];pa.ds.forEach(function(d,j){pts.push({x:d.cx,z:d.cz,door:d});pts.push(zCenter(pa.zs[j+1]));stop.push(pts.length-1)});
       MST={k:'push',zs:pa.zs,ds:pa.ds,pts:pts,stop:stop,seg:0,x:pts[0].x,z:pts[0].z,r:11,hold:6,holdMax:6,prog:0,len:0,done:0,fin:0,i:0};var L=0;for(var j=1;j<pts.length;j++)L+=Math.hypot(pts[j].x-pts[j-1].x,pts[j].z-pts[j-1].z);MST.len=L;MST.walked=0;
       zone={x:MST.x,z:MST.z,r:MST.r,target:MST.r,t:1e9,stage:0}}
@@ -3245,14 +3250,15 @@
   function spawnInZone(z,minD){var cs=ALLOPEN.filter(function(c){return ZG[c[1]][c[0]]===z});for(var n=0;n<40&&cs.length;n++){var w=cellC(PP.pick(cs));if(freeAt(w.x,w.z,.6)&&nearestPlayerD(w.x,w.z)>=minD)return {x:w.x+(Math.random()-.5),z:w.z+(Math.random()-.5)}}return spawnFar(minD)}
   function nearestPlayerD(x,z){var d=P&&!dead?Math.hypot(P.x-x,P.z-z):1e9;Object.keys(remotes).forEach(function(k){var r=remotes[k];if(r&&r.al===1)d=Math.min(d,Math.hypot(r.x-x,r.z-z))});return d}
   /* v113 : objectifs du mode Histoire : nettoyer, trouver une clé, réparer le courant, tenir une pièce, puis le boss et la sortie */
-  var OBJ_MANOIR=['clear','key','clear','fuse','key','hold','clear','key','boss'];
-  var OBJT={clear:{t:'NETTOIE',d:'tue les zombies de la pièce'},key:{t:'TROUVE LA CLÉ',d:'une clé brille quelque part dans la pièce'},fuse:{t:'RÉTABLIS LE COURANT',d:'trouve le disjoncteur et appuie sur E'},hold:{t:'TIENS BON',d:'survis dans la pièce'},boss:{t:'LE MAÎTRE DES LIEUX',d:'tue le boss'}};
+  var OBJ_MANOIR=['clear','key','clear','fuse','key','hold','part','boss','car'];
+  var OBJT={clear:{t:'NETTOIE',d:'tue les zombies de la pièce'},key:{t:'TROUVE LA CLÉ',d:'une clé brille quelque part dans la pièce'},fuse:{t:'RÉTABLIS LE COURANT',d:'trouve le disjoncteur et appuie sur E'},hold:{t:'TIENS BON',d:'survis dans la pièce'},boss:{t:'LE MAÎTRE DES LIEUX',d:'tue le boss de la crypte'},part:{t:'PIÈCE DE VOITURE',d:'trouve la batterie de la voiture'},car:{t:'FUIS EN VOITURE',d:'trouve la roue et l\'essence, puis répare la voiture'}};
+  var CARP=[{k:'bat',n:'la batterie'},{k:'wheel',n:'la roue'},{k:'fuel',n:'le bidon d\'essence'}];
   function objList(){return MAPK==='manoir'?OBJ_MANOIR:null}
-  function objClear(){if(MST&&MST.ob&&MST.ob.g&&scene)scene.remove(MST.ob.g);if(MST)MST.ob=null}
+  function objClear(){if(MST&&MST.ob&&MST.ob.g&&scene)scene.remove(MST.ob.g);if(MST)MST.ob=null;if(MST&&MST.cps){MST.cps.forEach(function(c){if(c&&c.g)scene.remove(c.g)});MST.cps=null}}
   function objSpot(z,wallSide){var d0=MST.ds[MST.i-1],ox=d0?d0.cx:P.x,oz=d0?d0.cz:P.z,best=null,bd=-1;
     ALLOPEN.forEach(function(c){if(ZG[c[1]][c[0]]!==z||G[c[1]][c[0]]!=='.')return;var w=cellC(c);if(wallSide){var hasW=[[1,0],[-1,0],[0,1],[0,-1]].some(function(o){var r=G[c[1]+o[1]];if(r&&r[c[0]+o[0]]==='#'){w.wx=o[0];w.wz=o[1];return true}return false});if(!hasW)return}
       var d=Math.hypot(w.x-ox,w.z-oz)+((c[0]*7+c[1]*13)%5)*.01;if(d>bd){bd=d;best=w}});return best||zCenter(z)}
-  function objSetup(i){if(!MST||MST.k!=='story')return;objClear();var L=objList(),o=L?L[Math.min(i,L.length-1)]:'clear';if(i>=MST.zs.length-1)o='boss';MST.o=o;MST.op=0;MST.fon=0;MST.ht=30;MST.sent=0;var z=MST.zs[Math.min(i,MST.zs.length-1)];
+  function objSetup(i){if(!MST||MST.k!=='story')return;objClear();var L=objList(),o=L?L[Math.min(i,L.length-1)]:'clear';if(i>=MST.zs.length-1&&!L)o='boss';MST.o=o;MST.op=0;MST.fon=0;MST.ht=30;MST.sent=0;var z=MST.zs[Math.min(i,MST.zs.length-1)];
     if(o==='key'){var sp=objSpot(z,false),g=new THREE.Group();g.position.set(sp.x,0,sp.z);var gold=new THREE.MeshStandardMaterial({color:0xe8b531,metalness:.8,roughness:.25,emissive:0x5a3a00});
       var kg=new THREE.Group();kg.position.y=1.2;g.add(kg);var ring=new THREE.Mesh(new THREE.TorusGeometry(.16,.045,8,18),gold);ring.position.y=.22;kg.add(ring);var sh=new THREE.Mesh(new THREE.BoxGeometry(.06,.5,.06),gold);sh.position.y=-.1;kg.add(sh);[0,1].forEach(function(k){var t=new THREE.Mesh(new THREE.BoxGeometry(.14,.06,.06),gold);t.position.set(.08,-.25+k*.12,0);kg.add(t)});
       var beam=new THREE.Mesh(new THREE.CylinderGeometry(.55,.55,WH,16,1,true),new THREE.MeshBasicMaterial({color:0xe8b531,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=WH/2;g.add(beam);
@@ -3261,26 +3267,43 @@
       var box=new THREE.Mesh(new THREE.BoxGeometry(.9,1.2,.3),new THREE.MeshStandardMaterial({color:0x3a3c40,metalness:.6,roughness:.4}));box.position.y=1.5;g2.add(box);var hz=new THREE.Mesh(new THREE.PlaneGeometry(.8,.18),new THREE.MeshBasicMaterial({color:0xe8b531}));hz.position.set(0,2.0,.16);g2.add(hz);
       var lv=new THREE.Mesh(new THREE.BoxGeometry(.08,.45,.08),new THREE.MeshStandardMaterial({color:0xe2361b}));lv.position.set(.25,1.45,.22);lv.rotation.x=.6;g2.add(lv);var led=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),new THREE.MeshBasicMaterial({color:0xe2361b}));led.position.set(-.25,1.75,.17);g2.add(led);
       var spk=new THREE.PointLight(0xe2361b,4,7,1.4);spk.position.set(0,1.8,.6);g2.add(spk);var lb=label(['DISJONCTEUR','E · RÉPARER'],'#e8b531');lb.scale.set(2.2,.86,1);lb.position.set(0,2.9,.4);g2.add(lb);scene.add(g2);MST.ob={g:g2,lv:lv,led:led,pl:spk,x:fx-(sf.wx||0)*.9,z:fz-(sf.wz||0)*.9}}
-    else if(o==='clear'||o==='boss'){MST.got=0;MST.need=needN(i)}
-    if(o!=='clear'&&o!=='boss'){MST.got=0;MST.need=1}}
-  function objDone(){if(!MST||MST.k!=='story'||MST.i>=MST.ds.length)return;var o=MST.o;objClear();var d=MST.ds[MST.i];if(!d.open){if(coop&&auth)net.relay({g:'zdoor',i:DOORS.indexOf(d),n:'Objectif'});openDoor(d)}
-    MST.i++;wave=1+MST.i*2;objSetup(MST.i);var msg=o==='key'?'CLÉ TROUVÉE · PORTE OUVERTE':o==='fuse'?'COURANT RÉTABLI · PORTE OUVERTE':o==='hold'?'TU AS TENU · PORTE OUVERTE':'PIÈCE NETTOYÉE · PORTE OUVERTE';center(msg);A.wave();
+    else if(o==='part'){var spp=objSpot(z,false);MST.ob=carPart(0,spp.x,spp.z)}
+    else if(o==='boss'&&objList()){if(auth||!coop){var bt=weekBoss(0),bz=addZombie(bt,1.1,spawnInZone(z,10));bz.boss='BOSS · '+ZT[bt].n.toUpperCase();zPers(bz);MST.bossZ=bz;A.roar(bz);PP.toast('Le maître des lieux : '+ZT[bt].n,'warn')}}
+    else if(o==='car'){MST.parts=Math.max(MST.parts||0,1);MST.pk=MST.pk||0;var cs=objSpot(z,true),cg=new THREE.Group(),cx=cs.x-(cs.wx||0)*.2,cz2=cs.z-(cs.wz||0)*.2;cg.position.set(cx,0,cz2);cg.rotation.y=Math.atan2(cs.wx||0,cs.wz||0)+Math.PI/2;var car=prop('car',7);cg.add(car);
+      var hood=new THREE.Mesh(new THREE.BoxGeometry(1.6,.06,1.1),new THREE.MeshLambertMaterial({color:0x8a2a1a}));hood.position.set(1.6,1.6,0);hood.rotation.z=-1.1;cg.add(hood);var lb2=label(['VOITURE EN PANNE','RÉPARE ET FUIS'],'#3fae4a');lb2.scale.set(2.6,1.02,1);lb2.position.y=3.3;cg.add(lb2);
+      var cpl=new THREE.PointLight(0x3fae4a,5,10,1.4);cpl.position.y=2.4;cg.add(cpl);scene.add(cg);MST.car={g:cg,x:cx,z:cz2,lb:lb2};addCol(cx-1.2,cz2-1.2,cx+1.2,cz2+1.2);
+      var d0=MST.ds[i-1],cells=ALLOPEN.filter(function(c){return ZG[c[1]][c[0]]===z&&G[c[1]][c[0]]==='.'}).map(cellC).filter(function(w){return Math.hypot(w.x-cx,w.z-cz2)>6&&(!d0||Math.hypot(w.x-d0.cx,w.z-d0.cz)>6)});
+      MST.cps=[1,2].map(function(k,j){var w=cells.length?cells[Math.floor((j*.5+.2)*cells.length)%cells.length]:{x:cx+3,z:cz2+3};return carPart(k,w.x,w.z)})}
+    if(o==='clear'||o==='boss'){MST.got=0;MST.need=needN(i)}else{MST.got=0;MST.need=1}}
+  function carPick(j){if(!MST||!MST.cps||!MST.cps[j]||!MST.cps[j].g.parent)return;scene.remove(MST.cps[j].g);MST.pk=(MST.pk||0)|(1<<j);MST.parts=1+((MST.pk&1)?1:0)+((MST.pk&2)?1:0);sfx.play('ui');var nm=CARP[MST.cps[j].part].n;center(nm.toUpperCase()+' · '+MST.parts+' / 3');setTimeout(function(){if(/ \/ 3$/.test(UI.center.textContent))center('')},1600);if(MST.parts>=3)addFeed('Toutes les pièces : répare la voiture (E)');hud()}
+  /* pièces de la voiture : batterie, roue, bidon d'essence (objets qui tournent avec un halo vert) */
+  function carPart(k,x,z){var g=new THREE.Group();g.position.set(x,0,z);var kg=new THREE.Group();kg.position.y=1;g.add(kg);var M=function(c,o){return new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.5,metalness:.3},o||{}))};
+    if(k===0){var b=new THREE.Mesh(new THREE.BoxGeometry(.5,.32,.3),M(0x1a1a1c));kg.add(b);[[-.14,0xe2361b],[.14,0x222222]].forEach(function(t){var q=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,.08,8),M(t[1]));q.position.set(t[0],.2,0);kg.add(q)});var st=new THREE.Mesh(new THREE.BoxGeometry(.5,.06,.31),M(0x3fae4a));st.position.y=.1;kg.add(st)}
+    else if(k===1){var ti=new THREE.Mesh(new THREE.TorusGeometry(.3,.12,10,20),M(0x161616,{roughness:.9}));kg.add(ti);var rim=new THREE.Mesh(new THREE.CylinderGeometry(.2,.2,.14,14),M(0xb8bcc4,{metalness:.8}));rim.rotation.x=Math.PI/2;kg.add(rim)}
+    else{var jc=new THREE.Mesh(new THREE.BoxGeometry(.4,.5,.18),M(0xc22d16));kg.add(jc);var hd=new THREE.Mesh(new THREE.TorusGeometry(.09,.03,6,12,Math.PI),M(0x2a2a2a));hd.position.y=.3;kg.add(hd);var sp=new THREE.Mesh(new THREE.CylinderGeometry(.04,.05,.16,8),M(0xd8a520));sp.position.set(.14,.3,0);sp.rotation.z=-.5;kg.add(sp)}
+    var beam=new THREE.Mesh(new THREE.CylinderGeometry(.5,.5,WH,16,1,true),new THREE.MeshBasicMaterial({color:0x3fae4a,transparent:true,opacity:.12,side:THREE.DoubleSide,depthWrite:false}));beam.position.y=WH/2;g.add(beam);
+    var pl=new THREE.PointLight(0x6fdc4a,5,8,1.4);pl.position.y=1.2;g.add(pl);scene.add(g);return {g:g,k:kg,x:x,z:z,part:k}}
+  function objDone(){if(!MST||MST.k!=='story')return;if(MST.o==='car'){if(!MST.won){if(coop&&auth)net.broadcast({t:'zc-win'});modeWin()}return}if(MST.i>=MST.ds.length)return;var o=MST.o;if(o==='part')MST.parts=Math.max(MST.parts||0,1);objClear();var d=MST.ds[MST.i];if(!d.open){if(coop&&auth)net.relay({g:'zdoor',i:DOORS.indexOf(d),n:'Objectif'});openDoor(d)}
+    MST.i++;wave=1+MST.i*2;objSetup(MST.i);var msg=o==='part'?'BATTERIE TROUVÉE · PORTE OUVERTE':o==='boss'?'BOSS ABATTU · LE GARAGE EST OUVERT':o==='key'?'CLÉ TROUVÉE · PORTE OUVERTE':o==='fuse'?'COURANT RÉTABLI · PORTE OUVERTE':o==='hold'?'TU AS TENU · PORTE OUVERTE':'PIÈCE NETTOYÉE · PORTE OUVERTE';center(msg);A.wave();
     setTimeout(function(){if(UI.center.textContent===msg)center('')},2200);var nx=OBJT[MST.o];addFeed((ZNAME[MST.zs[MST.i]]||'Pièce suivante')+' : '+nx.d);hud()}
   function objStep(dt,cz){if(!MST||MST.exitOn)return;var o=MST.o,ob=MST.ob,t=performance.now()/1000;
-    if(o==='key'&&ob){ob.k.rotation.y+=dt*2.2;ob.k.position.y=1.2+Math.sin(t*2.5)*.12;var dk=Math.hypot(ob.x-P.x,ob.z-P.z);if(!dead&&!P.down&&dk<1.7){sfx.play('ui');if(coop&&!auth){net.send({t:'zc-obj',i:MST.i});objClear()}else objDone()}}
+    if(o==='car'){if(MST.cps)MST.cps.forEach(function(c,j){if(!c||!c.g.parent)return;c.k.rotation.y+=dt*2;c.k.position.y=1+Math.sin(t*2.5+j)*.1;if(!dead&&!P.down&&Math.hypot(c.x-P.x,c.z-P.z)<1.7){carPick(j);if(coop&&!auth)net.send({t:'zc-obj',i:MST.i,p:j})}});
+      var C=MST.car;if(C&&(MST.parts||0)>=3){var dc=Math.hypot(C.x-P.x,C.z-P.z);if(MST.fon&&!dead&&!P.down&&dc<4){MST.op=Math.min(1,MST.op+dt/7);if(Math.random()<dt*6)spark(new THREE.Vector3(C.x,1.4,C.z),0xffd040)}if(MST.op>=1){if(coop&&!auth){if(!MST.sent){MST.sent=1;net.send({t:'zc-obj',i:MST.i})}}else objDone()}}
+      if(Math.floor(t*4)!==MST.hk){MST.hk=Math.floor(t*4);hud()}return}
+    if((o==='key'||o==='part')&&ob){ob.k.rotation.y+=dt*2.2;ob.k.position.y=1.2+Math.sin(t*2.5)*.12;var dk=Math.hypot(ob.x-P.x,ob.z-P.z);if(!dead&&!P.down&&dk<1.7){sfx.play('ui');if(coop&&!auth){net.send({t:'zc-obj',i:MST.i});objClear()}else objDone()}}
     else if(o==='fuse'&&ob){ob.pl.intensity=MST.fon?2+Math.random()*3:3+Math.sin(t*8)*2;var df=Math.hypot(ob.x-P.x,ob.z-P.z),near=MST.fon&&!dead&&!P.down&&df<3.2;
       if(near){MST.op=Math.min(1,MST.op+dt/6);if(Math.random()<dt*6)spark(new THREE.Vector3(ob.g.position.x,1.6,ob.g.position.z),0xffd040)}else if(MST.fon)MST.op=Math.max(0,MST.op-dt*.05);
       ob.lv.rotation.x=.6-MST.op*1.2;if(MST.op>=1){ob.led.material.color.setHex(0x3fae4a);ob.pl.color.setHex(0x3fae4a);if(coop&&!auth){if(!MST.sent){MST.sent=1;net.send({t:'zc-obj',i:MST.i})}}else objDone()}
       if(Math.floor(t*4)!==MST.hk){MST.hk=Math.floor(t*4);hud()}}
     else if(o==='hold'&&(auth||!coop)){var inZ=zoneOf(P.x,P.z)===cz&&!dead;Object.keys(remotes).forEach(function(k){var r=remotes[k];if(r&&r.al===1&&zoneOf(r.x,r.z)===cz)inZ=true});if(inZ)MST.ht-=dt;MST.op=1-Math.max(0,MST.ht)/30;if(MST.ht<=0)objDone();if(Math.floor(t*4)!==MST.hk){MST.hk=Math.floor(t*4);hud()}}}
-  function modeKill(e){if(!MST||LOBBY||(coop&&!auth))return;if(MST.k==='story'&&!MST.exitOn){if(MST.o&&MST.o!=='clear'&&MST.o!=='boss')return;MST.got++;
+  function modeKill(e){if(!MST||LOBBY||(coop&&!auth))return;if(MST.k==='story'&&objList()&&MST.o==='boss'){if(e===MST.bossZ)objDone();return}if(MST.k==='story'&&!MST.exitOn){if(MST.o&&MST.o!=='clear'&&MST.o!=='boss')return;MST.got++;
       if(MST.got>=MST.need&&(MST.i<MST.zs.length-1||!MST.bossAlive)){if(MST.i<MST.ds.length){objDone()}
         else{MST.exitOn=true;exitOpen();center('LA SORTIE EST OUVERTE');A.wave();setTimeout(function(){if(/^LA SORTIE/.test(UI.center.textContent))center('')},2400);addFeed('La sortie est ouverte : rejoins-la !')}}hud()}}
   function modeStep(dt,alive){if(!MST)return;var now=performance.now();MST.spT=(MST.spT||0)-dt;
     if(MST.k==='story'){var cz=MST.zs[Math.min(MST.i,MST.zs.length-1)],last=MST.i>=MST.zs.length-1;
-      if(last&&!MST.boss){MST.boss=true;var bt=weekBoss(0),bz=addZombie(bt,1.1,spawnInZone(cz,12));bz.boss='BOSS · '+ZT[bt].n.toUpperCase();zPers(bz);A.roar(bz);shakeT=.5;MST.bossZ=bz;center(ZT[bt].n.toUpperCase());PP.toast('Boss : '+ZT[bt].n,'warn')}
-      MST.bossAlive=!!(MST.bossZ&&MST.bossZ.alive);if(last&&!MST.bossAlive&&MST.got>=MST.need&&!MST.exitOn){MST.exitOn=true;exitOpen();center('LA SORTIE EST OUVERTE');hud()}
-      objStep(dt,cz);var cap=Math.min(24,6+MST.i*3+(MST.o==='hold'?6:0));if(!MST.exitOn&&alive<cap&&MST.spT<=0){MST.spT=(MST.o==='hold'?.45:.7)+Math.random()*.6;addZombie(pickType(),zHpMul(),spawnInZone(cz,9))}
+      if(last&&!MST.boss&&!objList()){MST.boss=true;var bt=weekBoss(0),bz=addZombie(bt,1.1,spawnInZone(cz,12));bz.boss='BOSS · '+ZT[bt].n.toUpperCase();zPers(bz);A.roar(bz);shakeT=.5;MST.bossZ=bz;center(ZT[bt].n.toUpperCase());PP.toast('Boss : '+ZT[bt].n,'warn')}
+      MST.bossAlive=!!(MST.bossZ&&MST.bossZ.alive);if(last&&!objList()&&!MST.bossAlive&&MST.got>=MST.need&&!MST.exitOn){MST.exitOn=true;exitOpen();center('LA SORTIE EST OUVERTE');hud()}
+      objStep(dt,cz);var cap=Math.min(30,(objList()?10+MST.i*2:6+MST.i*3)+(MST.o==='hold'?8:0));if(!MST.exitOn&&alive<cap&&MST.spT<=0){MST.spT=(MST.o==='hold'?.35:objList()?.5:.7)+Math.random()*.5;addZombie(objList()?storyType():pickType(),zHpMul(),spawnInZone(cz,8))}
       if(MST.exitOn){var ex=MST.exit,win=(!dead&&!P.down&&Math.hypot(P.x-ex.x,P.z-ex.z)<2.6);Object.keys(remotes).forEach(function(k){var r=remotes[k];if(r.al===1&&Math.hypot(r.x-ex.x,r.z-ex.z)<2.6)win=true});if(win){if(coop)net.broadcast({t:'zc-win'});modeWin()}}}
     else{var M=MST;if(M.fin){M.fin-=dt;if(M.fin<=0){if(coop)net.broadcast({t:'zc-win'});modeWin();return}}
       else if(M.hold>0){M.hold-=dt}else{var tg=M.pts[M.seg+1];if(!tg){M.fin=20;M.holdMax=20;center('TENEZ 20 SECONDES !');A.wave()}else{var dx=tg.x-M.x,dz=tg.z-M.z,dl=Math.hypot(dx,dz),v=(MAPK==='metropole'?1.7:1.25)*dt;if(tg.door&&!tg.door.open&&dl<12){if(coop)net.relay({g:'zdoor',i:DOORS.indexOf(tg.door),n:'La zone'});openDoor(tg.door)}
@@ -3288,14 +3311,14 @@
       M.prog=Math.min(1,M.walked/Math.max(1,M.len));zone.x=M.x;zone.z=M.z;zone.r=zone.target=M.r;
       var cap2=Math.min(26,9+M.i*3);if(alive<cap2&&M.spT<=0){M.spT=.55+Math.random()*.5;var sp=null;for(var n=0;n<14&&!sp;n++){var a=Math.random()*6.283,dd=M.r+3+Math.random()*8,x=M.x+Math.sin(a)*dd,z=M.z+Math.cos(a)*dd,zz=zoneOf(x,z);if(zz>=0&&UNL[zz]&&freeAt(x,z,.6))sp={x:x,z:z}}addZombie(pickType(),zHpMul(),sp||spawnFar(10))}
       if(Math.floor(now/400)!==M.hk){M.hk=Math.floor(now/400);hud()}}}
-  function modeMsg(){if(!MST)return null;return MST.k==='story'?[1,MST.i,MST.got,MST.need,MST.exitOn?1:0,+(MST.op||0).toFixed(2)]:[2,+MST.x.toFixed(2),+MST.z.toFixed(2),MST.r,+(MST.prog||0).toFixed(3),+(MST.hold>0?MST.hold:MST.fin||0).toFixed(1),MST.fin?1:0,MST.i]}
-  function modeApply(a){if(!MST||!a)return;if(a[0]===1){var ch=a[1]!==MST.i||a[2]!==MST.got||a[4]!==(MST.exitOn?1:0)||Math.abs((a[5]||0)-(MST.op||0))>.04;if(MST.o!=='fuse'||!MST.fon)MST.op=a[5]||0;if(MST.o==='hold')MST.ht=30*(1-MST.op);if(a[1]!==MST.i){while(MST.i<a[1]){MST.i++;objSetup(MST.i)}}MST.i=a[1];MST.got=a[2];MST.need=a[3];if(a[4]&&!MST.exitOn){MST.exitOn=true;exitOpen()}if(ch)hud()}
+  function modeMsg(){if(!MST)return null;return MST.k==='story'?[1,MST.i,MST.got,MST.need,MST.exitOn?1:0,+(MST.op||0).toFixed(2),MST.pk||0]:[2,+MST.x.toFixed(2),+MST.z.toFixed(2),MST.r,+(MST.prog||0).toFixed(3),+(MST.hold>0?MST.hold:MST.fin||0).toFixed(1),MST.fin?1:0,MST.i]}
+  function modeApply(a){if(!MST||!a)return;if(a[0]===1){var ch=a[1]!==MST.i||a[2]!==MST.got||a[4]!==(MST.exitOn?1:0)||Math.abs((a[5]||0)-(MST.op||0))>.04;if(MST.o!=='fuse'||!MST.fon)MST.op=a[5]||0;if(MST.o==='hold')MST.ht=30*(1-MST.op);if(MST.o==='car'&&a[6]!=null){[0,1].forEach(function(j){if((a[6]>>j)&1)carPick(j)})}if(a[1]!==MST.i){while(MST.i<a[1]){MST.i++;objSetup(MST.i)}}MST.i=a[1];MST.got=a[2];MST.need=a[3];if(a[4]&&!MST.exitOn){MST.exitOn=true;exitOpen()}if(ch)hud()}
     else{MST.x=a[1];MST.z=a[2];MST.r=a[3];MST.prog=a[4];MST.walked=a[4]*(MST.len||1);MST.hold=a[6]?0:a[5];MST.fin=a[6]?a[5]:0;MST.i=a[7];zone=zone||{};zone.x=a[1];zone.z=a[2];zone.r=zone.target=a[3];zone.t=1e9;var hk=Math.floor(performance.now()/400);if(hk!==MST.hk){MST.hk=hk;hud()}}}
   function modeWin(){if(!running||MST&&MST.won)return;if(MST)MST.won=1;recordRun(true);var gain=Math.floor(P.earned/50)+(ZMODE==='story'?40:30);coins(coins()+gain);sfx.play('win');setPrompt('');
     var best=PP.store('fps-zombie');if(kills>best){PP.store('fps-zombie',kills);PP.refreshHi()}
-    showEnd(ZMODE==='story'?'Tu es sorti !':'Zone suivie jusqu\'au bout !',(coop?'L\'équipe a gagné. ':'')+kills+' zombie'+(kills>1?'s':'')+' tué'+(kills>1?'s':'')+'. +'+gain+' pièces pour les skins.')}
+    showEnd(ZMODE==='story'?(MAPK==='manoir'?'Tu t\'es enfui !':'Tu es sorti !'):'Zone suivie jusqu\'au bout !',(coop?'L\'équipe a gagné. ':'')+kills+' zombie'+(kills>1?'s':'')+' tué'+(kills>1?'s':'')+'. +'+gain+' pièces pour les skins.')}
   function modeTop(){if(LOBBY)return '<b>⌂</b><span>LOBBY</span><small>'+(coop&&!auth?'le chef choisit le mode':'avance vers un portail')+'</small>';if(!MST)return null;
-    if(MST.k==='story'&&MST.o&&MST.o!=='clear'&&MST.o!=='boss'&&!MST.exitOn){var OT=OBJT[MST.o];return '<b>'+(MST.i+1)+'</b><span>'+esc(OT.t)+' · '+esc(ZNAME[MST.zs[MST.i]]||'').toUpperCase()+'</span><small>'+esc(MST.o==='hold'?'tiens encore '+Math.ceil(MST.ht||0)+' s dans la pièce':MST.o==='fuse'&&MST.fon?'réparation en cours, reste près du boîtier':OT.d)+'</small><i class="mbar"><em style="width:'+Math.round((MST.op||0)*100)+'%"></em></i>'}
+    if(MST.k==='story'&&MST.o&&MST.o!=='clear'&&MST.o!=='boss'&&!MST.exitOn){var OT=OBJT[MST.o];return '<b>'+(MST.i+1)+'</b><span>'+esc(OT.t)+' · '+esc(ZNAME[MST.zs[MST.i]]||'').toUpperCase()+'</span><small>'+esc(MST.o==='car'?((MST.parts||0)<3?'pièces : '+(MST.parts||0)+' / 3 · trouve la roue et l\'essence':MST.fon?'réparation en cours, reste près de la voiture':'appuie sur E près de la voiture'):MST.o==='boss'?'tue le boss de la crypte':MST.o==='hold'?'tiens encore '+Math.ceil(MST.ht||0)+' s dans la pièce':MST.o==='fuse'&&MST.fon?'réparation en cours, reste près du boîtier':OT.d)+'</small><i class="mbar"><em style="width:'+Math.round((MST.o==='car'&&(MST.parts||0)<3?(MST.parts||0)/3:MST.o==='boss'?(MST.bossZ&&MST.bossZ.max?1-Math.max(0,MST.bossZ.hp)/MST.bossZ.max:0):(MST.op||0))*100)+'%"></em></i>'}
     if(MST.k==='story')return '<b>'+(Math.min(MST.i,MST.zs.length-1)+1)+'</b><span>ZONE / '+MST.zs.length+'</span><small>'+(MST.exitOn?'la sortie est ouverte : rejoins-la':(MST.i>=MST.zs.length-1&&MST.bossAlive?'tue le boss · ':'')+'encore '+Math.max(0,MST.need-MST.got)+' zombie'+(MST.need-MST.got>1?'s':'')+' à tuer ici')+'</small><i class="mbar"><em style="width:'+(MST.exitOn?100:Math.min(100,MST.got/MST.need*100))+'%"></em></i>';
     var pc=Math.round((MST.prog||0)*100),hd=MST.fin>0?Math.ceil(MST.fin):MST.hold>0?Math.ceil(MST.hold):0;return '<b>'+pc+'%</b><span>ZONE MOUVANTE</span><small>'+(MST.fin>0?'tenez encore '+hd+' s':hd?'la zone repart dans '+hd+' s':'reste dans le cercle et suis-le')+'</small><i class="mbar g"><em style="width:'+pc+'%"></em></i>'}
   /* v95 : les armes et les zombies de Zone Morte sont aussi utilisés par Voltige */
