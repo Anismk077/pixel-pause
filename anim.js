@@ -27,11 +27,11 @@
       var k=0;
       es.forEach(function(e){
         if(!e.isIntersecting)return;
-        var el=e.target,delay=Math.min(k++,7)*55;
+        var el=e.target,delay=Math.min(k++,5)*35;
         el.style.transitionDelay=delay+'ms';el.classList.add('in');io.unobserve(el);
         setTimeout(function(){el.style.transitionDelay=''},delay+800);
       });
-    },{rootMargin:'0px 0px -6% 0px',threshold:.08});
+    },{rootMargin:'0px 0px 8% 0px',threshold:0});
     var watch=function(){Array.prototype.forEach.call(items(),function(e){io.observe(e)})};
     watch();
     /* les lignes ajoutées plus tard (liste des jeux arcade) */
@@ -53,4 +53,8 @@
   window.addEventListener('resize',onScroll,{passive:true});
   d.addEventListener('pp-go',function(){setTimeout(onScroll,50)});
   onScroll();
+
+  /* v2 : vignettes des jeux en fondu quand elles finissent de charger */
+  function imgs(){Array.prototype.forEach.call(d.querySelectorAll('#tiles .rg-img:not([data-ld])'),function(im){im.dataset.ld='1';if(im.complete&&im.naturalWidth)return;im.addEventListener('load',function(){im.classList.add('ld')},{once:true})})}
+  imgs();if('MutationObserver' in window&&d.getElementById('tiles'))new MutationObserver(imgs).observe(d.getElementById('tiles'),{childList:true});
 })();

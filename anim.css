@@ -71,3 +71,12 @@ header.pp-scrolled{box-shadow:0 6px 0 -4px rgba(20,18,16,.12)}
 .pp-anim footer .wrap.in{opacity:1;transform:none}
 
 @media (prefers-reduced-motion:reduce){.pp-curtain{display:none}}
+/* v2 : la balle orange de l'accueil (ball.js) et le petit sursaut des cartes qu'elle touche */
+.pp-ball{position:fixed;left:0;top:0;z-index:950;border-radius:50%;background:var(--acc);pointer-events:none;opacity:0;will-change:transform;box-shadow:2px 3px 0 rgba(20,18,16,.85)}
+.pp-ball.on{opacity:1}
+.mast-title .pp-ball-off{visibility:hidden}
+.row-game.pp-bonk{animation:ppBonk .42s cubic-bezier(.3,1.6,.5,1)}
+.row-game.pp-bonk-l{animation:ppBonkL .42s cubic-bezier(.3,1.6,.5,1)}
+@keyframes ppBonk{0%{transform:none}30%{transform:translateY(5px) rotate(1.2deg)}65%{transform:translateY(-2px) rotate(-.4deg)}100%{transform:none}}
+@keyframes ppBonkL{0%{transform:none}30%{transform:translateY(5px) rotate(-1.2deg)}65%{transform:translateY(-2px) rotate(.4deg)}100%{transform:none}}
+body.pp-ingame .pp-ball{display:none}

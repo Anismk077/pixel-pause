@@ -53,9 +53,11 @@
     btn.disabled=true;btn.textContent='Envoi…';
     var saved=false,hooked=false;
     var p1=db()?db().collection('contact').add(doc).then(function(){saved=true}).catch(function(err){console.warn('contact',err)}):Promise.resolve();
+    /* v2 : copie aussi rangée sur la fiche du joueur (players/{pid}, toujours autorisée) : l'admin la voit même si la règle « contact » manque */
+    var p3=(db()&&pid&&C.FV)?db().collection('players').doc(pid).set({msgT:doc.t,msgs:C.FV.arrayUnion({t:doc.t,type:ty,msg:msg,name:name,mail:mail})},{merge:true}).then(function(){saved=true}).catch(function(){}):Promise.resolve();
     try{PP.track&&PP.track.log&&PP.track.log('contact',{type:ty,msg:msg.slice(0,1500),mail:mail})}catch(x){}
     var p2=site.hook?discord(doc).then(function(){hooked=true}).catch(function(){}):Promise.resolve();
-    Promise.all([p1,p2]).then(function(){
+    Promise.all([p1,p2,p3]).then(function(){
       if(!saved&&!hooked&&!(PP.track&&PP.track.log)){btn.disabled=false;btn.textContent='Envoyer';e.textContent='Envoi impossible pour l\'instant. Réessaie dans un moment.';return}
       try{localStorage.setItem('pp-sout-t',String(Date.now()))}catch(x){}
       PP.sfx&&PP.sfx.play&&PP.sfx.play('win');
@@ -76,18 +78,34 @@
 
   /* ---------- côté admin : onglet Messages (appelé par admin.js) + compteur de non lus ---------- */
   var unread=0,first=true,un=null,watching='';
-  function badge(){var b=$('nav-adm');if(!b)return;var i=b.querySelector('.adm-n');if(!i){i=document.createElement('i');i.className='adm-n';b.appendChild(i)}i.textContent=unread>9?'9+':String(unread);i.hidden=!unread}
+  function badge(){var b=$('nav-adm');if(!b)return;var i=b.querySelector('.adm-n');if(!i){i=document.createElement('i');i.className='adm-n';b.appendChild(i)}var u=unread+pUnread;i.textContent=u>9?'9+':String(u);i.hidden=!u}
   function watch(){var k=C&&C.user&&C.verified?C.user.uid:'';if(k===watching)return;watching=k;if(un){un();un=null}unread=0;first=true;badge();if(!k||!db())return;
     un=db().collection('contact').where('read','==',false).onSnapshot(function(s){var n=s.size;
       if(!first&&n>unread){var last=null;s.docChanges().forEach(function(c){if(c.type==='added')last=c.doc.data()});
         if(last&&PP.toast)PP.toast('Nouveau message de '+(last.name||'un invité')+' : '+(TN[last.type]||''),'ok')}
+      if(first&&n>0&&$('nav-adm')&&PP.toast)setTimeout(function(){PP.toast(n+' message'+(n>1?'s':'')+' non lu'+(n>1?'s':'')+' dans Admin › Messages','ok')},2500);
       first=false;unread=n;badge()},function(){if(un){un();un=null}})}
   if(C&&C.on){C.on(watch);document.addEventListener('pp-navready',badge);setInterval(badge,4000)}
 
+  /* ---------- v2 : messages rangés sur les fiches des joueurs ---------- */
+  var PM={},pUnread=0,pFirst=true;
+  function rdMap(){try{return JSON.parse(localStorage.getItem('pp-adm-rd'))||{}}catch(e){return {}}}
+  function setRead(id,v){var m=rdMap();if(v)m[id]=1;else delete m[id];try{localStorage.setItem('pp-adm-rd',JSON.stringify(m))}catch(e){}}
+  function pMsgs(){var d=db();if(!d)return Promise.resolve([]);
+    return d.collection('players').where('msgT','>',0).get().then(function(s){var l=[],rd=rdMap();PM={};
+      s.forEach(function(doc){var x=doc.data();(x.msgs||[]).forEach(function(m){var id='p:'+doc.id+':'+m.t;var o={id:id,t:m.t,type:m.type,msg:m.msg,name:m.name||x.name||'',mail:m.mail||'',uid:x.k==='a'?doc.id:null,pid:doc.id,read:!!rd[id]};PM[id]={pid:doc.id,raw:m};l.push(o)})});return l}).catch(function(){return []})}
+  /* compteur et notification pour ces messages : vérifiés toutes les 45 s tant qu'un admin a le site ouvert */
+  function scanP(){if(!C||!C.user||!C.verified||!db()||!$('nav-adm'))return;pMsgs().then(function(l){var n=l.filter(function(m){return !m.read}).length;
+    if(!pFirst&&n>pUnread){var last=l.filter(function(m){return !m.read}).sort(function(a,b){return b.t-a.t})[0];if(last&&PP.toast)PP.toast('Nouveau message de '+(last.name||'un invité')+' : '+(TN[last.type]||''),'ok')}
+    if(pFirst&&n>0&&PP.toast)PP.toast(n+' idée'+(n>1?'s':'')+' ou message'+(n>1?'s':'')+' à lire dans Admin › Messages','ok');
+    pFirst=false;pUnread=n;badge()})}
+  if(C&&C.on)setTimeout(function(){scanP();setInterval(function(){if(document.visibilityState==='visible')scanP()},45000)},6000);
   function when(t){return new Date(t).toLocaleString('fr-FR',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
   function adminTab(body,opts){opts=opts||{};var d=db();
-    Promise.all([d.collection('contact').orderBy('t','desc').limit(200).get().then(function(s){var l=[];s.forEach(function(x){var o=x.data();o.id=x.id;l.push(o)});return l},function(e){return {err:e}}),loadSite()]).then(function(r){
+    Promise.all([d.collection('contact').orderBy('t','desc').limit(200).get().then(function(s){var l=[];s.forEach(function(x){var o=x.data();o.id=x.id;l.push(o)});return l},function(e){return {err:e}}),loadSite(),pMsgs()]).then(function(r){
       var l=r[0],h='<div class="ad-grid">';
+      /* v2 : on ajoute les messages rangés sur les fiches des joueurs (sans doublon avec « contact ») */
+      if(r[2].length){if(l.err)l=[];var seen={};l.forEach(function(m){seen[m.t+'|'+(m.msg||'').slice(0,40)]=1});r[2].forEach(function(m){if(!seen[m.t+'|'+(m.msg||'').slice(0,40)])l.push(m)});l.sort(function(a,b){return b.t-a.t})}
       h+='<div class="panel ad-wide"><div class="acc-h"><b>Messages reçus</b><span class="muted">'+(l.err?'':l.length+' · '+l.filter(function(m){return !m.read}).length+' non lu(s)')+'</span></div>';
       if(l.err)h+='<p class="err">Lecture refusée par Firestore. Ajoute la règle « contact » dans la console Firebase (voir le message de Claude), puis recharge.</p>';
       else h+='<ul class="ad-list sout-adl">'+(l.map(function(m){return '<li class="'+(m.read?'':'sout-new')+'"><div class="sout-am"><b>'+esc(TN[m.type]||m.type||'Message')+'</b><span>'+esc(m.name||'Invité')+(m.uid?' (compte)':' (invité)')+(m.mail?' · <a href="mailto:'+esc(m.mail)+'">'+esc(m.mail)+'</a>':'')+' · '+when(m.t)+'</span><p>'+esc(m.msg||'')+'</p></div><div class="sout-aa">'+
@@ -100,8 +118,11 @@
         '<div class="row"><button type="button" class="primary" id="sout-save">Enregistrer</button></div></div></div>';
       body.innerHTML=h;
       if(opts.wire)opts.wire(body);
-      body.querySelectorAll('[data-rd]').forEach(function(b){b.onclick=function(){d.collection('contact').doc(b.dataset.rd).update({read:b.dataset.v==='1'}).then(function(){adminTab(body,opts)}).catch(function(e){PP.toast(C.msg(e),'warn')})}});
-      body.querySelectorAll('[data-dl]').forEach(function(b){b.onclick=function(){if(!confirm('Supprimer ce message ?'))return;d.collection('contact').doc(b.dataset.dl).delete().then(function(){adminTab(body,opts)}).catch(function(e){PP.toast(C.msg(e),'warn')})}});
+      body.querySelectorAll('[data-rd]').forEach(function(b){if(b.dataset.rd.indexOf('p:')===0)b.onclick=function(){setRead(b.dataset.rd,b.dataset.v==='1');adminTab(body,opts);scanP()}});
+      body.querySelectorAll('[data-dl]').forEach(function(b){if(b.dataset.dl.indexOf('p:')!==0)return;b.onclick=function(){if(!confirm('Supprimer ce message ?'))return;var m=PM[b.dataset.dl];if(!m)return;
+        d.collection('players').doc(m.pid).set({msgs:C.FV.arrayRemove(m.raw)},{merge:true}).then(function(){adminTab(body,opts);scanP()}).catch(function(e){PP.toast(C.msg(e),'warn')})}});
+      body.querySelectorAll('[data-rd]').forEach(function(b){if(b.dataset.rd.indexOf('p:')===0)return;b.onclick=function(){d.collection('contact').doc(b.dataset.rd).update({read:b.dataset.v==='1'}).then(function(){adminTab(body,opts)}).catch(function(e){PP.toast(C.msg(e),'warn')})}});
+      body.querySelectorAll('[data-dl]').forEach(function(b){if(b.dataset.dl.indexOf('p:')===0)return;b.onclick=function(){if(!confirm('Supprimer ce message ?'))return;d.collection('contact').doc(b.dataset.dl).delete().then(function(){adminTab(body,opts)}).catch(function(e){PP.toast(C.msg(e),'warn')})}});
       $('sout-save').onclick=function(){var don=$('sout-don').value.trim(),hook=$('sout-hook').value.trim();
         if(don&&!okUrl(don))return PP.toast('Le lien de don doit commencer par https://','warn');
         if(hook&&!/^https:\/\/(discord(app)?\.com)\/api\/webhooks\//.test(hook))return PP.toast('Ce n\'est pas une adresse de webhook Discord','warn');

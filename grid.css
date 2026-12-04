@@ -17,7 +17,7 @@
 #v-menu.pp-grid .cursor-img{display:none!important}
 
 .gridv .row-game{display:flex;flex-direction:column;aspect-ratio:1/1;min-width:0;padding:0!important;border:2px solid var(--line);background:var(--panel);overflow:hidden;gap:0;
-  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s cubic-bezier(.2,.8,.2,1),background-color .15s,color .15s,opacity .5s ease}
+  transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s cubic-bezier(.2,.8,.2,1),background-color .15s,color .15s,opacity .3s ease}
 .gridv .row-game>*{min-width:0}
 
 /* image en haut de la carte */
@@ -47,7 +47,9 @@
 .gridv .row-game:hover .rg-n{color:var(--bg)!important;background:var(--acc)}
 
 /* avec les animations du site (anim.css) */
-.pp-anim .gridv .row-game{background:linear-gradient(var(--text),var(--text)) no-repeat 0 100%/100% 0 var(--panel);transform:translateY(18px) scale(.96)}
+.pp-anim .gridv .row-game{background:linear-gradient(var(--text),var(--text)) no-repeat 0 100%/100% 0 var(--panel);transform:translateY(10px) scale(.98)}
+/* v2 : l'image arrive en fondu une fois chargée, au lieu d'apparaître d'un coup */
+.gridv .rg-img{background:var(--bg2)}.gridv .rg-img.ld{animation:imgIn .35s ease both}@keyframes imgIn{from{opacity:0}to{opacity:1}}
 .pp-anim .gridv .row-game.in{transform:none}
 .pp-anim .gridv .row-game:hover,.pp-anim .gridv .row-game:focus-visible{background:linear-gradient(var(--text),var(--text)) no-repeat 0 100%/100% 100% var(--panel);transform:translate(-3px,-3px)}
 .pp-anim .gridv .row-game:hover .rg-n{transform:none!important}
