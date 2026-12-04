@@ -648,7 +648,7 @@
 #v-fps .inv-cols{grid-template-columns:1.35fr 1fr}
 #v-fps .inv-bag .inv-ico.g3{width:52px;min-width:52px;flex:0 0 52px}
 /* ===== v112 : lobby, panneaux du lobby, objectifs des modes ===== */
-#v-fps .fx-ui.zlb .fx-hp,#v-fps .fx-ui.zlb .fx-coins,#v-fps .fx-ui.zlb .fx-ammo,#v-fps .fx-ui.zlb .fx-slots,#v-fps .fx-ui.zlb .fx-mini,#v-fps .fx-ui.zlb .fx-pops,#v-fps .fx-ui.zlb .fx-cross{display:none!important}
+#v-fps .fx-ui.zlb .fx-hp,#v-fps .fx-ui.zlb .fx-coins,#v-fps .fx-ui.zlb .fx-ammo,#v-fps .fx-ui.zlb .fx-slots,#v-fps .fx-ui.zlb .fx-mini,#v-fps .fx-ui.zlb .fx-pops{display:none!important}
 #v-fps .fx-ui.zlb~.fps-perks,#v-fps .fx-ui.zlb~.fx-pw{display:none}
 #v-fps .fx-top .mbar{grid-column:2;display:block;width:190px;height:5px;background:rgba(241,236,226,.2);margin-top:5px}
 #v-fps .fx-top .mbar em{display:block;height:100%;background:#3a6ad8;transition:width .4s}
@@ -701,3 +701,15 @@
 @media (max-width:700px){#v-fps .lbp-runs li{grid-template-columns:1fr 1fr}}
 #v-fps #fps-lobby{background:#f1ece2;color:#141210;border:2px solid #f1ece2;font-weight:700}
 #v-fps #fps-lobby:hover{background:#141210;color:#f1ece2}
+/* v113 : barre d'emotes du lobby */
+#v-fps .fx-lbemo{white-space:nowrap;position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;align-items:center;gap:4px;z-index:6;font:700 11px "IBM Plex Mono",monospace;color:#f1ece2;pointer-events:auto}
+#v-fps .fx-lbemo[hidden]{display:none}
+#v-fps .fx-lbemo .fl-t{background:#e2361b;color:#f1ece2;padding:7px 9px;text-transform:uppercase;letter-spacing:.06em}
+#v-fps .fx-lbemo button{display:flex;align-items:center;gap:6px;background:rgba(20,18,16,.86);color:#f1ece2;border:1px solid rgba(241,236,226,.22);padding:6px 8px;font:inherit;cursor:pointer;border-radius:0;transition:background .12s,transform .12s}
+#v-fps .fx-lbemo button:hover{background:#f1ece2;color:#141210}
+#v-fps .fx-lbemo button.on{background:#f1ece2;color:#141210;transform:translateY(-3px);box-shadow:0 3px 0 #e2361b}
+#v-fps .fx-lbemo kbd{display:inline-block;min-width:16px;padding:1px 4px;background:#f1ece2;color:#141210;font:inherit;text-align:center}
+#v-fps .fx-lbemo button:hover kbd,#v-fps .fx-lbemo button.on kbd{background:#141210;color:#f1ece2}
+#v-fps .fx-lbemo .fl-m{padding:6px 8px;opacity:.8}
+#v-fps .fx-lbemo .fl-m kbd{margin-right:4px}
+@media (max-width:900px){#v-fps .fx-lbemo button:nth-child(n+6){display:none}}
