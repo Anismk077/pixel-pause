@@ -647,3 +647,57 @@
 #v-fps .inv-bag .inv-n b,#v-fps .inv-bag .inv-n small{white-space:normal;overflow:visible}
 #v-fps .inv-cols{grid-template-columns:1.35fr 1fr}
 #v-fps .inv-bag .inv-ico.g3{width:52px;min-width:52px;flex:0 0 52px}
+/* ===== v112 : lobby, panneaux du lobby, objectifs des modes ===== */
+#v-fps .fx-ui.zlb .fx-hp,#v-fps .fx-ui.zlb .fx-coins,#v-fps .fx-ui.zlb .fx-ammo,#v-fps .fx-ui.zlb .fx-slots,#v-fps .fx-ui.zlb .fx-mini,#v-fps .fx-ui.zlb .fx-pops,#v-fps .fx-ui.zlb .fx-cross{display:none!important}
+#v-fps .fx-ui.zlb~.fps-perks,#v-fps .fx-ui.zlb~.fx-pw{display:none}
+#v-fps .fx-top .mbar{grid-column:2;display:block;width:190px;height:5px;background:rgba(241,236,226,.2);margin-top:5px}
+#v-fps .fx-top .mbar em{display:block;height:100%;background:#3a6ad8;transition:width .4s}
+#v-fps .fx-top .mbar.g em{background:#3fae4a}
+#v-fps .fps-lbp{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(900px,94%);max-height:min(640px,92%);z-index:9;background:#f1ece2;color:#141210;border:3px solid #141210;box-shadow:8px 8px 0 #141210;display:flex;flex-direction:column;animation:invIn .2s cubic-bezier(.2,.8,.2,1);text-align:left}
+#v-fps .fps-lbp[hidden]{display:none}
+#v-fps .lbp-in{display:flex;flex-direction:column;min-height:0;flex:1}
+#v-fps .lbp-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:14px 18px 12px;border-bottom:3px solid #141210;position:relative}
+#v-fps .lbp-head::before{content:"";position:absolute;left:0;top:0;right:0;height:6px;background:var(--c)}
+#v-fps .lbp-head small{display:block;font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--c);margin-top:4px}
+#v-fps .lbp-head b{display:block;font:400 clamp(30px,4.6vw,46px)/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em}
+#v-fps .lbp-x{font:700 12px 'IBM Plex Mono',monospace;background:#f1ece2;border:2px solid #141210;padding:7px 10px;cursor:pointer;box-shadow:2px 2px 0 #141210}
+#v-fps .lbp-x kbd{border:1px solid #141210;padding:0 4px;margin-left:4px}
+#v-fps .lbp-body{padding:14px 18px 18px;overflow:auto;min-height:0}
+#v-fps .lbp-desc{font:500 14px/1.5 'IBM Plex Mono',monospace;margin:0 0 12px;max-width:70ch}
+#v-fps .lbp-rec{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+#v-fps .lbp-rec span{flex:1;min-width:110px;border:2px solid #141210;padding:8px 10px;font:600 10.5px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.05em;background:#faf6ee}
+#v-fps .lbp-rec b{display:block;font:400 28px/1 Anton,Impact,sans-serif;margin-bottom:3px}
+#v-fps .lbp-body h5{font:400 18px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:6px 0 8px;letter-spacing:.02em}
+#v-fps .lbp-opts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+#v-fps .lbp-opts button{font:700 12px 'IBM Plex Mono',monospace;padding:8px 12px;border:2px solid #141210;background:#faf6ee;color:#141210;cursor:pointer;text-align:left;transition:transform .1s}
+#v-fps .lbp-opts button:hover:not([disabled]){transform:translate(-1px,-1px);box-shadow:2px 2px 0 #141210}
+#v-fps .lbp-opts button.on{background:#141210;color:#f1ece2;box-shadow:3px 3px 0 #e2361b}
+#v-fps .lbp-opts button[disabled]{opacity:.55;cursor:default}
+#v-fps .lbp-opts.diff button{flex:1;min-width:150px}
+#v-fps .lbp-opts.diff b{display:block;font:400 18px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin-bottom:3px}
+#v-fps .lbp-opts.diff small{font:500 10.5px 'IBM Plex Mono',monospace;opacity:.75}
+#v-fps .lbp-go{display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:6px;padding:14px 18px;font:400 24px/1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;background:var(--c);color:#fff;border:3px solid #141210;box-shadow:5px 5px 0 #141210;cursor:pointer;transition:transform .1s,box-shadow .1s}
+#v-fps .lbp-go:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #141210}#v-fps .lbp-go i{font-style:normal}
+#v-fps .lbp-wait{font:700 13px 'IBM Plex Mono',monospace;border:2px dashed #141210;padding:12px;margin:4px 0 0}
+#v-fps .lbp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+#v-fps .bz{display:flex;gap:10px;border:2px solid #141210;background:#faf6ee;padding:8px;animation:invRow .3s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*25ms)}
+#v-fps .bz.boss{border-color:#c8960f;box-shadow:3px 3px 0 #c8960f}
+#v-fps .bz-im{flex:0 0 78px;height:94px;background:#e6dfd2;display:grid;place-items:center;overflow:hidden}
+#v-fps .bz-im img{max-width:100%;max-height:100%}
+#v-fps .bz.lock .bz-im img{filter:brightness(0);opacity:.75}
+#v-fps .bz-t{min-width:0}
+#v-fps .bz-t small{font:700 9.5px 'IBM Plex Mono',monospace;text-transform:uppercase;letter-spacing:.06em;color:#e2361b}
+#v-fps .bz.boss .bz-t small{color:#b8860b}
+#v-fps .bz-t b{display:block;font:400 19px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;margin:2px 0 4px}
+#v-fps .bz-t p{margin:0 0 4px;font:500 10.5px/1.35 'IBM Plex Mono',monospace}
+#v-fps .bz-t em{display:block;font-style:normal;font-weight:700;font-size:9px;text-transform:uppercase;letter-spacing:.06em;color:#8a8278}
+#v-fps .bz-st{display:flex;gap:4px;flex-wrap:wrap}#v-fps .bz-st span{background:#141210;color:#f1ece2;padding:1px 5px;font-size:9.5px}
+#v-fps .bz.lock .bz-t b{color:#8a8278}
+#v-fps .lbp-runs{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#v-fps .lbp-runs li{display:grid;grid-template-columns:1.2fr 1.4fr 1.3fr .7fr 1fr;align-items:center;gap:8px;border:2px solid #141210;border-left:6px solid var(--c);padding:8px 10px;background:#faf6ee;font:600 11px 'IBM Plex Mono',monospace}
+#v-fps .lbp-runs b{font:400 16px/1 Anton,Impact,sans-serif;text-transform:uppercase}
+#v-fps .lbp-runs em{font-style:normal;font-weight:700}#v-fps .lbp-runs i{font-style:normal}
+#v-fps .lbp-runs small{text-align:right;color:#8a8278}#v-fps .lbp-runs u{text-decoration:none;background:#3fae4a;color:#fff;padding:1px 5px;margin-right:4px}
+@media (max-width:700px){#v-fps .lbp-runs li{grid-template-columns:1fr 1fr}}
+#v-fps #fps-lobby{background:#f1ece2;color:#141210;border:2px solid #f1ece2;font-weight:700}
+#v-fps #fps-lobby:hover{background:#141210;color:#f1ece2}
