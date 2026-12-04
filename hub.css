@@ -318,3 +318,15 @@ body.room-side .rd-games{max-height:220px;overflow:auto}
 .row-game:hover .rg-fav:not(.on){color:var(--bg)}
 /* v2 : sur téléphone, les messages s'affichent au-dessus de la barre du bas au lieu de cacher les boutons */
 @media (max-width:720px){body.pp-nav2:not(.pp-ingame) .toasts{bottom:calc(84px + env(safe-area-inset-bottom,0px));width:max-content;max-width:calc(100vw - 24px)}}
+/* Admin > Nouveautés : mini rapport de chaque mise à jour (admin.js news) */
+.nw-day{margin:18px 0 8px;font:700 12px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}
+.nw-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;align-items:start}
+.nw{display:flex;flex-direction:column;background:var(--panel);border:2px solid var(--line);animation:fadeUp .35s ease both;animation-delay:var(--d,0ms)}
+.nw-img{display:block;aspect-ratio:16/9;overflow:hidden;border-bottom:2px solid var(--line);background:#141210}
+.nw-img img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .25s}.nw-img:hover img{transform:scale(1.03)}
+.nw-txt{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.nw-txt p{margin:0;font-size:14px;line-height:1.35}
+.nw-meta{margin-top:auto;font:500 11px var(--mono);color:var(--mute)}.nw-meta b{color:var(--text)}.nw-meta a{color:inherit}
+.nw-noimg .nw-txt{border-left:4px solid var(--acc)}
+.nw-raw{opacity:.75;border-style:dashed}
+@keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}

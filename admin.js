@@ -1,7 +1,8 @@
 /* Pixel Pause — page Admin (v3, 03/12/2026 ; v2 29/11/2026). Visible seulement par les admins : le site ne fait que demander,
    ce sont les règles Firestore qui décident qui peut lire quoi (propriétaire + documents admins/{uid} avec permissions).
    Onglets : Vue d'ensemble (stats générales), Joueurs (comptes ET invités, fiche détaillée avec tout l'historique),
-   Salons (ouverts maintenant + historique), Admins (permissions de chaque admin). */
+   Salons (ouverts maintenant + historique), Nouveautés (mini rapport de chaque mise à jour, lu dans nouveautes/journal.json),
+   Admins (permissions de chaque admin). */
 (function(){
   'use strict';
   var $=PP.$,esc=PP.esc,C=PP.cloud,box=$('adm-box'),isAdmin=false,timer=0;
@@ -54,12 +55,12 @@
   /* ---------- squelette : onglets ---------- */
   function render(){
     if(!isAdmin){box.innerHTML='<div class="panel"><p class="muted">Page réservée aux admins.</p></div>';return}
-    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return can(t[2])});
+    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
     if(!T.length){box.innerHTML='<div class="panel"><p class="muted">Tu es admin, mais aucune permission ne t\'a encore été donnée.</p></div>';return}
     if(!T.some(function(t){return t[0]===tab}))tab=T[0][0];
     box.innerHTML='<div class="ad-top"><div class="ad-tabs" role="tablist">'+T.map(function(t){return '<button type="button" role="tab" class="'+(t[0]===tab?'on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><span class="ad-me">'+esc(C.name||'')+' · '+esc(me.role||'Admin')+'</span></div><div class="ad-body"><p class="wait">Chargement…</p></div>';
     box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;render()}});
-    ({home:home,players:players,rooms:rooms,msgs:msgs,admins:admins})[tab]();
+    ({home:home,players:players,rooms:rooms,news:news,msgs:msgs,admins:admins})[tab]();
   }
 
   /* ---------- Vue d'ensemble ---------- */
@@ -254,6 +255,39 @@
         db.collection('usernames').doc(n.toLowerCase()).get().then(function(d){if(!d.exists)throw {message:'Aucun compte ne s\'appelle '+n};var u=d.data();
           return db.collection('admins').doc(u.uid).set({name:u.name||n,role:'Admin',perms:{stats:true,players:true},by:C.name||'',t:Date.now()})})
           .then(function(){PP.toast(n+' est maintenant admin','ok');syncAdm();admins()}).catch(function(e){PP.toast((e&&e.message)||C.msg(e),'warn')})};
+    }).catch(fail)}
+
+  /* ---------- Nouveautés : mini rapport de chaque mise à jour ----------
+     Source : nouveautes/journal.json (une entrée par publication, voir nouveautes/LISEZMOI.md).
+     En plus, les derniers envois GitHub plus récents que la dernière entrée sont montrés « sans fiche »,
+     pour qu'une mise à jour oubliée apparaisse quand même. */
+  var GH_WHO={anismk077:'Anis',anis:'Anis',lugane14:'Lugane',lugane:'Lugane',mateya:'Mateya',claude:'Claude'};
+  function parisStr(iso){try{var f=new Intl.DateTimeFormat('fr-CA',{timeZone:'Europe/Paris',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false}).formatToParts(new Date(iso)),o={};f.forEach(function(x){o[x.type]=x.value});return o.year+'-'+o.month+'-'+o.day+' '+(o.hour==='24'?'00':o.hour)+':'+o.minute}catch(e){return String(iso).slice(0,16).replace('T',' ')}}
+  function newsDay(s){var d=new Date(s.slice(0,10)+'T12:00:00'),t=new Date(),y=new Date();y.setDate(t.getDate()-1);
+    if(d.toDateString()===t.toDateString())return 'Aujourd\'hui';if(d.toDateString()===y.toDateString())return 'Hier';
+    return d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})}
+  function news(){var b=box.querySelector('.ad-body');
+    var j=cache.news&&Date.now()-cache.news.t<60000?Promise.resolve(cache.news):fetch('nouveautes/journal.json?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw new Error('journal introuvable');return r.json()}).then(function(d){
+      var gh=fetch('https://api.github.com/repos/Anismk077/pixel-pause/commits?per_page=20').then(function(r){return r.ok?r.json():[]}).catch(function(){return []});
+      return gh.then(function(c){cache.news={t:Date.now(),l:d.entrees||[],gh:Array.isArray(c)?c:[]};return cache.news})});
+    j.then(function(d){if(tab!=='news')return;
+      var l=d.l.slice(),known={},newest='';l.forEach(function(e){String(e.commit||'').split(/[\s,]+/).forEach(function(h){if(h)known[h.slice(0,7)]=1});if(e.date>newest)newest=e.date});
+      /* une entrée publiée avec son envoi n'a pas encore l'identifiant du commit : on considère couverts les envois des 20 min qui suivent */
+      if(newest){var nd=new Date(newest.replace(' ','T')+':00');nd.setMinutes(nd.getMinutes()+20);newest=nd.getFullYear()+'-'+('0'+(nd.getMonth()+1)).slice(-2)+'-'+('0'+nd.getDate()).slice(-2)+' '+('0'+nd.getHours()).slice(-2)+':'+('0'+nd.getMinutes()).slice(-2)}
+      d.gh.forEach(function(c){var sha=(c.sha||'').slice(0,7),dt=parisStr(c.commit&&c.commit.author&&c.commit.author.date);if(!sha||known[sha]||dt<=newest)return;
+        var a=(c.author&&c.author.login)||(c.commit.author&&c.commit.author.name)||'?';
+        l.push({date:dt,quoi:String(c.commit.message||'').split('\n')[0],qui:GH_WHO[String(a).toLowerCase()]||a,capture:'',commit:sha,brut:1})});
+      l.sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+      if(!l.length){b.innerHTML='<div class="panel"><p class="muted">Pas encore de nouveautés.</p></div>';return}
+      var h='<div class="ad-sec"><b>Nouveautés</b><span class="muted">un mini rapport à chaque mise à jour du site · '+l.length+' mises à jour</span></div>',last='';
+      l.forEach(function(e,i){var dy=e.date.slice(0,10);if(dy!==last){if(last)h+='</div>';last=dy;h+='<h4 class="nw-day">'+esc(newsDay(e.date))+'</h4><div class="nw-list">'}
+        var img=e.capture?'nouveautes/captures/'+encodeURIComponent(e.capture):'';
+        h+='<article class="nw'+(e.brut?' nw-raw':'')+(img?'':' nw-noimg')+'" style="--d:'+Math.min(i,12)*30+'ms">'+
+          (img?'<a class="nw-img" href="'+img+'" target="_blank" rel="noopener"><img src="'+img+'" alt="" loading="lazy"></a>':'')+
+          '<div class="nw-txt"><p>'+esc(e.quoi||'')+'</p><span class="nw-meta"><b>'+esc(e.qui||'?')+'</b>'+(e.avec?' avec '+esc(e.avec):'')+' · '+esc(e.date.slice(11,16))+
+          (e.commit?' · <a href="https://github.com/Anismk077/pixel-pause/commit/'+esc(String(e.commit).split(/[\s,]+/)[0])+'" target="_blank" rel="noopener">'+esc(String(e.commit).split(/[\s,]+/)[0])+'</a>':'')+
+          (e.brut?' · <i>sans fiche</i>':'')+'</span></div></article>'});
+      b.innerHTML=h+'</div>';
     }).catch(fail)}
 
   PP.games.admin={open:function(){render();clearInterval(timer);timer=setInterval(function(){if(PP.cur()==='admin'&&tab==='home'&&!document.hidden)render()},60000)},close:function(){clearInterval(timer)}};
