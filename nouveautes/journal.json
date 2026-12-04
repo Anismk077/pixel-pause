@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-04 18:40", "quoi": "Escalade 3D v3 : grimpe bien plus facile (Z maintenu = grimpe toute seule, endurance plus douce) et 3 nouvelles cartes de vraies montagnes : Alpes (Mont Blanc, Cervin), Yosemite (El Capitan, Half Dome), Himalaya (Everest).", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-escalade-v3.jpg", "commit": "f6415a1"},
     {"date": "2026-12-04 18:38", "quoi": "Zone Morte : le mode Histoire se joue dans un Manoir abandonné (clé à trouver, courant à rétablir, pièce à tenir, boss), la Zone mouvante sur une grande Métropole de 16 quartiers.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-zone-morte-manoir.jpg", "commit": "3286013"},
     {"date": "2026-12-04 18:31", "quoi": "Admin : nouvel onglet « Nouveautés », un mini rapport à chaque mise à jour du site.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-admin-nouveautes.jpg", "commit": ""},
     {"date": "2026-12-04 18:30", "quoi": "Paramètres refaits (sommaire, sections, interrupteurs) ; Salon et Amis plus soignés.", "qui": "Anis", "avec": "Claude", "capture": "", "commit": "50c2482"},
