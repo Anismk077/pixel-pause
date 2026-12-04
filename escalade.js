@@ -382,5 +382,5 @@
     if(m)m.holds.forEach(function(h){v.copy(h.w).project(C.cam);if(v.z>1)return;var sx=(v.x+1)*480,sy=(1-v.y)*270,d=Math.hypot(sx-x,sy-y);if(d<bd&&h.w.distanceTo(S.pos)<=reach(S)){bd=d;best=h}});
     if(best){grab(S,S.nextHand,best);return}if(S.st==='climb')return;var gp=M3.ground(C,x,y,0);if(gp)S.goTo=gp}
   document.addEventListener('mousemove',function(e){var S=A.cur;if(!S||!S.C.running||PP.cur()!==ID||document.pointerLockElement!==S.C.cv||S.panel)return;S.yaw-=e.movementX*.0024;S.pitch=K.clamp(S.pitch-e.movementY*.0024,-1.45,1.45)});
-  PP.escalade={MT:MT,route:route,gear:gear,_A:A,_dbg:{grab:grab,dyno:dyno,startRace:startRace,openShop:openShop,openBoard:openBoard,hover:hover,act:act}};
+  PP.escalade={GEAR:GEAR,MT:MT,route:route,gear:gear,_A:A,_dbg:{grab:grab,dyno:dyno,startRace:startRace,openShop:openShop,openBoard:openBoard,hover:hover,act:act}};
 })();

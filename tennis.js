@@ -385,4 +385,6 @@
         C.cam.position.set(ox+ex,6.3,oz+ez);C.cam.lookAt(ox+cxm*.4,0,oz-1.5*sgn);focus=[ox+pp.x*.5,oz]}
       w.sun.position.set(focus[0]-14,34,focus[1]+10);w.sun.target.position.set(focus[0],0,focus[1]-8);
       C.R.render(C.scene,C.cam)}});
+  /* boutique centrale (shop.js) : même sauvegarde PP.text('tennis-shop') */
+  PP.tennisShop={rackets:RACKETS,balls:BALLS,price:PRICE,rar:RAR};
 })();

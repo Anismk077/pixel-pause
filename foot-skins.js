@@ -128,6 +128,6 @@
   document.addEventListener('pp-go',function(){close()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&bg)close()});
 
-  PP.ftShoes={tick:function(t){uT.value=t},list:SHOES,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,shoe:shoe,thumb:thumb,addButton:addButton,open:open,isAdmin:isAdmin,
+  PP.ftShoes={buy:buy,price:PRICE,rar:RAR,tick:function(t){uT.value=t},list:SHOES,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,shoe:shoe,thumb:thumb,addButton:addButton,open:open,isAdmin:isAdmin,
     onChange:function(f){subs.push(f)},trail:function(id){return !!(BY[id]&&BY[id].trail)}};
 })();
