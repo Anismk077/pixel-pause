@@ -10,7 +10,7 @@
   var K=PP.MJ,M3=PP.M3,T=window.THREE;if(!K||!M3||!T)return;
   var net=PP.net,ID='escalade',DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,A={cur:null};
   var RED=0xe2361b,YEL=0xf3c623,BLU=0x3fa9ff,GRN=0x3fe09a,ORA=0xff8a3d,WOOD=0x8a5a3a,CREAM=0xf1ece2;
-  var EYE=1.62,GRAV=18,REACH=1.85,LIM=135;
+  var EYE=1.62,GRAV=18,REACH=2,LIM=135;
 
   /* ---------- petits outils ---------- */
   function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
@@ -38,19 +38,40 @@
     setCoins(coins()+n);PP.toast('+'+n+' zgegcoins · '+why,'ok');return n}
 
   /* ---------- les montagnes ---------- */
-  var MT=[
-    {n:'Le Caillou',lv:'Facile',H:16,W:14,D:9,ang:-.95,dist:46,rock:0xa39a8a,rock2:0x7b7468,hold:YEL,step:[.5,.68],lines:6,fill:.35,crimp:.04,led:[],first:40,again:4,race:15},
-    {n:'Falaise Rouge',lv:'Moyen',H:30,W:18,D:11,ang:-.32,dist:64,rock:0xc0673f,rock2:0x8c3f28,hold:BLU,step:[.55,.75],lines:5,fill:.25,crimp:.14,led:[15],strata:true,first:80,again:8,race:30},
-    {n:'Pic Glacé',lv:'Difficile',H:46,W:20,D:12,ang:.32,dist:78,rock:0x8d939b,rock2:0x5b6169,hold:ORA,step:[.6,.8],lines:4,fill:.18,crimp:.28,led:[16,32],snow:true,first:150,again:15,race:50},
-    {n:'Tour du Géant',lv:'Expert',H:66,W:16,D:12,ang:.95,dist:94,rock:0x58524f,rock2:0x34302e,hold:GRN,step:[.66,.82],lines:3,fill:.12,crimp:.42,led:[18,36,52],first:300,again:25,race:80}];
-  MT.forEach(function(m,i){m.i=i;m.px=Math.sin(m.ang)*m.dist;m.pz=-Math.cos(m.ang)*m.dist;var l=Math.hypot(m.px,m.pz);m.nx=-m.px/l;m.nz=-m.pz/l;m.ry=Math.atan2(m.nx,m.nz);m.cs=Math.cos(m.ry);m.sn=Math.sin(m.ry);m.N=V(m.nx,0,m.nz);m.Tg=V(m.cs,0,-m.sn)});
+  /* difficulté 0 à 3 : espacement des prises, nombre de voies, petites prises, récompenses */
+  var DF=[{lv:'Facile',step:[.5,.68],lines:6,fill:.35,crimp:.04,first:40,again:4,race:15},{lv:'Moyen',step:[.55,.75],lines:5,fill:.25,crimp:.14,first:80,again:8,race:30},
+    {lv:'Difficile',step:[.6,.8],lines:4,fill:.18,crimp:.26,first:150,again:15,race:50},{lv:'Expert',step:[.64,.82],lines:4,fill:.13,crimp:.36,first:300,again:25,race:80}];
+  /* les cartes : la vallée d'origine + de vraies montagnes (forme, roche, neige, altitude réelle) */
+  var MAPS=[
+    {k:'vallee',n:'Vallée du camp',d:'4 montagnes pour apprendre',sky:0x9fcbe8,fog:0xb8d6ea,ground:0x6f9a52,trees:1,mt:[
+      {id:0,n:'Le Caillou',df:0,H:16,W:14,D:9,ang:-.95,dist:46,rock:0xa39a8a,rock2:0x7b7468,hold:YEL,led:[]},
+      {id:1,n:'Falaise Rouge',df:1,H:30,W:18,D:11,ang:-.32,dist:64,rock:0xc0673f,rock2:0x8c3f28,hold:BLU,led:[15],strata:true},
+      {id:2,n:'Pic Glacé',df:2,H:46,W:20,D:12,ang:.32,dist:78,rock:0x8d939b,rock2:0x5b6169,hold:ORA,led:[16,32],snow:true},
+      {id:3,n:'Tour du Géant',df:3,H:66,W:16,D:12,ang:.95,dist:94,rock:0x58524f,rock2:0x34302e,hold:GRN,led:[18,36,52]}]},
+    {k:'alpes',n:'Les Alpes',d:'France · Suisse : Mont Blanc, Cervin, Aiguille du Midi',sky:0xa8d4f0,fog:0xc4dcee,ground:0x79a55a,trees:1,flowers:1,mt:[
+      {id:'midi',n:'Aiguille du Midi',alt:'3 842 m',df:0,H:22,W:12,D:9,ang:.9,dist:58,rock:0xb5afa4,rock2:0x857f76,hold:YEL,shape:'spire',snow:true},
+      {id:'montblanc',n:'Mont Blanc',alt:'4 808 m',df:1,H:40,W:22,D:14,ang:-.55,dist:82,rock:0x9aa0a8,rock2:0x6b7078,hold:BLU,shape:'dome',snow:true},
+      {id:'cervin',n:'Cervin',alt:'4 478 m',df:2,H:58,W:16,D:12,ang:.15,dist:96,rock:0x7a7068,rock2:0x4f4842,hold:ORA,shape:'pyr',snow:true}]},
+    {k:'yosemite',n:'Yosemite',d:'États-Unis : El Capitan, Half Dome',sky:0x8fc4ea,fog:0xb4d4ea,ground:0x7a9a50,trees:1.4,mt:[
+      {id:'glacier',n:'Glacier Point',alt:'2 199 m',df:0,H:18,W:16,D:10,ang:1.15,dist:52,rock:0xd2cbbd,rock2:0xa39c8e,hold:YEL},
+      {id:'halfdome',n:'Half Dome',alt:'2 694 m',df:2,H:52,W:24,D:10,ang:.45,dist:86,rock:0xcdc6b6,rock2:0x948d7f,hold:BLU,shape:'half'},
+      {id:'elcap',n:'El Capitan',alt:'2 307 m',df:3,H:86,W:30,D:16,ang:-.4,dist:104,rock:0xdcd6ca,rock2:0xa8a296,hold:GRN,shape:'mono',strata:true}]},
+    {k:'himalaya',n:'Himalaya',d:'Népal : Everest, Ama Dablam, Island Peak',sky:0x7fb3e0,fog:0xc8dcef,ground:0xe6edf3,snowy:1,trees:.15,flags:1,mt:[
+      {id:'island',n:'Island Peak',alt:'6 165 m',df:1,H:28,W:18,D:11,ang:.85,dist:62,rock:0x77716c,rock2:0x524d49,hold:YEL,shape:'dome',snow:true},
+      {id:'amadablam',n:'Ama Dablam',alt:'6 812 m',df:2,H:48,W:16,D:12,ang:-.7,dist:80,rock:0x6f6a66,rock2:0x4a4542,hold:ORA,shape:'spire',snow:true},
+      {id:'everest',n:'Everest',alt:'8 849 m',df:3,H:78,W:20,D:14,ang:.05,dist:106,rock:0x5a5552,rock2:0x3a3533,hold:RED,shape:'pyr',snow:true}]}];
+  MAPS.forEach(function(M,k){M.i=k;M.mt.forEach(function(m,i){var d=DF[m.df];m.i=i;m.map=M;m.seed=typeof m.id==='number'?m.id:String(m.id).split('').reduce(function(a,c){return a*31+c.charCodeAt(0)|0},7);
+    ['lv','step','lines','fill','crimp','first','again','race'].forEach(function(f){if(m[f]==null)m[f]=d[f]});if(!m.led){m.led=[];for(var L=16;L<m.H-7;L+=16)m.led.push(L)}
+    m.px=Math.sin(m.ang)*m.dist;m.pz=-Math.cos(m.ang)*m.dist;var l=Math.hypot(m.px,m.pz);m.nx=-m.px/l;m.nz=-m.pz/l;m.ry=Math.atan2(m.nx,m.nz);m.cs=Math.cos(m.ry);m.sn=Math.sin(m.ry);m.N=V(m.nx,0,m.nz);m.Tg=V(m.cs,0,-m.sn)})});
+  var MAP=MAPS[0],MT=MAP.mt;
+  function setMap(k){MAP=MAPS[k]||MAPS[0];MT=MAP.mt;MT.forEach(function(m){if(!m.holds)m.holds=genHolds(m)})}
   function toW(m,x,y,z){return V(m.px+x*m.cs+z*m.sn,y,m.pz-x*m.sn+z*m.cs)}
   function toL(m,wx,wz){var dx=wx-m.px,dz=wz-m.pz;return [dx*m.cs-dz*m.sn,dx*m.sn+dz*m.cs]}
   /* relief de la paroi (z local) : bosses de rocher, rentré sur les bords et en haut pour rejoindre le bloc */
-  function disp(m,x,y){var e=Math.min(1,(m.W/2-Math.abs(x))/1.1),t=Math.min(1,(m.H-y)/1.3),k=Math.max(0,Math.min(e,t));k=k*k*(3-2*k);return -.28+(.28+fbm(x*.33+m.i*17.3,y*.33,m.i*3.1)*.55)*k}
+  function disp(m,x,y){var e=Math.min(1,(m.W/2-Math.abs(x))/1.1),t=Math.min(1,(m.H-y)/1.3),k=Math.max(0,Math.min(e,t));k=k*k*(3-2*k);return -.28+(.28+fbm(x*.33+(m.seed%97)*17.3,y*.33,(m.seed%13)*3.1)*.55)*k}
   var LIPZ=1.15;
   /* prises : des « voies » garanties (chaînes de prises à portée l'une de l'autre) + des prises en plus partout */
-  function genHolds(m){var r=rng(4242+m.i*977),hs=[];
+  function genHolds(m){var r=rng(4242+m.seed*977),hs=[];
     function add(x,y,k,mant){var z=mant&&mant.ledge!=null?LIPZ:mant?.2:disp(m,x,y)+.07,h={m:m,x:x,y:y,z:z,k:k,mant:mant||null,id:hs.length};h.w=toW(m,x,y,z);hs.push(h);return h}
     function band(y){return m.led.some(function(L){return y>L-.88&&y<L+.55})}
     function kind(){return r()<m.crimp?'crimp':'jug'}
@@ -64,7 +85,7 @@
     for(var lx=-m.W/2+1.4;lx<=m.W/2-1.3;lx+=.8){add(lx,m.H-.08,'lip',{top:true});m.led.forEach(function(L){add(lx,L-.04,'lip',{ledge:L})})}
     var cand=hs.filter(function(h){return h.k!=='lip'&&h.y>m.H*.3});for(var g=0;g<3&&cand.length;g++){var jj=Math.floor(r()*cand.length),h=cand.splice(jj,1)[0];h.k='gold';h.gi=g}
     return hs}
-  MT.forEach(function(m){m.holds=genHolds(m)});
+  setMap(0);
   /* œil du grimpeur quand il tient la prise h (pour les robots et la cible du joueur) */
   function hangEye(h,one){var m=h.m;if(h.mant&&h.mant.ledge!=null)return h.w.clone().add(V(0,-.72,0)).addScaledVector(m.N,.62);return h.w.clone().add(V(0,one?-.66:-.56,0)).addScaledVector(m.N,.72)}
   /* chemin des robots : de prise en prise vers le haut, en restant à peu près dans leur couloir */
@@ -95,7 +116,7 @@
     bx.computeVertexNormals();vcolGeo(bx,function(x,y,z,col){rockCol(m,x,y,z,col);if(y>m.H-.3&&m.snow)col.setHex(0xf4f7fb);else if(y>m.H-.3)col.lerp(new T.Color(0x7a8a5a),.35)});
     var body=new T.Mesh(bx,rockMat());body.castShadow=true;body.receiveShadow=true;g.add(body);
     /* rochers autour (pas devant la paroi) */
-    var r=rng(77+m.i);for(i=0;i<14;i++){var s=1+r()*2.6,side=i%2?1:-1,ro=new T.Mesh(new T.DodecahedronGeometry(s,0),new T.MeshStandardMaterial({color:i%3?m.rock2:m.rock,flatShading:true,roughness:.95}));
+    var r=rng(77+m.seed);for(i=0;i<14;i++){var s=1+r()*2.6,side=i%2?1:-1,ro=new T.Mesh(new T.DodecahedronGeometry(s,0),new T.MeshStandardMaterial({color:i%3?m.rock2:m.rock,flatShading:true,roughness:.95}));
       ro.position.set(side*(m.W/2+s*.6+r()*2),s*.5,-r()*(m.D+3)-.5);ro.rotation.set(r()*3,r()*3,r()*3);ro.castShadow=true;g.add(ro)}
     for(i=0;i<5;i++){s=.8+r()*1.6;ro=new T.Mesh(new T.DodecahedronGeometry(s,0),new T.MeshStandardMaterial({color:m.snow?0xf4f7fb:m.rock,flatShading:true,roughness:.95}));ro.position.set((r()-.5)*(m.W-3),m.H+s*.3,-m.D*.55-r()*m.D*.4);ro.castShadow=true;g.add(ro)}
     /* paliers (repos + point de passage) */
@@ -109,14 +130,42 @@
     im.castShadow=true;g.add(im);
     var gm=new T.MeshStandardMaterial({color:0xf3c623,emissive:0x8a6400,roughness:.3,metalness:.6});m.gold=[];m.holds.forEach(function(h){if(h.k!=='gold')return;var o=new T.Mesh(new T.OctahedronGeometry(.17,0),gm);o.position.set(h.x,h.y,h.z+.03);g.add(o);h.mesh=o;m.gold.push(h)});
     /* sommet : drapeau, cairn, panneau */
-    var fx=0,fz=-m.D*.45;M3.cyl(S,g,.05,.05,3.2,0x3a3630,fx,m.H+1.6,fz);var fl=M3.box(S,g,1.3,.75,.04,[YEL,BLU,ORA,GRN][m.i],fx+.68,m.H+2.75,fz);m.flag=fl;
+    var fx=0,fz=-m.D*.45;M3.cyl(S,g,.05,.05,3.2,0x3a3630,fx,m.H+1.6,fz);var fl=M3.box(S,g,1.3,.75,.04,m.hold,fx+.68,m.H+2.75,fz);m.flag=fl;
     for(i=0;i<6;i++)M3.sph(S,g,.35-i*.04,0x9a9284,(i%2-.5)*.15,m.H+.25+i*.28,fz+.9,{seg:6});
-    var tl=M3.label(m.n+' · '+m.H+' m','#141210');tl.position.set(0,m.H+4,fz);tl.scale.set(4,1,1);g.add(tl);m.top=toW(m,fx,m.H,fz);
+    var tl=M3.label(m.n+(m.alt?' · '+m.alt:' · '+m.H+' m'),'#141210');tl.position.set(0,m.H+4,fz);tl.scale.set(4,1,1);g.add(tl);m.top=toW(m,fx,m.H,fz);
     /* pied de la paroi : ligne de départ et panneau */
     var sl=new T.Mesh(new T.BoxGeometry(m.W-1,.03,.25),new T.MeshBasicMaterial({color:0xffffff}));sl.position.set(0,.02,2.2);g.add(sl);
     var sg=M3.group(S,g,m.W/2+1.4,0,2.6);M3.cyl(S,sg,.07,.07,2.4,WOOD,0,1.2,0);M3.box(S,sg,2.6,1.2,.12,CREAM,0,2.2,0);var sb=M3.label(m.n,'#141210');sb.position.set(0,2.45,.08);sb.scale.set(2.4,.6,1);sg.add(sb);var sb2=M3.label(m.lv+' · '+m.H+' m','#e2361b');sb2.position.set(0,1.95,.08);sb2.scale.set(2.2,.55,1);sg.add(sb2);
+    peak(S,m,g);
     /* crash pad au pied */
     var pad=new T.Mesh(new T.BoxGeometry(m.W-2,.3,1.6),M3.mat(S,0x2f6bff,.8));pad.position.set(0,.15,1.3);pad.receiveShadow=true;g.add(pad)}
+  /* silhouette de la vraie montagne derrière la paroi (pyramide du Cervin, dôme du Mont Blanc, aiguilles, Half Dome…) */
+  function shapeGeo(geo,m,snowFrom,amp){var p=geo.attributes.position;for(var i=0;i<p.count;i++){var x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=amp*(fbm(x*.08+3,y*.08,z*.08)-.5)*2;p.setXYZ(i,x+a,y+a*.4,z+a)}geo.computeVertexNormals();
+    var bb=new T.Box3().setFromBufferAttribute(p);return vcolGeo(geo,function(x,y,z,col){rockCol(m,x,y,z,col);var hy=(y-bb.min.y)/Math.max(1,bb.max.y-bb.min.y);if(snowFrom!=null&&hy>snowFrom+(fbm(x*.15,y*.05,z*.15)-.5)*.25)col.setHex(0xf2f6fa)})}
+  function peak(S,m,g){var sh=m.shape,mesh,geo,mt=rockMat();
+    /* épaules de la montagne de chaque côté de la paroi : on ne voit plus un simple bloc */
+    var r=rng(31+m.seed);[-1,1].forEach(function(sd){var rr=m.H*(.38+r()*.12)+3,hh=m.H*(.62+r()*.15),cg=new T.ConeGeometry(rr,hh,7,6);cg.translate(0,hh/2,0);shapeGeo(cg,m,m.snow||MAP.snowy?.55:null,rr*.12);var c=new T.Mesh(cg,mt);var lx=sd*(m.W/2+rr*.92),lz=-m.D*.35-r()*m.D*.3;c.position.set(lx,-1,lz);c.rotation.y=r()*3;c.castShadow=c.receiveShadow=true;g.add(c);var w=toW(m,lx,0,lz);S.circ.push([w.x,w.z,rr*.8])});
+    var bk=m.H*.55+4,bg=new T.ConeGeometry(bk,m.H*.8,8,6);bg.translate(0,m.H*.4,0);shapeGeo(bg,m,m.snow||MAP.snowy?.6:null,bk*.1);var bm=new T.Mesh(bg,mt);bm.position.set(0,-1,-m.D-bk*.6);bm.castShadow=true;g.add(bm);
+    if(!sh)return;
+    if(sh==='pyr'){var R0=Math.max(m.W,m.D)*1.1,h=m.H*1.05;geo=new T.ConeGeometry(R0,h,4,10,true);geo.rotateY(Math.PI/4);geo.translate(0,h/2,0);shapeGeo(geo,m,m.snow?.45:null,2.4);mesh=new T.Mesh(geo,mt);mesh.position.set(R0*.12,m.H-4,-m.D-R0*.55);mesh.rotation.z=.05}
+    else if(sh==='dome'){geo=new T.SphereGeometry(m.W*.62,22,12,0,Math.PI*2,0,Math.PI/2);shapeGeo(geo,m,m.snow?.1:null,1.4);mesh=new T.Mesh(geo,mt);mesh.scale.set(.95,.75,1);mesh.position.set(0,m.H-3,-m.D-m.W*.35)}
+    else if(sh==='spire'){var h2=m.H*.9;geo=new T.ConeGeometry(m.W*.42,h2,6,10,true);geo.translate(0,h2/2,0);shapeGeo(geo,m,m.snow?.55:null,1.2);mesh=new T.Mesh(geo,mt);mesh.position.set(-m.W*.12,m.H-2,-m.D*.75);
+      var g2=new T.ConeGeometry(m.W*.25,h2*.55,6,8,true);g2.translate(0,h2*.275,0);shapeGeo(g2,m,m.snow?.5:null,.8);var s2=new T.Mesh(g2,mt);s2.position.set(m.W*.38,m.H-2,-m.D*.5);s2.castShadow=true;g.add(s2)}
+    else if(sh==='half'){geo=new T.SphereGeometry(m.W*.62,26,14,0,Math.PI,0,Math.PI/2);geo.rotateY(Math.PI);shapeGeo(geo,m,null,1);mesh=new T.Mesh(geo,mt);mesh.scale.set(1.05,(m.H+4)/(m.W*.62),1.5);mesh.position.set(0,0,-.3)}
+    else if(sh==='mono'){geo=new T.SphereGeometry(m.W*.6,22,10,0,Math.PI*2,0,Math.PI/2);shapeGeo(geo,m,null,1.4);mesh=new T.Mesh(geo,mt);mesh.scale.set(1,.28,.8);mesh.position.set(0,m.H-2.5,-m.D*.5-m.W*.35)}
+    if(mesh){mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh)}
+    if(m.alt){var al=M3.label('Altitude réelle : '+m.alt,'#e2361b');al.position.set(-m.W/2-1.6,3.6,2.6);al.scale.set(3.6,.9,1);g.add(al)}}
+  /* ciel en dégradé, nuages, lac, drapeaux de prière */
+  function scenery(S){var sc=S.scene,top=new T.Color(MAP.sky).multiplyScalar(.75),bot=new T.Color(MAP.fog);
+    var sg=new T.SphereGeometry(420,24,12);vcolGeo(sg,function(x,y,z,col){var t=Math.max(0,Math.min(1,y/260));col.copy(bot).lerp(top,Math.pow(t,.7))});var sky=new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-1;sc.add(sky);sc.background=bot.clone();
+    var r=rng(55+MAP.i),cm=new T.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true,transparent:true,opacity:.95});S.clouds=[];
+    for(var i=0;i<14;i++){var cg=new T.Group(),n=3+Math.floor(r()*4);for(var j=0;j<n;j++){var b=new T.Mesh(new T.IcosahedronGeometry(4+r()*5,1),cm);b.position.set(j*5-n*2.5,r()*2,r()*4);b.scale.y=.6;cg.add(b)}var a=r()*Math.PI*2,d=60+r()*160;cg.position.set(Math.cos(a)*d,70+r()*60,Math.sin(a)*d);sc.add(cg);S.clouds.push(cg)}
+    if(!MAP.snowy){var lk=new T.Mesh(new T.CircleGeometry(16,40),new T.MeshStandardMaterial({color:0x3f8fc8,roughness:.15,metalness:.2}));lk.rotation.x=-Math.PI/2;lk.position.set(-62,.04,42);lk.receiveShadow=true;sc.add(lk);S.lake=lk;
+      var sh=new T.Mesh(new T.RingGeometry(16,18.5,40),M3.mat(S,0xcdbb92,.95));sh.rotation.x=-Math.PI/2;sh.position.set(-62,.03,42);sc.add(sh);S.circ.push([-62,42,16])}
+    if(MAP.flags){var cols=[0x2f6bff,0xffffff,0xe2361b,0x3fbf6a,0xf3c623];[[-15,-15,15,-15],[-15,-15,-17,12],[15,-15,17,12]].forEach(function(L){M3.cyl(S,null,.08,.08,6,WOOD,L[0],3,L[1]);M3.cyl(S,null,.08,.08,6,WOOD,L[2],3,L[3]);
+      for(var k=0;k<20;k++){var t=k/19,f=new T.Mesh(new T.PlaneGeometry(.6,.45),new T.MeshStandardMaterial({color:cols[k%5],side:T.DoubleSide,roughness:.9}));f.position.set(L[0]+(L[2]-L[0])*t,5.7-Math.sin(t*Math.PI)*1.4,L[1]+(L[3]-L[1])*t);f.rotation.y=Math.atan2(L[2]-L[0],L[3]-L[1])+Math.PI/2;sc.add(f)}})}
+    if(MAP.flowers){var fl=new T.InstancedMesh(new T.ConeGeometry(.12,.3,5),new T.MeshStandardMaterial({color:0xffffff}),260),M=new T.Matrix4(),c=new T.Color(),fc=[0xf3c623,0xe2361b,0xffffff,0xa46bff,0x3fa9ff],n=0;
+      for(i=0;i<1200&&n<260;i++){var x=(r()*2-1)*LIM,z=(r()*2-1)*LIM;if(Math.hypot(x,z)<20||Math.hypot(x,z)>LIM)continue;M.makeTranslation(x,.15,z);fl.setMatrixAt(n,M);fl.setColorAt(n,c.setHex(fc[n%5]));n++}fl.count=n;sc.add(fl)}}
   function camp(S){var sc=S.scene;
     var pl=new T.Mesh(new T.CircleGeometry(17,48),M3.mat(S,0xb9a07a,.95));pl.rotation.x=-Math.PI/2;pl.position.y=.02;pl.receiveShadow=true;sc.add(pl);
     /* feu de camp */
@@ -138,19 +187,23 @@
     S.box.push([9.9,3.7,14.1,4.3,3.5]);
     var pd=M3.group(S,null,15.5,0,6.5);[[0,.9,YEL,'1'],[-1.1,.6,0xc0c0c8,'2'],[1.1,.42,0xc98a4a,'3']].forEach(function(p){M3.box(S,pd,1.05,p[1],1,p[2],p[0],p[1]/2,0);var l=M3.label(p[3],'#141210');l.position.set(p[0],p[1]/2,.52);l.scale.set(1.2,.3,1);pd.add(l)});S.box.push([13.9,5.9,17.1,7.1,1]);
     S.board=V(12,0,6.8);
+    /* panneau « Voyager » : changer de carte */
+    var tv=M3.group(S,null,0,0,15);[-1.6,1.6].forEach(function(x){M3.cyl(S,tv,.1,.12,3,WOOD,x,1.5,0)});M3.box(S,tv,3.8,2.2,.16,0x2f6bff,0,2.1,0);M3.box(S,tv,3.5,1.9,.05,CREAM,0,2.1,-.1);
+    var tl=M3.label('VOYAGER','#e2361b');tl.position.set(0,2.6,-.16);tl.scale.set(3,.75,1);tv.add(tl);var tl2=M3.label('Carte du monde','#141210');tl2.position.set(0,2,-.16);tl2.scale.set(2.8,.6,1);tv.add(tl2);var tl3=M3.label('Ici : '+MAP.n,'#141210');tl3.position.set(0,1.5,-.16);tl3.scale.set(2.8,.6,1);tv.add(tl3);
+    S.box.push([-1.8,14.8,1.8,15.2,3]);S.travel=V(0,0,12.6);
     /* tentes */
-    [[-6,13,RED],[0,15.5,YEL],[6,13,BLU],[-13,11,GRN],[13,11,ORA]].forEach(function(t){var te=new T.Mesh(new T.ConeGeometry(2,2.4,4),new T.MeshStandardMaterial({color:t[2],roughness:.8,flatShading:true}));te.position.set(t[0],1.2,t[1]);te.rotation.y=Math.PI/4;te.castShadow=true;sc.add(te);var dr=new T.Mesh(new T.PlaneGeometry(.8,1.2),M3.mat(S,0x141210));dr.position.set(t[0],.6,t[1]-1.05);dr.rotation.y=Math.PI;dr.rotation.x=-.33;sc.add(dr);S.box.push([t[0]-1.4,t[1]-1.4,t[0]+1.4,t[1]+1.4,2.4])});
+    [[-6,13,RED],[6,13,BLU],[-13,11,GRN],[13,11,ORA]].forEach(function(t){var te=new T.Mesh(new T.ConeGeometry(2,2.4,4),new T.MeshStandardMaterial({color:t[2],roughness:.8,flatShading:true}));te.position.set(t[0],1.2,t[1]);te.rotation.y=Math.PI/4;te.castShadow=true;sc.add(te);var dr=new T.Mesh(new T.PlaneGeometry(.8,1.2),M3.mat(S,0x141210));dr.position.set(t[0],.6,t[1]-1.05);dr.rotation.y=Math.PI;dr.rotation.x=-.33;sc.add(dr);S.box.push([t[0]-1.4,t[1]-1.4,t[0]+1.4,t[1]+1.4,2.4])});
     /* lanternes autour de la place */
     for(i=0;i<10;i++){a=i/10*Math.PI*2+.3;var lx=Math.cos(a)*16,lz=Math.sin(a)*16;if(lz<-6&&Math.abs(lx)<12)continue;M3.cyl(S,null,.06,.08,2.6,0x2a2a2a,lx,1.3,lz);var lp=M3.sph(S,null,.2,0xfff0b0,lx,2.7,lz,{noShadow:true});lp.material=new T.MeshBasicMaterial({color:0xfff0b0})}
     /* chemins + panneaux vers chaque montagne */
     MT.forEach(function(m){var a0=V(m.nx,0,m.nz).multiplyScalar(-15),a1=toW(m,0,0,4),len=a0.distanceTo(a1),mid=a0.clone().add(a1).multiplyScalar(.5);var pa=new T.Mesh(new T.BoxGeometry(3,.04,len),M3.mat(S,0xb9a07a,.95));pa.position.set(mid.x,.03,mid.z);pa.rotation.y=m.ry;pa.receiveShadow=true;sc.add(pa);
-      var sp=V(m.nx,0,m.nz).multiplyScalar(-17).addScaledVector(m.Tg,2.2),pg=M3.group(S,null,sp.x,0,sp.z);M3.cyl(S,pg,.07,.07,2.6,WOOD,0,1.3,0);var ar=M3.box(S,pg,2.2,.5,.1,[YEL,BLU,ORA,GRN][m.i],0,2.2,0);pg.rotation.y=m.ry;
+      var sp=V(m.nx,0,m.nz).multiplyScalar(-17).addScaledVector(m.Tg,2.2),pg=M3.group(S,null,sp.x,0,sp.z);M3.cyl(S,pg,.07,.07,2.6,WOOD,0,1.3,0);var ar=M3.box(S,pg,2.2,.5,.1,m.hold,0,2.2,0);pg.rotation.y=m.ry;
       var l=M3.label(m.n+' →','#141210');l.position.set(sp.x,3.1,sp.z);l.scale.set(3.2,.8,1);sc.add(l);var l2=M3.label(m.lv+' · '+m.H+' m','#e2361b');l2.position.set(sp.x,2.65,sp.z);l2.scale.set(2.6,.65,1);sc.add(l2)})}
-  function nature(S){var r=rng(99),tr=[],ok=function(x,z){if(Math.hypot(x,z)<21)return false;for(var i=0;i<MT.length;i++){var m=MT[i],l=toL(m,x,z);if(l[0]>-m.W/2-6&&l[0]<m.W/2+6&&l[1]>-m.D-6&&l[1]<9)return false;
+  function nature(S){var r=rng(99),tr=[],ok=function(x,z){if(Math.hypot(x,z)<21||Math.hypot(x+62,z-42)<20)return false;for(var i=0;i<MT.length;i++){var m=MT[i],l=toL(m,x,z);if(l[0]>-m.W/2-6&&l[0]<m.W/2+6&&l[1]>-m.D-6&&l[1]<9)return false;
         var a=V(m.nx,0,m.nz).multiplyScalar(-15),b=toW(m,0,0,4),ab=b.clone().sub(a),t=Math.max(0,Math.min(1,V(x,0,z).sub(a).dot(ab)/ab.lengthSq())),p=a.clone().addScaledVector(ab,t);if(Math.hypot(p.x-x,p.z-z)<4)return false}return true};
-    for(var i=0;i<900&&tr.length<260;i++){var x=(r()*2-1)*LIM,z=(r()*2-1)*LIM;if(Math.hypot(x,z)>LIM||!ok(x,z))continue;tr.push([x,z,.8+r()*.9,r()])}
+    var nT=Math.round(260*(MAP.trees||0));for(var i=0;i<900&&tr.length<nT;i++){var x=(r()*2-1)*LIM,z=(r()*2-1)*LIM;if(Math.hypot(x,z)>LIM||!ok(x,z))continue;tr.push([x,z,.8+r()*.9,r()])}
     var n=tr.length,trunk=new T.InstancedMesh(new T.CylinderGeometry(.16,.24,1.6,6),M3.mat(S,0x6a4a2a),n),c1=new T.InstancedMesh(new T.ConeGeometry(1.5,2.6,7),new T.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9}),n),c2=new T.InstancedMesh(new T.ConeGeometry(1.1,2.1,7),new T.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9}),n),M=new T.Matrix4(),q=new T.Quaternion(),col=new T.Color();
-    tr.forEach(function(t,j){var s=t[2];M.compose(V(t[0],.8*s,t[1]),q,V(s,s,s));trunk.setMatrixAt(j,M);M.compose(V(t[0],2.4*s,t[1]),q,V(s,s,s));c1.setMatrixAt(j,M);M.compose(V(t[0],3.6*s,t[1]),q,V(s,s,s));c2.setMatrixAt(j,M);col.setHSL(.3+t[3]*.06,.45,.22+t[3]*.1);c1.setColorAt(j,col);c2.setColorAt(j,col.offsetHSL(0,0,.05));S.circ.push([t[0],t[1],.45*s])});
+    tr.forEach(function(t,j){var s=t[2];M.compose(V(t[0],.8*s,t[1]),q,V(s,s,s));trunk.setMatrixAt(j,M);M.compose(V(t[0],2.4*s,t[1]),q,V(s,s,s));c1.setMatrixAt(j,M);M.compose(V(t[0],3.6*s,t[1]),q,V(s,s,s));c2.setMatrixAt(j,M);col.setHSL(.3+t[3]*.06,MAP.snowy?.15:.45,MAP.snowy?.75:.22+t[3]*.1);c1.setColorAt(j,col);c2.setColorAt(j,col.offsetHSL(0,0,.05));S.circ.push([t[0],t[1],.45*s])});
     [trunk,c1,c2].forEach(function(m){m.castShadow=true;S.scene.add(m)});
     var rk=new T.InstancedMesh(new T.DodecahedronGeometry(.5,0),new T.MeshStandardMaterial({color:0x8a8378,flatShading:true}),60),bu=new T.InstancedMesh(new T.IcosahedronGeometry(.55,0),new T.MeshStandardMaterial({color:0x4f8a3a,flatShading:true}),90),k=0,kb=0;
     for(i=0;i<600&&(k<60||kb<90);i++){x=(r()*2-1)*LIM;z=(r()*2-1)*LIM;if(Math.hypot(x,z)>LIM||!ok(x,z))continue;var s=.5+r()*1.2;q.setFromEuler(new T.Euler(r()*3,r()*3,0));M.compose(V(x,s*.2,z),q,V(s,s*.7,s));if(k<60&&r()<.45)rk.setMatrixAt(k++,M);else if(kb<90){M.compose(V(x,.25,z),q,V(s,s*.6,s));bu.setMatrixAt(kb++,M)}}
@@ -193,13 +246,13 @@
   function q(u,s){return u.querySelector(s)}
 
   /* ---------- état d'une partie ---------- */
-  function build(S,C){M3.world(S,{sky:0x9fcbe8,ground:0x6f9a52,near:90,far:330,size:700,shadow:26,lx:30,lz:20});S.scene.fog.color.setHex(0xb8d6ea);
-    C.cam.far=450;C.cam.near=.05;C.cam.updateProjectionMatrix();S.box=[];S.circ=[];camp(S);MT.forEach(function(m){mountain(S,m)});nature(S);npcs(S);
+  function build(S,C){M3.world(S,{sky:MAP.sky,ground:MAP.ground,near:110,far:360,size:700,shadow:26,lx:30,lz:20});S.scene.fog.color.setHex(MAP.fog);
+    C.cam.far=450;C.cam.near=.05;C.cam.updateProjectionMatrix();S.box=[];S.circ=[];scenery(S);camp(S);MT.forEach(function(m){mountain(S,m)});nature(S);npcs(S);
     S.ring=new T.Mesh(new T.TorusGeometry(.19,.022,8,28),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false}));S.ring.renderOrder=8;S.ring.visible=false;S.scene.add(S.ring);
     var gl=gear();S.gl=[glove(S,GCOL[gl.g]),glove(S,GCOL[gl.g])];S.rope=new T.Line(new T.BufferGeometry().setFromPoints([V(),V()]),new T.LineBasicMaterial({color:RED}));S.rope.visible=false;S.scene.add(S.rope);
-    S.amb=[];[0,1,2].forEach(function(i){S.amb.push(mkBot(S,MT[i],null,1,(i-1)*3,true))});
+    S.amb=[];MT.slice(0,3).forEach(function(m,i){S.amb.push(mkBot(S,m,null,1,(i-1)*3,true))});
     S.pos=V(0,EYE,9);S.yaw=0;S.pitch=.08;C.cam.rotation.order='YXZ';C.cam.position.copy(S.pos);C.cam.rotation.set(.12,0,0);C.cam.fov=70;C.cam.updateProjectionMatrix();S.built=true}
-  function fresh(C,live){if(A.S&&A.S.scene)M3.reset(A.S);var S={C:C,mode:C.mode,t:0,live:!!live};A.S=S;M3.setup(S,C,{fov:70});build(S,C);
+  function fresh(C,live){if(A.S&&A.S.scene)M3.reset(A.S);setMap(Math.max(0,MAPS.findIndex(function(M){return M.k===PP.text('esc-map')})));var S={C:C,mode:C.mode,t:0,live:!!live};A.S=S;M3.setup(S,C,{fov:70});build(S,C);
     S.u=ui(C);S.st='walk';S.vel=V();S.hands=[null,null];S.stam=1;S.gear=gear();S.catches=0;S.chrono=null;S.race=null;S.gh={};S.panel=null;S.nextHand=0;S.fallY=null;S.stun=0;S.bob=0;S.lastHold=null;
     S.room=S.mode==='online'&&net&&net.inRoom();return S}
 
@@ -208,8 +261,8 @@
   var BN=['Rocco','Lila','Bloc','Mia','Yéti','Zoé','Gecko','Nino'];
   function mkBot(S,m,name,lv,lane,amb){var b={m:m,name:name,lv:lv,lane:lane,amb:amb,p:M3.perso(S,{random:true}),i:-1,t:amb?Math.random()*3:0,fin:null,eye:toW(m,lane,EYE,2.4),seed:Math.floor(Math.random()*1e6)};b.r=route(m,lane,b.seed);
     if(name){var l=M3.label(name,'#141210');l.position.set(0,2.4,0);l.scale.set(1.6,.4,1);b.p.g.add(l)}b.p.yaw=m.ry;b.p.g.rotation.y=m.ry;return b}
-  function botStep(S,b,dt,run){var m=b.m,L=BLV[b.lv];if(b.fin==null&&run){b.t-=dt;if(b.t<=0){b.t=L.dt*(.75+Math.random()*.5)*(m.i>=2?1.15:1);
-        if(b.i>2&&Math.random()<L.slip*(1+m.i*.4)){b.i=Math.max(-1,b.i-3);while(b.i>=0&&b.r[b.i].stand)b.i--;b.t=1.2;if(!b.amb&&S.race)S.race.msg=b.name+' a glissé !'}
+  function botStep(S,b,dt,run){var m=b.m,L=BLV[b.lv];if(b.fin==null&&run){b.t-=dt;if(b.t<=0){b.t=L.dt*(.75+Math.random()*.5)*(m.df>=2?1.15:1);
+        if(b.i>2&&Math.random()<L.slip*(1+m.df*.4)){b.i=Math.max(-1,b.i-3);while(b.i>=0&&b.r[b.i].stand)b.i--;b.t=1.2;if(!b.amb&&S.race)S.race.msg=b.name+' a glissé !'}
         else{b.i++;if(b.i>=b.r.length-1&&b.r.length&&b.r[b.r.length-1].top){b.i=b.r.length-1;b.fin=S.race&&!b.amb?S.race.t:0;b.wait=4}}}}
     if(b.amb&&b.fin!=null){b.wait-=dt;if(b.wait<=0){b.fin=null;b.i=-1;b.r=route(m,b.lane,++b.seed);b.eye=toW(m,b.lane,EYE,2.4)}}
     var n=b.i>=0?b.r[b.i]:null,te=n?n.eye:toW(m,b.lane,EYE,2.4);b.eye.lerp(te,Math.min(1,dt*7));var p=b.p,climbing=n&&!n.stand;
@@ -241,19 +294,34 @@
     var was=S.st;S.hands[i]=h;S.lastHold=h;S.nextHand=1-i;K.sfx('tick');
     if(was!=='climb'){if(was==='air'){var sp=-S.vel.y;if(sp>6)S.stam-=Math.min(.35,(sp-6)*.05)}S.st='climb';S.vel.set(0,0,0);
       if(feet(S)<.6&&(!S.chrono||S.chrono.m!==h.m)&&!(S.race&&S.race.m!==h.m.i)){S.chrono={m:h.m,t0:S.t};S.catches=S.gear.r}}
-    if(h.k==='gold'){var key=h.m.i+'-'+h.gi;if(h.mesh&&h.mesh.visible){h.mesh.visible=false;C.pop('Prise d\'or !','#f3c623');K.sfx('pickup');if(!S.gear.gold[key]){S.gear.gold[key]=1;saveGear(S.gear);reward(20,'prise d\'or trouvée',true)}}}}
+    if(h.k==='gold'){var key=h.m.id+'-'+h.gi;if(h.mesh&&h.mesh.visible){h.mesh.visible=false;C.pop('Prise d\'or !','#f3c623');K.sfx('pickup');if(!S.gear.gold[key]){S.gear.gold[key]=1;saveGear(S.gear);reward(20,'prise d\'or trouvée',true)}}}}
   function letGo(S,why){S.hands=[null,null];S.st='air';S.vel.set(0,0,0);S.fallY=S.pos.y;if(why==='stam'){S.C.pop('Tes mains lâchent !','#e2361b','40px');K.sfx('hurt');S.catchAt=S.t+.45}}
-  function summit(S,m){var C=S.C,g=S.gear,first=!g.sum[m.i],tm=S.chrono&&S.chrono.m===m?S.t-S.chrono.t0:null;S.chrono=null;K.sfx('win');C.pop('SOMMET !','#f3c623','80px');C.shake(4);
+  function summit(S,m){var C=S.C,g=S.gear,first=!g.sum[m.id],tm=S.chrono&&S.chrono.m===m?S.t-S.chrono.t0:null;S.chrono=null;K.sfx('win');C.pop('SOMMET !','#f3c623','80px');C.shake(4);
     if(S.race&&S.race.m===m.i&&S.race.t>=0&&!S.race.me){raceFinish(S);return}
-    if(first){g.sum[m.i]=1;saveGear(g);reward(m.first,'premier sommet : '+m.n,true)}else reward(m.again,'sommet '+m.n);
-    if(tm!=null){tm=Math.round(tm*10)/10;var nw=C.best('m'+m.i,tm,true);setTimeout(function(){PP.toast(m.n+' en '+fmt(tm)+(nw?' · nouveau record !':' · record '+fmt(C.best('m'+m.i))),nw?'ok':'')},600);if(nw&&!first)reward(10,'record battu')}}
+    if(first){g.sum[m.id]=1;saveGear(g);reward(m.first,'premier sommet : '+m.n,true)}else reward(m.again,'sommet '+m.n);
+    if(tm!=null){tm=Math.round(tm*10)/10;var nw=C.best('m'+m.id,tm,true);setTimeout(function(){PP.toast(m.n+' en '+fmt(tm)+(nw?' · nouveau record !':' · record '+fmt(C.best('m'+m.id))),nw?'ok':'')},600);if(nw&&!first)reward(10,'record battu')}}
   function startMantle(S,h){var m=h.m,tp=h.mant.top,to=toW(m,h.x,(tp?m.H:h.mant.ledge)+EYE,tp?-1.5:.88);S.st='mantle';S.mt={a:S.pos.clone(),b:to,t:0,top:tp,m:m};S.hands=[null,null];K.sfx('boost')}
+  /* grimpe automatique : Z maintenu (ou toucher l'écran) = la main libre attrape la meilleure prise au-dessus, dans la direction où tu regardes */
+  /* distance (en prises) de chaque prise jusqu'au sommet : la grimpe auto suit toujours une voie qui mène en haut */
+  function toGoal(m){if(m.gd)return m.gd;var H=m.holds,n=H.length,eye=H.map(function(h){return h.mant?toW(m,h.x,h.mant.ledge+EYE,.85):hangEye(h,false)}),inc=H.map(function(){return []}),g=new Float64Array(n).fill(1e9),done=new Uint8Array(n);
+    for(var i=0;i<n;i++){if(H[i].mant&&H[i].mant.top)continue;for(var j=0;j<n;j++)if(i!==j&&H[j].w.distanceTo(eye[i])<=1.75)inc[j].push(i)}
+    for(i=0;i<n;i++)if(H[i].mant&&H[i].mant.top)g[i]=0;
+    for(var it=0;it<n;it++){var bi=-1,bc=1e9;for(j=0;j<n;j++)if(!done[j]&&g[j]<bc){bc=g[j];bi=j}if(bi<0)break;done[bi]=1;inc[bi].forEach(function(k){var c=bc+1+(H[k].k==='crimp'?.3:0);if(c<g[k])g[k]=c})}
+    m.gd=g;return g}
+  /* grimpe automatique : Z maintenu = la main libre attrape la prise à portée qui rapproche le plus du sommet (la souris départage) */
+  function autoPick(S,m,skip){var g=toGoal(m),f=fwd(S),side=f.dot(m.Tg),Rr=reach(S),best=null,bs=1e9,lx=toL(m,S.pos.x,S.pos.z)[0];
+    for(var i=0;i<m.holds.length;i++){var h=m.holds[i];if(skip&&skip.indexOf(h)>=0||g[i]>=1e9)continue;if(h.w.distanceTo(S.pos)>Rr)continue;var sc=g[i]+Math.abs((h.x-lx)-side*1.5)*.25-(h.k==='gold'?.5:0);if(sc<bs){bs=sc;best=h}}return best}
+  function autoClimb(S){var hs=S.hands,m=(hs[0]||hs[1]).m,g=toGoal(m),gv=function(h){return h?g[h.id]:1e9},low=!hs[0]?0:!hs[1]?1:(gv(hs[0])>=gv(hs[1])?0:1);S.autoN=S.t+.12;
+    var best=autoPick(S,m,[hs[0],hs[1]]),ref=hs[low]?gv(hs[low]):Math.min(gv(hs[0]),gv(hs[1]))+.5;if(best&&g[best.id]<ref)grab(S,low,best);else if(hs[0]&&hs[1]){S.hands[low]=null;S.autoN=S.t+.35}}
   function playerStep(S,C,dt){var k=C.keys,g=S.gear,frozen=S.panel||(S.race&&S.race.t<0)||S.stun>0;S.stun=Math.max(0,S.stun-dt);
     if(S.st==='mantle'){var mt=S.mt;mt.t+=dt/.55;var t=Math.min(1,mt.t),e=t*t*(3-2*t);S.pos.lerpVectors(mt.a,mt.b,e);S.pos.y+=Math.sin(t*Math.PI)*.35;if(t>=1){S.st='walk';S.vel.set(0,0,0);if(mt.top)summit(S,mt.m);else{C.pop('Palier !',null,'40px');S.stam=Math.max(S.stam,.5)}}return}
     if(S.st==='rappel'){var rp=S.rp;rp.t+=dt;var d=rp.dur,u=Math.min(1,rp.t/d);if(u<.15)S.pos.lerpVectors(rp.a,rp.e,u/.15);else S.pos.lerpVectors(rp.e,rp.b,(u-.15)/.85);S.rope.visible=true;S.rope.geometry.setFromPoints([rp.e.clone().setY(rp.top),S.pos.clone().add(V(0,-.3,0))]);if(u>=1){S.st='walk';S.rope.visible=false}return}
     if(S.st==='climb'){var hs=S.hands.filter(Boolean);if(!hs.length){letGo(S);return}var m=hs[0].m,tg=V(),mh=hs.filter(function(h){return h.mant})[0];if(mh)tg.copy(hangEye(mh,true));else{hs.forEach(function(h){tg.add(hangEye(h,hs.length===1))});tg.multiplyScalar(1/hs.length)}
-      var sp=3.2*(1+.15*g.s),dv=tg.clone().sub(S.pos),dl=dv.length();if(dl>1e-3)S.pos.addScaledVector(dv,Math.min(1,sp*dt/dl));
-      var cr=hs.some(function(h){return h.k==='crimp'})?(1.7-g.g*.23):1,drain=(hs.length===2?.04:.1)*cr*(1-g.c*.17)*(1+m.i*.12);if(dl>.05&&dv.y>0)drain+=.03;S.stam-=drain*dt;
+      var sp=3.8*(1+.15*g.s),dv=tg.clone().sub(S.pos),dl=dv.length();if(dl>1e-3)S.pos.addScaledVector(dv,Math.min(1,sp*dt/dl));
+      /* v3 : endurance bien plus douce (et on récupère quand on est bien calé à deux mains sur de grosses prises) */
+      var cr=hs.some(function(h){return h.k==='crimp'})?(1.3-g.g*.1):1,drain=(hs.length===2?.012:.03)*cr*(1-g.c*.2)*(1+m.df*.08);if(dl>.05&&dv.y>0)drain+=.008;
+      if(hs.length===2&&cr===1&&dl<.05)drain=-.05;S.stam=Math.min(1,S.stam-drain*dt);
+      if(!frozen&&(k.KeyW||k.KeyZ||k.ArrowUp||S.autoT>0)&&dl<.3&&S.t>=(S.autoN||0))autoClimb(S);if(S.autoT>0)S.autoT-=dt;
       if(S.stam<=0){S.stam=0;letGo(S,'stam');return}
       for(var i=0;i<hs.length;i++){var h=hs[i];if(h.mant&&S.pos.y>=h.y-.86&&dl<.25){startMantle(S,h);return}}
       if(!frozen&&(k.KeyX||k.ControlLeft)){letGo(S);return}return}
@@ -265,6 +333,7 @@
     var sy=Math.sin(S.yaw),cy=Math.cos(S.yaw),mx=-sy*f+cy*s,mz=-cy*f-sy*s,l=Math.hypot(mx,mz),run=k.ShiftLeft||k.ShiftRight,spd=(run?8.6:4.8)*(1+g.s*.06)*(onG?1:.85);
     if(l>0){mx/=l;mz/=l}var ax=onG?14:4;S.vel.x+=(mx*spd-S.vel.x)*Math.min(1,dt*ax);S.vel.z+=(mz*spd-S.vel.z)*Math.min(1,dt*ax);
     S.pos.x+=S.vel.x*dt;S.pos.z+=S.vel.z*dt;
+    if(onG&&!frozen&&f>0&&S.t>=(S.autoN||0)){var nm=nearMt(S);if(nm){var ll=toL(nm,S.pos.x,S.pos.z);if(ll[1]<1.1&&Math.abs(ll[0])<nm.W/2-1){var bh=autoPick(S,nm);S.autoN=S.t+.3;if(bh){grab(S,0,bh);return}}}}
     if(onG&&S.st==='walk'){S.pos.y=gnd+EYE;S.vel.y=0;if(l>0)S.bob+=dt*(run?13:9);if(!frozen&&k.Space&&!S.jl){S.vel.y=6.4*(1+g.s*.05);S.st='air';S.fallY=S.pos.y;S.jl=1}}
     else{var py=feet(S);S.vel.y-=GRAV*dt;S.pos.y+=S.vel.y*dt;var ny=feet(S),sup=support(S,S.pos.x,S.pos.z,py);if(S.vel.y<=0&&ny<=sup){S.pos.y=sup+EYE;var drop=(S.fallY||S.pos.y)-S.pos.y;S.st='walk';S.vel.y=0;if(drop>7){S.stun=.8;C.shake(8);C.pop('Aïe !','#e2361b','44px');K.sfx('crash')}else if(drop>2)K.sfx('hit');S.fallY=null}
       if(S.catchAt&&S.t>=S.catchAt){S.catchAt=0;if(S.catches>0&&S.lastHold&&S.st==='air'){S.catches--;S.pos.copy(hangEye(S.lastHold,true));S.hands=[S.lastHold,null];S.st='climb';S.vel.set(0,0,0);S.stam=.4;C.pop('La corde te rattrape !','#3fe09a','36px');K.sfx('boost')}}}
@@ -299,10 +368,10 @@
     var h='<h3>Concours</h3><p>Grimpe plus vite que les autres. La course démarre au pied de la montagne après un 3, 2, 1.</p><h4>Course contre les robots</h4><div class="esc-row">'+BLV.map(function(b,i){return '<button class="b '+(i===lvl?'on':'alt')+'" data-lv="'+i+'">'+b.n+'</button>'}).join('')+'</div><div class="esc-row">'+MT.map(function(m){return '<button class="b" data-race="'+m.i+'">'+m.n+' · '+m.lv+' (+'+m.race+')</button>'}).join('')+'</div>';
     if(S.room){var n=(net.players||[]).length;h+='<h4>Duel entre potes (salon · '+n+' joueur'+(n>1?'s':'')+')</h4><p>Tout le salon est envoyé au pied de la même montagne. Le premier au sommet gagne 50 zgegcoins.</p><div class="esc-row">'+MT.map(function(m){return '<button class="b" data-duel="'+m.i+'">Duel : '+m.n+'</button>'}).join('')+'</div>'}
     else h+='<h4>Duel entre potes</h4><p>Crée ou rejoins un salon, puis lance l\'Escalade en mode « En salon » : vous êtes tous dans la vallée et tu peux lancer un duel ici.</p>';
-    h+='<h4>Tes records</h4><table class="esc-tab">'+MT.map(function(m){var b=C.best('m'+m.i),gd=[0,1,2].filter(function(j){return g.gold[m.i+'-'+j]}).length;return '<tr><td>'+m.n+' <i>('+m.H+' m)</i></td><td>'+(g.sum[m.i]?'✓ sommet':'pas encore')+'</td><td>Prises d\'or '+gd+' / 3</td><td>'+(b?fmt(b):'—')+'</td></tr>'}).join('')+'</table>';return h}
+    h+='<h4>Tes records</h4><table class="esc-tab">'+MT.map(function(m){var b=C.best('m'+m.id),gd=[0,1,2].filter(function(j){return g.gold[m.id+'-'+j]}).length;return '<tr><td>'+m.n+' <i>('+m.H+' m)</i></td><td>'+(g.sum[m.id]?'✓ sommet':'pas encore')+'</td><td>Prises d\'or '+gd+' / 3</td><td>'+(b?fmt(b):'—')+'</td></tr>'}).join('')+'</table>';return h}
   function openBoard(S){panel(S,boardHtml(S),function bind(p){p.querySelectorAll('[data-lv]').forEach(function(b){b.addEventListener('click',function(){S.blv=+b.dataset.lv;panel(S,boardHtml(S),bind)})});
       p.querySelectorAll('[data-race]').forEach(function(b){b.addEventListener('click',function(){closePanel(S);startRace(S,+b.dataset.race,{bots:S.blv==null?1:S.blv})})});
-      p.querySelectorAll('[data-duel]').forEach(function(b){b.addEventListener('click',function(){var m=+b.dataset.duel;closePanel(S);try{net.relay({t:'es-race',m:m,by:net.me.name})}catch(e){}startRace(S,m,{online:true,by:net.me.name})})})})}
+      p.querySelectorAll('[data-duel]').forEach(function(b){b.addEventListener('click',function(){var m=+b.dataset.duel;closePanel(S);try{net.relay({t:'es-race',m:m,map:MAP.i,by:net.me.name})}catch(e){}startRace(S,m,{online:true,by:net.me.name})})})})}
 
   /* ---------- courses (robots ou salon) ---------- */
   function startRace(S,mi,o){var m=MT[mi],C=S.C;if(S.race)endRaceBots(S);closePanel(S);S.hands=[null,null];S.st='walk';S.vel.set(0,0,0);S.stam=1;S.catches=S.gear.r;var lane=0;
@@ -323,7 +392,7 @@
   function rankList(S){var R=S.race,L=[];L.push({n:'Toi',tm:R.me!=null&&R.me>=0?R.me:null,me:true});R.bots.forEach(function(b){L.push({n:b.name,tm:b.fin})});Object.keys(R.peers).forEach(function(id){L.push({n:R.peers[id].n,tm:R.peers[id].tm})});
     return L.sort(function(a,b){return (a.tm==null?1e9:a.tm)-(b.tm==null?1e9:b.tm)})}
   function raceFinish(S){var R=S.race,m=MT[R.m];R.me=Math.round(R.t*10)/10;if(R.online)try{net.relay({t:'es-fin',m:R.m,tm:R.me})}catch(e){}var rk=rankList(S),pos=rk.findIndex(function(x){return x.me})+1;
-    S.C.pop(pos===1?'1er !':pos+'e',pos===1?'#f3c623':null,'70px');var nw=S.C.best('m'+m.i,R.me,true);if(!S.gear.sum[m.i]){S.gear.sum[m.i]=1;saveGear(S.gear);reward(m.first,'premier sommet : '+m.n,true)}
+    S.C.pop(pos===1?'1er !':pos+'e',pos===1?'#f3c623':null,'70px');var nw=S.C.best('m'+m.id,R.me,true);if(!S.gear.sum[m.id]){S.gear.sum[m.id]=1;saveGear(S.gear);reward(m.first,'premier sommet : '+m.n,true)}
     if(pos===1){var bonusOk=R.online?Object.keys(R.peers).length>0:true;if(bonusOk)reward(R.online?50:m.race,R.online?'duel gagné':'concours gagné')}else if(R.online&&pos===2)reward(15,'2e du duel');if(pos===1)PP.stat(ID,'win')}
   function showResult(S){var R=S.race,m=MT[R.m],rk=rankList(S);panel(S,'<h3>'+(R.online?'Duel':'Concours')+' · '+m.n+'</h3><table class="esc-tab">'+rk.map(function(x,i){return '<tr><td>'+(i+1)+'. '+(x.me?'<b>Toi</b>':PP.esc(x.n))+'</td><td>'+(x.tm!=null?fmt(x.tm):'pas arrivé')+'</td></tr>'}).join('')+'</table><div class="esc-row" style="margin-top:10px"><button class="b" data-again>'+(R.online?'Fermer':'Recommencer')+'</button><button class="b alt" data-close>Retour à la vallée</button></div>',function(p){
       p.querySelector('[data-again]').addEventListener('click',function(){var mi=R.m,o=R.online;endRaceBots(S);S.race=null;closePanel(S);if(!o)startRace(S,mi,{bots:S.blv==null?1:S.blv})});p.querySelector('[data-close]').addEventListener('click',function(){endRaceBots(S);S.race=null;closePanel(S)})})}
@@ -338,7 +407,8 @@
   function netIn(S,m){if(m.t==='players'){Object.keys(S.gh).forEach(function(id){if(!(net.players||[]).some(function(p){return p.id===id})){S.scene.remove(S.gh[id].p.g);delete S.gh[id]}});return}
     if(m.t!=='rel'||!m.d)return;var d=m.d,id=m.from;
     if(d.t==='es-p'){var g=ghost(S,id);g.x=d.x;g.y=d.y;g.z=d.z;g.ya=d.a;g.c=d.c;g.ry=d.r||0;g.seen=S.t}
-    if(d.t==='es-race'&&S.room){startRace(S,d.m,{online:true,by:d.by})}
+    if(d.t==='es-map'&&S.room&&MAPS[d.k]&&MAPS[d.k]!==MAP){travel(S,d.k);var pl=(net.players||[]).filter(function(q){return q.id===id})[0];PP.toast((pl?pl.name:'Un joueur')+' emmène le salon : '+MAPS[d.k].n,'')}
+    if(d.t==='es-race'&&S.room){if(d.map!=null&&MAPS[d.map]!==MAP)travel(S,d.map,true);startRace(S,d.m,{online:true,by:d.by})}
     if(d.t==='es-fin'&&S.race&&S.race.online&&S.race.m===d.m){var p=S.race.peers[id];if(p&&p.tm==null){p.tm=d.tm;if(S.race.first==null)S.race.first=S.race.t;S.race.msg=p.n+' est au sommet !'}}}
   function ghostsStep(S,dt){Object.keys(S.gh).forEach(function(id){var g=S.gh[id],p=g.p,k=Math.min(1,dt*10);p.g.position.x+=(g.x-p.g.position.x)*k;p.g.position.y+=(g.y-(g.c?1.25:EYE)-p.g.position.y)*k;p.g.position.z+=(g.z-p.g.position.z)*k;
       var mv=Math.hypot(g.x-p.g.position.x,g.z-p.g.position.z)>.05;p.yaw=g.c?g.ry:g.ya;M3.anim(p,dt,{walk:!g.c&&mv});if(g.c&&p.P){var up=Math.floor(S.t*1.5)%2;M3.arms(p,0,up?-2.9:-2.3,0,up?2.3:2.9)}})}
@@ -346,16 +416,22 @@
     try{net.relay({t:'es-p',x:+S.pos.x.toFixed(2),y:+S.pos.y.toFixed(2),z:+S.pos.z.toFixed(2),a:+S.yaw.toFixed(2),c:c?1:0,r:m?+m.ry.toFixed(2):0})}catch(e){}}
 
   /* ---------- interactions (touche E) ---------- */
-  function spot(S){if(S.st!=='walk')return null;var p=S.pos;if(Math.hypot(p.x-S.shop.x,p.z-S.shop.z)<3.4)return 'shop';if(Math.hypot(p.x-S.board.x,p.z-S.board.z)<3.4)return 'board';
+  function spot(S){if(S.st!=='walk')return null;var p=S.pos;if(Math.hypot(p.x-S.shop.x,p.z-S.shop.z)<3.4)return 'shop';if(Math.hypot(p.x-S.board.x,p.z-S.board.z)<3.4)return 'board';if(Math.hypot(p.x-S.travel.x,p.z-S.travel.z)<3)return 'map';
     for(var i=0;i<MT.length;i++){var m=MT[i];if(feet(S)>m.H-.5&&Math.hypot(p.x-m.top.x,p.z-m.top.z)<4.5)return 'top'+i}return null}
-  function act(S){var s=spot(S);if(!s||S.race&&S.race.t<0)return;if(s==='shop')openShop(S);else if(s==='board')openBoard(S);else if(/^top/.test(s)){var m=MT[+s.slice(3)],l=toL(m,S.pos.x,S.pos.z),x=K.clamp(l[0],-m.W/2+1.5,m.W/2-1.5);
+  function act(S){var s=spot(S);if(!s||S.race&&S.race.t<0)return;if(s==='shop')openShop(S);else if(s==='board')openBoard(S);else if(s==='map')openMap(S);else if(/^top/.test(s)){var m=MT[+s.slice(3)],l=toL(m,S.pos.x,S.pos.z),x=K.clamp(l[0],-m.W/2+1.5,m.W/2-1.5);
       S.st='rappel';S.rp={a:S.pos.clone(),e:toW(m,x,m.H+1.2,1),b:toW(m,x,EYE,2.8),t:0,dur:1.5+m.H/14,top:m.H+.3};K.sfx('boost')}}
-  var ACT={shop:'Ouvrir la boutique du grimpeur',board:'Voir les concours'};
+  var ACT={shop:'Ouvrir la boutique du grimpeur',board:'Voir les concours',map:'Voyager vers d\'autres montagnes'};
+  /* changer de carte : on reconstruit la scène, on garde la partie (salon, équipement) */
+  function travel(S,k,quiet){var C=S.C,M=MAPS[k];if(!M)return;closePanel(S);if(S.race)endRaceBots(S);S.race=null;PP.text('esc-map',M.k);M3.reset(S);setMap(k);M3.setup(S,C,{fov:70});build(S,C);
+    S.gh={};S.st='walk';S.vel.set(0,0,0);S.hands=[null,null];S.stam=1;S.chrono=null;S.hov=null;if(!quiet)C.pop(M.n,null,'54px');K.sfx('go')}
+  function mapHtml(S){var g=S.gear;return '<h3>Carte du monde</h3><p>Choisis où grimper. Tu es à : <b>'+MAP.n+'</b>.'+(S.room?' En salon, tout le monde part avec toi.':'')+'</p><div class="esc-g">'+MAPS.map(function(M){var done=M.mt.filter(function(m){return g.sum[m.id]}).length;
+      return '<div class="esc-c"><b>'+M.n+'</b><i>'+M.d+'</i><i>'+M.mt.map(function(m){return (g.sum[m.id]?'✓ ':'')+m.n+' ('+m.lv.toLowerCase()+')'}).join('<br>')+'</i><i>Sommets : '+done+' / '+M.mt.length+'</i>'+(M===MAP?'<button class="b" disabled>Tu es ici</button>':'<button class="b" data-map="'+M.i+'">Y aller</button>')+'</div>'}).join('')+'</div>'}
+  function openMap(S){panel(S,mapHtml(S),function(p){p.querySelectorAll('[data-map]').forEach(function(b){b.addEventListener('click',function(){var k=+b.dataset.map;if(S.room)try{net.relay({t:'es-map',k:k})}catch(e){}travel(S,k)})})})}
 
   /* ---------- le jeu ---------- */
-  var KEYS='<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> marcher · <kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter (accroché : bondir vers le haut) · souris : regarder · <b>clic gauche = main gauche, clic droit = main droite</b> sur une prise · <kbd>X</kbd> lâcher · <kbd>E</kbd> boutique, concours, descendre en rappel';
-  function intro(C){var g=gear(),n=Object.keys(g.sum).length;return 'Une vallée, un camp de base et 4 montagnes, de <b>Le Caillou</b> (16 m) à la <b>Tour du Géant</b> (66 m). Tu es en première personne et tu grimpes avec tes deux mains : vise une prise à portée (le rond devient vert), clic gauche pour la main gauche, clic droit pour la droite, et alterne pour monter. Attention à l\'endurance de tes mains, souffle sur les paliers.<br><br>Au camp : la <b>boutique</b> (magnésie, gants, chaussons, corde, sauvegardés sur ton compte) et le panneau des <b>concours</b>.'+
-    (C.mode==='online'?'<br><b>En salon</b> : vous êtes tous dans la vallée, et le panneau des concours lance un duel pour tout le salon.':'')+'<br><i>Sommets atteints : '+n+' / 4 · '+coins().toLocaleString('fr-FR')+' zgegcoins</i>'}
+  var KEYS='<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> marcher · <kbd>Maj</kbd> courir · <b><kbd>Z</kbd> maintenu contre la paroi : grimper tout seul</b> (la souris choisit la direction) · ou <b>clic gauche / clic droit</b> sur une prise pour chaque main · <kbd>Espace</kbd> sauter, accroché : bondir · <kbd>X</kbd> lâcher · <kbd>E</kbd> boutique, concours, voyager, rappel';
+  function intro(C){var g=gear(),n=Object.keys(g.sum).length,tot=MAPS.reduce(function(a,M){return a+M.mt.length},0);return 'Grimpe de vraies montagnes en première personne : <b>Mont Blanc</b>, <b>Cervin</b>, <b>El Capitan</b>, <b>Half Dome</b>, <b>Everest</b>… et la vallée du camp pour t\'entraîner. <b>Maintiens Z contre la paroi pour grimper tout seul</b> en visant avec la souris, ou attrape chaque prise à la main (clic gauche, clic droit). Souffle sur les paliers.<br><br>Au camp : la <b>boutique</b> (équipement sauvegardé), les <b>concours</b> et le panneau <b>Voyager</b> pour changer de carte.'+
+    (C.mode==='online'?'<br><b>En salon</b> : tout le monde est sur la même carte, et le panneau des concours lance un duel pour tout le salon.':'')+'<br><i>Sommets atteints : '+n+' / '+tot+' · '+coins().toLocaleString('fr-FR')+' zgegcoins</i>'}
   PP.arcade({id:ID,three:true,
     setup:function(C){var S=fresh(C,false);C.keysText(KEYS);C.hud('');S.u.hidden=true;closePanel(S);C.over('Escalade',intro(C),C.mode==='online'?'Entrer dans la vallée':'Jouer');A.cur=null},
     start:function(C){C.subs.forEach(function(u){try{u()}catch(e){}});C.subs=[];var S=A.S&&A.S.built&&!A.S.live?A.S:fresh(C,true);S.live=true;S.mode=C.mode;S.room=S.mode==='online'&&net&&net.inRoom();S.u.hidden=false;A.cur=S;S.gear=gear();
@@ -364,6 +440,7 @@
       playerStep(S,C,dt);if(S.st!=='mantle'&&S.st!=='rappel')hover(S);else S.hov=null;
       S.amb.forEach(function(b){if(!S.race||S.race.m!==b.m.i)botStep(S,b,dt,true);b.p.g.visible=!S.race||S.race.m!==b.m.i});raceTick(S,C,dt);ghostsStep(S,dt);netOut(S,dt);
       S.npc.forEach(function(p,i){if(Math.random()<dt*.08)p.st.wave=1.6;M3.anim(p,dt,{})});
+      (S.clouds||[]).forEach(function(c,i){c.position.x+=dt*(1+i%3)*.6;if(c.position.x>230)c.position.x=-230});
       S.flames.forEach(function(f,i){var s=1+Math.sin(S.t*(9+i*3))*.12+Math.sin(S.t*23+i)*.06;f.scale.set(1/s,s,1/s)});S.fire.intensity=2+Math.sin(S.t*17)*.3+Math.sin(S.t*7)*.2;
       MT.forEach(function(m){if(m.flag)m.flag.rotation.y=Math.sin(S.t*3+m.i)*.25;m.gold.forEach(function(h){if(h.mesh&&h.mesh.visible)h.mesh.rotation.y+=dt*2})});
       M3.follow(S,S.pos.x,S.pos.z);if(S.sun){S.sun.position.y=S.pos.y+14;S.sun.target.position.y=Math.max(0,S.pos.y-3)}
@@ -380,7 +457,7 @@
   /* tactile : toucher une prise = l'attraper (mains en alternance), toucher le sol = y marcher */
   function tapAt(S,C,x,y){var best=null,bd=46,v=V();var m=S.st==='climb'?(S.hands[0]||S.hands[1]).m:nearMt(S);
     if(m)m.holds.forEach(function(h){v.copy(h.w).project(C.cam);if(v.z>1)return;var sx=(v.x+1)*480,sy=(1-v.y)*270,d=Math.hypot(sx-x,sy-y);if(d<bd&&h.w.distanceTo(S.pos)<=reach(S)){bd=d;best=h}});
-    if(best){grab(S,S.nextHand,best);return}if(S.st==='climb')return;var gp=M3.ground(C,x,y,0);if(gp)S.goTo=gp}
+    if(best){grab(S,S.nextHand,best);return}if(S.st==='climb'){S.autoT=.7;return}var gp=M3.ground(C,x,y,0);if(gp)S.goTo=gp}
   document.addEventListener('mousemove',function(e){var S=A.cur;if(!S||!S.C.running||PP.cur()!==ID||document.pointerLockElement!==S.C.cv||S.panel)return;S.yaw-=e.movementX*.0024;S.pitch=K.clamp(S.pitch-e.movementY*.0024,-1.45,1.45)});
-  PP.escalade={GEAR:GEAR,MT:MT,route:route,gear:gear,_A:A,_dbg:{grab:grab,dyno:dyno,startRace:startRace,openShop:openShop,openBoard:openBoard,hover:hover,act:act}};
+  PP.escalade={GEAR:GEAR,MAPS:MAPS,get MT(){return MT},setMap:setMap,route:route,gear:gear,_A:A,_dbg:{travel:travel,autoClimb:autoClimb,grab:grab,dyno:dyno,startRace:startRace,openShop:openShop,openBoard:openBoard,hover:hover,act:act}};
 })();
