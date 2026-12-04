@@ -713,3 +713,75 @@
 #v-fps .fx-lbemo .fl-m{padding:6px 8px;opacity:.8}
 #v-fps .fx-lbemo .fl-m kbd{margin-right:4px}
 @media (max-width:900px){#v-fps .fx-lbemo button:nth-child(n+6){display:none}}
+/* v113 : compte à rebours de départ */
+#v-fps .fx-cd{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;z-index:7;pointer-events:none;background:radial-gradient(ellipse at center,rgba(20,18,16,.55),rgba(20,18,16,0) 70%)}
+#v-fps .fx-cd[hidden]{display:none}
+#v-fps .fx-cd .cd-card{position:relative;min-width:380px;padding:22px 34px 20px;background:#f1ece2;color:#141210;border:3px solid #141210;box-shadow:8px 8px 0 #141210;text-align:center;transform:translateY(18px) scale(.94);opacity:0;transition:transform .35s cubic-bezier(.2,1.4,.4,1),opacity .25s}
+#v-fps .fx-cd.in .cd-card{transform:none;opacity:1}
+#v-fps .fx-cd.out .cd-card{transform:translateY(-30px) scale(1.04);opacity:0;transition:transform .4s ease-in,opacity .35s}
+#v-fps .fx-cd .cd-band{position:absolute;left:0;right:0;top:0;height:10px;background:var(--c,#e2361b)}
+#v-fps .fx-cd .cd-mode{display:block;margin-top:6px;font:700 12px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--c,#e2361b)}
+#v-fps .fx-cd .cd-map{position:relative;height:70px;overflow:hidden;margin:4px 0 2px}
+#v-fps .fx-cd .cd-map b{display:block;font:400 62px/70px Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase;white-space:nowrap}
+#v-fps .fx-cd .cd-map.tk b{animation:cdRoll .09s linear}
+#v-fps .fx-cd .cd-map.rolling b{filter:blur(.6px);opacity:.75}
+#v-fps .fx-cd .cd-map.lock b{animation:cdLock .45s cubic-bezier(.2,1.6,.4,1)}
+#v-fps .fx-cd .cd-map.lock::after{content:"";position:absolute;left:50%;bottom:2px;width:80px;height:4px;margin-left:-40px;background:var(--c,#e2361b);animation:cdBar .45s ease-out}
+@keyframes cdRoll{from{transform:translateY(-60%)}to{transform:none}}
+@keyframes cdLock{0%{transform:scale(1.25)}100%{transform:none}}
+@keyframes cdBar{from{width:0;margin-left:0}to{width:80px;margin-left:-40px}}
+#v-fps .fx-cd .cd-sub{display:flex;justify-content:center;gap:6px;margin-bottom:14px}
+#v-fps .fx-cd .cd-sub span{font:700 11px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.08em;padding:4px 8px;background:#141210;color:#f1ece2}
+#v-fps .fx-cd .cd-num{position:relative;width:120px;height:120px;margin:0 auto}
+#v-fps .fx-cd .cd-num svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+#v-fps .fx-cd .cd-bg{fill:#141210;stroke:#141210;stroke-width:10}
+#v-fps .fx-cd .cd-fg{fill:none;stroke:var(--c,#e2361b);stroke-width:8;stroke-dasharray:327;stroke-linecap:butt}
+#v-fps .fx-cd .cd-num b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:400 64px Anton,Impact,sans-serif;color:#f1ece2}
+#v-fps .fx-cd .cd-num.wait b{font-size:48px;opacity:.5}
+#v-fps .fx-cd .cd-num.wait .cd-fg{opacity:0}
+#v-fps .fx-cd .cd-num.pop b{animation:cdPop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes cdPop{0%{transform:scale(1.7);opacity:0}100%{transform:none;opacity:1}}
+#v-fps .fx-cd.go .cd-num b{color:#141210;font-size:48px}
+#v-fps .fx-cd.go .cd-bg{fill:var(--c,#e2361b);stroke:var(--c,#e2361b)}
+@media (max-width:700px){#v-fps .fx-cd .cd-card{min-width:0;padding:16px 18px;transform:scale(.8)}#v-fps .fx-cd .cd-map b{font-size:44px}}
+/* ===== v113 : HUD de Zone Morte refait (plus net, une seule barre de vie, coéquipiers seulement en salon) ===== */
+#v-fps .fx-ui.zm .fx-top{background:rgba(20,18,16,.88);padding:9px 14px 10px 12px;border-left:5px solid var(--red);text-shadow:none;grid-template-columns:auto 1fr;column-gap:12px;row-gap:1px;min-width:230px;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+#v-fps .fx-ui.zm .fx-top b{font:400 46px/.9 Anton,Impact,sans-serif;color:var(--red);grid-row:span 3;align-self:center}
+#v-fps .fx-ui.zm .fx-top span{font:700 11px 'IBM Plex Mono',monospace;letter-spacing:.18em;color:#f1ece2;align-self:end}
+#v-fps .fx-ui.zm .fx-top small{font:600 11px 'IBM Plex Mono',monospace;opacity:.75}
+#v-fps .fx-ui.zm .fx-top .mbar{grid-column:2;width:auto;height:4px;margin-top:6px;background:rgba(241,236,226,.14)}
+#v-fps .fx-ui.zm .fx-top .mbar.r em{background:var(--red)}
+#v-fps .fx-ui.zm .fx-coins,#v-fps .fx-ui.zm .fx-kc{position:absolute;top:88px!important;height:30px;box-sizing:border-box;display:flex;align-items:center;gap:7px;padding:0 11px;background:rgba(20,18,16,.88);box-shadow:inset 0 -3px 0 var(--gold);font:400 19px/1 Anton,Impact,sans-serif;color:#f1ece2;z-index:5;pointer-events:none}
+#v-fps .fx-ui.zm .fx-coins{left:14px!important}
+#v-fps .fx-ui.zm .fx-coins i{width:15px;height:15px}
+#v-fps .fx-ui.zm .fx-kc{left:auto;right:auto;margin-left:0;transform:translateX(calc(14px + var(--cw,120px)));left:0;box-shadow:inset 0 -3px 0 var(--red)}
+#v-fps .fx-ui.zm .fx-kc i{width:14px;height:14px;background:var(--red);clip-path:polygon(50% 0,100% 38%,82% 100%,18% 100%,0 38%)}
+#v-fps .fx-ui.zm .fx-kc small{font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.6}
+#v-fps .fx-ui.zm .fx-kc.kb span{animation:killB .4s cubic-bezier(.2,1.6,.4,1)}
+#v-fps .fx-ui:not(.zm) .fx-kc{display:none}
+#v-fps .fx-ui.zlb .fx-kc{display:none}
+/* vie + armure : un seul bloc net en bas à gauche */
+#v-fps .fx-ui.zm .fx-hp{width:clamp(190px,26%,260px);gap:0;background:rgba(20,18,16,.88);padding:8px 12px 10px;box-shadow:4px 4px 0 rgba(0,0,0,.35)}
+#v-fps .fx-ui.zm .fx-bar{background:none;border-left:0;padding:0;grid-template-columns:auto auto 1fr;column-gap:8px;align-items:center}
+#v-fps .fx-ui.zm .fx-bar span{grid-column:auto;font:700 9px 'IBM Plex Mono',monospace;letter-spacing:.16em;opacity:.7;width:44px}
+#v-fps .fx-ui.zm .fx-bar b{font:400 28px/1 Anton,Impact,sans-serif;min-width:44px;text-align:right}
+#v-fps .fx-ui.zm .fx-bar i{height:12px;background:rgba(241,236,226,.12)}
+#v-fps .fx-ui.zm .fx-bar em{background:#6fd16a;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(20,18,16,.9) calc(10% - 2px) 10%)}
+#v-fps .fx-ui.zm .fx-bar.low em{background-color:var(--red)}
+#v-fps .fx-ui.zm .fx-arm{order:2;margin-top:6px;padding-top:6px;border-top:1px solid rgba(241,236,226,.12)}
+#v-fps .fx-ui.zm .fx-arm b{font-size:18px;color:#7cc0ff}
+#v-fps .fx-ui.zm .fx-arm i{height:6px}
+#v-fps .fx-ui.zm .fx-arm em{background:#4aa3ff;background-image:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(20,18,16,.9) calc(10% - 2px) 10%)}
+#v-fps .fx-ui.zm .fx-arm.off{opacity:1}#v-fps .fx-ui.zm .fx-arm.off b,#v-fps .fx-ui.zm .fx-arm.off span{opacity:.35}
+#v-fps .fx-ui.zm .fx-hp>.fx-bar:not(.fx-arm){order:1}
+/* coéquipiers (salon) */
+#v-fps .fx-mates{top:128px;min-width:200px}
+#v-fps .fx-mates .fm-t{background:rgba(20,18,16,.88);border-left:3px solid #3fa9ff;font-size:10px;letter-spacing:.14em}
+#v-fps .fx-mates .fm-r{background:rgba(20,18,16,.78);border-left:3px solid rgba(63,169,255,.5)}
+/* mini-carte : cadre net */
+#v-fps .fx-ui.zm .fx-mini{border-radius:0!important;border:3px solid #141210!important;box-shadow:4px 4px 0 rgba(0,0,0,.35)!important}
+/* munitions */
+#v-fps .fx-ui.zm .fx-ammo b{font-size:38px;text-shadow:0 3px 0 rgba(0,0,0,.55)}
+@media (max-width:700px){#v-fps .fx-ui.zm .fx-top{min-width:0;padding:6px 9px}#v-fps .fx-ui.zm .fx-top b{font-size:32px}#v-fps .fx-ui.zm .fx-coins,#v-fps .fx-ui.zm .fx-kc{top:66px!important;height:24px;font-size:15px}#v-fps .fx-ui.zm .fx-hp{width:170px;padding:6px 9px}#v-fps .fx-ui.zm .fx-bar b{font-size:20px}}
+#v-fps .fx-ui.zm .fx-pops{left:14px;right:auto;top:122px;width:160px}
+#v-fps .fx-ui.zm .fx-pops span{left:0;right:auto}
