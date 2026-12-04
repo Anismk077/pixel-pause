@@ -92,22 +92,47 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
     }
     C.local=name;
     var lt=+localStorage.getItem(prefix(name)+'cloud-t')||0,wait=Promise.resolve();
-    if(remote&&remote.d&&remote.t>lt){Object.keys(localStorage).forEach(function(k){if(k.indexOf(prefix(name))===0)localStorage.removeItem(k)});Object.keys(remote.d).forEach(function(k){localStorage.setItem(prefix(name)+k,remote.d[k])});localStorage.setItem(prefix(name)+'cloud-t',remote.t)}
+    /* v2 synchro : on fusionne au lieu d'écraser, et on compare « différent » plutôt que « plus récent »
+       (les horloges des téléphones et des PC ne sont jamais pareilles : avant, des favoris ajoutés sur un appareil pouvaient disparaître) */
+    if(remote&&remote.d&&remote.t&&remote.t!==lt)merge(remote,name);
     else wait=push(true);
     wait.then(function(){
       if(PP.profile()!==name){localStorage.setItem('pp-profile',name);location.reload();return}
-      C.state='sync';emit();schedule();if(C.verified)startSocial();
+      C.state='sync';emit();schedule();listenUser();if(C.verified)startSocial();
     });
   }
+  /* clés du profil changées sur cet appareil depuis le dernier envoi : elles gagnent sur la version en ligne */
+  var dirty={},userUn=null;
+  function merge(remote,name){
+    var p=prefix(name),changed=false;
+    Object.keys(remote.d).forEach(function(k){if(dirty[k])return;var v=remote.d[k];if(localStorage.getItem(p+k)!==v){rawSet(p+k,v);changed=true}});
+    rawSet(p+'cloud-t',remote.t);
+    if(changed)try{document.dispatchEvent(new CustomEvent('pp-profile'))}catch(e){}
+    if(Object.keys(dirty).length)C.saveSoon();
+    return changed;
+  }
+  /* écoute en direct de la sauvegarde : un favori ajouté sur le téléphone arrive tout seul sur le PC */
+  function listenUser(){
+    if(userUn){userUn();userUn=null}if(!C.user||!db)return;
+    userUn=db.collection('users').doc(C.user.uid).onSnapshot(function(doc){
+      if(doc.metadata&&doc.metadata.hasPendingWrites)return;
+      var x=doc.data();if(!x||!x.d||!x.t||!C.local)return;
+      var lt=+localStorage.getItem(prefix(C.local)+'cloud-t')||0;if(x.t===lt)return;
+      merge(x,C.local);lastSent=JSON.stringify(snapshot(C.local));
+    },noop);
+  }
   function push(force){
-    if(!C.user||!C.local)return Promise.resolve();var d=snapshot(C.local),js=JSON.stringify(d);if(!force&&js===lastSent)return Promise.resolve();lastSent=js;var t=Date.now();
+    if(!C.user||!C.local)return Promise.resolve();var d=snapshot(C.local),js=JSON.stringify(d);if(!force&&js===lastSent)return Promise.resolve();lastSent=js;var t=Date.now(),sent=dirty;dirty={};
     var o={d:d,t:t,name:C.name,email:C.user.email||''},ref=db.collection('users').doc(C.user.uid);
-    return ref.update(o).catch(function(e){if(e&&e.code==='not-found')return ref.set(o,{merge:true});throw e}).then(function(){localStorage.setItem(prefix(C.local)+'cloud-t',t);C.lastSync=t;if(C.state!=='checking')C.state='sync';emit()}).catch(function(e){C.state='error';C.err=C.msg(e);emit()});
+    return ref.update(o).catch(function(e){if(e&&e.code==='not-found')return ref.set(o,{merge:true});throw e}).then(function(){localStorage.setItem(prefix(C.local)+'cloud-t',t);C.lastSync=t;if(C.state!=='checking')C.state='sync';emit()}).catch(function(e){Object.keys(sent).forEach(function(k){dirty[k]=1});lastSent='';C.state='error';C.err=C.msg(e);emit()});
   }
   /* sauvegarde immédiate : chaque changement du profil part en ligne (regroupé, au plus toutes les 3 s) */
   var soonT=null,lastPush=0;
   C.saveSoon=function(){if(!C.user||!C.local)return;clearTimeout(soonT);soonT=setTimeout(function(){lastPush=Date.now();push(false)},Math.max(800,3000-(Date.now()-lastPush)))};
-  try{var oSet=Storage.prototype.setItem;Storage.prototype.setItem=function(k,v){oSet.call(this,k,v);try{if(C.local&&this===window.localStorage&&String(k).indexOf('pp-p-'+C.local+'-')===0&&!/cloud-t$/.test(k))C.saveSoon()}catch(e){}}}catch(e){}
+  var oSet=Storage.prototype.setItem,oDel=Storage.prototype.removeItem;
+  function rawSet(k,v){try{oSet.call(localStorage,k,v)}catch(e){}}
+  function mark(st,k){try{if(C.local&&st===window.localStorage&&String(k).indexOf('pp-p-'+C.local+'-')===0&&!/cloud-t$/.test(k)){dirty[String(k).slice(('pp-p-'+C.local+'-').length)]=1;C.saveSoon()}}catch(e){}}
+  try{Storage.prototype.setItem=function(k,v){oSet.call(this,k,v);mark(this,k)};Storage.prototype.removeItem=function(k){oDel.call(this,k);mark(this,k)}}catch(e){}
   document.addEventListener('pp-perso',function(){if(socialOn)setTimeout(presence,300)});
   window.addEventListener('pagehide',function(){push(false)});
   function schedule(){clearInterval(pushT);pushT=setInterval(function(){push(false);if(C.user&&!C.verified&&document.visibilityState==='visible')C.checkVerified().then(function(ok){if(ok)PP.toast&&PP.toast('Adresse mail confirmée','ok')})},20000)}
@@ -152,7 +177,7 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
       .then(function(){if(old&&old!==key)return db.collection('usernames').doc(old).delete().catch(noop)})
       .then(function(){return u.updateProfile({displayName:name}).catch(noop)}).then(function(){C.name=name;emit();return name})};
   C.cancel=function(){C.state='ready';C.note='';C.pendingEmail=null;emit()};
-  C.logout=function(){try{PP.track&&PP.track.log&&PP.track.log('logout')}catch(e){}stopSocial();var p=push(true);setTimeout(function(){p.then(function(){return auth.signOut()},function(){return auth.signOut()}).then(function(){localStorage.setItem('pp-profile','');location.hash='account';location.reload()})},200)};
+  C.logout=function(){try{PP.track&&PP.track.log&&PP.track.log('logout')}catch(e){}stopSocial();if(userUn){userUn();userUn=null}var p=push(true);setTimeout(function(){p.then(function(){return auth.signOut()},function(){return auth.signOut()}).then(function(){localStorage.setItem('pp-profile','');location.hash='account';location.reload()})},200)};
   C.syncNow=function(){return push(true)};
 
   /* avis des joueurs : une note (1 à 5) par compte et par jeu, lisible par tous */

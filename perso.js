@@ -412,11 +412,13 @@ PP.perso=(function(){
     function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;if(w!==w0||h!==h0){w0=w;h0=h;R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!cf)cf=fitFor(focus)}return true}
     function frame(dt){var t=fitFor(focus),k=Math.min(1,dt*5);['y','z','l'].forEach(function(n){cf[n]+=(t[n]-cf[n])*k});cam.position.set(0,cf.y+.12,cf.z);cam.lookAt(0,cf.l,0)}
     function loop(t){if(!alive)return;if(!cv.isConnected){dispose();return}raf=requestAnimationFrame(loop);
-      if(!cv.getClientRects().length||document.hidden)return;var dt=Math.min(.05,(t-last)/1000||0);last=t;if(!size())return;
+      /* v2 fluidité : on ne dessine pas quand le perso est hors de l'écran (défilement de l'accueil, autre page) */
+      if(!vis||document.hidden)return;var dt=Math.min(.05,(t-last)/1000||0);last=t;if(!size())return;
       if(!drag){if(opt.spin)yaw+=dt*.35;else yaw+=(baseYaw+Math.sin(t/4000)*.25-yaw)*Math.min(1,dt*1.5)}
       if(opt.autoWave){nextWave-=dt;if(nextWave<=0){st.wave=st.waveT;nextWave=7+Math.random()*5}}
       if(st.wave>0)st.wave=Math.max(0,st.wave-dt);if(st.jump>0)st.jump=Math.max(0,st.jump-dt*1.6);
       frame(dt);st.walk=!!opt.walk;md.rotation.y=yaw;animate(md,t,st);var ai=st.air||0;sh.scale.setScalar(1-ai*.35);sh.material.opacity=1-ai*.45;R.render(scene,cam)}
+    var vis=true;if(window.IntersectionObserver){vis=false;try{new IntersectionObserver(function(es){es.forEach(function(e){vis=e.isIntersecting;if(vis)last=performance.now()})}).observe(cv)}catch(e){vis=true}}
     raf=requestAnimationFrame(loop);
     cv.style.touchAction='pan-y';
     cv.addEventListener('pointerdown',function(e){drag={x:e.clientX,y:yaw,moved:false}});

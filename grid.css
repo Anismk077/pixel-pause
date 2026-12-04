@@ -87,3 +87,6 @@
 .ps-actions [data-undo][disabled]{opacity:.4;cursor:default;transform:none}
 @media (max-width:760px){.ps2 .ps-tabs button{font-size:10.5px;padding:9px 2px}}
 .ps-actions [data-undo][disabled]:hover{background:transparent;color:var(--text)}
+
+/* v2 fluidité : les cartes hors de l'écran ne sont pas dessinées (accueil de 200 jeux plus léger sur téléphone) */
+.gridv .row-game{content-visibility:auto;contain-intrinsic-size:auto 160px}

@@ -102,7 +102,7 @@
   function intro(C){var np=C.mode==='online'?C.net.players.length:0,host=C.mode!=='online'||C.net.isHost,h;
     if(C.mode==='solo')h='Tu joues les blancs contre l\'ordinateur. Mets le roi adverse échec et mat.';
     else if(C.mode==='duel')h='Blancs contre noirs, chacun son tour sur le même écran.';
-    else h=(S.me==='x'?'Tu regardes la partie.':'Tu joues les <b>'+(S.me==='w'?'blancs (tu commences)':'noirs')+'</b> contre <b>'+PP.esc(mb().names[S.me==='w'?1:0])+'</b>.')+(S.bd.length>1?'<br>Vous êtes '+np+' : <b>deux parties en même temps</b>, l\'autre plateau s\'affiche en petit à droite.':'');
+    else h=(S.me==='x'?'Tu regardes la partie.':'Tu joues les <b>'+(S.me==='w'?'blancs (tu commences)':'noirs')+'</b> contre <b>'+PP.esc(((mb()||{}).names||[])[S.me==='w'?1:0]||'ton adversaire')+'</b>.')+(S.bd.length>1?'<br>Vous êtes '+np+' : <b>deux parties en même temps</b>, l\'autre plateau s\'affiche en petit à droite.':'');
     if(C.mode==='solo')h+=opt('Niveau de l\'ordinateur','data-ch-lv',[[1,'Facile'],[2,'Moyen'],[3,'Difficile']],lvl());
     h+=opt('Temps par joueur'+(host?'':' (choisi par le chef)'),'data-ch-tm',TMS.map(function(v){return [v,v?v+' min':'Sans chrono']}),tm(),!host);
     C.over('Échecs',h,'Jouer')}

@@ -39,7 +39,7 @@ header nav #nav-lb.on .zg-chip{background:var(--gold);color:#141210}
 .cl-note:empty{display:none}
 .cl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px;margin-top:18px}
 .cl-card{border:2px solid #141210;background:#fbf8f1;display:flex;flex-direction:column}
-.cl-card header{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px;border-bottom:2px solid #141210;background:#efe9dc;position:static}
+.cl-card header{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;align-items:center;padding:10px;border-bottom:2px solid #141210;background:#efe9dc;position:static;z-index:auto;animation:none;backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
 .cl-card header img{grid-row:1/3;width:58px;height:34px;object-fit:cover;border:2px solid #141210}
 .cl-card h3{margin:0;font:400 19px/1.05 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.01em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cl-card h3 a{color:inherit;text-decoration:none}
