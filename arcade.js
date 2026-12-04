@@ -3,10 +3,18 @@
   'use strict';
   var $=PP.$,sfx=PP.sfx,net=PP.net,DEF={};
   PP.arcade=function(d){DEF[d.id]=d};
+  /* v-tri : jeux 2D nets en plein écran et sur écrans HD. La toile prend la taille affichée × la densité de pixels
+     (jusqu'à ×3), les jeux continuent de dessiner en C.W×C.H : on agrandit simplement le repère. */
+  function hiDpi(C){var g=C.g,k=1,st0=g.setTransform.bind(g),gt0=g.getTransform?g.getTransform.bind(g):null;
+    g.setTransform=function(a,b,c,d,e,f){if(a&&typeof a==='object')return st0(a.a*k,a.b*k,a.c*k,a.d*k,a.e*k,a.f*k);return st0(a*k,b*k,c*k,d*k,e*k,f*k)};
+    g.resetTransform=function(){st0(k,0,0,k,0,0)};
+    if(gt0)g.getTransform=function(){var m=gt0();return k===1?m:new DOMMatrix([m.a/k,m.b/k,m.c/k,m.d/k,m.e/k,m.f/k])};
+    C.fit=function(){var cv=C.cv,w=cv.clientWidth;if(!w)return;var dpr=window.devicePixelRatio||1,nk=Math.ceil(Math.max(1,Math.min(3,w*dpr/C.W))*4)/4,tw=Math.round(C.W*nk),th=Math.round(C.H*nk);
+      if(cv.width===tw&&cv.height===th&&nk===k)return;k=nk;cv.width=tw;cv.height=th;st0(k,0,0,k,0,0);g.imageSmoothingQuality='high'}}
   PP.arcadeRun=function(){
     (window.ARCADE_LIST||[]).forEach(function(L){var d=DEF[L.id];if(!d)return;
       var view=$('v-'+L.id),cv=$(L.id+'-cv'),ov=$(L.id+'-ov'),C={id:L.id,L:L,d:d,cv:cv,mode:L.modes[0][0],keys:{},running:false,raf:0,last:0,W:960,H:540,net:net,subs:[]};
-      C.g=d.three?null:cv.getContext('2d');
+      C.g=d.three?null:cv.getContext('2d');if(C.g)hiDpi(C);
       /* v64 : chaque setup repart d'écouteurs réseau propres (sinon, après 2 clics sur un mode, chaque coup reçu était traité 2 fois) */
       if(d.setup&&!d.setup._pp){var setup0=d.setup;d.setup=function(c){var X=c||C;X.subs.forEach(function(u){try{u()}catch(e){}});X.subs=[];X.duo=null;if(!X._rgo&&X._ro){X.over=X._ro;X._ro=null;X._race=null}if(X._o){X.over=X._o[0];X.pop=X._o[1];X.shake=X._o[2];X.hud=X._o[3];X._o=null}var r=setup0.apply(this,arguments);if(d.duo&&X.mode==='online'&&net.inRoom())duo(X);else if(RACE[X.id]&&X.mode==='online'&&net.inRoom()&&!X._rgo)raceIntro(X);return r};d.setup._pp=1}
       C.over=function(title,msg,btn,cb){unlock();$(L.id+'-title').textContent=title;$(L.id+'-msg').innerHTML=msg||'';var b=$(L.id+'-start');b.textContent=btn||'Jouer';b.hidden=btn===false;ov.hidden=false;C.onBtn=cb||null;C.ovT=performance.now()};
@@ -29,7 +37,7 @@
       C.go=function(){C.hide();var tk=++cdTok;badge();if(!CDG){begin();return}
         C.running=false;C.loop();['3','2','1'].forEach(function(n,i){setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;C.pop(n,null,'110px');sfx.play('tick')},i*550)});
         setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;C.pop('GO !','#e2361b','110px');sfx.play('go');begin()},1650)};
-      function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step){if(C.duo)C.duo.step(dt);else d.step(C,dt)}if(d.draw)d.draw(C,dt);C.raf=requestAnimationFrame(loop)}
+      function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step){if(C.duo)C.duo.step(dt);else d.step(C,dt)}if(d.draw){if(C.fit)C.fit();d.draw(C,dt)}C.raf=requestAnimationFrame(loop)}
       C.loop=function(){cancelAnimationFrame(C.raf);C.last=0;C.raf=requestAnimationFrame(loop)};
       $(L.id+'-start').addEventListener('click',function(){if(C.onBtn)C.onBtn();else if(C.duo)C.duo.btn();else{d.start(C);C.go()}});
       view.querySelectorAll('.ag-modes .mode').forEach(function(b){b.addEventListener('click',function(){

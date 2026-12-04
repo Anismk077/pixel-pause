@@ -120,14 +120,7 @@
   function mplay(S,i){if(S.b[i]||S.wait>0)return;S.b[i]=S.turn;K.sfx('ui');var w=mwin(S.b);if(w){if(w<3){S.pts[w]++;S.msg=(w===1?'X':'O')+' gagne la manche';K.sfx(w===1||S.mode==='duel'?'pickup':'hurt')}else S.msg='Égalité';S.wait=1.3}else S.turn=3-S.turn}
 
   /* ===== 10. ALLUMETTES : ne prends pas la dernière ===== */
-  PP.mini({id:'mjnim',rec:false,intro:function(m){return '21 allumettes. Chacun son tour, on en retire 1, 2 ou 3. Celui qui prend <b>la dernière</b> perd.'+(m==='duel'?' Deux joueurs, même écran.':' Contre l\'ordi.')},keys:'<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> ou clic sur les boutons',
-    init:function(S){S.n=21;S.turn=0;S.ai=0;S.msg=''},
-    hud:function(S){return '<span>Restent <b>'+S.n+'</b></span><span>'+(S.mode==='duel'?'Au tour du joueur '+(S.turn+1):S.turn?'L\'ordi réfléchit…':'À toi')+'</span>'},
-    step:function(S,C,dt){if(S.mode!=='duel'&&S.turn===1){S.ai+=dt;if(S.ai>.8){S.ai=0;var k=(S.n-1)%4;if(!k||(S.mode==='facile'&&Math.random()<.5))k=K.ri(1,Math.min(3,S.n));ntake(S,k)}}},
-    key:function(S,k,down){var m=/^(Digit|Numpad)([1-3])$/.exec(k);if(down&&m&&(S.mode==='duel'||!S.turn))ntake(S,+m[2])},
-    mouse:function(S,t,x,y){if(t!=='down'||(S.mode!=='duel'&&S.turn))return;if(y>420&&y<490)for(var k=1;k<=3;k++)if(Math.abs(x-(W/2+(k-2)*170))<70)ntake(S,k)},
-    draw:function(S,g){K.bg(g,'#3a2a1e');for(var i=0;i<S.n;i++){var x=W/2-(21*38)/2+i*38+19;K.box(g,x-5,110,10,200,'#e9d3a8',INK,2,3);K.circ(g,x,110,10,RED,INK,2)}
-      if(S.msg)K.mono(g,S.msg,W/2,370,20,YEL);for(var k=1;k<=3;k++){var bx=W/2+(k-2)*170;K.box(g,bx-70,420,140,70,CR,INK,3,10);K.txt(g,'− '+k,bx,456,34,INK)}}});
+  /* mjnim retiré (v-tri) */
   function ntake(S,k){if(k>S.n)return;S.n-=k;K.sfx('ui');S.msg=(S.mode==='duel'?'Joueur '+(S.turn+1):S.turn?'L\'ordi':'Tu')+(S.mode!=='duel'&&!S.turn?' prends ':' prend ')+k;if(S.n<=0){if(S.mode==='duel')S.end('Le joueur '+(S.turn+1)+' a pris la dernière : <b>joueur '+(2-S.turn)+' gagne !</b>');else if(S.turn)S.win('L\'ordi a pris la dernière. <b>Tu gagnes !</b>');else S.end('Tu as pris la dernière… <b>l\'ordi gagne</b>.');return}S.turn=1-S.turn}
 
   /* ===== 11. PIERRE FEUILLE CISEAUX ===== */
@@ -147,13 +140,7 @@
   /* ===== 12. CALCUL ÉCLAIR ===== */
   function cnew(S){var lv=Math.min(5,1+Math.floor(S.score/5)),a,b,op=K.pick(lv<2?['+','−']:['+','−','×']),r;if(op==='+'){a=K.ri(2,10*lv+8);b=K.ri(2,10*lv+8);r=a+b}else if(op==='−'){a=K.ri(5,12*lv+10);b=K.ri(1,a);r=a-b}else{a=K.ri(2,3+lv*2);b=K.ri(2,9);r=a*b}
     var ch=[r];while(ch.length<4){var f=r+K.pick([-10,-2,-1,1,2,10,K.ri(-6,6)]);if(f>=0&&ch.indexOf(f)<0)ch.push(f)}S.q=a+' '+op+' '+b;S.r=r;S.ch=K.shuffle(ch);S.flash=0}
-  PP.mini({id:'mjcalcul',intro:'60 secondes pour répondre au plus de calculs possible. Bonne réponse : +1 et +2 s. Mauvaise : −3 s.',keys:'<kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> ou clic',
-    init:function(S){S.time=60;cnew(S)},
-    hud:function(S){return '<span>Bonnes réponses <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,S.time).toFixed(1)+'</b></span>'},
-    step:function(S,C,dt){S.time-=dt;if(S.flash>0)S.flash-=dt;if(S.time<=0)S.end('<b>'+S.score+'</b> bonnes réponses.')},
-    key:function(S,k,down){var m=/^(Digit|Numpad)([1-4])$/.exec(k);if(down&&m)cans(S,+m[2]-1)},
-    mouse:function(S,t,x,y){if(t==='down'&&y>300&&y<460)for(var i=0;i<4;i++)if(Math.abs(x-(120+i*240))<105)cans(S,i)},
-    draw:function(S,g){K.bg(g,S.flash>0?(S.ok?'#1f4a33':'#5a1f16'):'#1d2a3a');K.txt(g,S.q+' = ?',W/2,170,110,CR);S.ch.forEach(function(v,i){var x=120+i*240;K.box(g,x-105,310,210,140,CR,INK,3,14);K.txt(g,String(v),x,385,60,INK);K.mono(g,String(i+1),x-85,330,14,'#8a8378')})}});
+  /* mjcalcul retiré (v-tri) */
   function cans(S,i){if(S.ch[i]===S.r){S.add(1);S.time+=2;S.ok=true;K.sfx('pickup')}else{S.time-=3;S.ok=false;K.sfx('hurt');S.C.shake(5)}S.flash=.25;cnew(S)}
 
   /* ===== 13. TIR AUX PIGEONS ===== */

@@ -24,7 +24,18 @@
     ice  :{n:'La Banquise',d:'La glace glisse et des boules de neige roulent vers toi. Reste sur la banquise qui rétrécit.',ty:'surv',c:'#7fb8d8',g:'❄'},
     arena:{n:'La Balayeuse',d:'Saute par-dessus la barre. Le dernier debout gagne tout.',ty:'final',c:'#e2361b',g:'—'},
     summit:{n:'Le Sommet',d:'Grimpe la tour en spirale. Le premier qui touche la couronne gagne.',ty:'final',c:'#7c46c8',g:'▲'}
-  },LONG=false,STAGES,sched=[];try{LONG=localStorage.getItem(PP.key('pa-long'))==='1'}catch(e){}
+  },LONG=false,STAGES,sched=[];
+  /* v-tri : 6 mini-jeux 3D deviennent des manches de Dernier Debout (ils ne sont plus sur l'accueil).
+     Si le tirage tombe sur l'un d'eux, on lance directement ce mini-jeu (contre les bots, ou tout le salon). */
+  var MINIS={
+    chaises :{n:'Chaises musicales',d:'Quand la musique s\'arrête, fonce sur une chaise libre. Une chaise de moins à chaque tour.',ty:'mini',mj:'m3chaises',c:'#d96aa0',g:'♪'},
+    peinture:{n:'Peinture au sol',d:'60 secondes pour peindre plus de dalles que les bots.',ty:'mini',mj:'m3peinture',c:'#f08a4b',g:'▩'},
+    tapis   :{n:'Tapis roulant',d:'Les caisses arrivent de plus en plus vite : change de couloir ou saute.',ty:'mini',mj:'m3tapis',c:'#b9b09f',g:'⇶'},
+    rochers :{n:'Rochers',d:'Les rochers dévalent la pente : esquive-les le plus longtemps possible.',ty:'mini',mj:'m3rochers',c:'#a0764f',g:'◉'},
+    sac     :{n:'Course en sac',d:'Bondis quand le curseur est dans le vert pour battre les bots.',ty:'mini',mj:'m3sac',c:'#e8c26a',g:'⤴'},
+    pontv   :{n:'Pont de verre',d:'Gauche ou droite ? Une des deux vitres casse sous tes pieds.',ty:'mini',mj:'m3pont',c:'#8fd3e0',g:'◇'}
+  };Object.keys(MINIS).forEach(function(k){GAMES[k]=MINIS[k]});
+  var POOL=Object.keys(GAMES).filter(function(k){return GAMES[k].ty!=='final'}),first=null,skipR0=false,picking=false,drawing=false;try{LONG=localStorage.getItem(PP.key('pa-long'))==='1'}catch(e){}
   function setLen(l){LONG=!!l;STAGES=LONG?[['race','doors','bridge','conv'],['hex','rocks','ice'],['bridge','conv','race','doors'],['spin','ice','rocks','hex'],['arena','summit']]:[['race','doors','bridge','conv'],['hex','rocks','spin','ice'],['arena','summit']];sched=STAGES.map(function(r){return r[0]})}
   setLen(LONG);
   /* parcours de course : départ, points de retour [z franchi, z de retour, largeur], arrivée */
@@ -372,11 +383,11 @@
   }
   /* ---------- Roulette ---------- */
   function roulette(id,stage){
-    var el=$('pa-roul'),pool=Object.keys(GAMES),strip=[];for(var r=0;r<5;r++)pool.forEach(function(k){strip.push(k)});
+    var el=$('pa-roul'),pool=Object.keys(GAMES).filter(function(k){return GAMES[k].ty!=='mini'}),strip=[];for(var r=0;r<5;r++)pool.forEach(function(k){strip.push(k)});
     var target=4*pool.length+pool.indexOf(id);
     el.innerHTML='<span class="ro-lbl">Épreuve '+(stage+1)+' sur '+STAGES.length+'</span><div class="ro-win"><div class="ro-strip" id="pa-strip">'+strip.map(function(k){var g=GAMES[k];return '<div class="ro-card" style="--c:'+g.c+'"><i>'+g.g+'</i><b>'+esc(g.n)+'</b><small>'+(g.ty==='race'?'course':g.ty==='surv'?'survie':'finale')+'</small></div>'}).join('')+'</div><div class="ro-mark"></div></div><p class="ro-d" id="pa-rod"></p>';
     el.hidden=false;var st=$('pa-strip'),cw=150;st.style.transform='translateX(0)';
-    requestAnimationFrame(function(){requestAnimationFrame(function(){st.style.transition='transform 2.6s cubic-bezier(.12,.75,.2,1)';st.style.transform='translateX(calc(50% - '+(target*cw+cw/2)+'px))'})});
+    requestAnimationFrame(function(){requestAnimationFrame(function(){st.style.transition='transform 2.6s cubic-bezier(.12,.75,.2,1)';st.style.transform='translateX('+Math.round((st.parentNode.clientWidth||900)/2-(target*cw+cw/2))+'px)'})});
     var tk=0,iv=setInterval(function(){tk++;sfx.play('tick');if(tk>9)clearInterval(iv)},230);
     setTimeout(function(){var g=GAMES[id];var d=$('pa-rod');if(d)d.innerHTML='<b>'+esc(g.n)+'</b>'+esc(g.d);sfx.play('win');if(st.children[target])st.children[target].classList.add('on')},2700);
     clearTimeout(roulette.t);roulette.t=setTimeout(function(){el.hidden=true},4300);
@@ -545,8 +556,9 @@
   /* ---------- Boucle ---------- */
   function aliveList(){return players.filter(function(p){return p.st==='in'})}
   function startRound(){
-    var pool=STAGES[ri].filter(function(k){return sched.slice(0,ri).indexOf(k)<0});sched[ri]=PP.pick(pool.length?pool:STAGES[ri]);var id=gid();buildFor(id);winner=null;step.rk=1;
-    startPositions();T=0;phase='count';phaseT=7.6;resetYaws();roulette(id,ri);hudKey='';
+    var pool=STAGES[ri].filter(function(k){return sched.slice(0,ri).indexOf(k)<0}),f0=ri===0&&first;sched[ri]=f0?first:PP.pick(pool.length?pool:STAGES[ri]);var id=gid();buildFor(id);winner=null;step.rk=1;
+    /* la 1re épreuve vient du tirage au sort : pas de 2e roulette, on part tout de suite */
+    startPositions();T=0;phase='count';phaseT=f0?4.2:7.6;resetYaws();if(!f0)roulette(id,ri);hudKey='';
     if(mp.on()&&net.isHost)net.broadcast({t:'pa-round',r:ri,id:id});
   }
   function qualifTarget(){var n=players.filter(function(p){return p.st!=='out'}).length;return TY()==='race'?Math.max(2,Math.ceil(n*(LONG?.75:.67))):TY()==='surv'?Math.max(2,Math.ceil(n*(LONG?.7:.5))):1}
@@ -714,8 +726,9 @@
   function stepObsGuest(){obs.forEach(function(o){if(o.k==='pend')o.g.rotation.z=Math.sin(T*o.w+o.ph)*1.05;if(o.k==='ham'){o.x=o.cx+Math.sin(T*o.w+o.ph)*o.amp;o.m.position.x=o.x}if(o.k==='push'){o.x=Math.sin(T*o.w+o.ph)*o.amp;o.m.position.x=o.x}})}
   net.on(function(m){
     if(net.isHost||PP.cur()!=='party')return;
-    if(m.t==='pa-go'){humans=m.n;setLen(m.L);begin()}
-    if(m.t==='pa-round'){ri=m.r;sched[ri]=m.id;buildFor(m.id);startPositions();roulette(m.id,ri);hudKey=''}
+    if(m.t==='pa-go'){humans=m.n;setLen(m.L);first=GAMES[m.f]&&GAMES[m.f].ty!=='mini'?m.f:null;skipR0=!!first;begin()}
+    if(m.t==='pa-draw'&&GAMES[m.id]){showPick();draw(m.id)}
+    if(m.t==='pa-round'){ri=m.r;sched[ri]=m.id;buildFor(m.id);startPositions();if(!(m.r===0&&skipR0))roulette(m.id,ri);hudKey=''}
     if(m.t==='pa-s'){gs=m;if(m.r!==ri||m.id!==sched[ri]){ri=m.r;sched[ri]=m.id;buildFor(m.id)}}
     if(m.t==='pa-say')say(m.a,m.b);
     if(m.t==='pa-inter'){ri=m.r;inter(m.l)}
@@ -739,22 +752,48 @@
   function begin(){
     if(!init())return;cancelAnimationFrame(showRaf);showRaf=0;ri=0;winner=null;gs=null;cams=[];banners={};hudKey='';$('pa-inter').hidden=true;$('pa-roul').hidden=true;myIdx=mp.on()?Math.max(0,net.slot(net.me.id)):0;makePlayers();
     ovShow(false);running=true;last=0;cancelAnimationFrame(raf);
-    if(!mp.on()||net.isHost)startRound();else{sched[0]='race';buildRace();startPositions()}
+    if(!mp.on()||net.isHost)startRound();else{sched[0]=first||'race';buildFor(sched[0]);startPositions()}
+    first=null;
     raf=requestAnimationFrame(loop);
   }
-  $('pa-start').addEventListener('click',function(){if(mp.on()){if(!net.isHost)return;humans=Math.min(8,net.players.length);net.broadcast({t:'pa-go',n:humans,L:LONG?1:0})}setLen(LONG);begin()});
+  /* ---------- v-tri : écran de tirage au sort, avant chaque partie ---------- */
+  function tyL(g){return g.ty==='race'?'parcours':g.ty==='surv'?'survie':g.ty==='mini'?'mini-jeu':'finale'}
+  function pickEl(){var e=$('pa-pick');if(!e){e=document.createElement('div');e.id='pa-pick';e.className='pa-pick';var m=$('pa-msg');m.parentNode.insertBefore(e,m.nextSibling)}return e}
+  function kick(t){var k=document.querySelector('#v-party .pa-kick');if(k)k.textContent=t}
+  function showPick(){
+    picking=true;drawing=false;$('pa-ov').classList.add('pa-pick-on');kick('Tirage au sort · '+POOL.length+' jeux');$('pa-title').textContent='Dernier Debout';
+    var on=mp.on(),host=!on||net.isHost;
+    $('pa-msg').innerHTML=on?(host?net.players.length+' joueurs dans le salon. Tire au sort le jeu : tout le salon y part directement.':'Le chef du salon va tirer au sort le jeu.'):'Le jeu est tiré au sort parmi ces '+POOL.length+'. <b>Parcours et survies</b> : 16 joueurs, éliminés jusqu\'au dernier. <b>Mini-jeux</b> : bats les bots.';
+    pickEl().innerHTML='<div class="pk-grid">'+POOL.map(function(k){var g=GAMES[k];return '<div class="pk-card" style="--c:'+g.c+'" title="'+esc(g.d)+'"><i>'+g.g+'</i><b>'+esc(g.n)+'</b><small>'+tyL(g)+'</small></div>'}).join('')+'</div>';
+    $('pa-start').textContent='Tirer au sort';$('pa-start').hidden=!host;diffUI();lenUI();ovShow(true)}
+  function draw(id){
+    drawing=true;var strip=[],r;for(r=0;r<6;r++)strip=strip.concat(POOL);var target=4*POOL.length+POOL.indexOf(id),cw=150;
+    pickEl().innerHTML='<div class="ro-win pk-win"><div class="ro-strip" id="pa-pstrip">'+strip.map(function(k){var g=GAMES[k];return '<div class="ro-card" style="--c:'+g.c+'"><i>'+g.g+'</i><b>'+esc(g.n)+'</b><small>'+tyL(g)+'</small></div>'}).join('')+'</div><div class="ro-mark"></div></div><p class="ro-d pk-d" id="pa-pd">Tirage au sort…</p>';
+    $('pa-start').hidden=true;var dd=$('pa-diff'),ll=$('pa-len');if(dd)dd.hidden=true;if(ll)ll.hidden=true;
+    var st=$('pa-pstrip');st.style.transform='translateX(0)';
+    requestAnimationFrame(function(){requestAnimationFrame(function(){st.style.transition='transform 2.6s cubic-bezier(.12,.75,.2,1)';st.style.transform='translateX('+Math.round((st.parentNode.clientWidth||880)/2-(target*cw+cw/2))+'px)'})});
+    var tk=0,iv=setInterval(function(){tk++;sfx.play('tick');if(tk>9)clearInterval(iv)},230);
+    setTimeout(function(){if(!drawing)return;var g=GAMES[id],d=$('pa-pd');if(d)d.innerHTML='<b>'+esc(g.n)+'</b>'+esc(g.d);sfx.play('win');if(st.children[target])st.children[target].classList.add('on')},2700);
+    clearTimeout(draw.t);draw.t=setTimeout(function(){if(drawing&&PP.cur()==='party')launch(id)},4200)}
+  function launch(id){
+    drawing=false;picking=false;$('pa-ov').classList.remove('pa-pick-on');pickEl().innerHTML='';kick('16 joueurs · 3 ou 5 épreuves · 1 gagnant');var g=GAMES[id];
+    if(g.ty==='mini'){
+      if(mp.on()){if(net.isHost)net.all({t:'mj-go',id:g.mj});return}
+      PP.go(g.mj);setTimeout(function(){var b=$(g.mj+'-start');if(b&&PP.cur()===g.mj&&!b.hidden)b.click()},60);return}
+    if(mp.on()){if(!net.isHost)return;humans=Math.min(8,net.players.length);net.broadcast({t:'pa-go',n:humans,L:LONG?1:0,f:id})}
+    setLen(LONG);first=id;skipR0=true;begin()}
+  $('pa-start').addEventListener('click',function(){if(drawing)return;if(mp.on()&&!net.isHost)return;showPick();var id=PP.pick(POOL);if(mp.on())net.broadcast({t:'pa-draw',id:id});draw(id)});
   PP._pa=function(){return {obs:function(){return obs},T:function(){return T},players:players,ri:function(){return ri},phase:function(){return phase},tiles:tiles,setRound:function(r){ri=r;startRound()},force:function(r,id){var s0=STAGES[r];STAGES[r]=[id];ri=r;startRound();STAGES[r]=s0},list:function(){return players}}};
-  var INTRO='16 joueurs, 3 ou 5 épreuves tirées au sort parmi 10 : des courses, des survies, puis une finale. Le dernier debout gagne.';
+  
   /* choix de la longueur de partie (affiché aussi à l'hôte en salon) */
   function lenUI(){var d=$('pa-diff');if(!d)return;var l=$('pa-len');if(!l){l=document.createElement('div');l.id='pa-len';l.className='pa-diff pa-len';l.innerHTML='<span>Partie</span><button type="button" data-l="0">Courte · 3 épreuves</button><button type="button" data-l="1">Longue · 5 épreuves</button>';d.parentNode.insertBefore(l,d.nextSibling);
       l.addEventListener('click',function(e){var b=e.target.closest('[data-l]');if(!b)return;setLen(b.dataset.l==='1');try{localStorage.setItem(PP.key('pa-long'),LONG?'1':'0')}catch(x){}lenUI();sfx.play('ui')})}
     l.querySelectorAll('[data-l]').forEach(function(b){b.classList.toggle('on',(b.dataset.l==='1')===LONG)});l.hidden=mp.on()&&!net.isHost}
   PP.games.party={
     open:function(){if(!init())return;
-      if(!running){var on=mp.on();if(on)humans=Math.min(8,Math.max(2,net.players.length));else if(humans>4)humans=1;makePlayers();lineUp();showMode='lobby';startShow()}
-      $('pa-start').hidden=false;$('pa-title').textContent='Dernier Debout';$('pa-start').textContent='Jouer';diffUI();lenUI();
-      $('pa-msg').innerHTML=esc(INTRO)+'<span class="pa-games">'+Object.keys(GAMES).map(function(k){var g=GAMES[k];return '<i style="--c:'+g.c+'" title="'+esc(g.n)+'">'+g.g+'</i>'}).join('')+'</span>';ovShow(true);
-      if(mp.lobby('pa','Dernier Debout'))$('pa-msg').textContent=net.isHost?net.players.length+' joueurs dans le salon, chacun avec son perso. ZQSD ou flèches pour bouger, Espace pour sauter, encore Espace en l\'air pour plonger.':'L\'hôte va lancer. ZQSD ou flèches pour bouger, Espace pour sauter, encore Espace en l\'air pour plonger.'},
-    close:function(){if(running){running=false;cancelAnimationFrame(raf)}cancelAnimationFrame(showRaf);showRaf=0}
+      /* v-tri : on n'arrive plus sur la carte mais sur l'écran de tirage au sort (la scène 3D ne tourne pas derrière) */
+      if(!running){var on=mp.on();if(on)humans=Math.min(8,Math.max(2,net.players.length));else if(humans>4)humans=1;makePlayers();lineUp();showMode='lobby';cancelAnimationFrame(showRaf);showRaf=0}
+      mp.lobby('pa','Dernier Debout');showPick()},
+    close:function(){if(running){running=false;cancelAnimationFrame(raf)}cancelAnimationFrame(showRaf);showRaf=0;drawing=false;clearTimeout(draw.t)}
   };
 })();

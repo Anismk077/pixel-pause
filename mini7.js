@@ -65,21 +65,7 @@
   var DP=[[0,140],[260,140],[260,380],[520,380],[520,120],[760,120],[760,420],[960,420]];
   function dpos(d){for(var i=1;i<DP.length;i++){var a=DP[i-1],b=DP[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(d<=l)return [a[0]+(b[0]-a[0])*d/l,a[1]+(b[1]-a[1])*d/l];d-=l}return null}
   function donpath(x,y){for(var i=1;i<DP.length;i++){var a=DP[i-1],b=DP[i];if(x>Math.min(a[0],b[0])-40&&x<Math.max(a[0],b[0])+40&&y>Math.min(a[1],b[1])-40&&y<Math.max(a[1],b[1])+40)return true}return false}
-  PP.mini({id:'mjdefense',intro:'Des monstres suivent le chemin jusqu\'à ton château. Clique sur l\'herbe pour poser une tour (50 pièces). Clique sur une tour pour l\'améliorer. Chaque monstre battu rapporte des pièces. Tiens 12 vagues !',keys:'Clic sur l\'herbe : poser une tour · clic sur une tour : l\'améliorer',
-    init:function(S){S.tw=[];S.en=[];S.sh=[];S.gold=120;S.life=10;S.wv=0;S.left=0;S.sp=0;S.pause=3},
-    hud:function(S){return '<span>Vague <b>'+S.wv+' / 12</b></span><span>Pièces <b>'+S.gold+'</b></span><span>Château <b>'+S.life+' ♥</b></span><span>Score <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){if(S.left<=0&&!S.en.length){S.pause-=dt;if(S.pause<=0){if(S.wv>=12){S.add(S.life*50);S.win('Les 12 vagues sont repoussées ! Score <b>'+S.score+'</b>');return}S.wv++;S.left=6+S.wv*2;S.pause=4;S.C.pop('Vague '+S.wv)}}
-      S.sp-=dt;if(S.left>0&&S.sp<=0){S.sp=Math.max(.35,1-S.wv*.05);S.left--;var big=S.wv>3&&Math.random()<.2;S.en.push({d:0,hp:(big?60:20)*(1+S.wv*.25),mh:(big?60:20)*(1+S.wv*.25),v:big?45:70+S.wv*3,big:big})}
-      S.en.forEach(function(e){e.d+=e.v*dt*(e.slow>0?.5:1);e.slow-=dt;var p=dpos(e.d);if(!p){e.dead=true;S.life-=e.big?3:1;K.sfx('hurt');S.C.shake(6);if(S.life<=0)S.end('Le château est tombé à la vague <b>'+S.wv+'</b>. Score <b>'+S.score+'</b>')}else{e.x=p[0];e.y=p[1]}});
-      S.tw.forEach(function(t){t.cd-=dt;if(t.cd>0)return;var best=null;S.en.forEach(function(e){if(!e.dead&&e.x!=null&&K.dist(e.x,e.y,t.x,t.y)<t.r&&(!best||e.d>best.d))best=e});if(best){t.cd=.6-t.lv*.06;S.sh.push({x:t.x,y:t.y-20,e:best,dmg:8+t.lv*6})}});
-      S.sh.forEach(function(s){var e=s.e,dx=e.x-s.x,dy=e.y-s.y,d=Math.hypot(dx,dy);if(e.dead||d<10){s.dead=true;if(!e.dead){e.hp-=s.dmg;if(e.hp<=0){e.dead=true;S.gold+=e.big?25:10;S.add(e.big?30:10);K.sfx('hit')}}}else{s.x+=dx/d*600*dt;s.y+=dy/d*600*dt}});S.sh=S.sh.filter(function(s){return !s.dead});S.en=S.en.filter(function(e){return !e.dead})},
-    mouse:function(S,t,x,y){if(t!=='down')return;var tw=S.tw.filter(function(q){return K.dist(q.x,q.y,x,y)<26})[0];if(tw){var cost=40+tw.lv*30;if(tw.lv<4&&S.gold>=cost){S.gold-=cost;tw.lv++;tw.r+=20;K.sfx('pickup');S.C.pop('Tour niveau '+(tw.lv+1))}else S.C.pop(tw.lv>=4?'Niveau maximum':'Il faut '+cost+' pièces','#e2361b');return}
-      if(donpath(x,y)||y<30||S.tw.some(function(q){return K.dist(q.x,q.y,x,y)<50}))return;if(S.gold<50){S.C.pop('Il faut 50 pièces','#e2361b');return}S.gold-=50;S.tw.push({x:x,y:y,lv:0,r:110,cd:0});K.sfx('ui')},
-    draw:function(S,g){K.bg(g,'#6c9a4a');g.lineJoin='round';g.beginPath();DP.forEach(function(p,i){if(i)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1])});g.strokeStyle='#c8b07a';g.lineWidth=54;g.stroke();g.strokeStyle='rgba(20,18,16,.15)';g.lineWidth=2;g.stroke();
-      K.box(g,880,370,70,100,GRY,INK,3);for(var i=0;i<4;i++)K.box(g,880+i*18,358,12,14,GRY,INK,2);K.box(g,902,430,26,40,'#6a3a22');
-      S.tw.forEach(function(t){g.globalAlpha=.12;K.circ(g,t.x,t.y,t.r,'#fff');g.globalAlpha=1;K.box(g,t.x-16,t.y-30,32,40,[CR,YEL,ORA,RED,PUR][t.lv],INK,3,4);K.box(g,t.x-20,t.y-36,40,10,INK);K.mono(g,String(t.lv+1),t.x,t.y-10,14,INK)});
-      S.en.forEach(function(e){if(e.x==null)return;var r=e.big?20:13;K.circ(g,e.x,e.y,r,e.big?PUR:RED,INK,2);K.circ(g,e.x-r*.35,e.y-r*.2,r*.22,'#fff');K.circ(g,e.x+r*.35,e.y-r*.2,r*.22,'#fff');K.box(g,e.x-16,e.y-r-10,32,5,INK);K.box(g,e.x-16,e.y-r-10,32*Math.max(0,e.hp/e.mh),5,GRN)});
-      S.sh.forEach(function(s){K.circ(g,s.x,s.y,4,YEL,INK,1)});if(S.left<=0&&!S.en.length&&S.wv<12)K.txt(g,'Prochaine vague dans '+Math.ceil(S.pause),480,40,30,CR)}});
+  /* mjdefense retiré (v-tri) */
 
   /* ===== 97. ABEILLE ===== */
   PP.mini({id:'mjabeille',intro:'Tu es une abeille. Butine les fleurs (le pollen s\'accumule) puis rapporte-le à la ruche en bas à gauche pour marquer. Évite les toiles d\'araignée et les guêpes ! 90 secondes, 3 vies.',keys:'Souris ou flèches / ZQSD',
@@ -177,14 +163,7 @@
       S.tb.forEach(function(t){K.circ(g,t.x,t.y+20,70,'#c89a5a',INK,3);if(t.c){K.circ(g,t.x,t.y-70,26,t.c.col,INK,3);K.circ(g,t.x-8,t.y-74,4,INK);K.circ(g,t.x+8,t.y-74,4,INK);K.box(g,t.x+30,t.y-120,64,50,'#fff',INK,2,10);K.box(g,t.x+50,t.y-112,24,34,DR[t.c.d][0],INK,2,4);K.box(g,t.x-50,t.y+100,100,8,'#d8d0c0');K.box(g,t.x-50,t.y+100,100*t.c.p,8,t.c.p<.3?RED:GRN)}})}});
 
   /* ===== 103. ARROSAGE ===== */
-  PP.mini({id:'mjarrosage',intro:'Tes 12 plantes sèchent. Clique sur une plante pour l\'arroser (une goutte de ton arrosoir). L\'arrosoir est vide ? Clique sur le puits pour le remplir. Une plante qui sèche complètement meurt. 3 plantes mortes et c\'est fini.',keys:'Clic sur une plante · clic sur le puits pour remplir',
-    init:function(S){S.p=[];for(var i=0;i<12;i++)S.p.push({x:300+(i%4)*160,y:130+Math.floor(i/4)*150,w:K.rnd(.6,1),dead:false,bloom:0,dr:K.rnd(.04,.07)});S.can=8;S.dead=0},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Arrosoir <b>'+S.can+' / 8</b></span><span>Mortes <b>'+S.dead+' / 3</b></span>'},
-    step:function(S,C,dt){var k=1+S.t/50;S.p.forEach(function(p){if(p.dead)return;p.w-=p.dr*k*dt;if(p.w>.5){p.bloom+=dt;if(p.bloom>=4){p.bloom=0;S.add(5)}}if(p.w<=0){p.dead=true;S.dead++;K.sfx('lose');if(S.dead>=3)S.end('Ton jardin a tenu <b>'+Math.round(S.t)+' s</b>. Score <b>'+S.score+'</b>')}});S.score=Math.max(S.score,0)},
-    mouse:function(S,t,x,y){if(t!=='down')return;if(K.dist(x,y,110,270)<70){S.can=8;K.sfx('pickup');return}S.p.forEach(function(p){if(!p.dead&&K.dist(x,y,p.x,p.y)<60){if(S.can<=0){S.C.pop('Arrosoir vide : va au puits !','#e2361b');return}S.can--;p.w=Math.min(1,p.w+.45);S.add(1);K.sfx('tick');K.burst(S,p.x,p.y-30,BLU,8)}})},
-    draw:function(S,g){K.bg(g,'#8ab868');K.circ(g,110,270,60,'#8a8378',INK,3);K.circ(g,110,270,42,'#1d4a7a');K.mono(g,'PUITS',110,350,16,INK);
-      S.p.forEach(function(p){K.box(g,p.x-30,p.y+20,60,40,'#b8643a',INK,3,6);if(p.dead){K.line(g,p.x,p.y+20,p.x+10,p.y-10,'#6a5a3a',4);return}var c=p.w>.5?'#3a8a3a':p.w>.25?'#8a9a3a':'#a87a3a',h=30+p.w*30;K.line(g,p.x,p.y+20,p.x,p.y+20-h,c,5);K.circ(g,p.x-12,p.y+10-h*.5,10,c);K.circ(g,p.x+12,p.y+4-h*.6,10,c);if(p.w>.5)K.circ(g,p.x,p.y+16-h,12,[RED,YEL,PUR][Math.floor(p.x)%3],INK,2);
-        K.box(g,p.x-30,p.y+66,60,7,'#fff',INK,1);K.box(g,p.x-30,p.y+66,60*p.w,7,p.w<.25?RED:BLU)});for(var i=0;i<8;i++)K.circ(g,60+i*14,80,6,i<S.can?BLU:'rgba(255,255,255,.4)',INK,1)}});
+  /* mjarrosage retiré (v-tri) */
 
   /* ===== 104. POMPIERS ===== */
   var PX=10,PY=5;

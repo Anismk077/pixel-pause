@@ -109,16 +109,7 @@
   function dscore(x,y){var r=Math.hypot(x,y)/(.9*250/256),R=250/256*.9;var rr=Math.hypot(x,y)/.9*256/250;if(rr<.04)return 50;if(rr<.09)return 25;if(rr>.75)return 0;var a=Math.atan2(-y,x),k=Math.round((a+Math.PI/2)/(Math.PI/10));k=((k%20)+20)%20;var v=DS[k];if(rr>.69&&rr<=.75)return v*2;if(rr>.43&&rr<=.46)return v*3;return v}
 
   /* ===== 3D 15. STAND DE TIR ===== */
-  PP.mini({id:'m3stand',three:true,intro:'45 secondes au stand de tir de la fête foraine. Touche les canards qui défilent. Les dorés rapportent plus, attention aux cibles rouges (−20).',keys:'Souris pour viser, clic pour tirer',
-    init:function(S,C){M3.world(S,{sky:0x2a1e3a,ground:0x5b3b22,near:20,far:50});S.scene.add(new T.AmbientLight(0xffd9a0,.6));M3.box(S,null,10,5,.3,0x6a3a8a,0,2.5,-8.5);M3.box(S,null,10,.6,.8,0xa8723a,0,.3,-1.5);for(var r=0;r<3;r++)M3.box(S,null,10,.15,.4,0x4a3a2a,0,.8+r*1.2,-7.8+r*.3);
-      for(var i=0;i<6;i++){var l=new T.PointLight([0xff5050,0xffd050,0x50a0ff][i%3],2.5,9);l.position.set(-4+i*1.6,4.5,-5);S.scene.add(l)}S.p=M3.perso(S,{z:.3,x:-.8});S.p.yaw=0;S.d=[];S.sp=0;S.flash=0},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,45-S.t).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){if(S.t>=45){S.end();return}M3.anim(S.p,dt,{});S.sp-=dt;if(S.sp<=0){S.sp=K.rnd(.35,.8);var r=K.ri(0,2),dir=r%2?-1:1,k=Math.random(),kind=k<.12?'or':k<.25?'rouge':'n';var g=M3.group(S,null,-dir*6,1.15+r*1.2,-7.8+r*.3);
-        if(kind==='rouge'){var t=M3.cyl(S,g,.35,.35,.06,RED,0,.3,0);t.rotation.x=Math.PI/2;M3.cyl(S,g,.2,.2,.07,WHITE,0,.3,0).rotation.x=Math.PI/2}else{var col=kind==='or'?YEL:K.pick([0xf1ece2,0x3fa9ff,0x3fe09a]);M3.sph(S,g,.28,col,0,.25,0,{seg:12}).scale.set(1.3,.8,1);M3.sph(S,g,.17,col,dir*.3,.5,0,{seg:10});M3.cone(S,g,.07,.18,0xff8a3d,dir*.48,.5,0).rotation.z=-dir*Math.PI/2}
-        g.userData={v:dir*(1.6+r*.6+S.t*.03),kind:kind};S.d.push(g)}
-      S.d=S.d.filter(function(g){g.position.x+=g.userData.v*dt;if(g.userData.hit){g.rotation.x-=dt*8;if(g.rotation.x<-1.5){S.scene.remove(g);return false}}if(Math.abs(g.position.x)>6.5){S.scene.remove(g);return false}return true});
-      M3.cam(C,0,2.2,2.6,0,2,-8,1)},
-    mouse:function(S,t,x,y,C){if(t!=='down')return;K.sfx('shoot');S.p.st.jump=.25;var h=M3.pick(C,x,y,S.d.filter(function(g){return !g.userData.hit}));if(!h)return;var g=h.object;while(g.parent&&!g.userData.kind)g=g.parent;if(!g.userData.kind)return;g.userData.hit=true;var k=g.userData.kind;if(k==='rouge'){S.score=Math.max(0,S.score-20);K.sfx('hurt');C.shake(6)}else{S.add(k==='or'?30:10);K.sfx('hit');if(k==='or')C.pop('+30','#e2361b')}}});
+  /* m3stand retiré (v-tri) */
 
   /* ===== 3D 16. CURLING ===== */
   PP.mini({id:'m3curling',three:true,intro:'6 pierres. Vise, règle la force, puis frotte la glace (tape Espace ou clique vite) pour que la pierre aille plus loin. Le centre de la maison vaut 10 points.',keys:'Souris : viser · maintiens clic / <kbd>Espace</kbd> : force, relâche : lancer · puis tape <kbd>Espace</kbd> pour frotter',

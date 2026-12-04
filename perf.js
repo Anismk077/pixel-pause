@@ -6,11 +6,21 @@
   'use strict';
   if(!window.THREE||!THREE.WebGLRenderer)return;
   function q(){return (window.PP&&PP.settings&&PP.settings.q)||'auto'}
+  /* v-tri : rendu net en plein écran. Quand la toile est affichée bien plus grande que sa taille de rendu
+     (un 960×540 étiré en plein écran, par exemple), la résolution monte pour suivre l'écran
+     (plafond : 1920 px de large en Auto, 2560 en Haute). Revenu en petit, on reprend la résolution du jeu. */
+  var V2=new THREE.Vector2();
+  function fitRes(r,st){var cv=r.domElement;if(!cv||!cv.isConnected)return;var cw=cv.clientWidth;if(!cw)return;r.getSize(V2);if(!V2.x)return;
+    if(st.gr==null){st.gr=r.getPixelRatio();st.fb=st.gr}
+    var stretched=cw>V2.x*1.1,dpr=window.devicePixelRatio||1,cap=(q()==='haute'?2560:1920)/V2.x;
+    var want=stretched?Math.max(st.gr,Math.min(cap,Math.round(cw*dpr/V2.x*4)/4)):st.gr;
+    if(Math.abs(want-st.fb)<.01)return;st.fb=want;st.base=want;st.set=want*st.scale;r.setPixelRatio(st.set)}
   function wrap(r){
     var orig=r.render,st={n:0,t0:performance.now(),last:0,scale:1,set:null,base:1,low:0,warm:1};r.__pp=st;
     r.render=function(scene,cam){
       if(r.__ppSkip)return orig.call(r,scene,cam);
       var now=performance.now();
+      if(now-(st.fitT||0)>400){st.fitT=now;try{fitRes(r,st)}catch(e){}}
       /* plusieurs rendus dans la même image (écran partagé, arme en main) ne comptent qu'une fois */
       if(now-st.last>4){st.n++;st.last=now}
       var el=now-st.t0;

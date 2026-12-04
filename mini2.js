@@ -50,12 +50,7 @@
   /* ===== 19. COMPTE VITE ===== */
   function knew(S){var n=K.ri(3,6+Math.min(14,S.score*2));S.n=n;S.d=[];for(var i=0;i<n;i++){var x,y,ok,tr=0;do{x=K.rnd(100,W-100);y=K.rnd(60,330);ok=S.d.every(function(p){return K.dist(x,y,p[0],p[1])>44});tr++}while(!ok&&tr<50);S.d.push([x,y])}
     S.show=Math.max(.5,1.4-S.score*.05);var ch=[n];while(ch.length<4){var f=n+K.pick([-3,-2,-1,1,2,3]);if(f>0&&ch.indexOf(f)<0)ch.push(f)}S.ch=K.shuffle(ch)}
-  PP.mini({id:'mjcompte',intro:'Des points s\'affichent une fraction de seconde. Combien y en avait-il ? Une erreur et c\'est fini.',keys:'<kbd>1</kbd> à <kbd>4</kbd> ou clic',
-    init:function(S){knew(S)},
-    step:function(S,C,dt){S.show-=dt},
-    key:function(S,k,down){var m=/^(Digit|Numpad)([1-4])$/.exec(k);if(down&&m)kans(S,+m[2]-1)},
-    mouse:function(S,t,x,y){if(t==='down'&&y>390)kans(S,K.clamp(Math.floor((x-80)/200),0,3))},
-    draw:function(S,g){K.bg(g,'#1d2a3a');if(S.show>0)S.d.forEach(function(p){K.circ(g,p[0],p[1],16,YEL,INK,2)});else K.txt(g,'Combien ?',W/2,200,80,CR);S.ch.forEach(function(v,i){K.box(g,90+i*200,400,180,100,CR,INK,3,12);K.txt(g,String(v),180+i*200,452,50,INK)})}});
+  /* mjcompte retiré (v-tri) */
   function kans(S,i){if(S.show>0)return;if(S.ch[i]===S.n){S.add(1);K.sfx('pickup');knew(S)}else{S.C.shake(6);S.end('C\'était <b>'+S.n+'</b>. Bonnes réponses : <b>'+S.score+'</b>')}}
 
   /* ===== 20. CANON ===== */
@@ -156,15 +151,7 @@
 
   /* ===== 27. PENDU ===== */
   function pnew(S){S.w=K.pick(WL);S.g={};S.miss=0}
-  PP.mini({id:'mjpendu',intro:'Devine le mot lettre par lettre. 7 erreurs et c\'est perdu. Le score compte les mots trouvés d\'affilée.',keys:'Tape les lettres au clavier, ou clique',
-    init:function(S){pnew(S);S.wait=0},
-    hud:function(S){return '<span>Mots trouvés <b>'+S.score+'</b></span><span>Erreurs <b>'+S.miss+' / 7</b></span>'},
-    step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0)pnew(S)}},
-    key:function(S,k,down,C,e){var l=letter(e);if(down&&l)pguess(S,l)},
-    mouse:function(S,t,x,y){if(t==='down'){var l=kbHit(x,y,380);if(l)pguess(S,l)}},
-    draw:function(S,g){K.bg(g,'#f1ece2');var st={};Object.keys(S.g).forEach(function(l){st[l]=S.w.indexOf(l)>=0?'ok':'no'});kbDraw(g,380,st);
-      var m=S.miss;K.line(g,90,330,250,330,INK,5);if(m>0)K.line(g,130,330,130,60,INK,5);if(m>1)K.line(g,130,60,230,60,INK,5);if(m>2)K.line(g,230,60,230,95,INK,3);if(m>3)K.circ(g,230,115,20,null,INK,4);if(m>4)K.line(g,230,135,230,210,INK,4);if(m>5){K.line(g,230,155,205,185,INK,4);K.line(g,230,155,255,185,INK,4)}if(m>6){K.line(g,230,210,210,255,INK,4);K.line(g,230,210,250,255,INK,4)}
-      var n=S.w.length,cw=Math.min(52,560/n);for(var i=0;i<n;i++){var x=330+i*cw,c=S.w[i];K.line(g,x+4,250,x+cw-6,250,INK,4);if(S.g[c]||S.wait>0)K.txt(g,c,x+cw/2,220,40,S.g[c]?INK:RED)}}});
+  /* mjpendu retiré (v-tri) */
   function pguess(S,l){if(S.wait>0||S.g[l])return;S.g[l]=1;if(S.w.indexOf(l)<0){S.miss++;K.sfx('hurt');if(S.miss>=7){S.wait=99;setTimeout(function(){S.end('Le mot était <b>'+S.w+'</b>. Mots trouvés : <b>'+S.score+'</b>')},1200)}}else{K.sfx('hit');if(S.w.split('').every(function(c){return S.g[c]})){S.add(1);S.C.win();K.sfx('win');S.C.pop('Trouvé !');S.wait=1.2}}}
 
   /* ===== 28. MOT MYSTÈRE (5 lettres) ===== */
@@ -183,24 +170,9 @@
 
   /* ===== 29. ANAGRAMMES ===== */
   function anew(S){var w;do{w=K.pick(W5.concat(WL.filter(function(x){return x.length<=8})))}while(w===S.w);S.w=w;var m;do{m=K.shuffle(w.split('')).join('')}while(m===w);S.mix=m;S.cur=''}
-  PP.mini({id:'mjanagramme',intro:'Les lettres d\'un mot sont mélangées. Retrouve-le ! 90 secondes. Passer un mot coûte 10 secondes.',keys:'Tape au clavier · <kbd>Entrée</kbd> valider · <kbd>⌫</kbd> effacer · <kbd>Tab</kbd> passer',
-    init:function(S){S.time=90;anew(S);S.fl=0},
-    hud:function(S){return '<span>Mots <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,S.time).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){S.time-=dt;if(S.fl>0)S.fl-=dt;if(S.time<=0)S.end('<b>'+S.score+'</b> mots retrouvés. Le dernier était <b>'+S.w+'</b>.')},
-    key:function(S,k,down,C,e){if(!down)return;var l=letter(e);if(l&&S.cur.length<S.w.length){S.cur+=l;if(S.cur.length===S.w.length)acheck(S)}if(k==='Backspace')S.cur=S.cur.slice(0,-1);if(k==='Enter')acheck(S);if(k==='Tab'){e.preventDefault();S.time-=10;K.sfx('ui');anew(S)}},
-    mouse:function(S,t,x,y){if(t!=='down')return;var l=kbHit(x,y,330);if(l&&S.cur.length<S.w.length){S.cur+=l;if(S.cur.length===S.w.length)acheck(S)}if(y>490&&y<536){if(x<W/2)S.cur=S.cur.slice(0,-1);else{S.time-=10;anew(S)}}},
-    draw:function(S,g){K.bg(g,S.fl>0?'#4a1a14':'#1d2a3a');var n=S.w.length;for(var i=0;i<n;i++){var x=W/2-n*35+i*70;K.box(g,x+4,40,62,62,YEL,INK,3,8);K.txt(g,S.mix[i],x+35,72,38,INK);K.box(g,x+4,150,62,62,'#2e3e52',CR,2,8);if(S.cur[i])K.txt(g,S.cur[i],x+35,182,38,CR)}
-      kbDraw(g,330,null);K.box(g,W/2-250,490,200,44,'#4a4540',CR,2,6);K.mono(g,'EFFACER',W/2-150,512,14,CR);K.box(g,W/2+50,490,200,44,'#4a4540',CR,2,6);K.mono(g,'PASSER (−10 s)',W/2+150,512,14,CR)}});
+  /* mjanagramme retiré (v-tri) */
   function acheck(S){if(S.cur===S.w){S.add(1);K.sfx('pickup');anew(S)}else if(S.cur.length===S.w.length){S.fl=.3;K.sfx('hurt');S.cur=''}}
 
   /* ===== 30. HÉLICO : la grotte ===== */
-  PP.mini({id:'mjhelico',intro:'Maintiens pour faire monter l\'hélico, relâche pour descendre. Ne touche ni les parois ni les blocs.',keys:'Maintiens <kbd>Espace</kbd> ou le clic',
-    init:function(S){S.y=H/2;S.vy=0;S.cols=[];S.top=80;S.gap=360;S.x=0;S.hold=false;for(var i=0;i<=W/20+1;i++)S.cols.push({t:80,g:360,b:null})},
-    step:function(S,C,dt){var up=C.keys.Space||C.keys.ArrowUp||S.hold;S.vy+=(up?-1300:1000)*dt;S.vy=K.clamp(S.vy,-420,480);S.y+=S.vy*dt;var sp=260+S.t*4;S.x+=sp*dt;
-      while(S.x>=20){S.x-=20;S.cols.shift();var l=S.cols[S.cols.length-1],g=Math.max(170,360-S.t*3),t=K.clamp(l.t+K.rnd(-22,22),20,H-20-g);S.cols.push({t:t,g:g,b:Math.random()<.035?K.rnd(t+30,t+g-90):null})}
-      var ci=Math.floor((180+S.x)/20),c=S.cols[ci];if(c&&(S.y-12<c.t||S.y+12>c.t+c.g||(c.b!=null&&S.y+12>c.b&&S.y-12<c.b+60))){K.sfx('crash');K.burst(S,180,S.y,ORA,30,260);C.shake(10);S.end('Distance <b>'+S.score+'</b> m')}
-      S.score=Math.floor(S.t*sp/40)},
-    mouse:function(S,t){if(t==='down')S.hold=true;if(t==='up')S.hold=false},
-    draw:function(S,g){K.bg(g,'#3a2a1e');S.cols.forEach(function(c,i){var x=i*20-S.x;K.box(g,x,0,21,c.t,'#6c9a4a');K.box(g,x,c.t+c.g,21,H,'#6c9a4a');if(c.b!=null)K.box(g,x,c.b,21,60,'#a8723a',INK,2)});
-      var y=S.y;K.box(g,160,y-10,40,20,RED,INK,3,8);K.box(g,128,y-4,34,6,RED,INK,2);K.line(g,150+Math.sin(S.t*40)*30,y-18,150-Math.sin(S.t*40)*30+40,y-18,INK,3);K.circ(g,190,y-2,6,'#a9d6ef',INK,2)}});
+  /* mjhelico retiré (v-tri) */
 })();

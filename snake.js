@@ -1,7 +1,7 @@
 /* Pixel Pause — Paquet Snake : solo, duel sur le même clavier, ou 2 à 4 en ligne */
 (function(){
   'use strict';
-  var $=PP.$,esc=PP.esc,net=PP.net,sfx=PP.sfx,parts=[],cv=$('sn-cv'),cx=cv.getContext('2d'),N=24,S=cv.width/N;
+  var $=PP.$,esc=PP.esc,net=PP.net,sfx=PP.sfx,parts=[],cv=$('sn-cv'),cx=cv.getContext('2d'),N=24,VW=600,VH=600,S=VW/N;
   var COLORS=['#3cff6e','#3fa9ff','#ff5fd2','#ff8a3d','#c08bff','#ffd23f','#5ff0e6'],HEADS=['#bfffd1','#c6e4ff','#ffc9f1','#ffd3b3','#e6d2ff','#fff1b0','#c8fbf7'];
   /* options de partie (solo et duel) : serpents ordi, nombre de paquets, bonus, bords, obstacles */
   var OP=Object.assign({bots:0,food:1,bonus:1,wrap:0,rocks:0},PP.store('sn-opts')||{});
@@ -112,7 +112,7 @@
     countdown(function(){starting=false;restartTimer()});
   }
   var cdT=null;
-  function countdown(done){clearTimeout(cdT);var n=3;(function tick(){draw();if(n>0){cx.fillStyle='rgba(10,10,12,.55)';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#ffd23f';cx.font='48px "Press Start 2P",monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(n,cv.width/2,cv.height/2);sfx.play('count');n--;cdT=setTimeout(tick,700)}else{sfx.play('go');done()}})()}
+  function countdown(done){clearTimeout(cdT);var n=3;(function tick(){draw();if(n>0){cx.fillStyle='rgba(10,10,12,.55)';cx.fillRect(0,0,VW,VH);cx.fillStyle='#ffd23f';cx.font='48px "Press Start 2P",monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(n,VW/2,VH/2);sfx.play('count');n--;cdT=setTimeout(tick,700)}else{sfx.play('go');done()}})()}
   function stop(){clearInterval(timer);clearTimeout(cdT);running=false}
 
   /* ---------- HUD et dessin ---------- */
@@ -123,10 +123,12 @@
   }
   function cell(x,y,c,pad){cx.fillStyle=c;cx.fillRect(x*S+pad,y*S+pad,S-pad*2,S-pad*2)}
   function glow(x,y,c){cx.shadowColor=c;cx.shadowBlur=10}
-  function draw(){
-    cx.fillStyle='#0a0a0c';cx.fillRect(0,0,cv.width,cv.height);
+  /* v-tri : plateau net en plein écran (la toile suit la taille affichée, on dessine toujours en 600×600) */
+  function fitSn(){var w=cv.clientWidth;if(!w)return;var k=Math.ceil(Math.max(1,Math.min(3,w*(window.devicePixelRatio||1)/VW))*4)/4,t=Math.round(VW*k);if(cv.width!==t){cv.width=cv.height=t}cx.setTransform(k,0,0,k,0,0)}
+  function draw(){fitSn();
+    cx.fillStyle='#0a0a0c';cx.fillRect(0,0,VW,VH);
     cx.strokeStyle='rgba(242,239,230,.06)';cx.lineWidth=1;
-    for(var i=1;i<N;i++){cx.beginPath();cx.moveTo(i*S,0);cx.lineTo(i*S,cv.height);cx.moveTo(0,i*S);cx.lineTo(cv.width,i*S);cx.stroke()}
+    for(var i=1;i<N;i++){cx.beginPath();cx.moveTo(i*S,0);cx.lineTo(i*S,VH);cx.moveTo(0,i*S);cx.lineTo(VW,i*S);cx.stroke()}
     if(!state)return;
     var pulse=2+Math.sin(Date.now()/150)*2;(state.rocks||[]).forEach(function(r){cell(r.x,r.y,'#5a5560',2);cx.fillStyle='#7a7480';cx.fillRect(r.x*S+5,r.y*S+5,S*.35,S*.25)});state.food.forEach(function(f){cell(f.x,f.y,f.k==='gold'?'#ffb400':f.k==='mini'?'#5fc8ff':'#ffd23f',pulse);if(f.k){cx.fillStyle='#0a0a0c';cx.font='bold '+Math.round(S*.5)+'px ui-monospace,monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText(f.k==='gold'?'+3':'-3',f.x*S+S/2,f.y*S+S/2+1);return}cx.fillStyle='#0a0a0c';cx.font='bold '+Math.round(S*.42)+'px ui-monospace,monospace';cx.textAlign='center';cx.textBaseline='middle';cx.fillText('01',f.x*S+S/2,f.y*S+S/2+1)});
     state.ps.forEach(function(p,i){
@@ -135,7 +137,7 @@
       var h=p.body[0];cx.fillStyle='#0a0a0c';cx.beginPath();cx.arc(h.x*S+S*.35,h.y*S+S*.4,S*.08,0,7);cx.arc(h.x*S+S*.65,h.y*S+S*.4,S*.08,0,7);cx.fill();
     });
     parts.forEach(function(q){q.t-=.02;q.x+=q.vx*.02;q.y+=q.vy*.02;cx.fillStyle=q.c;cx.fillRect(q.x,q.y,5,5)});parts=parts.filter(function(q){return q.t>0});
-    if(paused){cx.fillStyle='rgba(10,10,12,.6)';cx.fillRect(0,0,cv.width,cv.height);cx.fillStyle='#ffd23f';cx.font='20px "Press Start 2P",monospace';cx.textAlign='center';cx.fillText('PAUSE',cv.width/2,cv.height/2)}
+    if(paused){cx.fillStyle='rgba(10,10,12,.6)';cx.fillRect(0,0,VW,VH);cx.fillStyle='#ffd23f';cx.font='20px "Press Start 2P",monospace';cx.textAlign='center';cx.fillText('PAUSE',VW/2,VH/2)}
   }
 
   /* ---------- Commandes ---------- */

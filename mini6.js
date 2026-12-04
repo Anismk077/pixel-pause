@@ -163,19 +163,7 @@
   function rgen(S){for(;;){S.wall=[];for(var i=0;i<RW*RH;i++)S.wall.push(Math.random()<.22?1:0);S.r0={x:0,y:K.ri(0,RH-1),d:1};S.goal=[K.ri(4,RW-1),K.ri(0,RH-1)];S.wall[S.r0.y*RW]=0;S.wall[S.goal[1]*RW+S.goal[0]]=0;
     var seen={},q=[[0,S.r0.y,1,0]],best=-1;while(q.length){var c=q.shift(),k=c.slice(0,3)+'';if(seen[k])continue;seen[k]=1;if(c[0]===S.goal[0]&&c[1]===S.goal[1]){best=c[3];break}var D=[[0,-1],[1,0],[0,1],[-1,0]][c[2]],nx=c[0]+D[0],ny=c[1]+D[1];if(nx>=0&&ny>=0&&nx<RW&&ny<RH&&!S.wall[ny*RW+nx])q.push([nx,ny,c[2],c[3]+1]);q.push([c[0],c[1],(c[2]+1)%4,c[3]+1]);q.push([c[0],c[1],(c[2]+3)%4,c[3]+1])}
     if(best>=5&&best<=13){S.min=best;S.prog=[];S.run=null;S.rb={x:S.r0.x,y:S.r0.y,d:1};return}}}
-  PP.mini({id:'mjrobot',intro:'Écris le programme du robot avec les boutons (avancer, tourner à gauche, tourner à droite), puis lance-le. Il doit atteindre l\'étoile sans foncer dans un mur. Moins de commandes = plus de points. 5 niveaux.',keys:'Clic sur les commandes · <kbd>↑</kbd> avance · <kbd>←</kbd> <kbd>→</kbd> tourner · <kbd>⌫</kbd> effacer · <kbd>Entrée</kbd> lancer',
-    init:function(S){S.lv=0;rgen(S)},
-    hud:function(S){return '<span>Niveau <b>'+(S.lv+1)+' / 5</b></span><span>Commandes <b>'+S.prog.length+'</b> (minimum '+S.min+')</span><span>Score <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){var r=S.run;if(!r)return;r.t-=dt;if(r.t>0)return;r.t=.28;if(r.fail){S.run=null;S.rb={x:S.r0.x,y:S.r0.y,d:1};return}if(r.i>=S.prog.length){S.run=null;if(S.rb.x===S.goal[0]&&S.rb.y===S.goal[1])return;K.sfx('lose');S.C.pop('Pas encore sur l\'étoile…','#e2361b');S.rb={x:S.r0.x,y:S.r0.y,d:1};return}
-      var c=S.prog[r.i++],b=S.rb;if(c==='L')b.d=(b.d+3)%4;else if(c==='R')b.d=(b.d+1)%4;else{var D=[[0,-1],[1,0],[0,1],[-1,0]][b.d],nx=b.x+D[0],ny=b.y+D[1];if(nx<0||ny<0||nx>=RW||ny>=RH||S.wall[ny*RW+nx]){K.sfx('crash');S.C.shake(6);S.C.pop('Bing ! Un mur','#e2361b');r.fail=true;r.t=.6;return}b.x=nx;b.y=ny}K.sfx('tick');
-      if(b.x===S.goal[0]&&b.y===S.goal[1]){S.run=null;S.add(Math.max(30,150-(S.prog.length-S.min)*20));K.sfx('win');S.lv++;if(S.lv>=5){S.win('Les 5 robots sont arrivés ! Score <b>'+S.score+'</b>');return}S.C.pop('Programme réussi !');rgen(S)}},
-    key:function(S,k,down){if(!down||S.run)return;var c={ArrowUp:'F',KeyW:'F',KeyZ:'F',ArrowLeft:'L',KeyA:'L',KeyQ:'L',ArrowRight:'R',KeyD:'R'}[k];if(c&&S.prog.length<20){S.prog.push(c);K.sfx('tick')}if(k==='Backspace')S.prog.pop();if(k==='Enter'||k==='Space')rgo(S)},
-    mouse:function(S,t,x,y){if(t!=='down'||S.run)return;['F','L','R'].forEach(function(c,i){if(inB(x,y,[40+i*150,440,140,60])&&S.prog.length<20){S.prog.push(c);K.sfx('tick')}});if(inB(x,y,[500,440,140,60]))S.prog.pop();if(inB(x,y,[660,440,140,60]))S.prog=[];if(inB(x,y,[810,440,120,60]))rgo(S)},
-    draw:function(S,g){K.bg(g,PAPER);var s=64,ox=40,oy=30;for(var i=0;i<RW*RH;i++){var x=ox+(i%RW)*s,y=oy+Math.floor(i/RW)*s;K.box(g,x,y,s,s,S.wall[i]?'#3a3630':'#fff','#d8d0c0',1)}
-      var gx=ox+(S.goal[0]+.5)*s,gy=oy+(S.goal[1]+.5)*s;g.beginPath();for(i=0;i<10;i++){var a=i*Math.PI/5-Math.PI/2,rr=i%2?10:22;g.lineTo(gx+Math.cos(a)*rr,gy+Math.sin(a)*rr)}g.closePath();g.fillStyle=YEL;g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();
-      var b=S.rb,bx=ox+(b.x+.5)*s,by=oy+(b.y+.5)*s;g.save();g.translate(bx,by);g.rotate(b.d*Math.PI/2);K.box(g,-20,-20,40,40,BLU,INK,3,8);K.circ(g,-8,-6,5,CR);K.circ(g,8,-6,5,CR);g.beginPath();g.moveTo(-8,-26);g.lineTo(0,-36);g.lineTo(8,-26);g.fillStyle=RED;g.fill();g.restore();
-      K.box(g,570,30,360,380,'#fff',INK,3,10);K.mono(g,'PROGRAMME',750,52,16,INK);S.prog.forEach(function(c,i){var x=590+(i%4)*84,y=72+Math.floor(i/4)*64,cur=S.run&&S.run.i-1===i;K.box(g,x,y,76,54,cur?YEL:'#e9e2d3',INK,2,6);K.mono(g,c==='F'?'↑':c==='L'?'↶':'↷',x+38,y+27,26,INK)});
-      ['F','L','R'].forEach(function(c,i){btn(g,[40+i*150,440,140,60],RCMD[c])});btn(g,[500,440,140,60],'Effacer');btn(g,[660,440,140,60],'Tout vider');btn(g,[810,440,120,60],'Lancer',true,RED)}});
+  /* mjrobot retiré (v-tri) */
   function rgo(S){if(!S.prog.length||S.run)return;S.rb={x:S.r0.x,y:S.r0.y,d:1};S.run={i:0,t:.2};K.sfx('ui')}
 
   /* ===== 88. PLINKO ===== */
@@ -245,15 +233,5 @@
 
   /* ===== 92. REMPLIS LE VERRE ===== */
   function vnew(S){S.sh=K.ri(0,2);S.tgt=K.rnd(.45,.85);S.lev=0;S.flow=0;S.pour=false;S.wait=0}
-  PP.mini({id:'mjremplir',intro:'Maintiens pour verser et relâche pour t\'arrêter pile sur le trait rouge. Le filet d\'eau met un instant à s\'arrêter, et chaque verre a sa forme… Si ça déborde, c\'est 0. 8 verres.',keys:'Maintiens <kbd>Espace</kbd> ou le clic',
-    init:function(S){S.n=0;vnew(S)},
-    hud:function(S){return '<span>Verre <b>'+(S.n+1)+' / 8</b></span><span>Score <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){S.n++;if(S.n>=8){S.end('8 verres servis. Score <b>'+S.score+'</b>');return}vnew(S)}return}var on=S.pour||C.keys.Space;S.flow+=((on?1:0)-S.flow)*Math.min(1,dt*(on?6:3.5));var area=[1,0,0][S.sh]?1:S.sh===1?.5+S.lev*1.2:1.6-S.lev*1.1;S.lev+=S.flow*.28*dt/area;
-      if(S.lev>=1){S.lev=1;S.wait=1.4;K.sfx('lose');S.C.pop('Ça déborde ! 0','#e2361b');S.flow=0;return}if(S.used&&!on&&S.flow<.02){var d=Math.abs(S.lev-S.tgt),p=Math.max(0,Math.round(100-d*600));S.add(p);S.C.pop(p>=90?'Parfait ! +'+p:'+'+p,p>=90?'#e2361b':null);K.sfx(p>=60?'pickup':'ui');S.wait=1.4;S.used=false}if(on)S.used=true},
-    key:function(S,k,down){if(k==='Space'&&down&&S.wait<=0)S.used=true},mouse:function(S,t){if(S.wait>0)return;if(t==='down'){S.pour=true;S.used=true}if(t==='up')S.pour=false},
-    draw:function(S,g){K.bg(g,'#e9e2d3');K.box(g,0,460,W,80,'#8a5a3a');var bx=W/2,by=440,h=300;function wid(u){return S.sh===0?120:S.sh===1?60+u*130:180-u*110}
-      g.beginPath();g.moveTo(bx-wid(0)/2,by);for(var u=0;u<=1.001;u+=.05)g.lineTo(bx-wid(u)/2,by-u*h);for(u=1;u>=-.001;u-=.05)g.lineTo(bx+wid(u)/2,by-u*h);g.closePath();g.fillStyle='rgba(255,255,255,.6)';g.fill();
-      g.beginPath();g.moveTo(bx-wid(0)/2,by);for(u=0;u<=S.lev;u+=.02)g.lineTo(bx-wid(u)/2,by-u*h);g.lineTo(bx-wid(S.lev)/2,by-S.lev*h);g.lineTo(bx+wid(S.lev)/2,by-S.lev*h);for(u=S.lev;u>=0;u-=.02)g.lineTo(bx+wid(u)/2,by-u*h);g.closePath();g.fillStyle='rgba(63,169,255,.8)';g.fill();
-      g.beginPath();g.moveTo(bx-wid(0)/2,by);for(u=0;u<=1.001;u+=.05)g.lineTo(bx-wid(u)/2,by-u*h);g.moveTo(bx+wid(0)/2,by);for(u=0;u<=1.001;u+=.05)g.lineTo(bx+wid(u)/2,by-u*h);g.moveTo(bx-wid(0)/2,by);g.lineTo(bx+wid(0)/2,by);g.strokeStyle=INK;g.lineWidth=4;g.stroke();
-      K.line(g,bx-wid(S.tgt)/2-20,by-S.tgt*h,bx+wid(S.tgt)/2+20,by-S.tgt*h,RED,3);K.box(g,bx-20,40,90,40,'#c9c6c0',INK,3,6);K.box(g,bx-20,70,20,24,'#c9c6c0',INK,3);if(S.flow>.03)K.box(g,bx-10-S.flow*5,94,8+S.flow*10,by-94-S.lev*h,'rgba(63,169,255,.8)')}});
+  /* mjremplir retiré (v-tri) */
 })();

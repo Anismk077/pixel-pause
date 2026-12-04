@@ -113,17 +113,7 @@
     if(b.vy===0&&tl&&!tl.userData.fall){if(tl.userData.t<0)tl.userData.t=.55;return false}b.vy-=25*dt;b.g.position.y+=b.vy*dt;if(b.g.position.y<-10){if(me){K.sfx('die');S.end('Tombé après <b>'+S.t.toFixed(1)+' s</b>. '+(S.alive===0?'Tu étais le dernier !':'Bots encore debout : '+S.alive))}return true}return false}
 
   /* ===== 3D 9. VERGER ===== */
-  PP.mini({id:'m3verger',three:true,intro:'Les pommes tombent des arbres ! Attrape-les dans ton panier. Évite les pommes pourries (marron). 3 pommes ratées et c\'est fini.',keys:'<kbd>←</kbd><kbd>→</kbd> ou la souris',
-    init:function(S,C){M3.world(S,{sky:0xa9d6ef,ground:0x7fb069,shadow:12});for(var i=0;i<5;i++)M3.tree(S,-6+i*3,-3,1.9);for(var j=0;j<6;j++)M3.tree(S,-8+j*3.3,-9,1.6);
-      S.p=M3.perso(S,{z:0});S.p.yaw=Math.PI;S.bk=M3.group(S,S.p.g,0,1,-.55);M3.cyl(S,S.bk,.5,.35,.4,0xc98b4a,0,0,0);S.ap=[];S.sp=0;S.miss=0;S.mx=null},
-    hud:function(S){return '<span>Pommes <b>'+S.score+'</b></span><span>Ratées <b>'+S.miss+' / 3</b></span>'},
-    step:function(S,C,dt){var p=S.p,v=(C.keys.ArrowRight||C.keys.KeyD?1:0)-(C.keys.ArrowLeft||C.keys.KeyA||C.keys.KeyQ?1:0);if(v)S.mx=null;var x=p.g.position.x;if(S.mx!=null)v=K.clamp((S.mx-x)*2,-1,1);p.g.position.x=K.clamp(x+v*7*dt,-6.5,6.5);M3.anim(p,dt,{walk:Math.abs(v)>.2,speed:1.3});M3.arms(p,-1.2,null,-1.2,null);
-      S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.45,1.3-S.t/60);var bad=Math.random()<.18,a=M3.sph(S,null,.22,bad?0x6a4a2a:K.pick([RED,0x9bd34a,YEL]),K.rnd(-6.5,6.5),4.2,-.4);a.userData={vy:0,bad:bad,wait:.5};S.ap.push(a)}
-      S.ap=S.ap.filter(function(a){var u=a.userData;if(u.wait>0){u.wait-=dt;a.position.x+=Math.sin(S.t*30)*.003;return true}u.vy-=9*dt;a.position.y+=u.vy*dt*(.7+S.t/120);
-        if(a.position.y<1.35&&a.position.y>.9&&Math.abs(a.position.x-p.g.position.x)<.6){S.scene.remove(a);if(u.bad){K.sfx('crash');C.shake(8);S.end('Pomme pourrie ! <b>'+S.score+'</b> pommes')}else{S.add(1);K.sfx('eat')}return false}
-        if(a.position.y<.2){S.scene.remove(a);if(!u.bad){S.miss++;K.sfx('hurt');if(S.miss>=3)S.end('<b>'+S.score+'</b> pommes')}return false}return true});
-      M3.cam(C,0,4,8,0,2,-1,1)},
-    mouse:function(S,t,x,y,C){if(t==='move'||t==='down'){var g=M3.ground(C,x,y,1);if(g)S.mx=g.x}}});
+  /* m3verger retiré (v-tri) */
 
   /* ===== 3D 10. MARTEAU DE FOIRE : on charge en tapant comme un fou, puis méga coup au bon moment ===== */
   PP.mini({id:'m3marteau',three:true,intro:'3 coups. D\'abord <b>tape Espace le plus vite possible</b> pendant 3 secondes pour charger la force. Ensuite, le méga coup : clique quand le curseur passe dans la zone rouge pour multiplier ta force. Fais sonner la cloche !',keys:'Charge : tape <kbd>Espace</kbd> (ou clique) à toute vitesse · Méga coup : <kbd>Espace</kbd> / clic dans la zone rouge',

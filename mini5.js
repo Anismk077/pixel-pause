@@ -86,15 +86,7 @@
   /* ===== 67. CODE SECRET ===== */
   var MC=[RED,YEL,GRN,BLU,PUR,ORA];
   function mnew(S){S.code=[0,0,0,0].map(function(){return K.ri(0,5)});S.rows=[];S.cur=[]}
-  PP.mini({id:'mjmastermind',intro:'Devine le code secret de 4 couleurs (une couleur peut revenir). Après chaque essai : un rond noir = bonne couleur bien placée, un rond blanc = bonne couleur mal placée. 10 essais par code, 3 codes.',keys:'Clic sur les couleurs ou <kbd>1</kbd> à <kbd>6</kbd> · <kbd>⌫</kbd> effacer · <kbd>Entrée</kbd> valider',
-    init:function(S){S.n=0;mnew(S)},
-    hud:function(S){return '<span>Code <b>'+(S.n+1)+' / 3</b></span><span>Essai <b>'+(S.rows.length+1)+' / 10</b></span><span>Score <b>'+S.score+'</b></span>'},
-    key:function(S,k,down){if(!down)return;var d=digitKey(k);if(d&&+d>=1&&+d<=6)mput(S,+d-1);if(d==='⌫')S.cur.pop();if(d==='OK')mok(S)},
-    mouse:function(S,t,x,y){if(t!=='down')return;MC.forEach(function(c,i){if(K.dist(x,y,560+(i%3)*80,170+Math.floor(i/3)*80)<32)mput(S,i)});if(inB(x,y,[520,340,150,56]))S.cur.pop();if(inB(x,y,[690,340,150,56]))mok(S)},
-    draw:function(S,g){K.bg(g,PAPER);K.box(g,60,20,400,500,'#fff',INK,3,12);for(var r=0;r<10;r++){var y=44+r*48,row=S.rows[r],cur=r===S.rows.length;if(cur)K.box(g,66,y-22,388,44,'rgba(243,198,35,.3)');for(var j=0;j<4;j++){var c=row?row.g[j]:cur?S.cur[j]:null;K.circ(g,110+j*60,y,16,c!=null?MC[c]:'#e9e2d3',INK,2)}
-        if(row)for(j=0;j<4;j++){var f=j<row.b?INK:j<row.b+row.w?'#fff':null;K.circ(g,370+(j%2)*22,y-9+Math.floor(j/2)*18,7,f||'#e9e2d3',INK,1.5)}}
-      MC.forEach(function(c,i){K.circ(g,560+(i%3)*80,170+Math.floor(i/3)*80,30,c,INK,3);K.mono(g,String(i+1),560+(i%3)*80,170+Math.floor(i/3)*80,16,INK)});btn(g,[520,340,150,56],'Effacer');btn(g,[690,340,150,56],'Valider',S.cur.length===4,RED);
-      if(S.show){S.code.forEach(function(c,j){K.circ(g,580+j*60,460,20,MC[c],INK,3)});K.mono(g,'Le code était :',700,420,16,INK)}}});
+  /* mjmastermind retiré (v-tri) */
   function mput(S,c){if(S.cur.length<4){S.cur.push(c);K.sfx('tick')}}
   function mok(S){if(S.cur.length<4)return;var b=0,w=0,a=S.code.slice(),g=S.cur.slice();for(var i=0;i<4;i++)if(g[i]===a[i]){b++;a[i]=g[i]=-1}for(i=0;i<4;i++)if(g[i]>=0){var j=a.indexOf(g[i]);if(j>=0){w++;a[j]=-1}}S.rows.push({g:S.cur,b:b,w:w});S.cur=[];
     if(b===4){S.add((11-S.rows.length)*10);K.sfx('win');S.C.pop('Trouvé en '+S.rows.length+' essais !');mnext(S)}else if(S.rows.length>=10){K.sfx('lose');S.show=true;setTimeout(function(){S.show=false;mnext(S)},1800)}else K.sfx('ui')}
@@ -102,12 +94,7 @@
 
   /* ===== 68. CHIFFRES FLASH ===== */
   function fshow(S){S.num='';for(var i=0;i<S.len;i++)S.num+=String(i?K.ri(0,9):K.ri(1,9));S.ph='show';S.tl=.8+S.len*.3;S.in=''}
-  PP.mini({id:'mjflash',intro:'Un nombre s\'affiche un court instant. Retiens-le puis tape-le. À chaque bonne réponse, il prend un chiffre de plus. 3 erreurs et c\'est fini.',keys:'Chiffres du clavier ou pavé à l\'écran · <kbd>Entrée</kbd> valider',
-    init:function(S){S.len=3;S.err=0;S.P=pad(600,170);fshow(S)},
-    hud:function(S){return '<span>Chiffres <b>'+S.len+'</b></span><span>Score <b>'+S.score+'</b></span><span>Erreurs <b>'+S.err+' / 3</b></span>'},
-    step:function(S,C,dt){if(S.ph==='show'){S.tl-=dt;if(S.tl<=0)S.ph='in'}else if(S.ph==='res'){S.tl-=dt;if(S.tl<=0)fshow(S)}},
-    key:function(S,k,down){if(down)finp(S,digitKey(k))},mouse:function(S,t,x,y){if(t==='down')finp(S,padHit(S.P,x,y))},
-    draw:function(S,g){K.bg(g,PAPER);K.box(g,60,150,480,150,'#fff',INK,3,12);if(S.ph==='show'){K.txt(g,S.num,300,226,S.len>9?50:70,INK);K.box(g,60,320,480*S.tl/(.8+S.len*.3),8,RED)}else if(S.ph==='in'){K.txt(g,S.in+(Math.floor(S.t*3)%2?'_':' '),300,226,S.len>9?50:70,BLU)}else{K.txt(g,S.ok?'Bravo !':S.num,300,210,S.len>9?50:60,S.ok?GRN:RED);if(!S.ok)K.mono(g,'tu as tapé '+S.in,300,270,18,INK)}padDraw(g,S.P)}});
+  /* mjflash retiré (v-tri) */
   function finp(S,k){if(!k||S.ph!=='in')return;if(k==='⌫'){S.in=S.in.slice(0,-1);return}if(k==='OK'||S.in.length>=S.len){fcheck(S);return}S.in+=k;K.sfx('tick');if(S.in.length>=S.len)fcheck(S)}
   function fcheck(S){S.ok=S.in===S.num;S.ph='res';S.tl=1.2;if(S.ok){S.add(S.len);S.len++;K.sfx('pickup')}else{S.err++;K.sfx('hurt');if(S.err>=3){S.end('Record de chiffres retenus : <b>'+(S.len-1)+'</b> · score <b>'+S.score+'</b>')}}}
 
@@ -120,45 +107,21 @@
   function rnew(S){var n=Math.min(8,5+Math.floor(S.score/4)),c=pshape(n);S.base=c;var good=prot(c,K.ri(1,3)),opts=[{c:good,ok:true}];var mk=pmir(c);var used={};used[pkey(good)]=1;
     while(opts.length<4){var o=Math.random()<.75?prot(mk,K.ri(0,3)):prot(pshape(n),K.ri(0,3));if(!used[pkey(o)]){var same=false;for(var k=0;k<4;k++)if(pkey(prot(o,k))===pkey(c))same=true;if(!same){used[pkey(o)]=1;opts.push({c:o,ok:false})}}}S.opts=K.shuffle(opts)}
   function pdraw(g,c,x,y,s,col){var w=Math.max.apply(null,c.map(function(p){return p[0]}))+1,h=Math.max.apply(null,c.map(function(p){return p[1]}))+1;c.forEach(function(p){K.box(g,x-w*s/2+p[0]*s,y-h*s/2+p[1]*s,s,s,col,INK,2)})}
-  PP.mini({id:'mjrotation',intro:'À gauche, une forme. À droite, quatre formes : une seule est la même forme simplement tournée. Les autres sont retournées comme dans un miroir. Une erreur coûte 5 secondes. 60 secondes.',keys:'Clic ou <kbd>1</kbd> à <kbd>4</kbd>',
-    init:function(S){S.pen=0;rnew(S)},
-    hud:function(S){return '<span>Bonnes réponses <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,Math.ceil(60-S.t-S.pen))+'</b></span>'},
-    step:function(S){if(S.t+S.pen>=60)S.end('Bonnes réponses : <b>'+S.score+'</b>')},
-    mouse:function(S,t,x,y){if(t!=='down')return;S.opts.forEach(function(o,i){if(inB(x,y,[390+(i%2)*280,30+Math.floor(i/2)*250,250,230]))rans(S,o)})},
-    key:function(S,k,down){var d=digitKey(k);if(down&&d&&+d>=1&&+d<=4)rans(S,S.opts[+d-1])},
-    draw:function(S,g){K.bg(g,PAPER);K.box(g,30,120,320,300,'#fff',INK,3,12);pdraw(g,S.base,190,270,36,RED);S.opts.forEach(function(o,i){var b=[390+(i%2)*280,30+Math.floor(i/2)*250,250,230];K.box(g,b[0],b[1],b[2],b[3],'#fff',INK,3,12);pdraw(g,o.c,b[0]+125,b[1]+115,30,BLU);K.mono(g,String(i+1),b[0]+16,b[1]+16,14,GRY)})}});
+  /* mjrotation retiré (v-tri) */
   function rans(S,o){if(o.ok){S.add(1);K.sfx('pickup')}else{S.pen+=5;K.sfx('hurt');S.C.shake(4)}rnew(S)}
 
   /* ===== 70. COULEUR INTRUSE ===== */
   function inew(S){var n=Math.min(8,2+Math.floor((S.score+2)/3)),h=K.ri(0,359),s=K.ri(45,75),l=K.ri(40,60),d=Math.max(3,22-S.score*.8);S.n=n;S.odd=K.ri(0,n*n-1);S.c='hsl('+h+','+s+'%,'+l+'%)';S.c2='hsl('+h+','+s+'%,'+(l+(l>50?-d:d))+'%)'}
-  PP.mini({id:'mjintrus',intro:'Toutes les cases ont la même couleur… sauf une, un tout petit peu différente. Trouve-la ! La grille grandit et l\'écart diminue. Une erreur coûte 3 secondes. 60 secondes.',keys:'Clic ou toucher',
-    init:function(S){S.pen=0;inew(S)},
-    hud:function(S){return '<span>Trouvées <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,Math.ceil(60-S.t-S.pen))+'</b></span>'},
-    step:function(S){if(S.t+S.pen>=60)S.end('Cases trouvées : <b>'+S.score+'</b>')},
-    mouse:function(S,t,x,y){if(t!=='down')return;var sz=460/S.n,cx=Math.floor((x-250)/sz),cy=Math.floor((y-40)/sz);if(cx<0||cy<0||cx>=S.n||cy>=S.n)return;if(cy*S.n+cx===S.odd){S.add(1);K.sfx('pickup');inew(S)}else{S.pen+=3;K.sfx('hurt');S.C.shake(4)}},
-    draw:function(S,g){K.bg(g,PAPER);var sz=460/S.n;for(var i=0;i<S.n*S.n;i++)K.box(g,250+(i%S.n)*sz+3,40+Math.floor(i/S.n)*sz+3,sz-6,sz-6,i===S.odd?S.c2:S.c,null,0,Math.min(12,sz/6))}});
+  /* mjintrus retiré (v-tri) */
 
   /* ===== 71. QUELLE HEURE ? ===== */
   function hfmt(h,m){return h+'h'+(m<10?'0':'')+m}
   function hnew(S){var h=K.ri(1,12),m=K.ri(0,11)*5;S.h=h;S.m=m;var ok=hfmt(h,m),o=[ok],c=[[(m/5)||12,h*5%60],[h,(m+30)%60],[h%12+1,m],[h,(m+10)%60],[(h+10)%12+1,m],[h,(m+55)%60]];K.shuffle(c).forEach(function(q){var s=hfmt(q[0],q[1]);if(o.length<4&&o.indexOf(s)<0)o.push(s)});S.opts=K.shuffle(o);S.ok=ok}
-  PP.mini({id:'mjheure',intro:'Lis l\'heure sur l\'horloge et choisis la bonne réponse. Une erreur coûte 5 secondes. 60 secondes.',keys:'Clic ou <kbd>1</kbd> à <kbd>4</kbd>',
-    init:function(S){S.pen=0;hnew(S)},
-    hud:function(S){return '<span>Bonnes réponses <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,Math.ceil(60-S.t-S.pen))+'</b></span>'},
-    step:function(S){if(S.t+S.pen>=60)S.end('Heures lues : <b>'+S.score+'</b>')},
-    mouse:function(S,t,x,y){if(t!=='down')return;S.opts.forEach(function(o,i){if(inB(x,y,[580,60+i*110,300,90]))hans(S,o)})},
-    key:function(S,k,down){var d=digitKey(k);if(down&&d&&+d>=1&&+d<=4)hans(S,S.opts[+d-1])},
-    draw:function(S,g){K.bg(g,PAPER);var cx=280,cy=270;K.circ(g,cx,cy,200,'#fff',INK,6);for(var i=0;i<60;i++){var a=i*Math.PI/30,r1=i%5?188:176;K.line(g,cx+Math.cos(a)*r1,cy+Math.sin(a)*r1,cx+Math.cos(a)*194,cy+Math.sin(a)*194,INK,i%5?1.5:4)}
-      for(i=1;i<=12;i++){var b=i*Math.PI/6-Math.PI/2;K.txt(g,String(i),cx+Math.cos(b)*150,cy+Math.sin(b)*150,30,INK)}var am=S.m*Math.PI/30-Math.PI/2,ah=(S.h%12+S.m/60)*Math.PI/6-Math.PI/2;K.line(g,cx,cy,cx+Math.cos(ah)*100,cy+Math.sin(ah)*100,INK,10);K.line(g,cx,cy,cx+Math.cos(am)*165,cy+Math.sin(am)*165,RED,5);K.circ(g,cx,cy,10,INK);
-      S.opts.forEach(function(o,i){K.box(g,580,60+i*110,300,90,INK,null,0,12);K.txt(g,o,730,105+i*110,44,CR);K.mono(g,String(i+1),596,76+i*110,13,GRY)})}});
+  /* mjheure retiré (v-tri) */
   function hans(S,o){if(o===S.ok){S.add(1);K.sfx('pickup')}else{S.pen+=5;K.sfx('hurt');S.C.pop('Il était '+S.ok,'#e2361b')}hnew(S)}
 
   /* ===== 72. DE 1 À 25 ===== */
-  PP.mini({id:'mjschulte',low:true,intro:'Clique les nombres de 1 à 25 dans l\'ordre, le plus vite possible. Ton score est ton temps : moins c\'est mieux.',keys:'Clic ou toucher',
-    init:function(S){S.n=K.shuffle(Array.from({length:25},function(_,i){return i+1}));S.next=1;S.bad=-1;S.score=0},
-    hud:function(S){return '<span>Prochain <b>'+S.next+'</b></span><span>Temps <b>'+S.t.toFixed(1)+' s</b></span>'},
-    step:function(S){S.score=Math.round(S.t*10)/10;if(S.t>120)S.end('Trop long ! Arrêté à <b>'+S.next+'</b>.',true)},
-    mouse:function(S,t,x,y){if(t!=='down')return;var cx=Math.floor((x-250)/92),cy=Math.floor((y-40)/92);if(cx<0||cy<0||cx>4||cy>4)return;var i=cy*5+cx;if(S.n[i]===S.next){S.next++;K.sfx('tick');if(S.next>25){S.score=Math.round(S.t*10)/10;S.end('Les 25 nombres en <b>'+S.score.toFixed(1)+' s</b> !')}}else{S.bad=i;K.sfx('hurt');setTimeout(function(){S.bad=-1},200)}},
-    draw:function(S,g){K.bg(g,PAPER);S.n.forEach(function(n,i){var x=250+(i%5)*92,y=40+Math.floor(i/5)*92,done=n<S.next;K.box(g,x+3,y+3,86,86,i===S.bad?RED:done?'#d8d0c0':'#fff',INK,3,8);K.txt(g,String(n),x+46,y+48,40,done?GRY:INK)})}});
+  /* mjschulte retiré (v-tri) */
 
   /* ===== 73. PLUIE DE LETTRES ===== */
   var ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
