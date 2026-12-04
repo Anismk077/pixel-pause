@@ -1,7 +1,7 @@
 /* Pixel Pause — liste des mini-jeux (ajoutés à la liste arcade, filtre « mini-jeux » de l'accueil) */
 (function(){
   var S=[['solo','Solo','Bats ton record']],SALON=['online','En salon','Tout le salon joue, le meilleur gagne'],NO={mjmorpion:1,mjnim:1,mjcases:1,mjwestern:1,m3petanque:1,m3volley:1,m3gardien:1};
-  function g(id,n,sub,modes,pl,cat){var on=!NO[id],m=(modes||S).slice();if(on)m.push(SALON);return {id:id,n:n,sub:sub,pl:on?'1–8':(pl||'1'),cat:'mini solo'+(on?' tel':'')+(cat?' '+cat:''),modes:m,img:'mini/t/'+id+'.jpg?v=1'}}
+  function g(id,n,sub,modes,pl,cat){var on=!NO[id],m=(modes||S).slice();if(on)m.push(SALON);return {id:id,n:n,sub:sub,pl:on?'1–8':(pl||'1'),cat:'mini solo'+(on?' tel':'')+(cat?' '+cat:''),modes:m,img:'mini/t/'+id+'.jpg?v=2'}}
   var IA=[['solo','Contre l\'ordi','Un adversaire coriace'],['facile','Ordi facile','Il fait des erreurs'],['duel','2 joueurs','Même écran, chacun son tour']];
   function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat=o.cat.replace('mini solo','mini solo 3d perso');return o}
   window.MINI_LIST=[
