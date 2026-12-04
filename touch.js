@@ -30,6 +30,8 @@
     baton:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','COUP'],['x','KeyK','SAUT'],['x','KeyL','ESQUIVE'],['x','KeyI','TOUR']],
     bitume:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','KeyE','VOITURE'],['x','Space','COUP<br>FREIN']],
     /* Tir à l'arc 3D : marcher, sauter, sprint, boutique (on vise et on tire en glissant le doigt sur le jeu) */
+    /* Mini-golf 3D : marcher, jouer, tirer (maintenir), boutique ; on vise en glissant le doigt */
+    golf:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','KeyE','JOUER'],['x','Space','TIRER<br>SAUT'],['x','KeyV','VUE'],['x','KeyB','CLUBS'],['x','KeyX','QUITTER']],
     arch:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','Space','SAUT'],['x','ShiftLeft','SPRINT'],['x','KeyB','ARCS']]
   };
   var CAS={bj:1,poker:1,roue:1,rr:1};
