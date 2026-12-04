@@ -740,7 +740,9 @@
     s.pulse=1;if(!t)return;var col=STHEX[t],em=new THREE.MeshBasicMaterial({color:col});
     [[0,.08,S*.42,S*.84,.06,.06],[0,.08,-S*.42,S*.84,.06,.06],[S*.42,.08,0,.06,.06,S*.84],[-S*.42,.08,0,.06,.06,S*.84],[0,1.06,S*.42,S*.84,.05,.05],[0,1.06,-S*.42,S*.84,.05,.05],[S*.42,1.06,0,.05,.05,S*.84],[-S*.42,1.06,0,.05,.05,S*.84]].forEach(function(b){var m=new THREE.Mesh(new THREE.BoxGeometry(b[3],b[4],b[5]),em);m.position.set(b[0],b[1],b[2]);d.add(m)});
     var ring=new THREE.Mesh(new THREE.TorusGeometry(1.15,.04,8,40),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85}));ring.rotation.x=Math.PI/2;ring.position.y=1.75;d.add(ring);s.ring=ring;
-    for(var k=0;k<t+1;k++){var st=label(['','★'],'#'+new THREE.Color(col).getHexString());st.scale.set(.9,.36,1);st.position.set((k-t/2)*.55,3.95,0);d.add(st)}
+    /* v114 : étoiles du niveau sur une seule plaque nette au-dessus du panneau (avant : un panneau crème par étoile, qui se chevauchaient) */
+    var sc0=document.createElement('canvas'),n0=t+1;sc0.width=64+n0*72;sc0.height=96;var sg0=sc0.getContext('2d');sg0.fillStyle='#141210';sg0.fillRect(0,0,sc0.width,96);sg0.fillStyle='#'+new THREE.Color(col).getHexString();sg0.fillRect(0,0,sc0.width,8);sg0.font='400 64px Anton, Impact, sans-serif';sg0.textAlign='center';sg0.textBaseline='middle';for(var k=0;k<n0;k++)sg0.fillText('★',32+36+k*72,56);
+    var st=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(sc0),depthWrite:false,fog:false}));st.scale.set(.36*sc0.width/96,.36,1);st.position.set(0,4.05,0);d.add(st)
     var glow=new THREE.Mesh(new THREE.PlaneGeometry(S*1.3,S*1.3),new THREE.MeshBasicMaterial({map:pwGlow(),color:col,transparent:true,opacity:.5,depthWrite:false,blending:THREE.AdditiveBlending}));glow.rotation.x=-Math.PI/2;glow.position.y=.04;d.add(glow);s.glow=glow;
     d.traverse(function(o){o.raycast=function(){}})}
   /* v29 : distributeur de boisson (5000) */
