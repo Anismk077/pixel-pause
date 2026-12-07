@@ -148,9 +148,10 @@
   }
   function key1(type,code,key){try{document.dispatchEvent(new KeyboardEvent(type,{code:code,key:key,bubbles:true,cancelable:true}))}catch(e){}}
   function tap(code,key){key1('keydown',code,key);key1('keyup',code,key)}
+  /* retourne true si quelque chose a été fait (sinon, dans l'appli, Retour met Pixel Pause en arrière-plan) */
   function back(){
     var a=document.activeElement;
-    if(isText(a)||(a&&a.tagName==='SELECT')){a.blur();return}
+    if(isText(a)||(a&&a.tagName==='SELECT')){a.blur();return true}
     var root=layer();
     if(root&&!root.classList.contains('stage')){
       tap('Escape','Escape');
@@ -158,19 +159,20 @@
       setTimeout(function(){if(!document.contains(root)||!vis(root))return;
         var c=[].slice.call(root.querySelectorAll('button,[role=button]')).filter(usable).filter(function(b){return /^(×|✕|x|fermer|annuler|retour|close)$/i.test((b.textContent||b.getAttribute('aria-label')||'').trim())||/close|fermer/i.test(b.className+' '+(b.getAttribute('aria-label')||''))})[0];
         if(c)c.click()},90);
-      return;
+      return true;
     }
-    if(paused()){resume();return}
+    if(paused()){resume();return true}
     var v=cur();
     if(v&&v!=='menu'){
       /* un bouton « Changer de mode » visible ramène au choix du mode avant de quitter le jeu */
       var vw=document.querySelector('.view.on'),chg=vw&&[].slice.call(vw.querySelectorAll('button[id$="-back"]')).filter(usable)[0];
-      if(chg){chg.click();return}
+      if(chg){chg.click();return true}
       var bk=vw&&[].slice.call(vw.querySelectorAll('.back [data-go]')).filter(usable)[0];
       if(bk)bk.click();else PP.go('menu');
-      return;
+      return true;
     }
-    tap('Escape','Escape');
+    if(window.scrollY>200){window.scrollTo({top:0,behavior:'smooth'});return true}
+    return false;
   }
   function resume(){var b=[].slice.call(document.querySelectorAll('.view.on .pause-ov [data-resume]')).filter(usable)[0];if(b)b.click();else try{PP.pause(false)}catch(e){}}
 
@@ -209,6 +211,21 @@
     bj:{mv:[ARROWS],a:['Space'],b:['KeyS'],x:['KeyH'],y:['KeyD'],lb:['Digit2'],rb:['Digit4'],rs:'cursor'},
     poker:{mv:[ARROWS],a:['Space'],b:['KeyF'],x:['KeyC'],y:['KeyR'],lb:['KeyA'],rs:'cursor'},
     rr:{mv:[ARROWS],a:['Space'],b:['KeyP'],x:['KeyR'],lb:['Digit2'],rb:['Digit4'],rs:'cursor'}
+  };
+  /* aide affichée sur l'écran 2 */
+  var HELP_DEF=[['Stick gauche / croix','Se déplacer (flèches et ZQSD)'],['A','Espace : action, saut'],['B','E : utiliser'],['X','F'],['Y','R'],['RB / L3','Maj'],['LB','C'],['LT','Tab'],['RT','Entrée, ou clic quand le curseur est sorti'],['Stick droit','Curseur (comme une souris)'],['R3','Ranger le curseur'],['Start','Pause'],['Select','Passer en mode menu']];
+  var HELP={
+    fps:[['Stick gauche','Bouger'],['Stick droit','Tourner la caméra'],['RT','Tirer'],['LT','Viser'],['A','Sauter'],['B','Ouvrir, acheter, relever'],['X','Recharger'],['Y','Arme suivante'],['RB / L3','Courir'],['LB','Glisser'],['Croix ↑','Carte'],['Croix ↓','Sac'],['Croix →','Poser une défense'],['Croix ←','Changer de défense'],['Start','Pause'],['Select','Mode menu']],
+    kart:[['Stick / croix','Tourner'],['RT ou A','Accélérer'],['LT','Freiner, reculer'],['X, RB ou LB','Dérapage et turbo'],['B','Objet'],['Start','Pause']],
+    surv:[['Stick gauche','Bouger'],['Croix','Carte (↑), fabriquer (↓)'],['A','Sauter'],['B','Ouvrir, cueillir, boire'],['X','Manger'],['Y','Se soigner'],['LB','Construire'],['RB / L3','Courir'],['LT','Sac'],['Stick droit + RT','Curseur et clic : frapper, couper'],['Start','Pause']],
+    golf:[['Stick','Marcher'],['A','Tirer (maintenir), sauter'],['B','Jouer le trou'],['Y','Vue'],['LB','Clubs'],['X','Quitter le trou'],['Stick droit + RT','Viser au curseur']],
+    arch:[['Stick','Marcher'],['A','Sauter'],['RB / L3','Courir'],['LB','Arcs'],['Stick droit + RT','Viser et tirer au curseur']],
+    hoops:[['Stick','Bouger'],['A','Sauter'],['X ou RT','Tirer'],['B','Passe'],['Y','Contrer']],
+    baton:[['Croix / stick','Bouger'],['A ou RT','Coup'],['B','Saut'],['X','Esquive'],['Y','Tour']],
+    plane:[['Croix / stick','Piloter'],['A ou RT','Tirer'],['B ou RB','Turbo']],
+    bj:[['A','Valider'],['X','Carte'],['B','Rester'],['Y','Doubler'],['LB / RB','Miser 25 / 100']],
+    poker:[['A','Suite'],['X','Suivre'],['Y','Relancer'],['B','Se coucher'],['LB','Tapis']],
+    rr:[['A','Valider, tirer'],['X','Barillet'],['B','Passer'],['LB / RB','Miser 25 / 100']]
   };
   /* jeux à plusieurs sur le même écran : une manette par joueur dès qu'il y en a deux */
   var LOCAL={party:1,sumo:1,foot:1,kart:1};
@@ -306,7 +323,7 @@
     /* boutons communs aux deux modes */
     var any=null;
     active.forEach(function(o){
-      if(edge(o.id,o.s,'sel')){forceMenu=!forceMenu;releaseAll();wasGame=null;showMode(forceMenu?'🎮 Mode menu (Select pour revenir au jeu)':'🎮 Retour au jeu')}
+      if(edge(o.id,o.s,'sel'))toggleMode();
       if(edge(o.id,o.s,'start')){
         if(paused())resume();
         else if(game||cur()!=='menu')tap('Escape','Escape');
@@ -371,5 +388,9 @@
   document.addEventListener('pointerdown',function(e){if(e.isTrusted){clearFocus();hideCursor()}},true);
   document.addEventListener('mousemove',function(e){if(e.isTrusted&&(Math.abs(e.movementX)+Math.abs(e.movementY)>3)&&focusEl)clearFocus()},true);
   document.addEventListener('pp-go',function(){clearFocus();releaseAll();forceMenu=false;wasGame=null});
-  window.PP_pad={inGame:inGame,state:function(){return {focus:focusEl,down:Object.keys(down),cursor:mouse,forceMenu:forceMenu}}};
+  /* avec la manette en main, on cache les boutons tactiles par-dessus le jeu ; un doigt sur l'écran les fait revenir */
+  css.textContent+='body.pp-pad .pad.pad-ov,body.pp-pad .vpad{display:none!important}';
+  document.addEventListener('pointerdown',function(e){if(e.isTrusted&&e.pointerType==='touch'){padUi=false;document.body.classList.remove('pp-pad')}},true);
+  function toggleMode(){forceMenu=!forceMenu;releaseAll();wasGame=null;showMode(forceMenu?'🎮 Mode menu (Select pour revenir au jeu)':'🎮 Retour au jeu')}
+  window.PP_pad={back:back,toggleMode:toggleMode,help:function(id){return id==='menu'?null:(HELP[id]||HELP_DEF)},inGame:inGame,state:function(){return {focus:focusEl,down:Object.keys(down),cursor:mouse,forceMenu:forceMenu}}};
 })();

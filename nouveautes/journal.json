@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-07 13:25", "quoi": "Double écran : nouvelle page « écran 2 » (lancer un jeu, pause, plein écran, commandes de la manette) et appli Android Pixel Pause pour l'AYN Thor, avec le jeu en haut et l'écran 2 en bas. APK : pixelpause.fr/app/pixel-pause.apk", "qui": "Anis", "avec": "Claude", "capture": "2026-12-07-ecran2.jpg", "commit": ""},
     {"date": "2026-12-07 13:10", "quoi": "Manette : tout le site se joue à la manette (AYN Thor, Xbox, PlayStation…). Croix pour choisir, A valider, B retour, Start pause, Select passe du jeu au menu ; à plusieurs manettes, une par joueur.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-07-manette.jpg", "commit": "88361e2"},
     {"date": "2026-12-04 19:06", "quoi": "Duel de zgeg : annuler un duel ne répète plus « mise rendue » en boucle, et la mise n'est rendue qu'une fois.", "qui": "Anis", "avec": "Claude", "capture": "", "commit": "597669a"},
     {"date": "2026-12-04 19:06", "quoi": "Zone Morte : l'étiquette au-dessus des coéquipiers est petite et nette (nom + barre de vie), garde la même taille à l'écran et s'efface quand tu es collé à eux. Le nom de l'emote ne s'affiche plus au centre.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-04-etiquette-coequipier.jpg", "commit": "c031da9"},

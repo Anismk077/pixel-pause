@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Pixel Pause · écran 2</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Écran 2 : la petite page du deuxième écran (en bas sur l'AYN Thor, ou une 2e fenêtre du navigateur).
+   Elle pilote le jeu de l'écran principal : lancer un jeu, pause, plein écran, et montre les commandes manette. */
+:root{--bg:#efeae0;--ink:#111118;--mute:#6b665c;--y:#e2a81e;--r:#e8452c;--line:#111118;--card:#f8f5ee}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:400 14px/1.35 "IBM Plex Mono",ui-monospace,monospace;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+body{display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:2px solid var(--line)}
+.logo{font:400 22px/1 Anton,Impact,sans-serif;letter-spacing:.01em;text-transform:uppercase}.logo i{color:var(--r);font-style:normal}
+#st{margin-left:auto;font-weight:600;font-size:13px;display:flex;align-items:center;gap:8px;max-width:60%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#st b{display:inline-block;width:9px;height:9px;border-radius:50%;background:#bbb;flex:none}#st.on b{background:#2bb24c}
+.ctl{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:10px 14px}
+.ctl button{font:600 13px "IBM Plex Mono",monospace;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:0;padding:12px 4px;display:flex;flex-direction:column;align-items:center;gap:4px;box-shadow:3px 3px 0 var(--line)}
+.ctl button span{font-size:22px;line-height:1}
+.ctl button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+.ctl button.on{background:var(--y)}
+.ctl button:disabled{opacity:.35}
+.tabs{display:flex;gap:6px;padding:0 14px 8px}
+.tabs button{font:600 13px "IBM Plex Mono",monospace;border:2px solid var(--line);background:transparent;padding:7px 12px;color:var(--ink)}
+.tabs button.on{background:var(--ink);color:var(--bg)}
+main{flex:1;overflow:auto;padding:4px 14px 14px;-webkit-overflow-scrolling:touch}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px}
+.g{border:2px solid var(--line);background:var(--card);padding:0;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column}
+.g img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#222;border-bottom:2px solid var(--line)}
+.g b{font:400 15px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;padding:6px 7px 7px;letter-spacing:.01em}
+.g.cur{outline:4px solid var(--y);outline-offset:-2px}
+.g:active{transform:scale(.97)}
+.help{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:baseline;font-size:14px}
+.help kbd{font:600 13px "IBM Plex Mono",monospace;border:2px solid var(--line);background:var(--y);padding:2px 7px;white-space:nowrap;justify-self:start}
+.note{color:var(--mute);font-size:12px;margin:12px 0 0}
+.empty{color:var(--mute);padding:30px 0;text-align:center}
+.keys{margin-top:14px;padding-top:10px;border-top:2px dashed #c9c2b4;color:var(--mute);font-size:12.5px}
+.keys kbd{font:600 12px "IBM Plex Mono",monospace;border:1px solid var(--mute);padding:0 4px;margin:0 1px}
+</style>
+</head>
+<body>
+<header><div class="logo">Pixel Pause<i>.</i></div><div id="st"><b></b><span>Connexion à l'écran du jeu…</span></div></header>
+<div class="ctl">
+  <button type="button" id="c-pause" disabled><span>⏸</span>Pause</button>
+  <button type="button" id="c-fs" disabled><span>⛶</span>Plein écran</button>
+  <button type="button" id="c-mode" disabled><span>🎮</span>Mode menu</button>
+  <button type="button" id="c-home"><span>⌂</span>Accueil</button>
+</div>
+<div class="tabs"><button type="button" data-t="games" class="on">Jeux</button><button type="button" data-t="help">Commandes</button></div>
+<main id="main"><div class="empty">Ouvre Pixel Pause sur l'autre écran.</div></main>
+<script>
+(function(){
+  'use strict';
+  /* transport : dans l'appli Android, le pont PPApp ; dans un navigateur, un canal entre les onglets du même site */
+  var app=window.PPApp,bc=null;
+  if(!app&&'BroadcastChannel' in window){bc=new BroadcastChannel('pp-ecran2');bc.onmessage=function(e){recv(e.data)}}
+  function send(o){var s=JSON.stringify(o);if(app)app.send(s);else if(bc)bc.postMessage(s)}
+  window.PP_appRecv=recv;
+  var S={},games=[],tab='games',helpData=null,last=0;
+  function $(id){return document.getElementById(id)}
+  function esc(t){var d=document.createElement('div');d.textContent=t==null?'':String(t);return d.innerHTML}
+  function recv(s){var m;try{m=typeof s==='string'?JSON.parse(s):s}catch(e){return}
+    last=Date.now();
+    if(m.t==='games'){games=m.list||[];render()}
+    if(m.t==='state'){S=m;helpData=m.help||null;status();render()}
+  }
+  function status(){
+    var st=$('st');st.classList.add('on');
+    st.querySelector('span').textContent=S.view==='menu'?'Accueil':(S.title||S.view||'')+(S.paused?' · en pause':'');
+    var p=$('c-pause');p.disabled=!S.inGame&&!S.paused;p.classList.toggle('on',!!S.paused);p.innerHTML='<span>'+(S.paused?'▶':'⏸')+'</span>'+(S.paused?'Reprendre':'Pause');
+    var f=$('c-fs');f.disabled=!S.hasStage;f.classList.toggle('on',!!S.fs);
+    var md=$('c-mode');md.disabled=!S.hasStage;md.classList.toggle('on',!!S.forceMenu);
+  }
+  function render(){
+    var m=$('main');
+    if(tab==='games'){
+      if(!games.length){m.innerHTML='<div class="empty">Ouvre Pixel Pause sur l\'autre écran.</div>';return}
+      var h='<div class="grid">'+games.map(function(g){return '<button type="button" class="g'+(g.id===S.view?' cur':'')+'" data-go="'+esc(g.id)+'">'+(g.img?'<img loading="lazy" src="'+esc(g.img)+'" alt="">':'')+'<b>'+esc(g.n)+'</b></button>'}).join('')+'</div>';
+      if(m.dataset.sig!==h){m.innerHTML=h;m.dataset.sig=h}
+    }else{
+      var hd=helpData;
+      var h2=hd&&hd.length?'<div class="help">'+hd.map(function(r){return '<kbd>'+esc(r[0])+'</kbd><span>'+esc(r[1])+'</span>'}).join('')+'</div>':'<div class="empty">Lance un jeu pour voir ses commandes.</div>';
+      if(S.keys)h2+='<div class="keys">Au clavier : '+S.keys+'</div>';
+      h2+='<p class="note">Dans les menus : croix pour choisir, A valider, B retour. Select passe du jeu au menu.</p>';
+      if(m.dataset.sig!==h2){m.innerHTML=h2;m.dataset.sig=h2}
+    }
+  }
+  document.addEventListener('click',function(e){
+    var g=e.target.closest('[data-go]');if(g){send({t:'go',id:g.dataset.go});return}
+    var t=e.target.closest('[data-t]');if(t){tab=t.dataset.t;document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b===t)});render();return}
+    var b=e.target.closest('button');if(!b)return;
+    if(b.id==='c-pause')send({t:'pause'});if(b.id==='c-fs')send({t:'fs'});if(b.id==='c-mode')send({t:'mode'});if(b.id==='c-home')send({t:'go',id:'menu'});
+  });
+  /* on se présente, et on se représente si l'écran du jeu a été rechargé */
+  send({t:'hello'});
+  setInterval(function(){if(Date.now()-last>4000){$('st').classList.remove('on');send({t:'hello'})}},2000);
+})();
+</script>
+</body>
+</html>

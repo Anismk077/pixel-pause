@@ -1,0 +1,21 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'fr.pixelpause.app'
+    compileSdk 34
+    defaultConfig {
+        applicationId 'fr.pixelpause.app'
+        minSdk 26
+        targetSdk 34
+        versionCode 1
+        versionName '1.0'
+    }
+    signingConfigs {
+        /* clé fixe : chaque nouvelle version s'installe par-dessus l'ancienne (appli installée à la main, hors Play Store) */
+        pp { storeFile file('pixelpause.keystore'); storePassword 'pixelpause'; keyAlias 'pixelpause'; keyPassword 'pixelpause' }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.pp }
+        debug { signingConfig signingConfigs.pp }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
