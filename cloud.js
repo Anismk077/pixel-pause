@@ -13,7 +13,10 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
   var V='10.12.2',base='https://www.gstatic.com/firebasejs/'+V+'/';
   function load(src){return new Promise(function(ok,ko){var s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=ko;document.head.appendChild(s)})}
   C.state='loading';
-  load(base+'firebase-app-compat.js').then(function(){return Promise.all([load(base+'firebase-auth-compat.js'),load(base+'firebase-firestore-compat.js')])}).then(init).catch(function(){C.state='error';C.err='Impossible de charger les comptes en ligne (connexion ?)';emit()});
+  function boot(){C.state='loading';load(base+'firebase-app-compat.js').then(function(){return Promise.all([load(base+'firebase-auth-compat.js'),load(base+'firebase-firestore-compat.js')])}).then(init).catch(function(){C.state='error';C.offline=true;C.err='Pas de réseau : tu joues hors ligne, tout sera ajouté à ton compte à la prochaine connexion';emit()})}
+  boot();
+  /* le réseau revient (console, téléphone) : on recharge les comptes et la synchro ajoute ce qui a été joué hors ligne */
+  window.addEventListener('online',function(){if(C.offline&&!C.ready){C.offline=false;setTimeout(boot,1500)}});
 
   var auth,db,FV,pushT=null,lastSent='',holding=false,method=null;
   var HOME=location.origin+location.pathname;
@@ -102,10 +105,32 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
     });
   }
   /* clés du profil changées sur cet appareil depuis le dernier envoi : elles gagnent sur la version en ligne */
-  var dirty={},userUn=null;
+  /* v3 (hors ligne) : les clés changées sont gardées dans ce navigateur avec leur valeur d'avant (pp-cloud-dirty-<profil>),
+     même si on ferme l'appli ou si on joue sans réseau. À la synchro, les compteurs (parties, victoires, temps de jeu,
+     zgegcoins, ennemis abattus…) s'additionnent : 3 parties jouées hors ligne s'ajoutent à celles du compte en ligne. */
+  var userUn=null,dirtyName=null,dirty={};
+  function dirtyKey(n){return 'pp-cloud-dirty-'+n}
+  function loadDirty(n){try{return JSON.parse(localStorage.getItem(dirtyKey(n)))||{}}catch(e){return {}}}
+  var dirtyT=0;function saveDirty(){clearTimeout(dirtyT);var n=dirtyName,d=dirty;dirtyT=setTimeout(function(){if(n)rawSet(dirtyKey(n),JSON.stringify(d))},400)}
+  function useDirty(n){if(n===dirtyName)return;dirtyName=n;dirty=n?loadDirty(n):{}}
+  function counter(k){return /^st-/.test(k)||/(^|-)(zg|coins|kills|parties|win|wins|play-time)$/.test(k)||k==='zg'||k==='play-time'}
+  function num(v){return v!=null&&v!==''&&isFinite(+v)}
+  useDirty(PP.profile&&PP.profile()||null);
+  C._merge=function(r,n){return merge(r,n)};/* pour les tests */
   function merge(remote,name){
-    var p=prefix(name),changed=false;
-    Object.keys(remote.d).forEach(function(k){if(dirty[k])return;var v=remote.d[k];if(localStorage.getItem(p+k)!==v){rawSet(p+k,v);changed=true}});
+    useDirty(name);
+    var p=prefix(name),changed=false,never=!(+localStorage.getItem(p+'cloud-t'));
+    Object.keys(remote.d).forEach(function(k){var v=remote.d[k];
+      if(Object.prototype.hasOwnProperty.call(dirty,k)){
+        var loc=localStorage.getItem(p+k),base=dirty[k];
+        /* compteur changé ici et en ligne : on ajoute ce qui a été fait ici depuis la dernière synchro */
+        if(counter(k)&&num(v)&&(num(loc)||loc==null)){var nv=String(Math.max(0,(+v)+((+loc||0)-(+base||0))));if(nv!==loc){rawSet(p+k,nv);changed=true}dirty[k]=v;return}
+        /* profil jamais synchronisé (créé hors ligne) : pour le reste (perso, réglages…), c'est le compte en ligne qui gagne */
+        if(never){delete dirty[k];if(loc!==v){rawSet(p+k,v);changed=true}}
+        return;
+      }
+      if(localStorage.getItem(p+k)!==v){rawSet(p+k,v);changed=true}});
+    saveDirty();
     rawSet(p+'cloud-t',remote.t);
     if(changed)try{document.dispatchEvent(new CustomEvent('pp-profile'))}catch(e){}
     if(Object.keys(dirty).length)C.saveSoon();
@@ -122,17 +147,19 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
     },noop);
   }
   function push(force){
-    if(!C.user||!C.local)return Promise.resolve();var d=snapshot(C.local),js=JSON.stringify(d);if(!force&&js===lastSent)return Promise.resolve();lastSent=js;var t=Date.now(),sent=dirty;dirty={};
+    if(!C.user||!C.local)return Promise.resolve();var d=snapshot(C.local),js=JSON.stringify(d);if(!force&&js===lastSent)return Promise.resolve();lastSent=js;var t=Date.now(),sent=dirty;dirty={};saveDirty();
     var o={d:d,t:t,name:C.name,email:C.user.email||''},ref=db.collection('users').doc(C.user.uid);
-    return ref.update(o).catch(function(e){if(e&&e.code==='not-found')return ref.set(o,{merge:true});throw e}).then(function(){localStorage.setItem(prefix(C.local)+'cloud-t',t);C.lastSync=t;if(C.state!=='checking')C.state='sync';emit()}).catch(function(e){Object.keys(sent).forEach(function(k){dirty[k]=1});lastSent='';C.state='error';C.err=C.msg(e);emit()});
+    return ref.update(o).catch(function(e){if(e&&e.code==='not-found')return ref.set(o,{merge:true});throw e}).then(function(){localStorage.setItem(prefix(C.local)+'cloud-t',t);C.lastSync=t;if(C.state!=='checking')C.state='sync';emit()}).catch(function(e){lastSent='';Object.keys(sent).forEach(function(k){if(!(k in dirty))dirty[k]=sent[k]});saveDirty();C.state='error';C.err=C.msg(e);emit()});
   }
   /* sauvegarde immédiate : chaque changement du profil part en ligne (regroupé, au plus toutes les 3 s) */
   var soonT=null,lastPush=0;
   C.saveSoon=function(){if(!C.user||!C.local)return;clearTimeout(soonT);soonT=setTimeout(function(){lastPush=Date.now();push(false)},Math.max(800,3000-(Date.now()-lastPush)))};
-  var oSet=Storage.prototype.setItem,oDel=Storage.prototype.removeItem;
+  var oSet=Storage.prototype.setItem,oDel=Storage.prototype.removeItem,oGet=Storage.prototype.getItem;
   function rawSet(k,v){try{oSet.call(localStorage,k,v)}catch(e){}}
-  function mark(st,k){try{if(C.local&&st===window.localStorage&&String(k).indexOf('pp-p-'+C.local+'-')===0&&!/cloud-t$/.test(k)){dirty[String(k).slice(('pp-p-'+C.local+'-').length)]=1;C.saveSoon()}}catch(e){}}
-  try{Storage.prototype.setItem=function(k,v){oSet.call(this,k,v);mark(this,k)};Storage.prototype.removeItem=function(k){oDel.call(this,k);mark(this,k)}}catch(e){}
+  /* toute clé du profil ouvert est notée, connecté ou non (hors ligne aussi) */
+  function mark(st,k,old){try{var n=C.local||(PP.profile&&PP.profile());if(!n||st!==window.localStorage)return;var pre='pp-p-'+n+'-';k=String(k);if(k.indexOf(pre)!==0||/cloud-t$/.test(k))return;
+    useDirty(n);var kk=k.slice(pre.length);if(!Object.prototype.hasOwnProperty.call(dirty,kk)){dirty[kk]=old;saveDirty()}if(C.local)C.saveSoon()}catch(e){}}
+  try{Storage.prototype.setItem=function(k,v){var old=this===window.localStorage?oGet.call(this,k):null;oSet.call(this,k,v);if(old!==String(v))mark(this,k,old)};Storage.prototype.removeItem=function(k){var old=this===window.localStorage?oGet.call(this,k):null;oDel.call(this,k);if(old!=null)mark(this,k,old)}}catch(e){}
   document.addEventListener('pp-perso',function(){if(socialOn)setTimeout(presence,300)});
   window.addEventListener('pagehide',function(){push(false)});
   function schedule(){clearInterval(pushT);pushT=setInterval(function(){push(false);if(C.user&&!C.verified&&document.visibilityState==='visible')C.checkVerified().then(function(ok){if(ok)PP.toast&&PP.toast('Adresse mail confirmée','ok')})},20000)}
