@@ -44,7 +44,30 @@
   function paused(){try{return PP.isPaused()}catch(e){return false}}
 
   /* ---------- Couches : plein écran, fenêtre par-dessus (boutique, amis…), page ---------- */
-  function layer(){
+  /* v1.2 : layer() et inGame() sont lus 60 fois par seconde ; on garde la réponse 250 ms (elementFromPoint + getComputedStyle coûtent cher sur la Thor) */
+  var cache={};
+  function cached(k,fn){var t=performance.now(),c=cache[k];if(c&&t-c.t<250)return c.v;var v=fn();cache[k]={t:t,v:v};return v}
+  function flush(){cache={}}
+  function layer(){return cached('layer',layerRaw)}
+  /* un panneau ouvert dans la scène du jeu (lobby de Zone Morte, boutique, choix…) : la manette passe en mode menu dedans */
+  var PANEL_SKIP='.fps-touch,.pad,.vpad,.fx-lbemo,.stage-bar,.fs-tools,.ag-lockhint,.overlay,.pause-ov';
+  function stagePanel(st){
+    var r=st.getBoundingClientRect(),A=r.width*r.height;if(A<1)return null;
+    var bs=st.querySelectorAll('button,[role=button],[data-go],a[href]');
+    for(var i=0;i<bs.length;i++){
+      var b=bs[i];if(b.closest(PANEL_SKIP)||!usable(b))continue;
+      /* on remonte jusqu'à la scène et on garde le plus grand bloc (sans couvrir toute la scène) */
+      var best=null;
+      for(var el=b.parentElement;el&&el!==st;el=el.parentElement){
+        var q=el.getBoundingClientRect(),a=q.width*q.height;
+        if(a>=A*.97)break;
+        if(a>=A*.15&&getComputedStyle(el).pointerEvents!=='none')best=el;
+      }
+      if(best)return best;
+    }
+    return null;
+  }
+  function layerRaw(){
     var fs=document.querySelector('.stage.fs-on');
     var vw=innerWidth,vh=innerHeight;
     /* une fenêtre fixe qui couvre une bonne partie de l'écran = on reste dedans */
@@ -58,6 +81,8 @@
         if(p==='fixed'){var r=el.getBoundingClientRect();if(r.width*r.height>vw*vh*.25&&el.querySelector(SEL))return el;break}
       }
     }
+    var v=document.querySelector('.view.on'),st=v&&v.id!=='v-menu'&&stageOf(v),pn=st&&stagePanel(st);
+    if(pn)return pn;
     if(fs)return fs;
     return null;
   }
@@ -72,6 +97,9 @@
   function stageOf(v){var s=v.querySelectorAll('.stage');for(var i=0;i<s.length;i++)if(vis(s[i]))return s[i];return null}
   function inGame(){
     if(forceMenu||paused())return false;
+    return cached('game',inGameRaw);
+  }
+  function inGameRaw(){
     var v=document.querySelector('.view.on');if(!v||v.id==='v-menu')return false;
     var st=stageOf(v);if(!st)return false;
     var ov=st.querySelectorAll('.overlay,.pause-ov');for(var i=0;i<ov.length;i++)if(!ov[i].hidden&&vis(ov[i]))return false;
@@ -128,7 +156,7 @@
   }
   function isText(el){return el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(checkbox|radio|range|button|submit|color|file)$/i.test(el.type)))}
   function activate(){
-    var list=ensureFocus();
+    flush();var list=ensureFocus();
     if(!focusEl){
       /* premier appui : on montre le cadre ; sur un écran « Jouer » ou la pause, A lance tout de suite */
       var b0=bestStart(list,layer());setFocus(b0);
@@ -150,7 +178,7 @@
   function tap(code,key){key1('keydown',code,key);key1('keyup',code,key)}
   /* retourne true si quelque chose a été fait (sinon, dans l'appli, Retour met Pixel Pause en arrière-plan) */
   function back(){
-    var a=document.activeElement;
+    flush();var a=document.activeElement;
     if(isText(a)||(a&&a.tagName==='SELECT')){a.blur();return true}
     var root=layer();
     if(root&&!root.classList.contains('stage')){
@@ -193,17 +221,19 @@
   var DEF={mv:[ARROWS,WASD],a:['Space'],b:['KeyE'],x:['KeyF'],y:['KeyR'],lb:['KeyC'],rb:['ShiftLeft'],l3:['ShiftLeft'],lt:['Tab'],rt:['Enter'],rs:'cursor'};
   var PROF={
     /* Zone Morte : stick droit = caméra (flèches), RT tire (touche A), LT vise, X recharge, Y arme suivante, croix : carte, sac, défenses */
-    fps:{mv:[WASD],rsKeys:ARROWS,a:['Space'],b:['KeyE'],x:['KeyR'],y:['KeyX'],lb:['KeyC'],rb:['ShiftLeft'],l3:['ShiftLeft'],rt:['#a'],lt:['@aim'],
+    fps:{mv:[WASD],rsKeys:ARROWS,a:['Space'],b:['KeyE'],x:['KeyR'],y:['KeyX'],lb:['KeyC'],rb:['ShiftLeft'],l3:['KeyH'],rt:['#a'],lt:['@aim'],
       du:['KeyM'],dd:['Tab'],dl:['KeyV'],dr:['KeyF'],noDpadMove:true},
     /* Kart : RT accélère, LT freine, A accélère aussi, B objet, X / RB dérapage */
     kart:{mv:[ARROWS,WASD],a:['ArrowUp','KeyW'],b:['KeyE'],x:['Space'],y:['KeyR'],rb:['ShiftLeft'],lb:['ShiftLeft'],rt:['ArrowUp','KeyW'],lt:['ArrowDown','KeyS'],l3:['KeyC'],rs:'cursor'},
     /* Survie : B ouvrir / cueillir, X manger, Y soigner, LB construire, RB courir, LT sac, croix haut carte */
-    surv:{mv:[WASD],a:['Space'],b:['KeyE'],x:['KeyF'],y:['KeyH'],lb:['KeyB'],rb:['ShiftLeft'],l3:['ShiftLeft'],lt:['Tab'],rt:['Enter'],du:['KeyM'],dd:['KeyC'],noDpadMove:true,rs:'cursor'},
+    surv:{mv:[WASD],a:['Space'],b:['KeyE'],x:['KeyF'],y:['KeyH'],lb:['KeyB'],rb:['ShiftLeft'],l3:['ShiftLeft'],lt:['Tab'],rt:['@lmb'],du:['KeyM'],dd:['KeyC'],noDpadMove:true,rs:'look'},
+    /* Voltige : stick droit = caméra, RT tirer, LT ou B grappin, X recharger, Y arme suivante, LB glissade */
+    volt:{mv:[WASD],a:['Space'],b:['KeyE'],x:['KeyR'],y:['@wheel'],lb:['KeyC'],rb:['ShiftLeft'],l3:['ShiftLeft'],rt:['@lmb'],lt:['@rmb'],rs:'look'},
     /* Mini-golf et Tir à l'arc 3D : B jouer, Y changer de vue, LB clubs / arcs */
     golf:{mv:[WASD],a:['Space'],b:['KeyE'],x:['KeyX'],y:['KeyV'],lb:['KeyB'],rb:['ShiftLeft'],rt:['Enter'],rs:'cursor'},
     arch:{mv:[WASD],a:['Space'],b:['KeyE'],lb:['KeyB'],rb:['ShiftLeft'],l3:['ShiftLeft'],rt:['Enter'],rs:'cursor'},
     /* Basket : A sauter, B passe (R), X tirer (J), Y contrer (F) */
-    hoops:{mv:[WASD,ARROWS],a:['Space'],b:['KeyR'],x:['KeyJ'],y:['KeyF'],lb:['KeyE'],rt:['KeyJ'],rs:'cursor'},
+    hoops:{mv:[WASD,ARROWS],a:['Space'],b:['KeyR'],x:['KeyJ'],y:['KeyF'],lb:['KeyE'],rt:['KeyJ'],rs:'look'},
     /* Coup de Bâton : A coup, B saut, X esquive, Y tour */
     baton:{mv:[ARROWS],a:['Space'],b:['KeyK'],x:['KeyL'],y:['KeyI'],rt:['Space'],rs:'cursor'},
     plane:{mv:[ARROWS],a:['Space'],rt:['Space'],rb:['ShiftLeft'],b:['ShiftLeft'],rs:'cursor'},
@@ -212,12 +242,16 @@
     poker:{mv:[ARROWS],a:['Space'],b:['KeyF'],x:['KeyC'],y:['KeyR'],lb:['KeyA'],rs:'cursor'},
     rr:{mv:[ARROWS],a:['Space'],b:['KeyP'],x:['KeyR'],lb:['Digit2'],rb:['Digit4'],rs:'cursor'}
   };
+  /* jeux en vue à la souris capturée : le stick droit tourne la caméra, RT = clic gauche, LT = clic droit */
+  var LOOKDEF={mv:[WASD],a:['Space'],b:['KeyE'],x:['KeyR'],y:['@wheel'],lb:['KeyC'],rb:['ShiftLeft'],l3:['ShiftLeft'],rt:['@lmb'],lt:['@rmb'],rs:'look'};
+  ['arena','escalade','maze','m3neige','tennis'].forEach(function(id){if(!PROF[id])PROF[id]=LOOKDEF});
   /* aide affichée sur l'écran 2 */
   var HELP_DEF=[['Stick gauche / croix','Se déplacer (flèches et ZQSD)'],['A','Espace : action, saut'],['B','E : utiliser'],['X','F'],['Y','R'],['RB / L3','Maj'],['LB','C'],['LT','Tab'],['RT','Entrée, ou clic quand le curseur est sorti'],['Stick droit','Curseur (comme une souris)'],['R3','Ranger le curseur'],['Start','Pause'],['Select','Passer en mode menu']];
   var HELP={
-    fps:[['Stick gauche','Bouger'],['Stick droit','Tourner la caméra'],['RT','Tirer'],['LT','Viser'],['A','Sauter'],['B','Ouvrir, acheter, relever'],['X','Recharger'],['Y','Arme suivante'],['RB / L3','Courir'],['LB','Glisser'],['Croix ↑','Carte'],['Croix ↓','Sac'],['Croix →','Poser une défense'],['Croix ←','Changer de défense'],['Start','Pause'],['Select','Mode menu']],
+    volt:[['Stick gauche','Bouger'],['Stick droit','Tourner la caméra'],['RT','Tirer'],['LT ou B','Grappin (maintenir)'],['A','Sauter, double saut'],['LB','Glissade'],['RB / L3','Sprint'],['X','Recharger'],['Y','Arme suivante'],['Start','Pause'],['Select','Mode menu']],
+    fps:[['Stick gauche','Bouger'],['Stick droit','Tourner la caméra'],['RT','Tirer'],['LT','Viser'],['A','Sauter'],['B','Ouvrir, acheter, relever'],['X','Recharger'],['Y','Arme suivante'],['RB','Courir'],['L3','Trousse de soin'],['LB','Glisser'],['Croix ↑','Carte'],['Croix ↓','Sac'],['Croix →','Poser une défense'],['Croix ←','Changer de défense'],['Start','Pause'],['Select','Mode menu']],
     kart:[['Stick / croix','Tourner'],['RT ou A','Accélérer'],['LT','Freiner, reculer'],['X, RB ou LB','Dérapage et turbo'],['B','Objet'],['Start','Pause']],
-    surv:[['Stick gauche','Bouger'],['Croix','Carte (↑), fabriquer (↓)'],['A','Sauter'],['B','Ouvrir, cueillir, boire'],['X','Manger'],['Y','Se soigner'],['LB','Construire'],['RB / L3','Courir'],['LT','Sac'],['Stick droit + RT','Curseur et clic : frapper, couper'],['Start','Pause']],
+    surv:[['Stick gauche','Bouger'],['Stick droit','Tourner la caméra'],['RT','Frapper, couper, tirer'],['Croix','Carte (↑), fabriquer (↓)'],['A','Sauter'],['B','Ouvrir, cueillir, boire'],['X','Manger'],['Y','Se soigner'],['LB','Construire'],['RB / L3','Courir'],['LT','Sac'],['Start','Pause']],
     golf:[['Stick','Marcher'],['A','Tirer (maintenir), sauter'],['B','Jouer le trou'],['Y','Vue'],['LB','Clubs'],['X','Quitter le trou'],['Stick droit + RT','Viser au curseur']],
     arch:[['Stick','Marcher'],['A','Sauter'],['RB / L3','Courir'],['LB','Arcs'],['Stick droit + RT','Viser et tirer au curseur']],
     hoops:[['Stick','Bouger'],['A','Sauter'],['X ou RT','Tirer'],['B','Passe'],['Y','Contrer']],
@@ -246,12 +280,16 @@
     if(c==='#a'){key1('keydown','','a');return}
     if(c==='@aim'){var cv=stageCanvas();if(cv)mev(cv,'mousedown',2);return}
     if(c==='@click'){mouseDown();return}
+    if(c==='@lmb'||c==='@rmb'){lockBtn('down',c==='@rmb'?2:0);return}
+    if(c==='@wheel'){withLock(function(cv){try{cv.dispatchEvent(new WheelEvent('wheel',{deltaY:100,bubbles:true,cancelable:true}))}catch(e){}});return}
     key1('keydown',c,keyOf(c));
   }
   function release(c){
     if(c==='#a'){key1('keyup','','a');return}
     if(c==='@aim'){var cv=stageCanvas();mev(cv||document,'mouseup',2);return}
     if(c==='@click'){mouseUp();return}
+    if(c==='@lmb'||c==='@rmb'){lockBtn('up',c==='@rmb'?2:0);return}
+    if(c==='@wheel')return;
     key1('keyup',c,keyOf(c));
   }
   function releaseAll(){setKeys({});if(mouse.btn)mouseUp()}
@@ -277,6 +315,51 @@
   }
   function cursorActive(){return mouse.on&&(mouse.btn||performance.now()-mouse.t<6000)}
   function hideCursor(){if(mouse.btn)mouseUp();mouse.on=false;cursorEl.classList.remove('on')}
+
+  /* ---------- Plein écran automatique : dans l'appli Android (et sur les petits écrans), un jeu lancé à la manette prend tout l'écran.
+     Une seule fois par visite du jeu : si on quitte le plein écran, on n'y est pas renvoyé. */
+  var fsDone=false;
+  function autoFs(){
+    if(fsDone||!(window.PPApp||innerHeight<600)||!window.PP_fs)return;
+    var v=document.querySelector('.view.on'),st=v&&stageOf(v);if(!st||!st.classList.contains('wide'))return;
+    fsDone=true;if(!PP_fs.isOn(st))try{PP_fs.toggle(st)}catch(e){}flush();
+  }
+  document.addEventListener('pp-go',function(){fsDone=false});
+
+  /* ---------- Vue à la manette : on fait comme une souris capturée (pointer lock) ----------
+     L'appli Android (WebView) et les téléphones n'ont pas de souris capturée : pendant qu'on envoie un mouvement du stick,
+     document.pointerLockElement renvoie la scène du jeu, et le jeu tourne sa caméra comme avec la souris. */
+  var fakeLock=null,keepLock=null;
+  try{
+    var plD=Object.getOwnPropertyDescriptor(Document.prototype,'pointerLockElement');
+    if(plD&&plD.get&&plD.configurable)Object.defineProperty(Document.prototype,'pointerLockElement',{configurable:true,enumerable:plD.enumerable,get:function(){
+      if(fakeLock)return fakeLock;if(keepLock&&keepLock.isConnected)return keepLock;return plD.get.call(this)}});
+  }catch(e){}
+  /* Dans l'appli Android, la WebView refuse la souris capturée : certains jeux (Survie) restaient alors en pause « clique pour reprendre ».
+     On fait comme si la capture marchait (le stick droit envoie les mouvements de souris). */
+  function plChange(){setTimeout(function(){try{document.dispatchEvent(new Event('pointerlockchange'))}catch(e){}},0)}
+  if(window.PPApp&&window.Element&&Element.prototype.requestPointerLock){
+    Element.prototype.requestPointerLock=function(){keepLock=this;plChange();return Promise.resolve()};
+    Document.prototype.exitPointerLock=function(){if(!keepLock)return;keepLock=null;plChange()};
+    document.addEventListener('pp-go',function(){if(keepLock){keepLock=null;plChange()}});
+  }
+  function gameCanvas(){
+    var v=document.querySelector('.view.on'),st=v&&stageOf(v);if(!st)return null;
+    var best=null,ba=0;[].forEach.call(st.querySelectorAll('canvas'),function(c){var r=c.getBoundingClientRect(),a=r.width*r.height;if(a>ba&&vis(c)){ba=a;best=c}});
+    return best;
+  }
+  function withLock(fn){var cv=gameCanvas();if(!cv)return;fakeLock=cv;try{fn(cv)}finally{fakeLock=null}}
+  function lookMove(dx,dy,dt){
+    var sp=1100*dt;var mx=dx*Math.abs(dx)*sp,my=dy*Math.abs(dy)*sp;
+    withLock(function(cv){var r=cv.getBoundingClientRect(),o={bubbles:true,cancelable:true,composed:true,view:window,clientX:r.left+r.width/2,clientY:r.top+r.height/2,movementX:mx,movementY:my};
+      try{cv.dispatchEvent(new PointerEvent('pointermove',Object.assign({pointerId:92,pointerType:'mouse',isPrimary:true},o)))}catch(e){}
+      try{cv.dispatchEvent(new MouseEvent('mousemove',o))}catch(e){}});
+  }
+  function lockBtn(t,button){
+    withLock(function(cv){var r=cv.getBoundingClientRect(),o={bubbles:true,cancelable:true,composed:true,view:window,clientX:r.left+r.width/2,clientY:r.top+r.height/2,button:button,buttons:t==='down'?(button===2?2:1):0};
+      try{cv.dispatchEvent(new PointerEvent('pointer'+t,Object.assign({pointerId:92,pointerType:'mouse',isPrimary:true},o)))}catch(e){}
+      try{cv.dispatchEvent(new MouseEvent('mouse'+t,o))}catch(e){}});
+  }
 
   /* ---------- Lecture des manettes ---------- */
   var prev={},seen={},rep={},padUi=false,lastT=performance.now(),wasGame=null;
@@ -318,6 +401,7 @@
     if(!padUi&&active.some(function(o){return o.s.any})){padUi=true;document.body.classList.add('pp-pad')}
 
     var game=inGame();
+    if(game!==wasGame&&game)autoFs();
     if(game!==wasGame){releaseAll();if(wasGame!==null)showMode(game?'🎮 Mode jeu':'🎮 Mode menu');wasGame=game;if(game){clearFocus();if(document.activeElement&&document.activeElement!==document.body)try{document.activeElement.blur()}catch(e){}}}
 
     /* boutons communs aux deux modes */
@@ -348,8 +432,9 @@
         if(s.lt&&pr.lt)pr.lt.forEach(function(c){want[c]=true});
         /* stick droit : caméra (Zone Morte) ou curseur */
         if(pr.rsKeys){if(s.ry<-.45)want[pr.rsKeys.u]=true;if(s.ry>.45)want[pr.rsKeys.d]=true;if(s.rx<-.45)want[pr.rsKeys.l]=true;if(s.rx>.45)want[pr.rsKeys.r]=true}
+        else if(pr.rs==='look'){if((s.rx||s.ry)&&n===0)lookMove(s.rx,s.ry,dt)}
         else if((s.rx||s.ry)&&n===0){cursorMove(s.rx,s.ry,dt);rsMoved=true}
-        if(s.rt){if(!pr.rsKeys&&cursorActive()&&n===0)want['@click']=true;else (pr.rt||[]).forEach(function(c){want[c]=true})}
+        if(s.rt){if(!pr.rsKeys&&pr.rs!=='look'&&cursorActive()&&n===0)want['@click']=true;else (pr.rt||[]).forEach(function(c){want[c]=true})}
         if(s.r3&&n===0)hideCursor();
       });
       if(!rsMoved&&mouse.on&&!cursorActive())hideCursor();
@@ -387,10 +472,90 @@
   /* la souris ou le doigt reprennent la main : on cache le cadre et le curseur */
   document.addEventListener('pointerdown',function(e){if(e.isTrusted){clearFocus();hideCursor()}},true);
   document.addEventListener('mousemove',function(e){if(e.isTrusted&&(Math.abs(e.movementX)+Math.abs(e.movementY)>3)&&focusEl)clearFocus()},true);
-  document.addEventListener('pp-go',function(){clearFocus();releaseAll();forceMenu=false;wasGame=null});
+  document.addEventListener('pp-go',function(){flush();clearFocus();releaseAll();forceMenu=false;wasGame=null});
   /* avec la manette en main, on cache les boutons tactiles par-dessus le jeu ; un doigt sur l'écran les fait revenir */
-  css.textContent+='body.pp-pad .pad.pad-ov,body.pp-pad .vpad{display:none!important}';
+  css.textContent+='body.pp-pad .pad.pad-ov,body.pp-pad .vpad,body.pp-pad.pp-touch.fs-mode .view.on .pad.pad-ov{display:none!important}';
   document.addEventListener('pointerdown',function(e){if(e.isTrusted&&e.pointerType==='touch'){padUi=false;document.body.classList.remove('pp-pad')}},true);
-  function toggleMode(){forceMenu=!forceMenu;releaseAll();wasGame=null;showMode(forceMenu?'🎮 Mode menu (Select pour revenir au jeu)':'🎮 Retour au jeu')}
-  window.PP_pad={back:back,toggleMode:toggleMode,help:function(id){return id==='menu'?null:(HELP[id]||HELP_DEF)},inGame:inGame,state:function(){return {focus:focusEl,down:Object.keys(down),cursor:mouse,forceMenu:forceMenu}}};
+  function toggleMode(){flush();forceMenu=!forceMenu;releaseAll();wasGame=null;showMode(forceMenu?'🎮 Mode menu (Select pour revenir au jeu)':'🎮 Retour au jeu')}
+  /* ---------- Aides à l'écran en version manette ----------
+     Dès qu'on joue à la manette (body.pp-pad), les touches affichées (<kbd>E</kbd>, « Appuie sur E », « E pour jouer »…)
+     deviennent le bouton de la manette qui fait la même chose dans le jeu ouvert. Un doigt ou la souris remettent le clavier. */
+  css.textContent+=
+    '[data-gpk].gp-b{display:inline-flex!important;align-items:center;justify-content:center;min-width:1.75em;height:1.75em;padding:0 .4em!important;margin:0 .1em;border-radius:999px!important;border:0!important;box-shadow:inset 0 -2px 0 rgba(0,0,0,.25)!important;font:800 .78em/1 system-ui,sans-serif!important;color:#fff!important;background:#3b3b46!important;vertical-align:middle;letter-spacing:0;text-transform:none}'+
+    '[data-gpk].gp-b.gp-A{background:#2f9e55!important}[data-gpk].gp-b.gp-B{background:#d8432f!important}[data-gpk].gp-b.gp-X{background:#2f6ed8!important}[data-gpk].gp-b.gp-Y{background:#e0aa25!important;color:#141210!important}'+
+    '[data-gpk].gp-b.gp-sh{border-radius:6px!important;background:#24242c!important}[data-gpk].gp-b.gp-st{border-radius:6px!important;background:#555562!important}'+
+    '[data-gph]{display:none!important}';
+  var TXT={'espace':'Space','space':'Space','entrée':'Enter','entree':'Enter','enter':'Enter','maj':'ShiftLeft','shift':'ShiftLeft','tab':'Tab','échap':'Escape','echap':'Escape','esc':'Escape','ctrl':'ControlLeft',
+    '←':'ArrowLeft','→':'ArrowRight','↑':'ArrowUp','↓':'ArrowDown','clic':'@lmb','clic gauche':'@lmb','clic droit':'@rmb','molette':'@wheel'};
+  var AZ={z:'KeyW',q:'KeyA',a:'KeyQ',w:'KeyZ'};
+  function codeOfText(t){
+    t=(t||'').trim();var l=t.toLowerCase();if(TXT[l])return TXT[l];
+    if(/^[a-z]$/.test(l))return AZ[l]||('Key'+l.toUpperCase());
+    if(/^\d$/.test(l))return 'Digit'+l;
+    return null;
+  }
+  var ORDER=[['a','A'],['b','B'],['x','X'],['y','Y'],['rt','RT'],['lt','LT'],['rb','RB'],['lb','LB'],['l3','L3'],['du','Croix ↑'],['dd','Croix ↓'],['dl','Croix ←'],['dr','Croix →']];
+  /* le bouton de la manette pour une touche du clavier, dans le jeu ouvert (null si aucun) */
+  function padLabel(code,id){
+    if(!code)return null;if(code==='Escape')return 'Start';
+    var pr=PROF[id==null?cur():id]||DEF,ch=keyOf(code);
+    for(var i=0;i<ORDER.length;i++){var L=pr[ORDER[i][0]];if(L&&(L.indexOf(code)>=0||L.indexOf('#'+ch)>=0))return ORDER[i][1]}
+    if(pr.rs==='look'&&/^Arrow/.test(code)&&!(pr.mv||DEF.mv).some(function(m){return m.u===code||m.d===code||m.l===code||m.r===code}))return 'Stick D';
+    if(pr.rsKeys&&[pr.rsKeys.u,pr.rsKeys.d,pr.rsKeys.l,pr.rsKeys.r].indexOf(code)>=0)return 'Stick D';
+    if((pr.mv||DEF.mv).some(function(m){return m.u===code||m.d===code||m.l===code||m.r===code}))return 'Stick G';
+    return null;
+  }
+  function btnClass(lb){return /^[ABXY]$/.test(lb)?'gp-'+lb:/^(Start|Select)$/.test(lb)?'gp-st':'gp-sh'}
+  /* puces de touches : <kbd>, et les raccourcis de Survie (.sv-hk > i) */
+  var KSEL='kbd,.sv-hk>i';
+  var padOn=false,kbdT=0,txtOrig=new Map();
+  function convKbd(){
+    var id=cur();
+    [].forEach.call(document.querySelectorAll(KSEL.replace(/,/g,':not([data-gpk]),')+':not([data-gpk])'),function(k){
+      if(k.closest('#gp-mode,.gp-keep'))return;
+      var t=k.textContent,lb=padLabel(codeOfText(t),id);
+      k.setAttribute('data-gpk',t);if(!lb)return;
+      k.textContent=lb;k.classList.add('gp-b',btnClass(lb));
+      /* Z Q S D côte à côte → un seul « Stick G » */
+      var pv=k.previousSibling;while(pv&&pv.nodeType===3&&!pv.textContent.trim())pv=pv.previousSibling;
+      if(pv&&pv.nodeType===1&&pv.classList.contains('gp-b')&&pv.textContent===lb)k.setAttribute('data-gph','');
+    });
+  }
+  var KEYTXT='([A-Z]|Espace|Entrée|Maj|Tab|Échap)';
+  var RX=[new RegExp('(touche |[Aa]ppuie sur |[Aa]ppuyer sur )'+KEYTXT+'(?![\\wÀ-ÿ])','g'),new RegExp('(^|[\\s(·:—-])'+KEYTXT+'( pour | · )','g')];
+  var RXM=/(^|[\s(·:—-])(clic droit|clic gauche|clic|molette)(?![\wÀ-ÿ])/gi;
+  function convText(){
+    var root=document.querySelector('.view.on')||document.body,id=cur();
+    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,{acceptNode:function(n){
+      if(txtOrig.has(n))return NodeFilter.FILTER_REJECT;
+      var p=n.parentNode;if(!p||/^(SCRIPT|STYLE|KBD|TEXTAREA)$/.test(p.nodeName)||(p.closest&&p.closest('input,[contenteditable]')))return NodeFilter.FILTER_REJECT;
+      var v=n.nodeValue,ok=(/[A-Z]/.test(v)&&(RX[0].test(v)||RX[1].test(v)))||RXM.test(v);RX[0].lastIndex=RX[1].lastIndex=RXM.lastIndex=0;
+      return ok?NodeFilter.FILTER_ACCEPT:NodeFilter.FILTER_REJECT}});
+    var list=[];while(w.nextNode())list.push(w.currentNode);
+    list.forEach(function(n){
+      var o=n.nodeValue,v=o.replace(RX[0],function(m,a,k){var lb=padLabel(codeOfText(k),id);return lb?a+lb:m}).replace(RX[1],function(m,a,k,b){var lb=padLabel(codeOfText(k),id);return lb?a+lb+b:m})
+        .replace(RXM,function(m,a,k){var lb=padLabel(TXT[k.toLowerCase()],id);return lb?a+lb:m});
+      RX[0].lastIndex=RX[1].lastIndex=RXM.lastIndex=0;
+      if(v!==o){txtOrig.set(n,o);n.nodeValue=v}
+    });
+  }
+  function restoreAll(){
+    [].forEach.call(document.querySelectorAll('[data-gpk]'),function(k){if(k.classList.contains('gp-b'))k.textContent=k.getAttribute('data-gpk');k.removeAttribute('data-gpk');k.removeAttribute('data-gph');k.classList.remove('gp-b','gp-A','gp-B','gp-X','gp-Y','gp-sh','gp-st')});
+    txtOrig.forEach(function(o,n){if(n.isConnected)n.nodeValue=o});txtOrig.clear();
+  }
+  function refreshHints(){kbdT=0;if(!padOn)return;try{convKbd();convText()}catch(e){}}
+  /* les puces sont converties tout de suite (avant l'affichage, pas de clignotement quand un jeu redessine son HUD), le texte 3 fois par seconde */
+  function schedHints(){if(!padOn)return;try{convKbd()}catch(e){}if(!kbdT)kbdT=setTimeout(refreshHints,300)}
+  var hintObs=new MutationObserver(schedHints);
+  function setPadHints(on){
+    if(on===padOn)return;padOn=on;
+    if(on){hintObs.observe(document.body,{childList:true,subtree:true,characterData:true});refreshHints()}
+    else{hintObs.disconnect();clearTimeout(kbdT);kbdT=0;restoreAll()}
+  }
+  function watchBody(){new MutationObserver(function(){setPadHints(document.body.classList.contains('pp-pad'))}).observe(document.body,{attributes:true,attributeFilter:['class']})}
+  if(document.body)watchBody();else document.addEventListener('DOMContentLoaded',watchBody);
+  /* changement de jeu : les mêmes touches peuvent aller sur d'autres boutons */
+  document.addEventListener('pp-go',function(){if(padOn){restoreAll();setTimeout(refreshHints,50)}});
+
+  window.PP_pad={label:function(code,id){return padOn?padLabel(code,id):null},back:back,toggleMode:toggleMode,help:function(id){return id==='menu'?null:(HELP[id]||HELP_DEF)},inGame:inGame,state:function(){return {focus:focusEl,down:Object.keys(down),cursor:mouse,forceMenu:forceMenu}}};
 })();
