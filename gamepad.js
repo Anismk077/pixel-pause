@@ -1,0 +1,375 @@
+/* Pixel Pause — manette (Gamepad API) : console AYN Thor, manette Xbox / PlayStation / Switch branchée sur PC ou téléphone.
+   Deux façons de jouer :
+   - dans les menus (accueil, salon, boutique, réglages, écrans « Jouer », pause…) : la croix ou le stick gauche déplacent un cadre jaune
+     d'un bouton à l'autre, A valide, B revient en arrière, le stick droit fait défiler la page ;
+   - pendant une partie : la manette appuie sur les touches du clavier que le jeu connaît déjà (flèches + ZQSD, Espace, E…),
+     Start met en pause, le stick droit promène un curseur et la gâchette droite clique (pour les jeux à la souris).
+   Select passe à la main du mode jeu au mode menu (utile pour atteindre un bouton pendant une partie en salon).
+   À plusieurs manettes, dans les jeux à plusieurs sur le même écran, chaque manette prend un joueur (J1 ZQSD, J2 flèches, J3 IJKL, J4 pavé). */
+(function(){
+  'use strict';
+  if(!navigator.getGamepads)return;
+
+  /* ---------- Style : cadre de sélection et curseur ---------- */
+  var css=document.createElement('style');
+  css.textContent=
+    '.gp-focus{outline:3px solid #ffd23f!important;outline-offset:3px!important;box-shadow:0 0 0 7px rgba(255,210,63,.28)!important;position:relative;z-index:5}'+
+    '#gp-cursor{position:fixed;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;border:3px solid #ffd23f;border-radius:50%;box-shadow:0 0 0 2px #111118,0 0 12px rgba(255,210,63,.7);pointer-events:none;z-index:2147483646;display:none}'+
+    '#gp-cursor::after{content:"";position:absolute;left:50%;top:50%;width:4px;height:4px;margin:-2px 0 0 -2px;background:#ffd23f;border-radius:50%}'+
+    '#gp-cursor.on{display:block}#gp-cursor.down{transform:scale(.8);background:rgba(255,210,63,.35)}'+
+    '#gp-mode{position:fixed;right:12px;bottom:12px;z-index:2147483645;font:600 12px/1.2 system-ui,sans-serif;background:#111118;color:#ffd23f;border:2px solid #ffd23f;border-radius:8px;padding:6px 9px;pointer-events:none;opacity:0;transition:opacity .25s}'+
+    '#gp-mode.on{opacity:.92}';
+  document.head.appendChild(css);
+  var cursorEl=document.createElement('div');cursorEl.id='gp-cursor';
+  var modeEl=document.createElement('div');modeEl.id='gp-mode';
+  function addUi(){document.body.appendChild(cursorEl);document.body.appendChild(modeEl)}
+  if(document.body)addUi();else document.addEventListener('DOMContentLoaded',addUi);
+
+  function toast(m){try{if(window.PP&&PP.toast)PP.toast(m)}catch(e){}}
+  var modeT=0;function showMode(t){modeEl.textContent=t;modeEl.classList.add('on');clearTimeout(modeT);modeT=setTimeout(function(){modeEl.classList.remove('on')},1800)}
+
+  /* ---------- Outils ---------- */
+  function vis(el){
+    if(!el||!el.getClientRects||!el.getClientRects().length)return false;
+    var r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;
+    var s=getComputedStyle(el);return s.visibility!=='hidden'&&s.opacity!=='0';
+  }
+  var SEL='button,a[href],input:not([type=hidden]),select,textarea,summary,[data-go],[role=button],[tabindex]:not([tabindex="-1"]),.row-game';
+  function usable(el){
+    if(el.disabled||el.closest('[hidden],[inert],[aria-hidden="true"]'))return false;
+    if(el.id==='gp-cursor'||el.id==='gp-mode')return false;
+    return vis(el);
+  }
+  function cur(){try{return PP.cur()}catch(e){return ''}}
+  function paused(){try{return PP.isPaused()}catch(e){return false}}
+
+  /* ---------- Couches : plein écran, fenêtre par-dessus (boutique, amis…), page ---------- */
+  function layer(){
+    var fs=document.querySelector('.stage.fs-on');
+    var vw=innerWidth,vh=innerHeight;
+    /* une fenêtre fixe qui couvre une bonne partie de l'écran = on reste dedans */
+    var pts=[[.5,.5],[.5,.35],[.5,.65]];
+    for(var i=0;i<pts.length;i++){
+      var el=document.elementFromPoint(vw*pts[i][0],vh*pts[i][1]);
+      for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){
+        if(el===fs)break;
+        if(el.classList&&(el.classList.contains('stage')||el.id==='gp-cursor'))break;
+        var p=getComputedStyle(el).position;
+        if(p==='fixed'){var r=el.getBoundingClientRect();if(r.width*r.height>vw*vh*.25&&el.querySelector(SEL))return el;break}
+      }
+    }
+    if(fs)return fs;
+    return null;
+  }
+  function candidates(root){
+    var all=[].slice.call((root||document).querySelectorAll(SEL)).filter(usable);
+    /* on garde l'élément le plus large quand un bouton est dans un autre */
+    return all.filter(function(el){var p=el.parentElement&&el.parentElement.closest(SEL);return !(p&&all.indexOf(p)>=0)});
+  }
+
+  /* ---------- Mode jeu ou mode menu ---------- */
+  var forceMenu=false;
+  function stageOf(v){var s=v.querySelectorAll('.stage');for(var i=0;i<s.length;i++)if(vis(s[i]))return s[i];return null}
+  function inGame(){
+    if(forceMenu||paused())return false;
+    var v=document.querySelector('.view.on');if(!v||v.id==='v-menu')return false;
+    var st=stageOf(v);if(!st)return false;
+    var ov=st.querySelectorAll('.overlay,.pause-ov');for(var i=0;i<ov.length;i++)if(!ov[i].hidden&&vis(ov[i]))return false;
+    if(layer()&&layer()!==st)return false;
+    return true;
+  }
+
+  /* ---------- Navigation dans les menus ---------- */
+  var focusEl=null,lastLayer=undefined;
+  function setFocus(el){
+    if(focusEl&&focusEl!==el)focusEl.classList.remove('gp-focus');
+    focusEl=el;if(!el)return;
+    el.classList.add('gp-focus');
+    try{el.focus({preventScroll:true})}catch(e){}
+    var r=el.getBoundingClientRect();
+    if(r.top<70||r.bottom>innerHeight-10||r.left<0||r.right>innerWidth)try{el.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'})}catch(e){el.scrollIntoView()}
+  }
+  function clearFocus(){if(focusEl)focusEl.classList.remove('gp-focus');focusEl=null}
+  function bestStart(list,root){
+    var pref=(root||document).querySelector('.view.on .overlay:not([hidden]) button[id$="-start"],.pause-ov:not([hidden]) [data-resume],.view.on .overlay:not([hidden]) .primary');
+    if(pref&&list.indexOf(pref)>=0)return pref;
+    var on=list.filter(function(el){var r=el.getBoundingClientRect();return r.bottom>60&&r.top<innerHeight});
+    var src=on.length?on:list;
+    src.sort(function(a,b){var ra=a.getBoundingClientRect(),rb=b.getBoundingClientRect();return (ra.top-rb.top)||(ra.left-rb.left)});
+    /* on évite de démarrer sur la barre du haut si la page a autre chose */
+    var main=src.filter(function(el){return !el.closest('header')});
+    return main[0]||src[0]||null;
+  }
+  function ensureFocus(){
+    var root=layer();
+    var list=candidates(root);
+    if(root!==lastLayer){lastLayer=root;if(focusEl&&list.indexOf(focusEl)<0)clearFocus()}
+    if(focusEl&&(!document.contains(focusEl)||!usable(focusEl)||list.indexOf(focusEl)<0))clearFocus();
+    return list;
+  }
+  function move(dir){
+    var list=ensureFocus();
+    if(!focusEl){setFocus(bestStart(list,layer()));return}
+    var a=focusEl.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2,best=null,bs=1e9;
+    list.forEach(function(el){
+      if(el===focusEl)return;
+      var b=el.getBoundingClientRect(),bx=b.left+b.width/2,by=b.top+b.height/2,main,side;
+      if(dir==='u'){if(b.bottom>a.top+4&&by>=ay)return;main=a.top-b.bottom;side=Math.abs(bx-ax)}
+      else if(dir==='d'){if(b.top<a.bottom-4&&by<=ay)return;main=b.top-a.bottom;side=Math.abs(bx-ax)}
+      else if(dir==='l'){if(b.right>a.left+4&&bx>=ax)return;main=a.left-b.right;side=Math.abs(by-ay)}
+      else{if(b.left<a.right-4&&bx<=ax)return;main=b.left-a.right;side=Math.abs(by-ay)}
+      /* recouvrement sur l'autre axe : bonus (même ligne / même colonne) */
+      var overlap=(dir==='u'||dir==='d')?Math.min(a.right,b.right)-Math.max(a.left,b.left):Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top);
+      var s=Math.max(main,0)+side*(overlap>0?.5:2.2)+(main<0?400:0);
+      if(s<bs){bs=s;best=el}
+    });
+    if(best)setFocus(best);
+    else if(dir==='u'||dir==='d')window.scrollBy({top:(dir==='d'?1:-1)*innerHeight*.4,behavior:'smooth'});
+  }
+  function isText(el){return el&&(el.tagName==='TEXTAREA'||(el.tagName==='INPUT'&&!/^(checkbox|radio|range|button|submit|color|file)$/i.test(el.type)))}
+  function activate(){
+    var list=ensureFocus();
+    if(!focusEl){
+      /* premier appui : on montre le cadre ; sur un écran « Jouer » ou la pause, A lance tout de suite */
+      var b0=bestStart(list,layer());setFocus(b0);
+      if(!(b0&&b0.matches('.overlay button[id$="-start"],.overlay .primary,.pause-ov [data-resume]')))return;
+    }
+    var el=focusEl;
+    if(isText(el)){el.focus();return}
+    if(el.tagName==='SELECT'){el.focus();try{el.showPicker()}catch(e){}return}
+    if(el.tagName==='INPUT'&&el.type==='range'){return}
+    el.click();
+  }
+  function nudgeRange(el,d){
+    var step=+el.step||1,min=el.min===''?0:+el.min,max=el.max===''?100:+el.max;
+    if(!el.step||el.step==='any')step=(max-min)/20;
+    var v=Math.min(max,Math.max(min,(+el.value||0)+d*step));el.value=v;
+    el.dispatchEvent(new Event('input',{bubbles:true}));el.dispatchEvent(new Event('change',{bubbles:true}));
+  }
+  function key1(type,code,key){try{document.dispatchEvent(new KeyboardEvent(type,{code:code,key:key,bubbles:true,cancelable:true}))}catch(e){}}
+  function tap(code,key){key1('keydown',code,key);key1('keyup',code,key)}
+  function back(){
+    var a=document.activeElement;
+    if(isText(a)||(a&&a.tagName==='SELECT')){a.blur();return}
+    var root=layer();
+    if(root&&!root.classList.contains('stage')){
+      tap('Escape','Escape');
+      /* si la fenêtre est toujours là, on cherche son bouton Fermer */
+      setTimeout(function(){if(!document.contains(root)||!vis(root))return;
+        var c=[].slice.call(root.querySelectorAll('button,[role=button]')).filter(usable).filter(function(b){return /^(×|✕|x|fermer|annuler|retour|close)$/i.test((b.textContent||b.getAttribute('aria-label')||'').trim())||/close|fermer/i.test(b.className+' '+(b.getAttribute('aria-label')||''))})[0];
+        if(c)c.click()},90);
+      return;
+    }
+    if(paused()){resume();return}
+    var v=cur();
+    if(v&&v!=='menu'){
+      /* un bouton « Changer de mode » visible ramène au choix du mode avant de quitter le jeu */
+      var vw=document.querySelector('.view.on'),chg=vw&&[].slice.call(vw.querySelectorAll('button[id$="-back"]')).filter(usable)[0];
+      if(chg){chg.click();return}
+      var bk=vw&&[].slice.call(vw.querySelectorAll('.back [data-go]')).filter(usable)[0];
+      if(bk)bk.click();else PP.go('menu');
+      return;
+    }
+    tap('Escape','Escape');
+  }
+  function resume(){var b=[].slice.call(document.querySelectorAll('.view.on .pause-ov [data-resume]')).filter(usable)[0];if(b)b.click();else try{PP.pause(false)}catch(e){}}
+
+  /* ---------- Touches envoyées aux jeux ---------- */
+  /* clavier AZERTY : la touche physique W donne « z », A donne « q »… les jeux lisent surtout e.code, certains e.key */
+  var KEY={KeyW:'z',KeyA:'q',KeyS:'s',KeyD:'d',KeyQ:'a',KeyZ:'w',Space:' ',ShiftLeft:'Shift',ShiftRight:'Shift',Enter:'Enter',Escape:'Escape',Tab:'Tab',
+    Numpad8:'8',Numpad4:'4',Numpad5:'5',Numpad6:'6',Numpad0:'0',NumpadAdd:'+'};
+  function keyOf(code){if(KEY[code])return KEY[code];if(/^Key[A-Z]$/.test(code))return code.slice(3).toLowerCase();if(/^Digit\d$/.test(code))return code.slice(5);return code}
+  var ARROWS={u:'ArrowUp',d:'ArrowDown',l:'ArrowLeft',r:'ArrowRight'},WASD={u:'KeyW',d:'KeyS',l:'KeyA',r:'KeyD'};
+  var PLAYERS=[
+    {mv:WASD,a:'Space',b:'KeyE'},
+    {mv:ARROWS,a:'Enter',b:'KeyM'},
+    {mv:{u:'KeyI',d:'KeyK',l:'KeyJ',r:'KeyL'},a:'KeyO',b:'KeyU'},
+    {mv:{u:'Numpad8',d:'Numpad5',l:'Numpad4',r:'Numpad6'},a:'Numpad0',b:'NumpadAdd'}
+  ];
+  /* réglage par défaut : flèches ET ZQSD (marche dans presque tous les jeux), A = Espace, B = E, X = F, Y = R,
+     LB = C, RB / clic du stick gauche = Maj, LT = Tab, RT = Entrée (ou clic quand le curseur est sorti) */
+  var DEF={mv:[ARROWS,WASD],a:['Space'],b:['KeyE'],x:['KeyF'],y:['KeyR'],lb:['KeyC'],rb:['ShiftLeft'],l3:['ShiftLeft'],lt:['Tab'],rt:['Enter'],rs:'cursor'};
+  var PROF={
+    /* Zone Morte : stick droit = caméra (flèches), RT tire (touche A), LT vise, X recharge, Y arme suivante, croix : carte, sac, défenses */
+    fps:{mv:[WASD],rsKeys:ARROWS,a:['Space'],b:['KeyE'],x:['KeyR'],y:['KeyX'],lb:['KeyC'],rb:['ShiftLeft'],l3:['ShiftLeft'],rt:['#a'],lt:['@aim'],
+      du:['KeyM'],dd:['Tab'],dl:['KeyV'],dr:['KeyF'],noDpadMove:true},
+    /* Kart : RT accélère, LT freine, A accélère aussi, B objet, X / RB dérapage */
+    kart:{mv:[ARROWS,WASD],a:['ArrowUp','KeyW'],b:['KeyE'],x:['Space'],y:['KeyR'],rb:['ShiftLeft'],lb:['ShiftLeft'],rt:['ArrowUp','KeyW'],lt:['ArrowDown','KeyS'],l3:['KeyC'],rs:'cursor'},
+    /* Survie : B ouvrir / cueillir, X manger, Y soigner, LB construire, RB courir, LT sac, croix haut carte */
+    surv:{mv:[WASD],a:['Space'],b:['KeyE'],x:['KeyF'],y:['KeyH'],lb:['KeyB'],rb:['ShiftLeft'],l3:['ShiftLeft'],lt:['Tab'],rt:['Enter'],du:['KeyM'],dd:['KeyC'],noDpadMove:true,rs:'cursor'},
+    /* Mini-golf et Tir à l'arc 3D : B jouer, Y changer de vue, LB clubs / arcs */
+    golf:{mv:[WASD],a:['Space'],b:['KeyE'],x:['KeyX'],y:['KeyV'],lb:['KeyB'],rb:['ShiftLeft'],rt:['Enter'],rs:'cursor'},
+    arch:{mv:[WASD],a:['Space'],b:['KeyE'],lb:['KeyB'],rb:['ShiftLeft'],l3:['ShiftLeft'],rt:['Enter'],rs:'cursor'},
+    /* Basket : A sauter, B passe (R), X tirer (J), Y contrer (F) */
+    hoops:{mv:[WASD,ARROWS],a:['Space'],b:['KeyR'],x:['KeyJ'],y:['KeyF'],lb:['KeyE'],rt:['KeyJ'],rs:'cursor'},
+    /* Coup de Bâton : A coup, B saut, X esquive, Y tour */
+    baton:{mv:[ARROWS],a:['Space'],b:['KeyK'],x:['KeyL'],y:['KeyI'],rt:['Space'],rs:'cursor'},
+    plane:{mv:[ARROWS],a:['Space'],rt:['Space'],rb:['ShiftLeft'],b:['ShiftLeft'],rs:'cursor'},
+    /* Casino : A valide, B rester / suivre, X carte, Y double / relance */
+    bj:{mv:[ARROWS],a:['Space'],b:['KeyS'],x:['KeyH'],y:['KeyD'],lb:['Digit2'],rb:['Digit4'],rs:'cursor'},
+    poker:{mv:[ARROWS],a:['Space'],b:['KeyF'],x:['KeyC'],y:['KeyR'],lb:['KeyA'],rs:'cursor'},
+    rr:{mv:[ARROWS],a:['Space'],b:['KeyP'],x:['KeyR'],lb:['Digit2'],rb:['Digit4'],rs:'cursor'}
+  };
+  /* jeux à plusieurs sur le même écran : une manette par joueur dès qu'il y en a deux */
+  var LOCAL={party:1,sumo:1,foot:1,kart:1};
+  function splitPlayers(id,n){
+    if(n<2)return false;if(LOCAL[id])return true;
+    var m=document.querySelector('.view.on .mode.on');var k=m&&m.dataset.m||'';
+    return /duel|^p[2-4]$|2j|local|versus/i.test(k);
+  }
+
+  var down={};/* touches tenues par la manette : code -> true */
+  var mouse={x:innerWidth/2,y:innerHeight/2,on:false,t:0,btn:false,aim:false,target:null};
+  function setKeys(want){
+    Object.keys(down).forEach(function(c){if(!want[c]){delete down[c];release(c)}});
+    Object.keys(want).forEach(function(c){if(!down[c]){down[c]=true;press(c)}});
+  }
+  function stageCanvas(){var v=document.querySelector('.view.on'),st=v&&stageOf(v);return st&&st.querySelector('canvas')}
+  function press(c){
+    if(c==='#a'){key1('keydown','','a');return}
+    if(c==='@aim'){var cv=stageCanvas();if(cv)mev(cv,'mousedown',2);return}
+    if(c==='@click'){mouseDown();return}
+    key1('keydown',c,keyOf(c));
+  }
+  function release(c){
+    if(c==='#a'){key1('keyup','','a');return}
+    if(c==='@aim'){var cv=stageCanvas();mev(cv||document,'mouseup',2);return}
+    if(c==='@click'){mouseUp();return}
+    key1('keyup',c,keyOf(c));
+  }
+  function releaseAll(){setKeys({});if(mouse.btn)mouseUp()}
+
+  /* ---------- Curseur virtuel (stick droit) ---------- */
+  function under(){cursorEl.style.display='none';var el=document.elementFromPoint(mouse.x,mouse.y);cursorEl.style.display='';return el||document.body}
+  function mev(el,type,button){
+    var o={bubbles:true,cancelable:true,composed:true,view:window,clientX:mouse.x,clientY:mouse.y,screenX:mouse.x,screenY:mouse.y,button:button||0,buttons:mouse.btn?1:0};
+    try{if(/^pointer/.test(type))el.dispatchEvent(new PointerEvent(type,Object.assign({pointerId:91,pointerType:'mouse',isPrimary:true},o)));else el.dispatchEvent(new MouseEvent(type,o))}catch(e){}
+  }
+  function mouseDown(){var el=under();mouse.target=el;mouse.btn=true;cursorEl.classList.add('down');mev(el,'pointerdown');mev(el,'mousedown')}
+  function mouseUp(){var el=under();mouse.btn=false;cursorEl.classList.remove('down');mev(el,'pointerup');mev(el,'mouseup');if(mouse.target&&(el===mouse.target||mouse.target.contains(el)||el.contains(mouse.target)))mev(el,'click');mouse.target=null}
+  function cursorMove(dx,dy,dt){
+    if(!mouse.on){
+      var cv=stageCanvas(),r=cv&&cv.getBoundingClientRect();
+      if(r&&r.width){mouse.x=r.left+r.width/2;mouse.y=r.top+r.height/2}
+      mouse.on=true;
+    }
+    mouse.t=performance.now();
+    var sp=950*dt;mouse.x=Math.max(0,Math.min(innerWidth-1,mouse.x+dx*Math.abs(dx)*sp));mouse.y=Math.max(0,Math.min(innerHeight-1,mouse.y+dy*Math.abs(dy)*sp));
+    cursorEl.style.left=mouse.x+'px';cursorEl.style.top=mouse.y+'px';cursorEl.classList.add('on');
+    var el=under();mev(el,'pointermove');mev(el,'mousemove');
+  }
+  function cursorActive(){return mouse.on&&(mouse.btn||performance.now()-mouse.t<6000)}
+  function hideCursor(){if(mouse.btn)mouseUp();mouse.on=false;cursorEl.classList.remove('on')}
+
+  /* ---------- Lecture des manettes ---------- */
+  var prev={},seen={},rep={},padUi=false,lastT=performance.now(),wasGame=null;
+  function btn(g,i){var b=g.buttons[i];return !!b&&(b.pressed||b.value>.5)}
+  function readPad(g){
+    var ax=g.axes||[],s={};
+    var lx=ax[0]||0,ly=ax[1]||0,rx=ax[2]||0,ry=ax[3]||0;
+    /* certains Android rangent le stick droit en 3/4 et les gâchettes en 2/5 (manettes non « standard ») */
+    if(g.mapping!=='standard'&&ax.length>=6){rx=ax[3]||0;ry=ax[4]||0}
+    function dz(v){return Math.abs(v)<.2?0:v}
+    s.lx=dz(lx);s.ly=dz(ly);s.rx=dz(rx);s.ry=dz(ry);
+    s.a=btn(g,0);s.b=btn(g,1);s.x=btn(g,2);s.y=btn(g,3);s.lb=btn(g,4);s.rb=btn(g,5);s.lt=btn(g,6);s.rt=btn(g,7);
+    s.sel=btn(g,8);s.start=btn(g,9);s.l3=btn(g,10);s.r3=btn(g,11);
+    s.du=btn(g,12);s.dd=btn(g,13);s.dl=btn(g,14);s.dr=btn(g,15);
+    /* croix rapportée comme un axe sur certaines manettes Android */
+    if(g.mapping!=='standard'&&ax.length>=8){var hx=ax[6]||0,hy=ax[7]||0;if(hx<-.5)s.dl=true;if(hx>.5)s.dr=true;if(hy<-.5)s.du=true;if(hy>.5)s.dd=true}
+    s.u=s.du||s.ly<-.5;s.d=s.dd||s.ly>.5;s.l=s.dl||s.lx<-.5;s.r=s.dr||s.lx>.5;
+    s.any=s.a||s.b||s.x||s.y||s.lb||s.rb||s.lt||s.rt||s.sel||s.start||s.l3||s.r3||s.du||s.dd||s.dl||s.dr||Math.abs(lx)>.5||Math.abs(ly)>.5||Math.abs(rx)>.5||Math.abs(ry)>.5;
+    return s;
+  }
+  function edge(id,s,k){var p=prev[id]||{};return s[k]&&!p[k]}
+  function repeatDir(id,s,now){
+    /* croix / stick : un pas, puis ça défile si on maintient */
+    var out=null;['u','d','l','r'].forEach(function(d){
+      var key=id+d;
+      if(s[d]){if(!rep[key]){rep[key]=now+380;out=d}else if(now>=rep[key]){rep[key]=now+110;out=d}}
+      else rep[key]=0;
+    });return out;
+  }
+
+  function poll(){
+    var now=performance.now(),dt=Math.min(.05,(now-lastT)/1000);lastT=now;
+    var list;try{list=navigator.getGamepads()}catch(e){return}
+    var pads=[];for(var i=0;i<list.length;i++){var g=list[i];if(g&&g.connected)pads.push(g)}
+    if(!pads.length){if(Object.keys(down).length)releaseAll();return}
+    var states=pads.map(function(g){var s=readPad(g);if(s.any)seen[g.index]=true;return {g:g,s:s,id:g.index}});
+    var active=states.filter(function(o){return seen[o.id]});
+    if(!active.length)return;
+    if(!padUi&&active.some(function(o){return o.s.any})){padUi=true;document.body.classList.add('pp-pad')}
+
+    var game=inGame();
+    if(game!==wasGame){releaseAll();if(wasGame!==null)showMode(game?'🎮 Mode jeu':'🎮 Mode menu');wasGame=game;if(game){clearFocus();if(document.activeElement&&document.activeElement!==document.body)try{document.activeElement.blur()}catch(e){}}}
+
+    /* boutons communs aux deux modes */
+    var any=null;
+    active.forEach(function(o){
+      if(edge(o.id,o.s,'sel')){forceMenu=!forceMenu;releaseAll();wasGame=null;showMode(forceMenu?'🎮 Mode menu (Select pour revenir au jeu)':'🎮 Retour au jeu')}
+      if(edge(o.id,o.s,'start')){
+        if(paused())resume();
+        else if(game||cur()!=='menu')tap('Escape','Escape');
+      }
+    });
+
+    if(game){
+      var id=cur(),pr=PROF[id]||DEF,split=splitPlayers(id,active.length),want={};
+      var rsMoved=false;
+      active.forEach(function(o,n){
+        var s=o.s,dirs=pr.noDpadMove?{u:s.ly<-.5,d:s.ly>.5,l:s.lx<-.5,r:s.lx>.5}:{u:s.u,d:s.d,l:s.l,r:s.r};
+        if(split&&n<4){
+          var P=PLAYERS[n];['u','d','l','r'].forEach(function(d){if(dirs[d])want[P.mv[d]]=true});
+          if(s.a)want[P.a]=true;if(s.b)want[P.b]=true;
+          if(n>0)return;
+        }else{
+          (pr.mv||DEF.mv).forEach(function(m){['u','d','l','r'].forEach(function(d){if(dirs[d])want[m[d]]=true})});
+          if(s.a)(pr.a||[]).forEach(function(c){want[c]=true});
+          if(s.b)(pr.b||[]).forEach(function(c){want[c]=true});
+        }
+        ['x','y','lb','rb','l3','du','dd','dl','dr'].forEach(function(k){if(s[k]&&pr[k])pr[k].forEach(function(c){want[c]=true})});
+        if(s.lt&&pr.lt)pr.lt.forEach(function(c){want[c]=true});
+        /* stick droit : caméra (Zone Morte) ou curseur */
+        if(pr.rsKeys){if(s.ry<-.45)want[pr.rsKeys.u]=true;if(s.ry>.45)want[pr.rsKeys.d]=true;if(s.rx<-.45)want[pr.rsKeys.l]=true;if(s.rx>.45)want[pr.rsKeys.r]=true}
+        else if((s.rx||s.ry)&&n===0){cursorMove(s.rx,s.ry,dt);rsMoved=true}
+        if(s.rt){if(!pr.rsKeys&&cursorActive()&&n===0)want['@click']=true;else (pr.rt||[]).forEach(function(c){want[c]=true})}
+        if(s.r3&&n===0)hideCursor();
+      });
+      if(!rsMoved&&mouse.on&&!cursorActive())hideCursor();
+      setKeys(want);
+    }else{
+      if(mouse.on)hideCursor();
+      active.forEach(function(o){
+        var s=o.s,d=repeatDir(o.id,s,now);
+        if(d){
+          var a=document.activeElement;
+          if(focusEl&&focusEl.tagName==='INPUT'&&focusEl.type==='range'&&(d==='l'||d==='r'))nudgeRange(focusEl,d==='l'?-1:1);
+          else{if(isText(a))a.blur();move(d)}
+        }
+        if(edge(o.id,o.s,'a'))activate();
+        if(edge(o.id,o.s,'b'))back();
+        /* LB / RB : passer d'un onglet ou d'un filtre à l'autre (gauche / droite) */
+        if(edge(o.id,o.s,'lb'))move('l');if(edge(o.id,o.s,'rb'))move('r');
+        /* stick droit : faire défiler la page (ou la fenêtre ouverte) */
+        if(Math.abs(s.ry)>.25){var sc=scroller(focusEl||layer());var dy=s.ry*Math.abs(s.ry)*1400*dt;if(sc)sc.scrollTop+=dy;else window.scrollBy(0,dy)}
+      });
+    }
+    states.forEach(function(o){prev[o.id]=o.s});
+  }
+  function scroller(el){for(;el&&el!==document.body&&el!==document.documentElement;el=el.parentElement){var s=getComputedStyle(el);if(/(auto|scroll)/.test(s.overflowY)&&el.scrollHeight>el.clientHeight+4)return el}return null}
+
+  /* la page n'est pas gelée par la pause du jeu (requestAnimationFrame est bloqué pendant la pause) : on lit la manette 60 fois par seconde */
+  setInterval(poll,16);
+
+  window.addEventListener('gamepadconnected',function(e){
+    var n=(e.gamepad&&e.gamepad.id||'Manette').replace(/\s*\(.*?\)\s*/g,' ').trim();
+    toast('🎮 '+n+' connectée : croix pour choisir, A valider, B retour, Start pause, Select menu/jeu');
+  });
+  window.addEventListener('gamepaddisconnected',function(e){if(e.gamepad)delete seen[e.gamepad.index];releaseAll();toast('Manette débranchée')});
+  window.addEventListener('blur',releaseAll);
+  /* la souris ou le doigt reprennent la main : on cache le cadre et le curseur */
+  document.addEventListener('pointerdown',function(e){if(e.isTrusted){clearFocus();hideCursor()}},true);
+  document.addEventListener('mousemove',function(e){if(e.isTrusted&&(Math.abs(e.movementX)+Math.abs(e.movementY)>3)&&focusEl)clearFocus()},true);
+  document.addEventListener('pp-go',function(){clearFocus();releaseAll();forceMenu=false;wasGame=null});
+  window.PP_pad={inGame:inGame,state:function(){return {focus:focusEl,down:Object.keys(down),cursor:mouse,forceMenu:forceMenu}}};
+})();
