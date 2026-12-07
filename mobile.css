@@ -22,3 +22,5 @@ body.ft-lock{overflow:hidden;overscroll-behavior:none}
 .ft-full #fx-coins{display:none!important}
 .ft-full #fx-feed{top:110px!important}
 @media (orientation:landscape){.ft-full #fx-hp,.ft-full .fx-ammo{top:34px!important;transform-origin:center top}}
+/* plein écran du site + plein écran tactile en même temps : le jeu reste au-dessus du fond noir */
+.stage.ft-full.fs-on{z-index:9995;left:0!important;top:0!important;transform:none!important}

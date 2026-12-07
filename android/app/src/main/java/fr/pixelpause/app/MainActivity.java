@@ -200,7 +200,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String role() { return role; }
         @JavascriptInterface public int screens() { return second != null ? 2 : 1; }
-        @JavascriptInterface public String version() { return "1.3"; }
+        @JavascriptInterface public String version() { return "1.4"; }
         @JavascriptInterface public boolean offline() { return !online(); }
         /* le bas peut demander à échanger les écrans ou à se fermer */
         @JavascriptInterface public void secondScreen(boolean on) { ui.post(() -> { wantSecond = on; updateSecond(); }); }

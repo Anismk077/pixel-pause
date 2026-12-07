@@ -11,3 +11,5 @@
 .pp-lite .rg-img{will-change:auto!important}
 /* v1.1 : en défilant vite, les cartes apparaissaient vides : on les dessine toutes d'avance (pas de content-visibility) */
 .pp-lite .gridv .row-game,.pp-lite #tiles .row-game{content-visibility:visible!important;contain-intrinsic-size:none!important}
+/* plein écran : le reste de la page (en-tête, pied, textes sous le jeu) n'est plus mis en page derrière le jeu */
+.pp-lite body.fs-mode>header,.pp-lite body.fs-mode>footer,.pp-lite body.fs-mode .view.on>:not(.fs-on){display:none!important}

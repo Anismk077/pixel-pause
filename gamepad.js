@@ -338,7 +338,8 @@
     var v=document.querySelector('.view.on'),st=v&&stageOf(v);if(!st||!st.classList.contains('wide'))return;
     fsDone=true;if(!PP_fs.isOn(st))try{PP_fs.toggle(st)}catch(e){}flush();
   }
-  document.addEventListener('pp-go',function(){fsDone=false});
+  /* dans l'appli, un jeu ouvert au doigt passe aussi en plein écran (sinon les panneaux du jeu dépassent sous la barre du bas) */
+  document.addEventListener('pp-go',function(){fsDone=false;if(window.PPApp||/PixelPauseApp/.test(navigator.userAgent)){var n=0;(function tryFs(){autoFs();if(!fsDone&&++n<15)setTimeout(tryFs,300)})()}});
 
   /* ---------- Vue à la manette : on fait comme une souris capturée (pointer lock) ----------
      L'appli Android (WebView) et les téléphones n'ont pas de souris capturée : pendant qu'on envoie un mouvement du stick,
@@ -523,9 +524,13 @@
   /* puces de touches : <kbd>, et les raccourcis de Survie (.sv-hk > i) */
   var KSEL='kbd,.sv-hk>i';
   var padOn=false,kbdT=0,txtOrig=new Map();
-  function convKbd(){
-    var id=cur();
-    [].forEach.call(document.querySelectorAll(KSEL.replace(/,/g,':not([data-gpk]),')+':not([data-gpk])'),function(k){
+  var KQ=KSEL.replace(/,/g,':not([data-gpk]),')+':not([data-gpk])';
+  /* roots : seulement les éléments ajoutés (sinon toute la page) : un HUD qui change à chaque image ne relit plus les 16 000 éléments du site */
+  function convKbd(roots){
+    var id=cur(),list=[];
+    if(!roots)list=document.querySelectorAll(KQ);
+    else roots.forEach(function(r){if(r.matches&&r.matches(KQ))list.push(r);if(r.firstElementChild)[].push.apply(list,r.querySelectorAll(KQ))});
+    [].forEach.call(list,function(k){
       if(k.closest('#gp-mode,.gp-keep'))return;
       var t=k.textContent,lb=padLabel(codeOfText(t),id);
       k.setAttribute('data-gpk',t);if(!lb)return;
@@ -559,7 +564,12 @@
   }
   function refreshHints(){kbdT=0;if(!padOn)return;try{convKbd();convText()}catch(e){}}
   /* les puces sont converties tout de suite (avant l'affichage, pas de clignotement quand un jeu redessine son HUD), le texte 3 fois par seconde */
-  function schedHints(){if(!padOn)return;try{convKbd()}catch(e){}if(!kbdT)kbdT=setTimeout(refreshHints,300)}
+  function schedHints(recs){if(!padOn)return;var roots=[],txt=false;
+    for(var i=0;i<recs.length;i++){var r=recs[i];
+      if(r.type==='characterData'){var pe=r.target.parentNode;if(pe&&pe.nodeName!=='KBD')txt=true;continue}
+      for(var j=0;j<r.addedNodes.length;j++){var n=r.addedNodes[j];if(n.nodeType===1){roots.push(n);txt=true}else if(n.nodeType===3&&n.parentNode&&n.parentNode.nodeName!=='KBD')txt=true}}
+    if(roots.length)try{convKbd(roots)}catch(e){}
+    if(txt&&!kbdT)kbdT=setTimeout(refreshHints,700)}
   var hintObs=new MutationObserver(schedHints);
   function setPadHints(on){
     if(on===padOn)return;padOn=on;

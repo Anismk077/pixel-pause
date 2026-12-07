@@ -3061,7 +3061,7 @@
     touchUI.querySelectorAll('[data-t]').forEach(function(b){
       b.addEventListener('touchstart',function(e){e.preventDefault();e.stopPropagation();lastInput=performance.now();var t=b.dataset.t;b.classList.add('on');
         if(t==='fire'){mouseDown=true;fire();var id=e.changedTouches[0].identifier,lx=e.changedTouches[0].clientX,ly=e.changedTouches[0].clientY;b._lk={id:id,x:lx,y:ly}}
-        if(t==='quit'){mobFull(false);PP.go('menu');return}if(t==='aim')aiming=!aiming;if(t==='jump')keys.J=true;if(t==='rel')reload();if(t==='use'){if(shopOpen)closeShop();else if(mode==='zombie')use()}if(t==='sw'&&P)cycle(1);if(t==='slide'){keys.CT=true;keys.C=true}},{passive:false});
+        if(t==='quit'){mobFull(false);PP.go('menu');return}if(t==='aim')aiming=!aiming;if(t==='jump')keys.J=true;if(t==='rel')reload();if(t==='use'){if(shopOpen)closeShop();else if(LOBBY){if(lbOpen){lbClose();lock()}else keys.E=true}else if(mode==='zombie')use()}if(t==='sw'&&P)cycle(1);if(t==='slide'){keys.CT=true;keys.C=true}},{passive:false});
       b.addEventListener('touchmove',function(e){var l=b._lk;if(!l||!P)return;for(var i=0;i<e.changedTouches.length;i++){var c=e.changedTouches[i];if(c.identifier!==l.id)continue;var k=(aiming?.0035:.007)*PP.settings.sens/100;P.yaw-=(c.clientX-l.x)*k;P.pitch=Math.max(-1.4,Math.min(1.4,P.pitch-(c.clientY-l.y)*k));l.x=c.clientX;l.y=c.clientY}e.preventDefault()},{passive:false});
       var up=function(e){b.classList.remove('on');if(b.dataset.t==='fire'){mouseDown=false;b._lk=null}if(b.dataset.t==='slide')keys.C=false};b.addEventListener('touchend',up);b.addEventListener('touchcancel',up)});
   }
