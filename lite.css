@@ -1,0 +1,11 @@
+/* Pixel Pause — mode léger : appli Android (AYN Thor) et ?lite=1.
+   Le moteur web de la console (WebView 109) peine sur les flous, les animations des cartes et la balle de l'accueil :
+   on les coupe pour que la liste des jeux défile sans à-coups. */
+.pp-lite *,.pp-lite *::before,.pp-lite *::after{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.pp-lite header{background:var(--bg,#efeae0)!important}
+.pp-lite .row-game,.pp-lite .row-game *,.pp-lite .chip,.pp-lite .mode{transition:none!important;animation:none!important}
+.pp-lite .row-game{opacity:1!important;transform:none!important}
+.pp-lite .gridv .row-game:hover .rg-img,.pp-lite .gridv .row-game:focus-visible .rg-img{transform:none!important}
+.pp-lite #cursor-img,.pp-lite .pp-ball{display:none!important}
+.pp-lite #tiles{contain:layout style}
+.pp-lite .rg-img{will-change:auto!important}

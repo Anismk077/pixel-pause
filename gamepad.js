@@ -32,6 +32,7 @@
   function vis(el){
     if(!el||!el.getClientRects||!el.getClientRects().length)return false;
     var r=el.getBoundingClientRect();if(r.width<2||r.height<2)return false;
+    if(el.checkVisibility)return el.checkVisibility({checkOpacity:true,checkVisibilityCSS:true});
     var s=getComputedStyle(el);return s.visibility!=='hidden'&&s.opacity!=='0';
   }
   var SEL='button,a[href],input:not([type=hidden]),select,textarea,summary,[data-go],[role=button],[tabindex]:not([tabindex="-1"]),.row-game';
@@ -86,10 +87,13 @@
     if(fs)return fs;
     return null;
   }
+  /* v1.3 : on ne cherche que dans la page ouverte, l'en-tête et le pied de page (avant : les 3 700 boutons de tous les jeux à chaque appui, très lent sur la Thor) */
   function candidates(root){
-    var all=[].slice.call((root||document).querySelectorAll(SEL)).filter(usable);
+    var roots=root?[root]:[document.querySelector('header'),document.querySelector('.view.on'),document.querySelector('footer')].filter(Boolean);
+    var all=[];roots.forEach(function(r){[].push.apply(all,r.querySelectorAll(SEL))});
+    all=all.filter(usable);var set=new Set(all);
     /* on garde l'élément le plus large quand un bouton est dans un autre */
-    return all.filter(function(el){var p=el.parentElement&&el.parentElement.closest(SEL);return !(p&&all.indexOf(p)>=0)});
+    return all.filter(function(el){var p=el.parentElement&&el.parentElement.closest(SEL);return !(p&&set.has(p))});
   }
 
   /* ---------- Mode jeu ou mode menu ---------- */
