@@ -6,8 +6,8 @@ android {
         applicationId 'fr.pixelpause.app'
         minSdk 26
         targetSdk 34
-        versionCode 1
-        versionName '1.0'
+        versionCode((System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger() + 1)
+        versionName '1.1'
     }
     signingConfigs {
         /* clé fixe : chaque nouvelle version s'installe par-dessus l'ancienne (appli installée à la main, hors Play Store) */

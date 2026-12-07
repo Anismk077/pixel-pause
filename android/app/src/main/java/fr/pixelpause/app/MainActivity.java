@@ -6,7 +6,15 @@ import android.content.Context;
 import android.content.Intent;
 import android.graphics.Color;
 import android.hardware.display.DisplayManager;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
+import android.webkit.WebResourceResponse;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -84,10 +92,82 @@ public class MainActivity extends Activity {
                 try { startActivity(new Intent(Intent.ACTION_VIEW, u)); } catch (Exception e) { }
                 return true;
             }
+            @Override
+            public WebResourceResponse shouldInterceptRequest(WebView view, WebResourceRequest r) {
+                return local(r);
+            }
         });
         v.setFocusable(true);
         v.setFocusableInTouchMode(true);
         return v;
+    }
+
+    /* ---------- Hors ligne : le site est rangé dans l'appli (assets/site) ----------
+       Sans réseau, les pages de pixelpause.fr viennent de l'appli (même adresse, donc mêmes sauvegardes).
+       Les bibliothèques (three.js…) viennent toujours de l'appli : plus rapide, et ça marche sans réseau. */
+    boolean online() {
+        try {
+            ConnectivityManager cm = (ConnectivityManager) getSystemService(Context.CONNECTIVITY_SERVICE);
+            Network n = cm.getActiveNetwork();
+            if (n == null) return false;
+            NetworkCapabilities c = cm.getNetworkCapabilities(n);
+            return c != null && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED);
+        } catch (Exception e) { return true; }
+    }
+    long onlineAt = 0; boolean onlineMemo = true;
+    boolean onlineCached() {
+        long t = System.currentTimeMillis();
+        if (t - onlineAt > 3000) { onlineMemo = online(); onlineAt = t; }
+        return onlineMemo;
+    }
+    WebResourceResponse local(WebResourceRequest r) {
+        if (!"GET".equalsIgnoreCase(r.getMethod())) return null;
+        Uri u = r.getUrl();
+        String h = u.getHost() == null ? "" : u.getHost();
+        String path;
+        boolean site = h.equals("pixelpause.fr") || h.equals("www.pixelpause.fr");
+        if (site) {
+            if (onlineCached()) return null;
+            path = u.getPath();
+            if (path == null || path.isEmpty()) path = "/";
+            if (path.endsWith("/")) path += "index.html";
+            path = "site" + path;
+        } else if (h.equals("cdnjs.cloudflare.com")) {
+            path = "site/vendor/" + u.getLastPathSegment();
+        } else return null;
+        Map<String, String> head = new HashMap<>();
+        head.put("Access-Control-Allow-Origin", "*");
+        head.put("Cache-Control", "no-cache");
+        try {
+            InputStream in = getAssets().open(path);
+            String m = mime(path);
+            return new WebResourceResponse(m, m.startsWith("text/") || m.contains("javascript") || m.contains("json") ? "utf-8" : null, 200, "OK", head, in);
+        } catch (IOException e) {
+            if (!site) return null;
+            return new WebResourceResponse("text/plain", "utf-8", 404, "Not Found", head, new java.io.ByteArrayInputStream(new byte[0]));
+        }
+    }
+    static String mime(String p) {
+        String e = p.substring(p.lastIndexOf('.') + 1).toLowerCase();
+        switch (e) {
+            case "html": return "text/html";
+            case "js": return "application/javascript";
+            case "css": return "text/css";
+            case "json": return "application/json";
+            case "svg": return "image/svg+xml";
+            case "png": return "image/png";
+            case "jpg": case "jpeg": return "image/jpeg";
+            case "webp": return "image/webp";
+            case "gif": return "image/gif";
+            case "mp3": return "audio/mpeg";
+            case "ogg": return "audio/ogg";
+            case "wav": return "audio/wav";
+            case "mp4": return "video/mp4";
+            case "glb": return "model/gltf-binary";
+            case "woff2": return "font/woff2";
+            case "txt": return "text/plain";
+            default: return "application/octet-stream";
+        }
     }
 
     /** Pont JavaScript : chaque page envoie du texte à l'autre écran */
@@ -102,7 +182,8 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String role() { return role; }
         @JavascriptInterface public int screens() { return second != null ? 2 : 1; }
-        @JavascriptInterface public String version() { return "1.0"; }
+        @JavascriptInterface public String version() { return "1.1"; }
+        @JavascriptInterface public boolean offline() { return !online(); }
         /* le bas peut demander à échanger les écrans ou à se fermer */
         @JavascriptInterface public void secondScreen(boolean on) { ui.post(() -> { wantSecond = on; updateSecond(); }); }
     }

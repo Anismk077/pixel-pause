@@ -3,9 +3,11 @@
 name: APK Android
 on:
   push:
-    branches: [main]
+    branches: [main, 'appli-*']
     paths: ['android/**', '.github/workflows/apk.yml']
   workflow_dispatch:
+  schedule:
+    - cron: '30 3 * * *'   # chaque nuit : la copie hors ligne du site suit les mises à jour
 permissions:
   contents: write
 concurrency: { group: apk, cancel-in-progress: false }
@@ -18,6 +20,13 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.9' }
+      - name: Ranger le site dans l'appli (pour jouer sans réseau)
+        run: |
+          A=android/app/src/main/assets/site
+          rm -rf "$A" && mkdir -p "$A/vendor"
+          rsync -a --exclude .git --exclude .github --exclude .claude --exclude android --exclude app --exclude docs --exclude nouveautes/captures --exclude build.log ./ "$A/"
+          for u in $(grep -ohE "https://cdnjs\.cloudflare\.com/[^\"' )]*" index.html *.js *.css | sort -u); do curl -fsSL -o "$A/vendor/$(basename "$u")" "$u"; done
+          du -sh "$A"; ls "$A/vendor"
       - name: Compiler
         run: |
           set -o pipefail
@@ -31,7 +40,7 @@ jobs:
           git add app/pixel-pause.apk
           git diff --cached --quiet && exit 0
           git commit -m "APK Android : nouvelle compilation (${GITHUB_SHA::7})"
-          for i in 1 2 3; do git pull --rebase -q origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          for i in 1 2 3; do git pull --rebase -q origin "$GITHUB_REF_NAME" && git push origin HEAD:"$GITHUB_REF_NAME" && exit 0; sleep 5; done
           exit 1
       - name: Journal de compilation (en cas d'échec)
         if: failure()
@@ -40,4 +49,4 @@ jobs:
           { echo "Échec de compilation du commit ${GITHUB_SHA::7} le $(date -u)"; grep -n -B2 -A12 -iE "error|what went wrong" build.log | head -150; } > app/ERREUR.txt
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add app/ERREUR.txt && git commit -m "APK Android : échec de compilation" && git pull --rebase -q origin main && git push origin HEAD:main || true
+          git add app/ERREUR.txt && git commit -m "APK Android : échec de compilation" && git pull --rebase -q origin "$GITHUB_REF_NAME" && git push origin HEAD:"$GITHUB_REF_NAME" || true
