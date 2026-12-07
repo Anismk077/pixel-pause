@@ -48,7 +48,7 @@
   /* v1.2 : layer() et inGame() sont lus 60 fois par seconde ; on garde la réponse 250 ms (elementFromPoint + getComputedStyle coûtent cher sur la Thor) */
   var cache={};
   function cached(k,fn){var t=performance.now(),c=cache[k];if(c&&t-c.t<250)return c.v;var v=fn();cache[k]={t:t,v:v};return v}
-  function flush(){cache={}}
+  function flush(){cache={};if(candC)candC.list=null}
   function layer(){return cached('layer',layerRaw)}
   /* un panneau ouvert dans la scène du jeu (lobby de Zone Morte, boutique, choix…) : la manette passe en mode menu dedans */
   var PANEL_SKIP='.fps-touch,.pad,.vpad,.fx-lbemo,.stage-bar,.fs-tools,.ag-lockhint,.overlay,.pause-ov';
@@ -88,7 +88,14 @@
     return null;
   }
   /* v1.3 : on ne cherche que dans la page ouverte, l'en-tête et le pied de page (avant : les 3 700 boutons de tous les jeux à chaque appui, très lent sur la Thor) */
+  /* liste des boutons gardée 600 ms : sur l'accueil (180 jeux), la recalculer à chaque pas de la croix forçait une mise en page complète (Thor : 50-90 ms par pas) */
+  var candC={root:undefined,t:0,list:null};
   function candidates(root){
+    var t=performance.now();
+    if(candC.list&&candC.root===root&&t-candC.t<600)return candC.list;
+    candC={root:root,t:t,list:candidatesRaw(root)};return candC.list;
+  }
+  function candidatesRaw(root){
     var roots=root?[root]:[document.querySelector('header'),document.querySelector('.view.on'),document.querySelector('footer')].filter(Boolean);
     var all=[];roots.forEach(function(r){[].push.apply(all,r.querySelectorAll(SEL))});
     all=all.filter(usable);var set=new Set(all);
@@ -113,13 +120,16 @@
 
   /* ---------- Navigation dans les menus ---------- */
   var focusEl=null,lastLayer=undefined;
+  var lastFocusT=0;
   function setFocus(el){
+    var now=performance.now(),quick=now-lastFocusT<300;lastFocusT=now;
     if(focusEl&&focusEl!==el)focusEl.classList.remove('gp-focus');
     focusEl=el;if(!el)return;
     el.classList.add('gp-focus');
     try{el.focus({preventScroll:true})}catch(e){}
     var r=el.getBoundingClientRect();
-    if(r.top<70||r.bottom>innerHeight-10||r.left<0||r.right>innerWidth)try{el.scrollIntoView({block:'center',inline:'nearest',behavior:'smooth'})}catch(e){el.scrollIntoView()}
+    /* croix maintenue : défilement immédiat (un défilement « doux » relancé 9 fois par seconde saccade sur la Thor) */
+    if(r.top<70||r.bottom>innerHeight-10||r.left<0||r.right>innerWidth)try{el.scrollIntoView({block:'center',inline:'nearest',behavior:quick?'auto':'smooth'})}catch(e){el.scrollIntoView()}
   }
   function clearFocus(){if(focusEl)focusEl.classList.remove('gp-focus');focusEl=null}
   function bestStart(list,root){
@@ -136,7 +146,7 @@
     var root=layer();
     var list=candidates(root);
     if(root!==lastLayer){lastLayer=root;if(focusEl&&list.indexOf(focusEl)<0)clearFocus()}
-    if(focusEl&&(!document.contains(focusEl)||!usable(focusEl)||list.indexOf(focusEl)<0))clearFocus();
+    if(focusEl&&(!focusEl.isConnected||list.indexOf(focusEl)<0||!usable(focusEl)))clearFocus();
     return list;
   }
   function move(dir){
@@ -553,7 +563,7 @@
   var hintObs=new MutationObserver(schedHints);
   function setPadHints(on){
     if(on===padOn)return;padOn=on;
-    if(on){hintObs.observe(document.body,{childList:true,subtree:true,characterData:true});refreshHints()}
+    if(on){hintObs.observe(document.body,{childList:true,subtree:true,characterData:true});setTimeout(refreshHints,0)}
     else{hintObs.disconnect();clearTimeout(kbdT);kbdT=0;restoreAll()}
   }
   function watchBody(){new MutationObserver(function(){setPadHints(document.body.classList.contains('pp-pad'))}).observe(document.body,{attributes:true,attributeFilter:['class']})}

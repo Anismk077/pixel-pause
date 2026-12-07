@@ -25,6 +25,8 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.accessibility.AccessibilityManager;
+import android.view.accessibility.AccessibilityNodeProvider;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebResourceRequest;
@@ -68,8 +70,24 @@ public class MainActivity extends Activity {
         ui.postDelayed(this::updateSecond, 600);
     }
 
+    /* Les services d'accessibilité de la console (bulle Automate, Game Assistant d'AYN) obligent le moteur web à décrire
+       toute la page en permanence : très lourd avec 180 jeux. On coupe ça, sauf si TalkBack (exploration au toucher) est activé. */
+    boolean a11yOff() {
+        try {
+            AccessibilityManager am = (AccessibilityManager) getSystemService(Context.ACCESSIBILITY_SERVICE);
+            return am == null || !am.isTouchExplorationEnabled();
+        } catch (Exception e) { return true; }
+    }
+    class PPWeb extends WebView {
+        PPWeb(Context c) { super(c); }
+        @Override public AccessibilityNodeProvider getAccessibilityNodeProvider() {
+            return a11yOff() ? null : super.getAccessibilityNodeProvider();
+        }
+    }
+
     WebView makeWeb(Context ctx, String role) {
-        WebView v = new WebView(ctx);
+        WebView v = new PPWeb(ctx);
+        if (a11yOff()) v.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
         v.setBackgroundColor(Color.parseColor("#111118"));
         WebSettings s = v.getSettings();
         s.setJavaScriptEnabled(true);
@@ -182,7 +200,7 @@ public class MainActivity extends Activity {
         }
         @JavascriptInterface public String role() { return role; }
         @JavascriptInterface public int screens() { return second != null ? 2 : 1; }
-        @JavascriptInterface public String version() { return "1.1"; }
+        @JavascriptInterface public String version() { return "1.3"; }
         @JavascriptInterface public boolean offline() { return !online(); }
         /* le bas peut demander à échanger les écrans ou à se fermer */
         @JavascriptInterface public void secondScreen(boolean on) { ui.post(() -> { wantSecond = on; updateSecond(); }); }

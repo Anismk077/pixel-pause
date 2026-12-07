@@ -26,6 +26,10 @@ jobs:
           rm -rf "$A" && mkdir -p "$A/vendor"
           rsync -a --exclude .git --exclude .github --exclude .claude --exclude android --exclude app --exclude docs --exclude nouveautes/captures --exclude build.log ./ "$A/"
           for u in $(grep -ohE "https://cdnjs\.cloudflare\.com/[^\"' )]*" index.html *.js *.css | sort -u); do curl -fsSL -o "$A/vendor/$(basename "$u")" "$u"; done
+          # vignettes réduites à la taille affichée (640x360 -> 320x180) : 4 fois moins à décoder sur la console
+          pip install -q pillow && python3 -c "import glob,sys;from PIL import Image
+          for f in glob.glob(sys.argv[1]+'/thumb-*.jpg'):
+            im=Image.open(f);im.thumbnail((320,180));im.convert('RGB').save(f,quality=82)" "$A" || echo "vignettes non réduites"
           du -sh "$A"; ls "$A/vendor"
       - name: Compiler
         run: |
