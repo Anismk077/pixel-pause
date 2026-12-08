@@ -50,7 +50,7 @@ window.LIBRES=[
     var f=frame(g),ov=document.getElementById(g.id+'-ov');
     ov.hidden=true;
     f.src='libres/'+g.dir+'/index.html?v=1';
-    f.onload=function(){try{f.focus();f.contentWindow.focus()}catch(e){}};
+    f.onload=function(){try{f.focus({preventScroll:true})}catch(e){}};
   }
   function stop(g){
     var f=frame(g);if(f.getAttribute('src'))f.src='about:blank';f.removeAttribute('src');
@@ -63,6 +63,6 @@ window.LIBRES=[
     });
   });
   /* un clic dans le cadre ou sur la scène redonne le clavier au jeu */
-  document.addEventListener('pp-fs',function(){var v=document.querySelector('.view.libre.on iframe');if(v&&v.getAttribute('src'))setTimeout(function(){try{v.focus();v.contentWindow.focus()}catch(e){}},80)});
-  document.addEventListener('pp-resume',function(){var v=document.querySelector('.view.libre.on iframe');if(v&&v.getAttribute('src'))try{v.focus();v.contentWindow.focus()}catch(e){}});
+  document.addEventListener('pp-fs',function(){var v=document.querySelector('.view.libre.on iframe');if(v&&v.getAttribute('src'))setTimeout(function(){try{v.focus({preventScroll:true})}catch(e){}},80)});
+  document.addEventListener('pp-resume',function(){var v=document.querySelector('.view.libre.on iframe');if(v&&v.getAttribute('src'))try{v.focus({preventScroll:true})}catch(e){}});
 })();
