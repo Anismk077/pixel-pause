@@ -2,7 +2,8 @@
    (forme de tête, yeux, sourcils, expression, cheveux, haut, veste, bas, chaussures, lunettes, bijoux, accessoires),
    gardé dans ton compte (sauvegarde immédiate), affiché dans les salons, sur l'accueil, sur ton compte et dans les jeux 3D.
    v4 : modèle refait (plus de détails, mains avec pouce, nez, paupières), beaucoup plus d'options, couleur libre partout. */
-/* v6 : finitions plus propres : bras et jambes fuselés (plus de tubes), vraies mains avec doigts, dessus des cheveux qui épouse le crâne, mèches douces, trait de cils, contours seulement sur les grandes formes (moins de traits parasites, un peu plus léger à afficher). */
+/* v7 : cheveux refaits : une coque lisse par coiffure qui suit le crâne, ligne des cheveux nette (frange en pointes, raie, nuque), reflet, cheveux longs qui tombent vraiment ; mèches et queues = tubes effilés.
+   v6 : finitions plus propres : bras et jambes fuselés (plus de tubes), vraies mains avec doigts, dessus des cheveux qui épouse le crâne, mèches douces, trait de cils, contours seulement sur les grandes formes (moins de traits parasites, un peu plus léger à afficher). */
 PP.perso=(function(){
   'use strict';
   var $=PP.$,esc=PP.esc,T_=function(s){return PP.t?PP.t(s):s};
@@ -165,7 +166,7 @@ PP.perso=(function(){
       top=new T.MeshStandardMaterial({map:fabTex(T,a.topCol,'knit'),roughness:.88}),topD=M(shade(a.topCol,.72),.85),top2=M(a.topCol2,.8),
       bot=new T.MeshStandardMaterial({map:fabTex(T,a.botCol,a.botType==='jean'||a.botType==='large'?'jean':'knit'),roughness:.85}),botD=M(shade(a.botCol,.6),.8),
       shoe=M(a.shoeCol,.45),sole=M(a.shoeCol2,.6),
-      hair=new T.MeshStandardMaterial({map:hairTex(T,a.hairCol),roughness:.55}),acc=M(a.accCol,.35,.1),gold=M(0xd9ab2e,.25,.7),silver=M(0xc9c6c0,.25,.8),
+      hair=new T.MeshStandardMaterial({color:a.hairCol,roughness:.55}),acc=M(a.accCol,.35,.1),gold=M(0xd9ab2e,.25,.7),silver=M(0xc9c6c0,.25,.8),
       white=M(0xffffff,.3),dark=new T.MeshBasicMaterial({color:0x141210}),iris=M(a.eyes,.3),lip=M(shade(a.skin,.62),.6),glass=M(a.glassCol,.3,.3);
     var jk=a.veste!=='aucune',vc=a.vesteCol,
       vest=a.veste==='jean'?new T.MeshStandardMaterial({map:fabTex(T,vc,'jean'),roughness:.8}):a.veste==='cuir'?M(vc,.32,.15):a.veste==='doudoune'?M(vc,.42,.05):new T.MeshStandardMaterial({map:fabTex(T,vc,'knit'),roughness:.8}),
@@ -269,7 +270,7 @@ PP.perso=(function(){
     var HS={rond:[1,1,1],ovale:[.94,1.07,.98],carre:[1.04,.98,1],long:[.9,1.13,.96],coeur:[1.06,1.01,.97],large:[1.09,.96,1.03]}[a.headShape]||[1,1,1];H.scale.set(HS[0],HS[1],HS[2]);
     var sk=m(new T.SphereGeometry(.205,32,24),skin,0,0,0,H);sk.scale.set(.96,1.04,1);
     if(a.headShape==='carre'){var jw=no(m(new T.SphereGeometry(.18,24,14),skin,0,-.075,-.012,H));jw.scale.set(1.06,.62,1)}
-        [-1,1].forEach(function(s){var e=m(new T.SphereGeometry(.045,14,10),skin,s*.195,-.005,.01,H);e.scale.set(.45,.9,.7);no(m(new T.SphereGeometry(.022,8,6),skinD,s*.205,-.005,.006,H)).scale.set(.35,.7,.5)});
+        if(['long','carre','frange'].indexOf(a.hair)<0)[-1,1].forEach(function(s){var e=m(new T.SphereGeometry(.045,14,10),skin,s*.195,-.005,.01,H);e.scale.set(.45,.9,.7);no(m(new T.SphereGeometry(.022,8,6),skinD,s*.205,-.005,.006,H)).scale.set(.35,.7,.5)});
     /* yeux : blanc, iris, pupille, reflet, paupière ; forme et expression */
     var es=a.eyeShape,ex=a.expr,ES={rond:[1,1.15],amande:[1.12,.82],grands:[1.25,1.35],fins:[1.05,.6],tombants:[1.05,1],manga:[1.3,1.55]}[es]||[1,1.15],
       lid={fatigue:.6,colere:.32,determine:.28,joyeux:.18,malin:.1}[ex]||0,lidSq=es==='fins'?.42:es==='amande'?.15:0;
@@ -324,42 +325,79 @@ PP.perso=(function(){
       if(bd==='longue'){var lb=m(new T.CapsuleGeometry(.07,.12,6,12),beardM,0,-.2,-.12,H);lb.scale.set(1.25,1,.7);lb.rotation.x=-.35}}
     else if(bd==='bouc'||bd==='collier'){var bc=m(new T.SphereGeometry(.03,12,10),beardM,0,-.15,-.17,H);bc.scale.set(1,1.3,.8);
       if(bd==='collier'){var cl3=m(new T.SphereGeometry(.213,24,8,Math.PI*.15,Math.PI*1.7,Math.PI*.7,Math.PI*.12),beardM,0,0,.004,H);cl3.scale.set(.97,1.05,1.02);cl3.rotation.x=-.32;cl3.rotation.y=Math.PI;cl3.material.side=2}}
-    /* cheveux */
+    /* ===== cheveux v7 : une coque lisse qui suit le crâne, avec une vraie ligne d'implantation
+       (frange en pointes nettes, raie, nuque), dégradé de couleur et reflet ; mèches = tubes effilés courbés ===== */
     var hz=a.hair,hat=['casquette','bonnet','chapeau','bob','beret','hautdeforme','viking','sombrero'].indexOf(a.acc)>=0;
-    function cap(r,cut,mat){var c=m(new T.SphereGeometry(r,28,18,0,Math.PI*2,0,Math.PI*cut),mat||hair,0,.012,.018,H);c.scale.set(.99,1.04,1.04);c.rotation.x=.42;return c}
-    function fringe(n,dx,tilt){if(hat)return;
-      /* v6 : le dessus des cheveux épouse le crâne (plus de « galette »), mèches plus douces posées sur le front */
-      swoop();
-      for(var f=0;f<n;f++){var u=f/(n-1)-.5,tf=no(m(tuftGeo(),hair,u*.26+(dx||0),.112-Math.abs(u)*.04,-.182+Math.abs(u)*.06,H));tf.rotation.x=Math.PI+.62;tf.rotation.y=-u*.9;tf.rotation.z=tilt?tilt-u*.2:u*.45;tf.scale.set(1.2,1,.42)}}
-    var tuftG=null;function tuftGeo(){if(tuftG)return tuftG;var pts=[];for(var i=0;i<=8;i++){var u=i/8,r=.052*Math.pow(Math.sin(Math.min(1,u*1.25)*Math.PI*.5),.8)*(1-u*.55)*(u<1?1:0);pts.push(new T.Vector2(Math.max(1e-4,r),.05-u*.1))}return tuftG=new T.LatheGeometry(pts,12)}
-    function swoop(){var fb=m(new T.SphereGeometry(.224,28,12,0,Math.PI*2,0,Math.PI*.3),hair,0,.01,.004,H);fb.rotation.x=-.2;fb.scale.set(1,1.03,1.02);return fb}
-    /* frange droite : une bande qui épouse le front */
-    function bangs(){if(hat)return;var bg=m(new T.CylinderGeometry(.168,.2,.11,22,1,true,Math.PI-1.05,2.1),hair,0,.105,.012,H);bg.material.side=2;bg.scale.z=1.02}
-    function sideburns(){[-1,1].forEach(function(s){var pb=m(new T.BoxGeometry(.03,.085,.045),hair,s*.188,-.005,-.045,H);pb.rotation.z=-s*.06})}
-    var buzz=function(k){return M(new T.Color(a.hairCol).lerp(new T.Color(a.skin),k),.95)};
+    var HC=new T.Color(a.hairCol),HL=HC.clone().lerp(new T.Color(0xfff4dc),lumOf(a.hairCol)<.15?.28:.32),HD=HC.clone().multiplyScalar(.62),SK=new T.Color(a.skin);
+    var hairV=new T.MeshStandardMaterial({vertexColors:true,roughness:.5,metalness:0});
+    function sst(e0,e1,x){var t=Math.max(0,Math.min(1,(x-e0)/(e1-e0)));return t*t*(3-2*t)}
+    /* hauteur de la ligne des cheveux (en unités du crâne, -1..1) selon l'angle autour de la tête (0 = devant) */
+    function hline(az,P){var A=Math.abs(az),fw=P.fw,y;
+      if(A<fw)y=P.f;else if(A<fw+.55)y=P.f+(P.s-P.f)*sst(fw,fw+.55,A);else if(A<(P.bs||2.25))y=P.s;else y=P.s+(P.b-P.s)*sst(P.bs||2.25,Math.PI,A);
+      var wf=1-sst(fw-.05,fw+.35,A);
+      if(P.tilt)y-=P.tilt*wf*Math.max(-1,Math.min(1,az/fw));
+      if(P.part)y+=P.part*Math.exp(-Math.pow((az-(P.po||0))/.1,2));
+      if(P.nb)y-=P.ab*(1-wf)*Math.pow(.5+.5*Math.cos(az*P.nb),3);
+      if(P.n){var sp=2*fw/P.n,ph=(az+fw)/sp;y-=P.amp*wf*Math.pow(.5+.5*Math.cos((ph-.5)*Math.PI*2),P.pw||2)}
+      return y}
+    var shellC={};
+    function shellGeo(P,fade){var key=JSON.stringify(P)+a.hairCol+(fade?a.skin:'');if(shellC[key])return shellC[key];
+      /* grille faite sur mesure : chaque colonne descend du sommet jusqu'à la ligne des cheveux exacte → bord lisse, pas d'escalier ;
+         les 2 dernières rangées rentrent sous la coque pour un bord épais et propre */
+      var NA=92,NS=17,RIM=2,verts=[],cols=[],idx=[],c=new T.Color();
+      /* P.long : sous l'équateur, les cheveux tombent tout droit (cheveux longs, carré) au lieu de suivre le crâne */
+      for(var i=0;i<=NA;i++){var uu=i/NA*2-1,az=Math.PI*(uu<0?-1:1)*Math.pow(Math.abs(uu),1.45),yh=hline(az,P),thH=P.long?(yh>=0?Math.acos(Math.min(.97,yh)):Math.PI/2-yh):Math.acos(Math.max(-.97,Math.min(.97,yh)));
+        for(var j=0;j<=NS+RIM;j++){var t=Math.min(1,j/NS),th0=thH*t,dy=th0<=Math.PI/2?Math.cos(th0):-(th0-Math.PI/2)*.5,up=Math.max(0,dy),
+            th=P.t+(P.top||0)*up*up;if(P.bump)th+=P.bump*(Math.sin(az*7+dy*5)*.5+Math.sin(az*4-dy*9)*.5)*Math.min(1,t*3);if(P.curl)th+=P.curl*(.5+.5*Math.sin(az*10)*Math.sin(th0*12))*Math.min(1,t*4);
+          /* la coque s'affine près du bord (sans marche), et le bord rentre vers le crâne */
+          th*=.4+.6*Math.min(1,(1-t)*3.5+.0);var r=1+th;if(j>NS){var k=(j-NS)/RIM;r=1+th*(1-k)+(-.02)*k;th0=thH+.03*k}
+          var sx,y;if(th0<=Math.PI/2){sx=Math.sin(th0)*r;y=Math.cos(th0)*r}else{var dd=th0-Math.PI/2;sx=r*(1+dd*(P.flare||.08))*(j>NS?1-.04*(j-NS)/RIM:1);y=-dd}
+          verts.push(Math.sin(az)*sx,y,-Math.cos(az)*sx);
+          var sh=sst(-.6,.9,y),hb=Math.exp(-Math.pow((y-(P.hy||.6))/.09,2))*(.35+.65*Math.max(0,Math.cos(az*.8)));
+          c.copy(HD).lerp(HC,.35+.65*sh).lerp(HL,hb*.75);if(j>NS)c.lerp(HD,.5);if(fade)c.lerp(SK,.5*(1-sst(fade-.15,fade+.1,y)));cols.push(c.r,c.g,c.b)}}
+      var W=NS+RIM+1;for(var i2=0;i2<NA;i2++)for(var j2=0;j2<NS+RIM;j2++){var p0=i2*W+j2,p1=p0+W,p2=p0+1,p3=p1+1;idx.push(p0,p1,p2,p2,p1,p3)}
+      var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(verts,3));g.setAttribute('color',new T.Float32BufferAttribute(cols,3));g.setIndex(idx);g.computeVertexNormals();
+      return shellC[key]=g}
+    function hshell(P,fade){if(hat){P=Object.assign({},P);P.t=Math.min(P.t,.035);P.top=0;P.bump=0}var o=m(shellGeo(P,fade),hairV,0,0,0,H);o.scale.set(.205*.96,.205*1.04,.205);return o}
+    /* tube effilé le long d'une courbe (queue de cheval, mèches, piques) : r0 à la racine, r1 au bout */
+    var hairM=new T.MeshStandardMaterial({color:a.hairCol,roughness:.5});
+    function strand(pts,r0,r1,mat,flat){var cv=new T.CatmullRomCurve3(pts.map(function(p){return new T.Vector3(p[0],p[1],p[2])})),N=18,g=new T.TubeGeometry(cv,N,1,10,false),pos=g.attributes.position,v=new T.Vector3(),c=new T.Vector3(),cols=new Float32Array(pos.count*3),cc=new T.Color();
+      for(var i=0;i<=N;i++){var u=i/N,r=r0+(r1-r0)*Math.pow(u,1.3);if(u<.12)r*=.8+.2*u/.12;cv.getPointAt(u,c);for(var j=0;j<=10;j++){var k=i*11+j;v.fromBufferAttribute(pos,k).sub(c).multiplyScalar(r);if(flat)v.x*=flat;v.add(c);pos.setXYZ(k,v.x,v.y,v.z);
+        cc.copy(HC).lerp(HD,.15+.35*u).lerp(HL,.4*Math.exp(-Math.pow((u-.25)/.12,2)));cols[k*3]=cc.r;cols[k*3+1]=cc.g;cols[k*3+2]=cc.b}}
+      g.setAttribute('color',new T.BufferAttribute(cols,3));g.computeVertexNormals();var o=m(g,mat||hairV,0,0,0,H);
+      var cap0=no(m(new T.SphereGeometry(r0*.8,10,8),hairM,pts[0][0],pts[0][1],pts[0][2],H));if(flat)cap0.scale.x=flat;return o}
+    /* masse de cheveux qui tombe (cheveux longs, mulet, carré) : une plaque épaisse courbée autour de la tête, bas en pointes */
+    function curtain(azc,arc,y0,len,R0,thick,nTips){var g=new T.BoxGeometry(1,1,1,28,14,2),pos=g.attributes.position,v=new T.Vector3(),cols=new Float32Array(pos.count*3),cc=new T.Color();
+      for(var i=0;i<pos.count;i++){v.fromBufferAttribute(pos,i);var bx=v.x,vv=.5-v.y,bz=v.z,az=azc+bx*arc,edge=1-Math.pow(Math.abs(bx*2),4),
+          tip=nTips?Math.pow(.5+.5*Math.cos((bx+.5)*nTips*Math.PI*2),2):0,L=len*(1-.12*tip)*(.9+.1*edge),y=y0-vv*L,
+          rr=R0*(1+.08*Math.sin(vv*Math.PI*.8))+(bz+.5)*thick*(1-.65*vv)*Math.max(.25,edge);
+        pos.setXYZ(i,-Math.sin(az)*rr,y,-Math.cos(az)*rr);cc.copy(HC).lerp(HD,.2+.45*vv).lerp(HL,.35*Math.exp(-Math.pow((vv-.12)/.1,2)));cols[i*3]=cc.r;cols[i*3+1]=cc.g;cols[i*3+2]=cc.b}
+      g.setAttribute('color',new T.BufferAttribute(cols,3));g.computeVertexNormals();return m(g,hairV,0,0,0,H)}
+    var COURT={f:.5,fw:.78,s:.02,b:-.72,t:.075,top:.09,n:6,amp:.1,hy:.62};
     if(hz==='chauve'){var shine=no(m(new T.SphereGeometry(.03,10,8),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.25,depthWrite:false}),-.05,.17,-.09,H));shine.scale.set(1.4,.6,1)}
-    else if(hz==='rase')no(cap(.212,.5,buzz(.45)));
-    else if(hz==='degrade'){no(cap(.212,.53,buzz(.4)));var tp2=m(new T.SphereGeometry(.17,20,12,0,Math.PI*2,0,Math.PI/2),hair,0,.1,.02,H);tp2.scale.set(1.08,.75,1.12);tp2.rotation.x=.25}
-    else if(hz==='boucle'){cap(.216,.56);for(var q2=0;q2<22;q2++){var th2=(q2/22)*Math.PI*2,ring=q2%2;var cx=Math.sin(th2)*(.17-ring*.05),cz=Math.cos(th2)*(.17-ring*.05)+.02,cy2=.12+ring*.07-(Math.cos(th2)<-.3?.04:0);m(new T.SphereGeometry(.05,10,8),hair,cx,cy2,cz,H)}}
-    else if(hz==='queue'){cap(.218,.6);var pt=m(new T.CapsuleGeometry(.055,.26,6,12),hair,0,-.06,.24,H);pt.rotation.x=.45;m(new T.TorusGeometry(.04,.014,6,14),acc,0,.08,.2,H).rotation.x=1.2;if(!hat)swoop();}
-    else if(hz==='tresses'){cap(.218,.6);[-1,1].forEach(function(s){for(var q3=0;q3<6;q3++){m(new T.SphereGeometry(.035,10,8),hair,s*.16,-.04-q3*.055,.06,H)}m(new T.SphereGeometry(.022,8,6),acc,s*.16,-.38,.06,H)});if(!hat)swoop();}
-    else if(hz==='afro'){cap(.215,.55);[[0,.17,0],[.13,.12,.02],[-.13,.12,.02],[.08,.15,.12],[-.08,.15,.12],[0,.1,.16],[.15,.03,.08],[-.15,.03,.08],[0,.16,-.08],[.1,.17,-.05],[-.1,.17,-.05]].forEach(function(p){if(hat&&p[1]>.12)return;m(new T.SphereGeometry(.12,14,10),hair,p[0],p[1],p[2],H)})}
-    else if(hz==='crete'){no(cap(.212,.5,buzz(.55)));if(!hat)for(var i=0;i<5;i++){var cn=m(new T.ConeGeometry(.05,.2-Math.abs(i-2)*.025,8),hair,0,.2-Math.abs(i-2)*.015,-.12+i*.07,H);cn.rotation.x=-.3+i*.15}}
-    else if(hz==='undercut'){no(cap(.212,.5,buzz(.5)));if(!hat){var uc=m(new T.SphereGeometry(.16,20,12,0,Math.PI*2,0,Math.PI/2),hair,0,.12,.0,H);uc.scale.set(1.12,.95,1.25);uc.rotation.x=.15;var sw2=m(new T.SphereGeometry(.09,14,10),hair,.03,.19,-.12,H);sw2.scale.set(1.5,.6,.9);sw2.rotation.z=-.2}}
-    else if(hz==='pics'){cap(.214,.55);if(!hat)for(var pi=0;pi<11;pi++){var an=pi/11*Math.PI*2,rr=pi%2?.07:.12;var sp3=m(new T.ConeGeometry(.045,.16,7),hair,Math.sin(an)*rr,.2,Math.cos(an)*rr+.02,H);sp3.rotation.set(Math.cos(an)*.6+.2,0,-Math.sin(an)*.6)}}
-    else if(hz==='dreads'){cap(.218,.58);for(var di=0;di<14;di++){var a2=-Math.PI*.7+di/13*Math.PI*1.4,dx2=Math.sin(a2)*.19,dz=Math.cos(a2)*.19+.02;var dr=m(new T.CapsuleGeometry(.024,.2,4,8),hair,dx2,-.1,dz,H);dr.rotation.z=-Math.sin(a2)*.12;dr.rotation.x=Math.cos(a2)*.15}if(!hat)swoop();}
-    else if(hz==='carre'){cap(.22,.6);var bob=m(new T.SphereGeometry(.232,28,14,Math.PI*1.5+.95,Math.PI*2-1.9,Math.PI*.3,Math.PI*.45),hair,0,.0,.02,H);bob.scale.set(1,1.3,1.05);bob.material.side=2;bangs()}
-    else if(hz==='frange'){cap(.22,.62);bangs();var bk3=m(new T.CapsuleGeometry(.16,.12,8,16),hair,0,-.08,.08,H);bk3.scale.set(1.2,1,.6);sideburns()}
-    else if(hz==='couettes'){cap(.218,.6);[-1,1].forEach(function(s){var pg=m(new T.CapsuleGeometry(.06,.14,6,12),hair,s*.24,.02,.06,H);pg.rotation.z=s*.9;m(new T.TorusGeometry(.03,.012,6,12),acc,s*.2,.07,.06,H).rotation.y=Math.PI/2});fringe(6)}
-    else if(hz==='mulet'){cap(.218,.56);fringe(6);sideburns();var ml=m(new T.CapsuleGeometry(.12,.16,8,14),hair,0,-.16,.12,H);ml.scale.set(1.2,1,.55)}
-    else{cap(.218,hz==='long'?.62:.56);
-      /* frange en mèches : plusieurs pointes au lieu d'un bloc */
-      fringe(hz==='meche'?5:6,hz==='meche'?.04:0,hz==='meche'?-.55:0);sideburns();
-      if(hz==='meche'&&!hat){var fr2=no(m(tuftGeo(),hair,.15,.07,-.135,H));fr2.rotation.set(Math.PI-.3,0,-.35);fr2.scale.set(1.1,1.7,.5)}
-      if(hz==='long'){var bk=m(new T.CapsuleGeometry(.17,.26,8,18),hair,0,-.14,.07,H);bk.scale.set(1.18,1,.62);
-        for(var q4=0;q4<5;q4++){var uu=q4/4-.5,st3=m(new T.ConeGeometry(.05,.16,8),hair,uu*.3,-.38+Math.abs(uu)*.05,.08,H);st3.rotation.x=Math.PI;st3.scale.set(1,1,.6)}
-        [-1,1].forEach(function(s){var sd=m(new T.CapsuleGeometry(.05,.24,6,10),hair,s*.175,-.11,-.04,H);sd.rotation.z=s*.08;var sp2=m(new T.ConeGeometry(.045,.1,8),hair,s*.18,-.3,-.04,H);sp2.rotation.x=Math.PI})}
-      if(hz==='chignon')m(new T.SphereGeometry(.085,16,12),hair,0,.19,.13,H),m(new T.TorusGeometry(.05,.014,6,14),acc,0,.16,.1,H).rotation.x=1}
+    else if(hz==='rase')hshell({f:.58,fw:.8,s:.12,b:-.72,t:.02,top:0,hy:2},.9);
+    else if(hz==='degrade'){hshell({f:.58,fw:.8,s:.12,b:-.72,t:.016,top:0,hy:2},.9);hshell({f:.5,fw:.8,s:.42,b:.25,t:.09,top:.1,n:6,amp:.07,hy:.66})}
+    else if(hz==='court')hshell(COURT);
+    else if(hz==='meche')hshell({f:.5,fw:.85,s:.02,b:-.72,t:.09,top:.1,n:3,amp:.06,pw:1,tilt:.3,part:.12,po:.62,hy:.62});
+    else if(hz==='boucle'){hshell({f:.5,fw:.8,s:.05,b:-.72,t:.12,top:.1,curl:.065,n:7,amp:.08,hy:.7});if(!hat)for(var q2=0;q2<7;q2++){var u2=q2/6-.5,ca=u2*1.4;m(new T.SphereGeometry(.036,12,10),hairM,Math.sin(ca)*.2,.1-Math.abs(u2)*.06,-Math.cos(ca)*.2+.012,H)}}
+    else if(hz==='long')hshell({long:1,f:.56,fw:.62,s:-1.55,b:-2.2,t:.08,top:.07,part:.14,po:.25,hy:.6,flare:.14,nb:9,ab:.12});
+    else if(hz==='carre')hshell({long:1,f:.36,fw:.8,s:-.75,b:-.85,t:.1,top:.06,n:10,amp:.035,hy:.62,flare:.12});
+    else if(hz==='frange')hshell({long:1,f:.38,fw:.8,s:-1.2,b:-1.5,t:.09,top:.06,n:9,amp:.04,hy:.62,flare:.12,nb:8,ab:.1});
+    else if(hz==='queue'){hshell({f:.56,fw:.72,s:.0,b:-.72,t:.045,top:.04,part:0,hy:.6});
+      strand([[0,.08,.2],[0,.02,.255],[0,-.1,.265],[0,-.24,.24],[0,-.34,.21]],.066,.02);m(new T.TorusGeometry(.04,.013,8,18),acc,0,.075,.205,H).rotation.x=1.3}
+    else if(hz==='tresses'){hshell({f:.56,fw:.72,s:.0,b:-.72,t:.045,top:.04,part:.12,hy:.6});
+      [-1,1].forEach(function(s){for(var q3=0;q3<7;q3++){var bz2=m(new T.SphereGeometry(.034-q3*.002,14,10),hairM,s*(.165+q3*.004),-.03-q3*.048,.07-q3*.004,H);bz2.scale.set(1,1.25,.9);bz2.rotation.z=(q3%2?.35:-.35)*s}m(new T.SphereGeometry(.02,8,6),acc,s*.19,-.37,.045,H)})}
+    else if(hz==='afro')hshell({f:.5,fw:.8,s:-.1,b:-.72,t:.4,top:.02,bump:.03,curl:.05,hy:.75});
+    else if(hz==='crete'){hshell({f:.58,fw:.8,s:.12,b:-.72,t:.018,top:0,hy:2},.9);if(!hat)for(var i=0;i<6;i++){var zz=-.13+i*.06;strand([[0,.17+(i===0?-.02:0),zz],[0,.27-Math.abs(i-2)*.012,zz+.03],[0,.32-Math.abs(i-2)*.02,zz+.08]],.045,.006,null,.45)}}
+    else if(hz==='chignon'){hshell({f:.56,fw:.72,s:.0,b:-.72,t:.045,top:.04,part:.1,po:-.3,hy:.6});var bun=m(new T.SphereGeometry(.08,20,14),hairM,0,.19,.13,H);bun.scale.set(1,.9,1);m(new T.TorusGeometry(.05,.013,8,16),acc,0,.15,.105,H).rotation.x=1}
+    else if(hz==='mulet')hshell({long:1,f:.5,fw:.78,s:-.2,b:-1.1,bs:2.1,t:.075,top:.09,n:5,amp:.13,hy:.62,flare:.1,nb:7,ab:.15});
+    else if(hz==='undercut'){hshell({f:.58,fw:.8,s:.12,b:-.72,t:.016,top:0,hy:2},.9);hshell({f:.6,fw:.95,s:.5,b:.3,t:.17,top:.12,tilt:-.1,hy:.7});
+      }
+    else if(hz==='pics'){hshell(COURT);if(!hat)for(var pi=0;pi<9;pi++){var an=pi/9*Math.PI*2,rr=pi%3?.12:.06,bx3=Math.sin(an)*rr,bz3=Math.cos(an)*rr+.02;strand([[bx3*.8,.16,bz3*.8],[bx3*1.1,.24,bz3*1.1],[bx3*1.4,.29,bz3*1.35]],.045,.004)}}
+    else if(hz==='dreads'){hshell({f:.56,fw:.72,s:.0,b:-.72,t:.05,top:.05,hy:.6});for(var di=0;di<14;di++){var a2=-Math.PI*.72+di/13*Math.PI*1.44,dx2=Math.sin(a2)*.19,dz=Math.cos(a2)*.19+.02;
+        strand([[dx2*.95,.02,dz*.95],[dx2*1.08,-.12,dz*1.1],[dx2*1.12,-.3,dz*1.15]],.024,.018)}}
+    else if(hz==='couettes'){hshell({f:.52,fw:.78,s:.0,b:-.72,t:.06,top:.06,n:6,amp:.1,hy:.62});[-1,1].forEach(function(s){strand([[s*.19,.07,.06],[s*.28,.04,.07],[s*.33,-.06,.08],[s*.32,-.2,.07]],.05,.01);m(new T.TorusGeometry(.03,.012,8,14),acc,s*.2,.07,.06,H).rotation.y=Math.PI/2})}
+    else hshell(COURT);
     /* accessoires de tête */
     var ac=a.acc;
     if(ac==='lunettes'&&a.lunettes==='aucune')a.lunettes='rondes';
