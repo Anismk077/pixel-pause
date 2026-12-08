@@ -273,7 +273,8 @@
     plane:[['Croix / stick','Piloter'],['A ou RT','Tirer'],['B ou RB','Turbo']],
     bj:[['A','Valider'],['X','Carte'],['B','Rester'],['Y','Doubler'],['LB / RB','Miser 25 / 100']],
     poker:[['A','Suite'],['X','Suivre'],['Y','Relancer'],['B','Se coucher'],['LB','Tapis']],
-    rr:[['A','Valider, tirer'],['X','Barillet'],['B','Passer'],['LB / RB','Miser 25 / 100']]
+    rr:[['A','Valider, tirer'],['X','Barillet'],['B','Passer'],['LB / RB','Miser 25 / 100']],
+    tours:[['LB / RB','Carte précédente / suivante'],['Stick gauche / croix','Déplacer le viseur'],['A ou RT','Poser la carte'],['B','Annuler'],['X ou Y','Emote'],['Stick droit','Curseur (comme une souris)'],['Start','Pause']]
   };
   /* jeux à plusieurs sur le même écran : une manette par joueur dès qu'il y en a deux */
   var LOCAL={party:1,sumo:1,foot:1,kart:1};

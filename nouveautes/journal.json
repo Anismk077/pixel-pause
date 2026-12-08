@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-08 14:40", "quoi": "Guerre des Tours refait : accueil en paysage, 5 modes (1 contre 1, 2 contre 2 avec un allié, Touchdown, Triple énergie, Mort subite), 3 decks, 4 cartes légendaires avec animation, glisser-déposer au doigt et jeu à la manette.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-guerre-des-tours.jpg", "commit": ""},
     {"date": "2026-12-08 14:05", "quoi": "Zone Morte : dans le bestiaire, les zombies étaient affichés de dos. Ils sont maintenant de face (on voit enfin leurs yeux, leur visage et leurs accessoires).", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-bestiaire-zombies-de-face.jpg", "commit": ""},
     {"date": "2026-12-08 14:40", "quoi": "Vêtements refaits : torse mieux formé, hauts et vestes ajustés, poches, boutons, fermetures et revers cousus sur le tissu (fini les petites boîtes qui flottent), vraies semelles et lacets. Coiffure Dreads corrigée.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-vetements-refaits.jpg", "commit": ""},
     {"date": "2026-12-08 13:50", "quoi": "Cheveux entièrement refaits : chaque coiffure est une forme lisse qui suit la tête, avec une frange nette, un reflet, une nuque propre ; les cheveux longs, le carré et la frange tombent vraiment jusqu'aux épaules.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-cheveux-refaits.jpg", "commit": ""},
