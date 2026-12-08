@@ -44,7 +44,7 @@ PP.net=(function(){
   /* exclure un joueur : il est prévenu, déconnecté, et ne peut plus revenir avec le même pseudo */
   function kick(id){if(!isHost||id==='host')return;var p=players.filter(function(q){return q.id===id})[0];if(!p)return;banned[p.name.toLowerCase()]=1;try{conns[id]&&conns[id].send({t:'kicked'})}catch(e){}setTimeout(function(){try{conns[id]&&conns[id].close()}catch(e){}},250)}
   function adopt(p,c,name){
-    banned={};peer=p;isHost=true;code=c;me={id:'host',name:name};players=[{id:'host',name:name,av:myAv,uid:myUid()}];conns={};hostConn=null;
+    banned={};peer=p;isHost=true;code=c;me={id:'host',name:name};inRoomMark();players=[{id:'host',name:name,av:myAv,uid:myUid()}];conns={};hostConn=null;
     p.on('connection',function(conn){setupGuest(conn)});
     p.on('disconnected',function(){status('Connexion au service perdue, tentative de reconnexion');try{p.reconnect()}catch(e){}});
     p.on('error',function(e){status('Erreur réseau : '+e.type)});
@@ -124,7 +124,7 @@ PP.net=(function(){
     conn.on('data',function(d){
       if(!d||typeof d!=='object')return;
       if(d.t==='hello'&&!S.done){
-        S.done=true;clearTimeout(S.timer);if(pendingP===p)pendingP=null;peer=p;hostConn=conn;isHost=false;code=d.code;me={id:d.id,name:name};players=d.players;remember();
+        S.done=true;clearTimeout(S.timer);if(pendingP===p)pendingP=null;peer=p;hostConn=conn;isHost=false;code=d.code;me={id:d.id,name:name};players=d.players;remember();inRoomMark();
         cb(null,code);return;
       }
       if(d.t==='players')players=d.players;
@@ -197,10 +197,12 @@ PP.net=(function(){
   function leave(quiet){
     if(peer){try{peer.destroy()}catch(e){}}
     if(isHost)stopRelayHost();
-    peer=null;conns={};hostConn=null;isHost=false;code=null;players=[];me={id:null,name:''};
+    peer=null;conns={};hostConn=null;isHost=false;code=null;players=[];me={id:null,name:''};inRoomMark();
     if(!quiet)emit({t:'players',players:[]},'host');
   }
   function inRoom(){return !!code}
+  /* v38.1 : le choix « En ligne » des jeux ne s'affiche que dans un salon (classe pp-inroom sur body, voir style.css) */
+  function inRoomMark(){try{document.body.classList.toggle('pp-inroom',!!code)}catch(e){}}
   /* changement de chef : l'ancien chef donne le salon (même code) à un autre joueur, les autres se reconnectent tout seuls */
   var migrating=false;
   function rejoin(cc,nm,n,g){if(g===undefined)g=quitGen;if(g!==quitGen){migrating=false;return}join(cc,nm,function(err){if(!err){migrating=false;emit({t:'migrated'},'host');return}if(n<6)setTimeout(function(){rejoin(cc,nm,n+1,g)},1500);else{migrating=false;emit({t:'closed'},'host')}})}

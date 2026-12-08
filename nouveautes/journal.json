@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-08 15:00", "quoi": "Le choix « En ligne » disparaît des menus de tous les jeux : on joue en ligne en lançant le jeu depuis un salon (il réapparaît seulement quand tu es dans un salon).", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-en-ligne-salon.jpg", "commit": ""},
     {"date": "2026-12-08 15:02", "quoi": "Memory : plus de boutons au-dessus du jeu, on choisit le mode (solo, contre l'ordi, 2 joueurs, 1v1 en ligne) puis la difficulté dans un menu au lancement.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-memory-menu.jpg", "commit": ""},
     {"date": "2026-12-08 14:48", "quoi": "Memory refait : vrai retournement des cartes et animations, 4 difficultés (Facile à Extrême), contre l'ordi (moyen ou fort), 2 joueurs et 1v1 en ligne dans un salon. Jouable au doigt et à la manette.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-memory-1v1.jpg", "commit": ""},
     {"date": "2026-12-08 14:45", "quoi": "Guerre des Tours : terrain et personnages redessinés, plus propres (pelouse, chemins, rivière, ponts, tours avec drapeaux, troupes avec visages et ombres).", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-guerre-des-tours-terrain.jpg", "commit": ""},

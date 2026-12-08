@@ -781,3 +781,6 @@ body.fs-mode::after{content:"";position:fixed;inset:0;background:#000;z-index:99
 .dw-chat b[style]{font-weight:700}
 /* sur téléphone, l'écran d'accueil du Quiz prend toute la hauteur utile au lieu d'être coincé dans le cadre 16:9 */
 @media (max-width:700px){#v-quiz .stage:has(>#quiz-ov:not([hidden]))>canvas{visibility:hidden;position:absolute}#v-quiz .stage:has(>#quiz-ov:not([hidden]))>#quiz-ov{position:relative;inset:auto;overflow:visible;min-height:300px}}
+
+/* v93.8 : le mode « En ligne » des jeux n'apparaît que quand on est dans un salon (on lance le jeu en ligne depuis le salon) */
+body:not(.pp-inroom) .mode[data-m="online"],body:not(.pp-inroom) .mm-b[data-m="online"],body:not(.pp-inroom) .mm-b[data-m="v1"],body:not(.pp-inroom) [data-twd="online"],body:not(.pp-inroom) [data-mzm="online"]{display:none!important}
