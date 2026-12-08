@@ -1,0 +1,13 @@
+/* Pixel Pause — jeux libres (libres.js) : le jeu tourne dans un cadre à l'intérieur de la scène */
+.libre-stage{aspect-ratio:16/9;background:#141210}
+.libre-frame{display:block;width:100%;height:100%;border:0;background:#141210}
+.libre-frame:not([src]){visibility:hidden}
+.libre-stage .overlay{position:absolute;inset:0}
+.libre-stage.fs-on{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh;height:100dvh;aspect-ratio:auto}
+#v-briques .libre-stage{aspect-ratio:auto;height:min(80vh,760px)}
+#v-briques .libre-stage.fs-on{height:100dvh}
+#v-chess .libre-stage{aspect-ratio:auto;height:min(78vh,640px)}
+#v-chess .libre-stage.fs-on{height:100dvh}
+.libre-credit{font:400 12px var(--mono);color:var(--mute);text-align:center;margin:6px 0 0}
+.libre-credit a{color:var(--text)}
+@media (max-width:700px){.libre-stage{aspect-ratio:4/3}#v-briques .libre-stage,#v-chess .libre-stage{height:72vh}}

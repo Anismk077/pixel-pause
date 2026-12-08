@@ -1,0 +1,26 @@
+/* Pixel Pause : habillage de HexGL (couleurs, polices et menus du site) */
+html, body { background: #141210; font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif; }
+#title { background: none !important; animation: none !important; -webkit-animation: none !important; top: 7%; bottom: auto; text-align: center; }
+#title::before { content: "Pixel Pause · course 3D"; display: inline-block; background: #141210; color: #f1ece2; font: 600 12px "IBM Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; }
+#title::after { content: "HEX GL"; display: block; font: 400 clamp(70px, 14vw, 170px)/.9 Anton, Impact, sans-serif; color: #e2361b; text-shadow: 6px 6px 0 #141210; margin-top: 10px; letter-spacing: .01em; }
+#menucontainer { bottom: 7%; }
+#menu { max-width: 420px; font: 400 26px/1 Anton, Impact, sans-serif; color: #141210; display: flex; flex-direction: column; gap: 10px; padding: 0 16px; }
+#menu div { background: #f1ece2 !important; border: 3px solid #141210; padding: 10px 0 8px !important; transform: none !important; -webkit-transform: none !important; text-shadow: none !important; box-shadow: 5px 5px 0 #141210; color: #141210; }
+#menu div:hover, #menu div.pp-sel { background: #141210 !important; color: #f1ece2 !important; box-shadow: 5px 5px 0 #e2361b; }
+#menu #start { background: #e2361b !important; color: #fff !important; font-size: 34px; border-color: #e2361b; box-shadow: 5px 5px 0 #141210; }
+#menu #start:hover, #menu #start.pp-sel { background: #141210 !important; border-color: #141210; box-shadow: 5px 5px 0 #e2361b; }
+#step-2 #ctrl-help, #step-5 #ctrl-help { font: 600 16px "IBM Plex Mono", monospace !important; color: #f1ece2 !important; background: #141210; display: inline-block; padding: 8px 14px; text-shadow: none !important; }
+#step-3 { background: #141210 !important; }
+#step-3 #progressbar { background: #e2361b !important; box-shadow: none !important; height: 10px !important; }
+#step-5 { background: rgba(20, 18, 16, .85) !important; }
+#step-5 #time { font: 400 clamp(40px, 8vw, 90px) Anton, Impact, sans-serif !important; color: #f1ece2 !important; text-shadow: 5px 5px 0 #e2361b !important; }
+#credits { background: #f1ece2 !important; color: #141210 !important; font-family: "IBM Plex Mono", monospace !important; }
+#credits h3 { font: 400 32px Anton, Impact, sans-serif !important; color: #e2361b !important; text-transform: uppercase; }
+#credits b { color: #141210 !important; }
+@media (max-height: 620px) {
+  #title { top: 4%; }
+  #title::after { font-size: 13vh; }
+  #menu { font-size: 20px; gap: 6px; }
+  #menu #start { font-size: 26px; }
+  #menu div { padding: 7px 0 5px !important; }
+}

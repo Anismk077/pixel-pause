@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="../pp-pont.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Échecs : Pixel Pause</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Inter+Tight:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* Échecs contre l'ordi : IA de « simple-chess-ai » (Lauri Hartikka, Apache-2.0), règles chess.js (Jeff Hlywa, BSD),
+   pièces de Wikipédia (Cburnett, CC BY-SA). Plateau et menus aux couleurs de Pixel Pause. */
+:root{--bg:#f1ece2;--panel:#fbf8f2;--ink:#141210;--red:#e2361b;--yel:#f3c623;--mute:#6b645a;--clair:#efe6d3;--fonce:#b9a98b;
+  --display:"Anton","Impact",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--font:"Inter Tight","Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.45 var(--font);-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+body{display:flex;align-items:center;justify-content:center;padding:14px;overflow:hidden;
+  background-image:radial-gradient(rgba(20,18,16,.1) 1px,transparent 1px);background-size:14px 14px}
+.jeu{display:flex;gap:22px;align-items:center;max-width:100%;max-height:100%}
+.plateau-cadre{border:3px solid var(--ink);box-shadow:8px 8px 0 var(--ink);background:var(--ink);position:relative}
+#plateau{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:var(--t);height:var(--t)}
+.case{position:relative;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.case.c{background:var(--clair)}.case.f{background:var(--fonce)}
+.case img{width:92%;height:92%;pointer-events:none;position:relative;z-index:2;transition:transform .12s}
+.case.sel{background:var(--yel)!important}
+.case.der{box-shadow:inset 0 0 0 4px rgba(226,54,27,.55)}
+.case.cible::after{content:"";position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(20,18,16,.35);z-index:3}
+.case.cible.prise::after{width:84%;height:84%;background:none;border:5px solid rgba(226,54,27,.75);border-radius:50%}
+.case.echec{background:radial-gradient(circle,#ff6a4d 0%,var(--red) 70%)!important}
+.case.curseur{outline:4px solid var(--red);outline-offset:-4px;z-index:4}
+.coord{position:absolute;font:600 10px var(--mono);color:rgba(20,18,16,.55);z-index:1}
+.coord.l{left:3px;top:2px}.coord.n{right:3px;bottom:1px}
+.cote{width:250px;display:flex;flex-direction:column;gap:12px}
+.etiquette{align-self:flex-start;background:var(--ink);color:var(--bg);font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px}
+h1{font:400 64px/.9 var(--display);text-transform:uppercase;margin-top:10px}
+h1 span{color:var(--red)}
+.statut{font:400 22px/1.1 var(--display);text-transform:uppercase;background:var(--panel);border:2px solid var(--ink);padding:10px 12px;min-height:46px}
+.statut.ordi{color:var(--mute)}
+.statut.fin{background:var(--red);color:#fff;border-color:var(--red)}
+.niveaux{display:grid;grid-template-columns:repeat(3,1fr);border:2px solid var(--ink)}
+.niveaux button{font:600 12px var(--mono);text-transform:uppercase;background:var(--panel);border:0;border-right:2px solid var(--ink);padding:9px 2px;cursor:pointer;color:var(--ink)}
+.niveaux button:last-child{border-right:0}
+.niveaux button.on{background:var(--ink);color:var(--bg)}
+.btn{font:400 22px/1 var(--display);text-transform:uppercase;background:var(--ink);color:var(--bg);border:2px solid var(--ink);padding:12px;cursor:pointer;box-shadow:5px 5px 0 var(--red)}
+.btn:hover,.btn:focus-visible{background:var(--red);border-color:var(--red);box-shadow:5px 5px 0 var(--ink);outline:none}
+.btn.clair{background:var(--panel);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
+.btn.clair:hover{background:var(--ink);color:var(--bg)}
+.coups{font:400 12px/1.6 var(--mono);background:var(--panel);border:2px solid var(--ink);padding:8px 10px;height:110px;overflow-y:auto;color:var(--mute)}
+.coups b{color:var(--ink);font-weight:600}
+.aide{font:400 11px/1.5 var(--mono);color:var(--mute)}
+.pris{min-height:22px;display:flex;flex-wrap:wrap;gap:0}
+.pris img{width:22px;height:22px}
+.promo{position:absolute;inset:0;background:rgba(20,18,16,.6);display:flex;align-items:center;justify-content:center;z-index:10}
+.promo div{background:var(--bg);border:3px solid var(--ink);padding:12px;display:flex;gap:8px}
+.promo button{width:64px;height:64px;background:var(--clair);border:2px solid var(--ink);cursor:pointer}
+.promo button:hover,.promo button:focus-visible{background:var(--yel);outline:none}
+.promo img{width:100%;height:100%}
+@media (max-height:600px) and (min-aspect-ratio:1/1){.coups{height:64px}.aide{display:none}}
+@media (max-aspect-ratio:1/1){
+  .jeu{flex-direction:column;gap:12px}
+  .cote{width:var(--t)}
+  h1{font-size:42px}
+  .coups{display:none}
+  .ligne-titre{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}
+}
+</style>
+</head>
+<body>
+<div class="jeu">
+  <div class="plateau-cadre"><div id="plateau"></div></div>
+  <div class="cote">
+    <div class="ligne-titre">
+      <div><span class="etiquette">Toi contre l'ordi</span><h1>Éch<span>ecs</span></h1></div>
+    </div>
+    <div class="statut" id="statut">À toi de jouer</div>
+    <div class="niveaux" id="niveaux">
+      <button type="button" data-n="1">Facile</button>
+      <button type="button" data-n="2">Moyen</button>
+      <button type="button" data-n="3">Difficile</button>
+    </div>
+    <div class="pris" id="pris"></div>
+    <button type="button" class="btn" id="nouvelle">Nouvelle partie</button>
+    <button type="button" class="btn clair" id="annuler">Annuler mon coup</button>
+    <div class="coups" id="coups"></div>
+    <p class="aide">Touche une pièce puis sa case d'arrivée. Manette : croix pour bouger, A pour choisir, B pour annuler, Y pour revenir d'un coup.</p>
+  </div>
+</div>
+<script src="lib/chess.js"></script>
+<script src="ia.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

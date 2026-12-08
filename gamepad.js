@@ -435,6 +435,8 @@
 
     if(game){
       var id=cur(),pr=PROF[id]||DEF,split=splitPlayers(id,active.length),want={};
+      /* jeux libres (libres.js) : ils lisent eux-mêmes la manette, on n'envoie pas de touches en double */
+      if(window.LIBRES&&LIBRES.some(function(l){return l.id===id})){setKeys({});states.forEach(function(o){prev[o.id]=o.s});return}
       var rsMoved=false;
       active.forEach(function(o,n){
         var s=o.s,dirs=pr.noDpadMove?{u:s.ly<-.5,d:s.ly>.5,l:s.lx<-.5,r:s.lx>.5}:{u:s.u,d:s.d,l:s.l,r:s.r};

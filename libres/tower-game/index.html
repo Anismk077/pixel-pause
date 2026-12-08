@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="../pp-pont.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tour de Briques : Pixel Pause</title>
+<link rel="icon" href="./assets/favicon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* Tour de Briques : jeu « Tower Building » de iamkun (MIT), habillé aux couleurs de Pixel Pause */
+:root{--bg:#f1ece2;--ink:#141210;--red:#e2361b;--yel:#f3c623;--display:"Anton","Impact",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;background:var(--bg);overflow:hidden;font-family:var(--mono);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{background-image:radial-gradient(rgba(20,18,16,.12) 1px,transparent 1px);background-size:14px 14px}
+.content{position:relative;margin:0 auto;height:100vh;border-left:3px solid var(--ink);border-right:3px solid var(--ink);overflow:hidden;background:#cfe3ee}
+#canvas{position:absolute;left:0;top:0;display:block}
+.hide{display:none!important}
+.ecran{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;z-index:5}
+.ecran.fond{background:var(--bg);background-image:radial-gradient(rgba(20,18,16,.12) 1px,transparent 1px);background-size:14px 14px}
+.titre{font:400 clamp(46px,15vw,84px)/.86 var(--display);text-transform:uppercase;letter-spacing:-.01em}
+.titre span{color:var(--red);display:block}
+.sous{font-size:13px;line-height:1.5;max-width:30ch;color:#4c463d}
+.etiquette{display:inline-block;background:var(--ink);color:var(--bg);font:600 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;padding:5px 9px}
+.barre{width:min(260px,80%);height:16px;border:3px solid var(--ink);background:#fff}
+.barre i{display:block;height:100%;width:0;background:var(--red);transition:width .2s}
+.btn{font:400 26px/1 var(--display);text-transform:uppercase;letter-spacing:.02em;background:var(--ink);color:var(--bg);border:3px solid var(--ink);padding:14px 34px;cursor:pointer;box-shadow:6px 6px 0 var(--red)}
+.btn:hover,.btn:focus-visible{background:var(--red);border-color:var(--red);box-shadow:6px 6px 0 var(--ink);outline:none}
+.btn:active{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.btn.clair{background:var(--bg);color:var(--ink);box-shadow:6px 6px 0 var(--ink)}
+.aide{font-size:12px;color:#4c463d}
+.aide kbd{font:600 11px var(--mono);border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:3px;padding:1px 5px;background:#fff}
+.voile{position:absolute;inset:0;background:rgba(20,18,16,.55);z-index:6;display:flex;align-items:center;justify-content:center;padding:22px}
+.carte{background:var(--bg);border:3px solid var(--ink);box-shadow:8px 8px 0 var(--red);padding:22px 20px;width:100%;max-width:330px;text-align:center;display:flex;flex-direction:column;gap:14px;align-items:center}
+.carte h2{font:400 44px/.9 var(--display);text-transform:uppercase}
+.score{font:400 64px/1 var(--display);color:var(--red)}
+.record{font-size:12px}
+.balance{animation:bal 1.6s ease-in-out infinite alternate;transform-origin:top center}
+@keyframes bal{from{transform:rotate(3deg)}to{transform:rotate(-3deg)}}
+.monte{animation:monte .6s ease-in forwards}@keyframes monte{to{transform:translateY(-110%);opacity:0}}
+@font-face{font-family:wenxue;src:url(assets/wenxue.woff),url(assets/wenxue.ttf)}
+</style>
+</head>
+<body>
+<div class="content">
+  <canvas id="canvas" class="hide"></canvas>
+
+  <div class="ecran fond" id="chargement">
+    <span class="etiquette">Pixel Pause</span>
+    <h1 class="titre">Tour de<span>Briques</span></h1>
+    <div class="barre"><i id="barre"></i></div>
+    <p class="aide" id="pourcent">Chargement… 0 %</p>
+  </div>
+
+  <div class="ecran fond hide" id="accueil">
+    <span class="etiquette">Adresse · 1 joueur</span>
+    <h1 class="titre balance">Tour de<span>Briques</span></h1>
+    <p class="sous">La grue balance un étage : lâche-le pile sur la tour. Trois ratés et c'est fini.</p>
+    <button type="button" class="btn" id="start">Jouer</button>
+    <p class="aide">Touche l'écran, clique, ou appuie sur <kbd>Espace</kbd> / <kbd>A</kbd> pour lâcher l'étage.</p>
+  </div>
+
+  <div class="voile hide" id="fin">
+    <div class="carte">
+      <span class="etiquette">Partie terminée</span>
+      <h2>La tour<br>s'écroule</h2>
+      <div class="score" id="score">0</div>
+      <p class="record" id="record"></p>
+      <button type="button" class="btn" id="rejouer">Rejouer</button>
+    </div>
+  </div>
+</div>
+
+<script src="./dist/main.js"></script>
+<script>
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id)};
+  var game,score=0,loaded=false,domReady=false,started=false,over=false;
+
+  /* même cadre que l'original : un écran en hauteur (ratio 1,5) centré */
+  var H=window.innerHeight,W=window.innerWidth,ratio=1.5;
+  if(H/W<ratio)W=Math.ceil(H/ratio);
+  var box=document.querySelector('.content');box.style.width=W+'px';box.style.height=H+'px';
+
+  function ready(){
+    if(!(loaded&&domReady))return;
+    $('canvas').classList.remove('hide');
+    setTimeout(function(){$('chargement').classList.add('hide');$('accueil').classList.remove('hide');$('start').focus()},300);
+  }
+  function progress(st){
+    if(st.failed>0){$('pourcent').textContent='Erreur de chargement : recharge la page.';return}
+    var p=Math.floor(st.success/st.total*100);
+    $('barre').style.width=p+'%';$('pourcent').textContent='Chargement… '+Math.min(p,99)+' %';
+    if(p===100&&!loaded){loaded=true;ready()}
+  }
+  function record(){try{return +localStorage.getItem('pp-tour-briques-record')||0}catch(e){return 0}}
+  function showEnd(){
+    over=true;var r=record();
+    if(score>r){try{localStorage.setItem('pp-tour-briques-record',score)}catch(e){}$('record').textContent='Nouveau record !'}
+    else $('record').textContent='Record : '+r;
+    $('score').textContent=score;$('fin').classList.remove('hide');setTimeout(function(){$('rejouer').focus()},50);
+  }
+
+  game=TowerGame({
+    width:W,height:H,canvasId:'canvas',soundOn:true,
+    setGameScore:function(s){score=s},
+    setGameSuccess:function(){},
+    setGameFailed:function(f){if(f>=3&&!over)showEnd()}
+  });
+  game.load(function(){game.init()},progress);
+
+  function start(){
+    if(started)return;started=true;
+    try{game.playBgm()}catch(e){}
+    $('accueil').classList.add('monte');
+    setTimeout(function(){$('accueil').classList.add('hide');game.start()},450);
+  }
+  $('start').addEventListener('click',function(e){e.stopPropagation();start()});
+  $('rejouer').addEventListener('click',function(e){e.stopPropagation();location.replace(location.pathname+'?r='+Date.now())});
+  window.addEventListener('load',function(){domReady=true;ready()});
+
+  /* lâcher l'étage au clavier ou à la manette : même effet qu'un appui sur l'écran */
+  function action(){
+    if(!$('fin').classList.contains('hide')){$('rejouer').click();return}
+    if(!started){if(loaded&&domReady)start();return}
+    if(game&&game.touchStartListener)game.touchStartListener();
+  }
+  document.addEventListener('keydown',function(e){
+    if(e.isTrusted&&(e.code==='Space'||e.key===' ')){e.preventDefault();if(!e.repeat)action()}
+    else if(e.isTrusted&&e.key==='Enter'&&(!started||!$('fin').classList.contains('hide'))){e.preventDefault();action()}
+  },true);
+
+  /* manette : A, B ou une gâchette lâche l'étage */
+  var prev=false;
+  (function poll(){
+    var pads=navigator.getGamepads?navigator.getGamepads():[],down=false;
+    for(var i=0;i<pads.length;i++){var p=pads[i];if(!p)continue;[0,1,5,7].forEach(function(b){if(p.buttons[b]&&p.buttons[b].pressed)down=true})}
+    if(down&&!prev)action();prev=down;
+    requestAnimationFrame(poll);
+  })();
+  window.PP_LIBRE={action:action};
+})();
+</script>
+</body>
+</html>
