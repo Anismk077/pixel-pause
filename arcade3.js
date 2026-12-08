@@ -299,13 +299,36 @@
       var o={t:'mm-new',rd:Date.now(),seed:Math.floor(Math.random()*1e9),first:S.nextFirst||0};S.nextFirst=1-(S.nextFirst||0);C.net.relay(o);v1Go(C,o)}
     function v1Go(C,o){if(o.rd<=(S.rd||0))return;S.rd=o.rd;S.names=C.net.players.slice(0,2).map(function(p){return p.name});deal(C,o.seed,o.first,true);C.go()}
     function v1Names(){return S.names.map(function(n){return PP.esc(n)})}
+    /* v2.1 : plus de boutons de mode au-dessus du jeu ; on choisit tout dans un menu, dans l'écran du jeu */
+    var picked=false,css=document.createElement('style');
+    css.textContent='#v-memory .ag-modes{display:none!important}'+
+      '.mm-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;max-width:640px;margin:18px auto 6px;text-align:left}'+
+      '.mm-b{display:block;width:100%;background:#f9f6ef;color:#141210;border:2px solid #141210;padding:12px 14px;cursor:pointer;box-shadow:4px 4px 0 #141210;transition:transform .12s,box-shadow .12s;text-align:left;font:inherit}'+
+      '.mm-b:hover,.mm-b:focus-visible,.mm-b.gp-focus{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #e2361b;outline:none}'+
+      '.mm-b b{display:block;font:400 22px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}'+
+      '.mm-b i{display:block;font:normal 12px/1.35 "IBM Plex Mono",monospace;color:#6b655c;margin-top:4px}'+
+      '.mm-link{background:none;border:0;color:inherit;opacity:.8;font:600 13px "IBM Plex Mono",monospace;text-decoration:underline;cursor:pointer;margin-top:10px;padding:6px}.mm-link:hover{opacity:1}';
+    document.head.appendChild(css);
+    var MENU={'':['Memory','Choisis ton mode de jeu',[['@solo','Solo','4 difficultés, le moins de coups'],['@ordi','Contre l\'ordi','Chacun son tour'],['duel','2 joueurs','Sur le même écran'],['v1','1v1 en ligne','Contre un pote du salon'],['online','En ligne','Tout le salon en même temps']]],
+      solo:['Solo','Choisis la difficulté',[['facile','Facile','8 paires, un aperçu au début'],['solo','Normal','12 paires'],['dur','Difficile','18 paires'],['extreme','Extrême','24 paires, les cartes bougent']]],
+      ordi:['Contre l\'ordi','Choisis ton adversaire',[['ordi','Ordi moyen','Il oublie souvent'],['ordidur','Ordi fort','Il retient presque tout']]]};
+    function menu(C,step){step=step||'';picked=false;C.stop();if(S){S.phase='idle';S.tok=(S.tok||0)+1}var M=MENU[step];
+      C.over(M[0],M[1]+'<span class="mm-menu">'+M[2].map(function(b){return '<button type="button" class="mm-b" data-m="'+b[0]+'"><b>'+b[1]+'</b><i>'+b[2]+'</i></button>'}).join('')+'</span>'+(step?'<button type="button" class="mm-link mm-tomenu">← Retour</button>':''),false);
+      var box=PP.$('memory-msg');box.querySelectorAll('.mm-b').forEach(function(b){b.addEventListener('click',function(){var m=b.dataset.m;if(m[0]==='@')menu(C,m.slice(1));else pick(C,m)})});bindBack(C);
+      var f=box.querySelector('.mm-b');if(f)setTimeout(function(){try{f.focus({preventScroll:true})}catch(e){}},30)}
+    function bindBack(C){var box=PP.$('memory-msg');if(box)box.querySelectorAll('.mm-tomenu').forEach(function(b){b.addEventListener('click',function(){menu(C)})})}
+    /* menu = bouton caché du mode (garde la vérification du salon), puis départ direct pour les modes hors ligne */
+    function pick(C,m){var b=document.querySelector('#v-memory .ag-modes .mode[data-m="'+m+'"]');if(!b)return;picked=true;b.click();
+      if(m!=='v1'&&m!=='online'&&C.mode===m){var st=PP.$('memory-start');if(st&&!st.hidden)st.click()}}
+    function ov(C,t,msg,btn,cb){C.over(t,msg+'<br><button type="button" class="mm-link mm-tomenu">← Changer de mode</button>',btn,cb);bindBack(C)}
     PP.arcade({id:'memory',
       race:{prep:function(C,seed){deal(C,seed,0,true)}},
       setup:function(C){var keep=S&&S.sel;S={sel:keep||0,fx:[],names:['J1','J2'],me:0};deal(C,null,0,false);
+        if(!picked&&!C._rgo){if(C.mode==='online'||C.mode==='v1')C.mode='facile';menu(C);return}
         C.keysText('Souris ou doigt : touche une carte · Clavier ou manette : <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> puis <kbd>Espace</kbd>');
         var L=S.L,net=C.net;
         if(C.mode==='v1'){
-          if(!net.inRoom()){C.over('Memory · 1v1 en ligne','Pour jouer contre un pote, crée ou rejoins d\'abord un salon. Les 2 premiers du salon jouent, les autres regardent.','Aller au salon',function(){PP.go('room')});return}
+          if(!net.inRoom()){ov(C,'Memory · 1v1 en ligne','Pour jouer contre un pote, crée ou rejoins d\'abord un salon. Les 2 premiers du salon jouent, les autres regardent.','Aller au salon',function(){PP.go('room')});return}
           S.me=net.slot(net.me.id);S.names=net.players.slice(0,2).map(function(p){return p.name});
           C.listen(function(m){
             if(m.t==='players'){if(S.phase!=='idle'&&S.phase!=='end'&&(m.players||[]).length<2){C.stop();S.phase='idle';C.over('Partie arrêtée','Ton adversaire a quitté le salon.','OK',function(){C.d.setup(C);C.loop()})}return}
@@ -314,12 +337,13 @@
             else if(d.t==='mm-f'&&d.rd===S.rd)flip(C,S.cards.map(function(c){return c.k}).indexOf(d.k),true);
             else if(d.t==='mm-ask'&&net.isHost&&S.phase!=='play'&&S.phase!=='deal')v1Start(C)});
           var nmz=v1Names(),me=S.me,txt=me>1?'Tu regardes le match : seuls les 2 premiers du salon jouent.':(net.players.length<2?'En attente d\'un 2e joueur dans le salon…':'Tu joues contre <b>'+nmz[1-me]+'</b>.');
-          C.over('Memory · 1v1 en ligne',L.p+' paires, chacun son tour. Une paire trouvée = tu rejoues.<br>'+txt+'<br>'+(net.isHost?'Lance quand ton adversaire est prêt.':'L\'hôte lance la partie.'),me>1?false:net.isHost?'Lancer':'Je suis prêt',function(){v1Start(C)});return}
-        if(AI[C.mode]){C.over('Memory · contre l\'ordi',L.p+' paires, chacun son tour. Une paire trouvée = tu rejoues.<br>Ordi <b>'+AI[C.mode].n+'</b> : '+(C.mode==='ordi'?'il oublie souvent ce qu\'il a vu.':'il retient presque tout, ne lui laisse rien voir !'),'Jouer');return}
-        if(C.mode==='duel'){C.over('Memory · 2 joueurs','J1 contre J2 sur le même écran, '+L.p+' paires. Chacun son tour : une paire trouvée = tu rejoues.','Jouer');return}
+          ov(C,'Memory · 1v1 en ligne',L.p+' paires, chacun son tour. Une paire trouvée = tu rejoues.<br>'+txt+'<br>'+(net.isHost?'Lance quand ton adversaire est prêt.':'L\'hôte lance la partie.'),me>1?false:net.isHost?'Lancer':'Je suis prêt',function(){v1Start(C)});return}
+        if(AI[C.mode]){ov(C,'Memory · contre l\'ordi',L.p+' paires, chacun son tour. Une paire trouvée = tu rejoues.<br>Ordi <b>'+AI[C.mode].n+'</b> : '+(C.mode==='ordi'?'il oublie souvent ce qu\'il a vu.':'il retient presque tout, ne lui laisse rien voir !'),'Jouer');return}
+        if(C.mode==='duel'){ov(C,'Memory · 2 joueurs','J1 contre J2 sur le même écran, '+L.p+' paires. Chacun son tour : une paire trouvée = tu rejoues.','Jouer');return}
         var rec=C.best(L.rk);
-        C.over('Memory · '+L.n,L.p+' paires à retrouver, le moins de coups possible.'+(L.peek?' Tu vois toutes les cartes 2 secondes au début.':'')+(L.swap?' Piège : après 2 erreurs de suite, deux cartes cachées échangent leur place !':'')+'<br>Record : <b>'+(rec||'—')+'</b> coups','Jouer')},
+        ov(C,'Memory · '+L.n,L.p+' paires à retrouver, le moins de coups possible.'+(L.peek?' Tu vois toutes les cartes 2 secondes au début.':'')+(L.swap?' Piège : après 2 erreurs de suite, deux cartes cachées échangent leur place !':'')+'<br>Record : <b>'+(rec||'—')+'</b> coups','Jouer')},
       start:function(C){deal(C,null,0,true)},
+      close:function(){picked=false},
       mouse:function(C,t,x,y){if(t==='move'){S.hov=at(x,y);if(S.hov>=0)S.kb=false;return}if(t!=='down')return;var i=at(x,y);if(i>=0){S.kb=false;flip(C,i)}},
       key:function(C,k,down,e){if(!down||(e&&e.repeat))return;var dir={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[k];
         if(dir){move(dir);S.hold={k:k,d:dir,t:.38};return}
@@ -375,11 +399,11 @@
         if(AI[C.mode])sfx.play(w===0?'win':'lose');
         var ti=w<0?'Égalité':AI[C.mode]?(w===0?'Tu gagnes !':'L\'ordi gagne'):C.mode==='v1'&&S.me<2?(w===S.me?'Tu gagnes !':nz[w]+' gagne'):nz[w]+' gagne !';
         var msg=nz[0]+' <b>'+a+'</b> – <b>'+b+'</b> '+nz[1]+'<br>'+S.moves+' coups joués en '+t+' s';
-        if(C.mode==='v1'){C.over(ti,msg,S.me>1?false:C.net.isHost?'Revanche':'Je veux la revanche',function(){v1Start(C)});return}
-        C.over(ti,msg,'Rejouer');return}
+        if(C.mode==='v1'){ov(C,ti,msg,S.me>1?false:C.net.isHost?'Revanche':'Je veux la revanche',function(){v1Start(C)});return}
+        ov(C,ti,msg,'Rejouer');return}
       var nb=C.best(L.rk,S.moves,true),rec=C.best(L.rk),rt=S.moves/L.p,gr=rt<=1.3?['MÉMOIRE D\'ÉLÉPHANT','★★★','#3fe09a']:rt<=1.7?['EXCELLENTE MÉMOIRE','★★☆','#3fa9ff']:rt<=2.2?['PAS MAL','★☆☆','#f3c623']:['À RETRAVAILLER','☆☆☆','#f39a1a'];
       if(rt<=1.7)C.win();
-      C.over('Bravo !','<b>'+S.moves+'</b> coups en '+t+' s · '+L.n+'<br><span style="color:'+gr[2]+';font-weight:700">'+gr[1]+' '+gr[0]+'</span>'+(S.best>=2?' · meilleur combo ×'+S.best:'')+'<br>'+(nb?'Nouveau record en '+L.n+' !':'Record : '+rec+' coups'),'Rejouer')}
+      ov(C,'Bravo !','<b>'+S.moves+'</b> coups en '+t+' s · '+L.n+'<br><span style="color:'+gr[2]+';font-weight:700">'+gr[1]+' '+gr[0]+'</span>'+(S.best>=2?' · meilleur combo ×'+S.best:'')+'<br>'+(nb?'Nouveau record en '+L.n+' !':'Record : '+rec+' coups'),'Rejouer')}
   })();
 
   /* ================= DÉMINEUR ================= */
