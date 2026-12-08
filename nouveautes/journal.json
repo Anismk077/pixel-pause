@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-08 17:02", "quoi": "6 jeux libres venus de GitHub, refaits aux couleurs du site : Space Huggers, Edelweiss, HexGL, Tour de Briques, Radius Raid et de nouveaux Échecs contre l'ordi (3 niveaux). Pause et plein écran du site, manette, couleurs de ton perso, records, classement et zgegcoins.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-jeux-libres.jpg", "commit": ""},
     {"date": "2026-12-08 15:10", "quoi": "Course de frappe refaite : menu dans le jeu (Contre l'ordi, Chrono 60 s, Pluie de mots, 2 joueurs) puis 4 difficultés. Feu de départ, piste qui défile, étincelles, combos et confettis.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-course-de-frappe.jpg", "commit": ""},
     {"date": "2026-12-08 15:00", "quoi": "Le choix « En ligne » disparaît des menus de tous les jeux : on joue en ligne en lançant le jeu depuis un salon (il réapparaît seulement quand tu es dans un salon).", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-en-ligne-salon.jpg", "commit": ""},
     {"date": "2026-12-08 15:02", "quoi": "Memory : plus de boutons au-dessus du jeu, on choisit le mode (solo, contre l'ordi, 2 joueurs, 1v1 en ligne) puis la difficulté dans un menu au lancement.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-08-memory-menu.jpg", "commit": ""},
