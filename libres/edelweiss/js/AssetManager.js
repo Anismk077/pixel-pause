@@ -504,6 +504,7 @@ function AssetManager() {
 		if ( bonusName.match( /stamina/ ) ) {
 
 			checkForBonus( edelweisses );
+			if ( window.PPB ) { window.ppFleurs = ( window.ppFleurs || 0 ) + 1; PPB.coins( 8, 'Edelweiss trouvé' ); PPB.record( { flowers: window.ppFleurs } ); PPB.score( 'Edelweiss trouvés <b>' + window.ppFleurs + ' / 7</b>' ); }
 
 		} else {
 

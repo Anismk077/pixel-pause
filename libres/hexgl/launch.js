@@ -167,3 +167,7 @@
   }
 
 }).call(this);
+
+/* Pixel Pause : pendant la pause du site, le chrono de la course s'arrête aussi */
+(function(){var pt=0;window.addEventListener('ppb-pause',function(){pt=Date.now()});
+  window.addEventListener('ppb-resume',function(){var h=window.hexGL;if(!pt||!h||!h.gameplay){pt=0;return}var d=Date.now()-pt;pt=0;try{h.gameplay.timer.time.start+=d;h.gameplay.timer.time.previous+=d}catch(e){}})})();

@@ -181,6 +181,7 @@ bkcore.hexgl.HexGL.prototype.initGameplay = function()
 bkcore.hexgl.HexGL.prototype.displayScore = function(f, l)
 {
 	this.active = false;
+	if(window.PPB && !this.ppEnvoye){ this.ppEnvoye = true; try{ PPB.end({ win: this.gameplay && this.gameplay.result == this.gameplay.results.FINISH, time: f }); }catch(e){} }
 
 	var tf = bkcore.Timer.msToTimeString(f);
 	var tl = [

@@ -39,22 +39,42 @@ window.LIBRES=[
     s.innerHTML='<h2>'+g.n+'</h2>'+
       '<div class="stage wide libre-stage" data-dir="'+g.dir+'"><iframe class="libre-frame" id="'+g.id+'-frame" title="'+g.n+'" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>'+
       '<div class="overlay" id="'+g.id+'-ov"><h3>'+g.n+'</h3><p>'+g.desc+'</p><button type="button" class="primary" id="'+g.id+'-start">Jouer</button></div></div>'+
-      '<p class="keys">'+g.keys+'</p>'+
+      '<p class="libre-hud" id="'+g.id+'-hud"></p><p class="keys">'+g.keys+'</p>'+
       '<p class="libre-credit">Jeu libre de <b>'+g.auteur+'</b> · licence '+g.licence+' · <a href="'+g.src+'" target="_blank" rel="noopener">code source</a> · adapté pour Pixel Pause</p>'+
       '<p class="back"><button type="button" class="ghost" data-go="menu">← Retour aux jeux</button></p>';
     anchor.parentNode.insertBefore(s,anchor.nextSibling);anchor=s;
   });
 
+  /* appelé depuis le jeu (libres/pp-pont.js) : records, classement, zgegcoins, score en direct */
+  function fmtT(s){var m=Math.floor(s/60),r=(s%60).toFixed(1);return m+':'+(r<10?'0':'')+r}
+  var REC={
+    shuggers:{k:'lvl',v:function(o){return o.level||0},c:function(o){return Math.min(40,(o.level||1)*4)},t:function(v){return 'niveau '+v}},
+    edelweiss:{k:'fleurs',v:function(o){return o.flowers||0},c:function(){return 0},t:function(v){return v+' edelweiss'}},
+    hexgl:{k:'t',v:function(o){return o.win?Math.round(o.time/100)/10:0},low:1,c:function(o){return o.win?25:3},t:fmtT},
+    briques:{k:'h',v:function(o){return o.floors||0},c:function(o){return Math.min(40,Math.floor((o.floors||0)/2))},t:function(v){return v+' étages'}},
+    radius:{k:'pts',v:function(o){return o.score||0},c:function(o){return Math.min(40,Math.floor((o.score||0)/2500))},t:function(v){return Math.round(v).toLocaleString('fr-FR')+' pts'}}
+  };
+  function best(id,k,v,low){var key='ag-'+id+'-'+k,b=PP.store(key);if(PP.score)PP.score(key,v);if(!b||(low?v<b:v>b)){PP.store(key,v);return true}return false}
+  function hud(id,h){var e=document.getElementById(id+'-hud');if(e)e.innerHTML=h||''}
+  window.PP_libres={
+    score:function(id,h){if(PP.cur()===id)hud(id,h)},
+    coins:function(id,n,why){if(PP.zg&&PP.zg.earn&&n>0)PP.zg.earn(n,why||id,true)},
+    record:function(id,o){var r=REC[id];if(!r)return;var v=r.v(o);if(v>0&&best(id,r.k,v,r.low))PP.toast('Nouveau record : '+r.t(v),'ok')},
+    end:function(id,o){var r=REC[id];if(!r||PP.cur()!==id)return;var v=r.v(o),rec=v>0&&best(id,r.k,v,r.low);
+      if(o.win&&PP.stat)PP.stat(id,'win');
+      var n=Math.max(0,Math.round(r.c(o)||0));if(n&&PP.zg&&PP.zg.earn)PP.zg.earn(n,(LIBRES.filter(function(g){return g.id===id})[0]||{}).n||id,false);
+      PP.toast((rec?'Nouveau record : '+r.t(v):'Partie finie')+(n?' · +'+n+' zgegcoins':''),rec?'ok':undefined)}
+  };
   function frame(g){return document.getElementById(g.id+'-frame')}
   function start(g){
     var f=frame(g),ov=document.getElementById(g.id+'-ov');
     ov.hidden=true;
-    f.src='libres/'+g.dir+'/index.html?v=1';
+    f.src='libres/'+g.dir+'/index.html?v=2';
     f.onload=function(){try{f.focus({preventScroll:true})}catch(e){}};
   }
   function stop(g){
     var f=frame(g);if(f.getAttribute('src'))f.src='about:blank';f.removeAttribute('src');
-    document.getElementById(g.id+'-ov').hidden=false;
+    document.getElementById(g.id+'-ov').hidden=false;hud(g.id,'');
   }
   document.addEventListener('DOMContentLoaded',function(){
     LIBRES.forEach(function(g){

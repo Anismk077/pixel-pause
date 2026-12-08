@@ -13,7 +13,7 @@ $.Hero = function() {
 	this.radius = 10;
 	this.life = 1;
 	this.takingDamage = 0;
-	this.fillStyle = '#fff';
+	this.fillStyle = window.PPB ? PPB.skin().top : '#fff';
 	this.weapon = {
 		fireRate: 5,
 		fireRateTick: 5,

@@ -78,7 +78,7 @@ body{background-image:radial-gradient(rgba(20,18,16,.12) 1px,transparent 1px);ba
 (function(){
   'use strict';
   var $=function(id){return document.getElementById(id)};
-  var game,score=0,loaded=false,domReady=false,started=false,over=false;
+  var game,score=0,etages=0,loaded=false,domReady=false,started=false,over=false;
 
   /* même cadre que l'original : un écran en hauteur (ratio 1,5) centré */
   var H=window.innerHeight,W=window.innerWidth,ratio=1.5;
@@ -98,7 +98,7 @@ body{background-image:radial-gradient(rgba(20,18,16,.12) 1px,transparent 1px);ba
   }
   function record(){try{return +localStorage.getItem('pp-tour-briques-record')||0}catch(e){return 0}}
   function showEnd(){
-    over=true;var r=record();
+    over=true;var r=record();if(window.PPB)PPB.end({floors:etages,score:score});
     if(score>r){try{localStorage.setItem('pp-tour-briques-record',score)}catch(e){}$('record').textContent='Nouveau record !'}
     else $('record').textContent='Record : '+r;
     $('score').textContent=score;$('fin').classList.remove('hide');setTimeout(function(){$('rejouer').focus()},50);
@@ -106,8 +106,8 @@ body{background-image:radial-gradient(rgba(20,18,16,.12) 1px,transparent 1px);ba
 
   game=TowerGame({
     width:W,height:H,canvasId:'canvas',soundOn:true,
-    setGameScore:function(s){score=s},
-    setGameSuccess:function(){},
+    setGameScore:function(s){score=s;if(window.PPB)PPB.score('Étages <b>'+etages+'</b> · Score <b>'+score+'</b>')},
+    setGameSuccess:function(s){etages=s;if(window.PPB&&s&&s%10===0)PPB.coins(3,'Tour de Briques '+s+' étages')},
     setGameFailed:function(f){if(f>=3&&!over)showEnd()}
   });
   game.load(function(){game.init()},progress);

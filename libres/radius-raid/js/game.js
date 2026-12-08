@@ -1095,6 +1095,7 @@ $.setState = function( state ) {
 
 	if( state == 'gameover' ) {
 		$.mouse.down = 0;
+		if( window.PPB ) PPB.end( { score: $.score } );
 	
 		$.screenshot = $.ctxmg.getImageData( 0, 0, $.cw, $.ch );
 		var resumeButton = new $.Button( {

@@ -43,6 +43,28 @@
     etait = p;
   }, 60);
 
+  /* événements pause / reprise pour les jeux qui ont leur propre chrono */
+  var avant = false;
+  setInterval(function () { var p = paused(); if (p !== avant) { avant = p; try { window.dispatchEvent(new CustomEvent(p ? 'ppb-pause' : 'ppb-resume')); } catch (e) {} } }, 80);
+
+  /* ton perso (couleurs) et envoi au site : score en direct, records, zgegcoins */
+  var id = (P.document.querySelector('.view.libre.on') || {}).id;
+  id = id ? id.slice(2) : '';
+  var DEF = { top: '#e2361b', top2: '#17120e', bot: '#2a3a5a', skin: '#e4b48e', hair: '#2b1b12', acc: '#d4a32a', shoe: '#f1ece2' };
+  function call(n, a) { try { var L = P.PP_libres; if (L && L[n]) return L[n].apply(null, [id].concat(a)); } catch (e) { console.warn(e); } }
+  window.PPB = {
+    on: true, id: id, paused: paused,
+    skin: function () {
+      var o = {}; for (var k in DEF) o[k] = DEF[k];
+      try { var q = P.PP.perso.get(); if (q) { o.top = q.topCol || o.top; o.top2 = q.topCol2 || o.top2; o.bot = q.botCol || o.bot; o.skin = q.skin || o.skin; o.hair = q.hairCol || o.hair; o.acc = q.accCol || o.acc; o.shoe = q.shoeCol || o.shoe; } } catch (e) {}
+      return o;
+    },
+    score: function (h) { call('score', [h]); },
+    record: function (o) { call('record', [o || {}]); },
+    end: function (o) { call('end', [o || {}]); },
+    coins: function (n, why) { call('coins', [n, why]); }
+  };
+
   /* Échap : pause du site */
   window.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape') return;
