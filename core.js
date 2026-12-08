@@ -17,7 +17,29 @@ window.PP=(function(){
 
   /* ---------- Navigation entre les vues ---------- */
   var games={},current='menu';
-  function go(v){
+  /* Historique : chaque écran a sa propre entrée, donc le bouton Retour du navigateur (ou du téléphone) revient à l'écran d'avant au lieu de quitter le site */
+  var depth=0,skipPop=0;
+  function url(v){return v==='menu'?location.pathname:location.pathname+'#'+v}
+  function go(v,quiet){
+    var from=current;show(v);
+    if(quiet||v===from)return;
+    try{
+      if(v==='menu'){if(depth>0){skipPop++;history.go(-depth);depth=0}else history.replaceState({pp:0,v:'menu'},'',url('menu'))}
+      else if(!skipPop){depth++;history.pushState({pp:depth,v:v},'',url(v))}
+    }catch(e){}
+  }
+  window.addEventListener('popstate',function(e){
+    var st=e.state;
+    if(skipPop>0){skipPop--;
+      /* on est revenu sur l'accueil après un « Retour au menu » ; si un autre écran a été ouvert entre-temps, on le remet dans l'historique */
+      if(current!=='menu'){depth=1;try{history.pushState({pp:1,v:current},'',url(current))}catch(x){}}
+      return}
+    var v=st&&st.v?st.v:(location.hash.slice(1)||'menu');
+    if(!document.getElementById('v-'+v))v='menu';
+    depth=st&&st.pp!=null?st.pp:(v==='menu'?0:Math.max(1,depth-1));
+    if(v!==current)show(v);
+  });
+  function show(v){
     if(typeof PP_pause==='function')PP_pause(false);
     if(PP_fs)PP_fs.exit();
     if(games[current]&&games[current].close)games[current].close();
@@ -25,7 +47,6 @@ window.PP=(function(){
     current=v;window.scrollTo(0,0);
     if(games[v]&&games[v].open)games[v].open();
     try{document.dispatchEvent(new CustomEvent('pp-go',{detail:v}))}catch(e){}
-    try{history.replaceState(null,'',v==='menu'?location.pathname:'#'+v)}catch(e){}
   }
   document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
   document.addEventListener('click',function(e){var b=e.target.closest('button[id$="-start"],#sv-cont');if(!b)return;var v=b.closest('.view');if(v&&v.id!=='v-account')stat(v.id.slice(2),'parties')},true);
@@ -135,7 +156,7 @@ window.PP=(function(){
       '<label class="pz-row chk"><span>Zone Morte : vie des ennemis</span><input type="checkbox" data-set="zHp"><em></em></label></div></div>';
   }
   /* Recommencer : on ferme le jeu, on le rouvre à neuf et on relance la partie (tout est remis à zéro) */
-  function restartGame(){var v=current;setPause(false);go('menu');go(v);
+  function restartGame(){var v=current;setPause(false);show('menu');show(v);
     /* v64 : un jeu peut relancer exactement la même partie (ex. Zone Morte : même carte, même difficulté) */
     try{if(games[v]&&games[v].restart&&games[v].restart())return}catch(e){console.error(e)}
     setTimeout(function(){var bs=[].slice.call(document.querySelectorAll('#v-'+v+' .overlay:not([hidden]) button.primary, #v-'+v+' .overlay:not([hidden]) button.ink'));var b=bs.filter(function(x){return !x.hidden&&x.offsetParent&&!/online|skins/.test(x.id)})[0];if(b)b.click()},90)}
