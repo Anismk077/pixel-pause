@@ -1,0 +1,5 @@
+/* Pixel Pause — jeux libres (ext/) : le jeu remplit la scène, sous l'écran de départ et la pause du site */
+.stage iframe.ext-frame{position:absolute;inset:0;width:100%;height:100%;border:0;display:block;background:#0b0908}
+.ext-credit{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:12px;opacity:.75}
+.ext-credit a{color:inherit;text-decoration:underline}
+.ext-rec{color:var(--accent,#e2361b)}

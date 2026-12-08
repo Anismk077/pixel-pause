@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Tower Game</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&display=swap">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#17120e;touch-action:none;user-select:none;-webkit-user-select:none}
+body{background:repeating-linear-gradient(135deg,#1d1712 0 18px,#17120e 18px 36px)}
+#wrap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);box-shadow:0 0 0 3px #e2361b,0 20px 60px rgba(0,0,0,.6)}
+canvas{display:block}
+#side{position:absolute;top:50%;transform:translateY(-50%);color:#f1ece2;font:400 22px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;text-align:center;width:150px}
+#side b{display:block;font-size:46px;color:#e2361b}
+#side small{display:block;font:600 12px/1.4 'IBM Plex Mono',monospace;color:#9a968e;text-transform:none;margin-top:14px}
+#lives{position:absolute;top:50%;transform:translateY(-50%);width:150px;text-align:center;color:#f1ece2;font:400 22px/1.1 Anton,Impact,sans-serif;text-transform:uppercase}
+#lives i{display:inline-block;width:22px;height:22px;margin:8px 4px 0;background:#e2361b;transform:rotate(45deg)}
+#lives i.off{background:#3a332c}
+</style></head>
+<body>
+<div id="side"><span>Étages</span><b id="floors">0</b><span>Score</span><b id="score">0</b><small>Espace, clic ou toucher pour lâcher</small></div>
+<div id="wrap"><canvas id="canvas"></canvas></div>
+<script src="../pp-bridge.js"></script>
+<script src="./dist/main.js"></script>
+<script src="pp.js"></script>
+</body></html>
