@@ -911,6 +911,7 @@ function CharaAnim( player ) {
     //
 
     return {
+        getAnimState: function() { return currentState ; },
         setPlayerState,
         getPlayerState,
     	update,

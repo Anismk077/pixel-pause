@@ -68,6 +68,7 @@ function Controler( player ) {
     var requestedMove ;
     var currentDirection = 0 ;
     var requestedDirection = 0 ;
+    var directionBrute = 0 ; // Pixel Pause : direction demandée avant la rotation de la caméra
     var angleToApply = 0 ;
     var inertia = 0 ;
 
@@ -259,6 +260,9 @@ function Controler( player ) {
     function update( delta ) {
 
         moveSpeedRatio = delta / ( 1 / 60 ) ;
+
+        // Pixel Pause : si la caméra tourne pendant qu'on avance, la direction suit
+        requestedDirection = utils.toPiRange( directionBrute - ( window.ppCameraYaw || 0 ) ) ;
 
         // Handle the gliding action on the stamina level,
         // and stop gliding of the stamina is over
@@ -1850,7 +1854,9 @@ function Controler( player ) {
 
         if ( typeof requestedDir != 'undefined' ) {
 
-            requestedDirection = requestedDir ;
+            // Pixel Pause : les directions suivent la caméra (avancer = s'éloigner de la caméra)
+            directionBrute = requestedDir ;
+            requestedDirection = utils.toPiRange( requestedDir - ( window.ppCameraYaw || 0 ) ) ;
 
         };
 

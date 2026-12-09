@@ -141,7 +141,7 @@ function explosion(pos, radius=2)
     {
         const h = (radius**2 - x**2)**.5;
         for(let y = -h; y <= h; ++y)
-            destroyTile(pos.add(vec2(x,y)), 0, 0);
+            destroyTile(pos.add(vec2(x,y)), 0, 0, 1, 35);
     }
 
     // cleanup neighbors
@@ -296,7 +296,7 @@ function decorateTile(pos)
     }
 }
 
-function destroyTile(pos, makeSound = 1, cleanNeighbors = 1, maxCascadeChance = 1)
+function destroyTile(pos, makeSound = 1, cleanNeighbors = 1, maxCascadeChance = 1, debrisAmount = 100)
 {
     // pos must be an int
     pos = pos.int();
@@ -311,7 +311,7 @@ function destroyTile(pos, makeSound = 1, cleanNeighbors = 1, maxCascadeChance = 
     const layerData = tileLayer.getData(pos);
     if (layerData)
     {
-        makeDebris(centerPos, layerData.color.mutate());
+        makeDebris(centerPos, layerData.color.mutate(), debrisAmount);
         makeSound && playSound(sound_destroyTile, centerPos);
 
         setTileCollisionData(pos, tileType_empty);

@@ -97,6 +97,8 @@ class ParticleEmitter extends EngineObject
 
     emitParticle()
     {
+        // Pixel Pause : plafond de particules qui s'adapte à la vitesse de l'ordi (fini les grosses chutes de FPS)
+        if (engineObjects.length > ppMaxObjets) return;
         // spawn a particle
         const pos = this.emitSize.x != undefined ? // check if vec2 was used for size
             (new Vector2(rand(-.5,.5), rand(-.5,.5))).multiply(this.emitSize).rotate(this.angle) // box emitter

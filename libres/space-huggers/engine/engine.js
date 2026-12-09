@@ -45,6 +45,7 @@ const gravity = -.01;
 let mainCanvas=0, mainContext=0, mainCanvasSize=vec2();
 let engineObjects=[], engineCollideObjects=[];
 let frame=0, time=0, realTime=0, paused=0, frameTimeLastMS=0, frameTimeBufferMS=0, debugFPS=0;
+let ppFrameMoy=16.7, ppMaxObjets=1800;
 let cameraPos=vec2(), cameraScale=4*max(defaultTileSize.x, defaultTileSize.y);
 let tileImageSize, tileImageSizeInverse, shrinkTilesX, shrinkTilesY, drawCount;
 
@@ -82,6 +83,13 @@ function engineInit(appInit, appUpdate, appUpdatePost, appRender, appRenderPost)
 
         // prepare to update time
         const realFrameTimeDeltaMS = frameTimeMS - frameTimeLastMS;
+        // Pixel Pause : on mesure la fluidité et on ajuste le nombre d'objets permis
+        if (realFrameTimeDeltaMS > 0 && realFrameTimeDeltaMS < 250 && !paused)
+        {
+            ppFrameMoy = ppFrameMoy * .92 + realFrameTimeDeltaMS * .08;
+            if (ppFrameMoy > 21) ppMaxObjets = Math.max(450, ppMaxObjets * .97);
+            else if (ppFrameMoy < 18) ppMaxObjets = Math.min(2600, ppMaxObjets + 8);
+        }
         let frameTimeDeltaMS = realFrameTimeDeltaMS;
         frameTimeLastMS = frameTimeMS;
         realTime = frameTimeMS / 1e3;
@@ -106,7 +114,7 @@ function engineInit(appInit, appUpdate, appUpdatePost, appRender, appRenderPost)
         //debug && frameTimeBufferMS < 0 && console.log('skipped frame! ' + -frameTimeBufferMS);
 
         // clamp incase of extra long frames (slow framerate)
-        frameTimeBufferMS = min(frameTimeBufferMS, 50);
+        frameTimeBufferMS = min(frameTimeBufferMS, ppFrameMoy > 24 ? 20 : 50);
         
         // update the frame
         for (;frameTimeBufferMS >= 0; frameTimeBufferMS -= 1e3 / FPS)

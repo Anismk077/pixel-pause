@@ -257,12 +257,19 @@ function AssetManager() {
 
 				// assign character skin
 				let skin = charSkins[ skinIndex % charSkins.length ];
-				/* Pixel Pause : le premier personnage créé est le tien, avec les couleurs de ton perso */
-				if ( window.ppSkinCanvas && !window.ppSkinUsed ) {
-					window.ppSkinUsed = true;
-					skin = window.ppSkinTexRef = new THREE.CanvasTexture( window.ppSkinCanvas );
-					skin.magFilter = THREE.NearestFilter;
-					skin.minFilter = THREE.NearestFilter;
+				/* Pixel Pause : le premier personnage créé est le tien : ton vrai perso du site remplace l'alpiniste */
+				if ( window.ppPerso && !window.ppPersoPose ) {
+					window.ppPersoPose = true;
+					try {
+						const md = window.ppPerso.construire();
+						if ( md ) {
+							characters[ i ].traverse( ( o )=> { if ( o.isMesh || o.isSkinnedMesh ) { if ( o.name !== 'glider' && !( o.parent && o.parent.name === 'glider' ) ) o.visible = false; } } );
+							md.scale.setScalar( window.PP_PERSO_ECHELLE || 0.34 );
+							md.rotation.y = window.PP_PERSO_ROT == null ? Math.PI : window.PP_PERSO_ROT;
+							characters[ i ].add( md );
+							window.ppPersoModele = md;
+						};
+					} catch ( e ) { console.warn( 'perso', e ); }
 				};
 				if( skin ) {
 					let body = characters[ i ].getObjectByName( 'hero001' );

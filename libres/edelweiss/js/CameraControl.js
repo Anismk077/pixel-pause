@@ -14,9 +14,8 @@ function CameraControl( player, camera ) {
 	const BASE_PITCH = Math.asin( 0.4 / Math.sqrt( 1.16 ) );
 	var vue = { yaw: 0, pitch: BASE_PITCH, dist: 2.2 },
 		vueVoulue = { yaw: 0, pitch: BASE_PITCH, dist: 2.2 };
-	const LIMITES = { yaw: 1.1, pitchMin: 0.08, pitchMax: 1.15, distMin: 1.8, distMax: 4.2 };
+	const LIMITES = { pitchMin: -0.15, pitchMax: 1.2, distMin: 1.8, distMax: 4.5 };
 	function borner() {
-		vueVoulue.yaw = Math.max( -LIMITES.yaw, Math.min( LIMITES.yaw, vueVoulue.yaw ) );
 		vueVoulue.pitch = Math.max( LIMITES.pitchMin, Math.min( LIMITES.pitchMax, vueVoulue.pitch ) );
 		vueVoulue.dist = Math.max( LIMITES.distMin, Math.min( LIMITES.distMax, vueVoulue.dist ) );
 	};
@@ -25,7 +24,21 @@ function CameraControl( player, camera ) {
 		const cv = document.getElementById( 'world' );
 		if ( !cv ) return;
 		let glisse = null;
-		cv.addEventListener( 'pointerdown', ( e )=> { glisse = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture( e.pointerId ); } catch ( er ) {} } );
+		/* souris : un clic sur le jeu capture la souris (caméra à la 3e personne, on tourne en bougeant la souris).
+		   Échap la libère. Au doigt : on glisse sur le décor. */
+		cv.addEventListener( 'pointerdown', ( e )=> {
+			if ( e.pointerType === 'mouse' ) {
+				if ( document.pointerLockElement !== cv && cv.requestPointerLock ) { try { const r = cv.requestPointerLock(); if ( r && r.catch ) r.catch( ()=> {} ); } catch ( er ) {} }
+				return;
+			};
+			glisse = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture( e.pointerId ); } catch ( er ) {}
+		} );
+		document.addEventListener( 'mousemove', ( e )=> {
+			if ( document.pointerLockElement !== cv ) return;
+			vueVoulue.yaw -= ( e.movementX || 0 ) * 0.0028;
+			vueVoulue.pitch += ( e.movementY || 0 ) * 0.0022;
+			borner();
+		} );
 		cv.addEventListener( 'pointermove', ( e )=> {
 			if ( !glisse || e.pointerId !== glisse.id ) return;
 			const k = e.pointerType === 'touch' ? 1.6 : 1;
@@ -48,7 +61,7 @@ function CameraControl( player, camera ) {
 		for ( let i = 0; i < pads.length; i++ ) if ( pads[ i ] ) { g = pads[ i ]; break; }
 		if ( !g ) return;
 		const ax = Math.abs( g.axes[ 2 ] || 0 ) > 0.18 ? g.axes[ 2 ] : 0, ay = Math.abs( g.axes[ 3 ] || 0 ) > 0.18 ? g.axes[ 3 ] : 0;
-		if ( ax || ay ) { vueVoulue.yaw -= ax * 0.045; vueVoulue.pitch += ay * 0.03; borner(); }
+		if ( ax || ay ) { vueVoulue.yaw -= ax * 0.06; vueVoulue.pitch += ay * 0.035; borner(); }
 		const r3 = !!( g.buttons[ 11 ] && g.buttons[ 11 ].pressed );
 		if ( r3 && !r3Avant ) recentrer();
 		r3Avant = r3;
@@ -168,8 +181,9 @@ function CameraControl( player, camera ) {
 	function update( delta ) {
 
 		manetteCamera();
-		vue.yaw += ( vueVoulue.yaw - vue.yaw ) * 0.14;
-		vue.pitch += ( vueVoulue.pitch - vue.pitch ) * 0.14;
+		vue.yaw += ( vueVoulue.yaw - vue.yaw ) * 0.3;
+		vue.pitch += ( vueVoulue.pitch - vue.pitch ) * 0.3;
+		window.ppCameraYaw = vue.yaw;
 		vue.dist += ( vueVoulue.dist - vue.dist ) * 0.14;
 		DEFAULT_CAMERA_DISTANCE = vue.dist;
 
@@ -254,6 +268,8 @@ function CameraControl( player, camera ) {
 
 		cameraRay.origin.copy( cameraTarget );
 		cameraRay.direction.set( 0, Math.sin( vue.pitch ), Math.cos( vue.pitch ) );
+		// l'écart automatique (pour éviter les murs) ne vaut que quand on regarde de face
+		angle *= Math.max( 0, Math.cos( vue.yaw ) );
 
 		cameraRay.direction.applyAxisAngle(
 			cameraRayAxis,
