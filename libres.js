@@ -147,5 +147,10 @@ window.LIBRES=[
       return AP[cle]=c.toDataURL('image/png')},
     /* couleurs prêtes pour le jeu */
     couleurs:function(id){var s=L.filter(function(x){return x.id===(id||PP.shSkins.equipped())})[0]||L[1];var o={id:s.id,c:s.c,eye:s.eye,glow:s.glow,fx:s.fx,a:s.a};
-      if(s.perso){var p={};try{p=PP.perso.get()||{}}catch(e){}o.c=hexRgb(p.topCol||'#e2361b');o.eye=hexRgb(p.eyes||p.hairCol||'#141210')}return o}};
+      if(s.perso){var p={};try{p=PP.perso.get()||{}}catch(e){}o.c=hexRgb(p.topCol||'#e2361b');o.eye=hexRgb(p.eyes||p.hairCol||'#141210');
+        /* un haut noir ou très foncé donnait une silhouette toute noire dans le jeu : on l'éclaircit juste assez pour voir le soldat,
+           et la visière prend une couleur claire pour rester lisible */
+        var lum=function(c){return .3*c[0]+.59*c[1]+.11*c[2]},l=lum(o.c);
+        if(l<.5){var k=(.5-l)/(1-l);o.c=o.c.map(function(v){return v+(1-v)*k});
+          var c2=hexRgb(p.topCol2||'#f1ece2');o.eye=lum(c2)>.6?c2:[.95,.93,.88]}}return o}};
 })();
