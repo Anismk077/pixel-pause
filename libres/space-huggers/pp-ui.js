@@ -27,16 +27,22 @@
   /* ---------- menu ---------- */
   function ouvrirMenu(){paused=1;$('pp-menu').hidden=false;$('pp-fin').hidden=true;$('pp-jouer').focus()}
   function jouer(){$('pp-menu').hidden=true;$('pp-skins').hidden=true;paused=0;ppUI.enJeu=true;try{window.focus()}catch(e){}}
+  var choisi=null,RAR={c:'Classique',e:'Épique',l:'Légendaire',m:'Mythique'};
   function rendreSkins(){
     var box=$('pp-skins-liste');if(!S){box.innerHTML='<p>Les skins s\'achètent quand le jeu est ouvert dans Pixel Pause.</p>';return}
     var eq=S.equipped(),c=S.coins();$('pp-coins').textContent=c.toLocaleString('fr-FR');
-    box.innerHTML=S.list.map(function(s){var k=S.couleurs(s.id),own=S.owns(s.id),p=S.prix(s);
-      var rgb=function(a){return 'rgb('+a.map(function(v){return Math.round(Math.min(1,v)*255)}).join(',')+')'};
-      var bg=s.fx==='arc'?'linear-gradient(90deg,#e2361b,#e8b923,#2ecc71,#3a6ad8)':rgb(k.c);
-      var btn=eq===s.id?'<button disabled>Équipé ✓</button>':own?'<button data-eq="'+s.id+'">Équiper</button>':'<button class="achat" data-buy="'+s.id+'"'+(c<p?' disabled':'')+'>'+(c<p?'Il faut ':'Acheter · ')+p.toLocaleString('fr-FR')+'</button>';
-      return '<div class="pp-sk r-'+s.r+(eq===s.id?' on':'')+'"><i style="background:'+bg+';opacity:'+(k.a?.55:1)+'"><b style="background:'+rgb(k.eye)+'"></b></i><strong>'+s.n+'</strong><small>'+s.d+'</small>'+btn+'</div>'}).join('');
+    if(!choisi)choisi=eq;
+    var s=S.list.filter(function(x){return x.id===choisi})[0]||S.list[0],own=S.owns(s.id),p=S.prix(s);
+    var btn=eq===s.id?'<button class="pp-b pp-b2" disabled>Équipé ✓</button>':own?'<button class="pp-b" data-eq="'+s.id+'">Équiper</button>':
+      '<button class="pp-b" data-buy="'+s.id+'"'+(c<p?' disabled':'')+'>'+(c<p?'Il te faut '+p.toLocaleString('fr-FR'):'Acheter · '+p.toLocaleString('fr-FR'))+'</button>';
+    var redessiner=function(){rendreSkins()};
+    box.innerHTML='<div class="pp-vitrine r-'+s.r+'"><div class="pp-scene"><img class="pp-gros" src="'+S.apercu(s.id,redessiner)+'" alt=""></div>'+
+      '<div class="pp-fiche"><span class="pp-rar">'+RAR[s.r]+'</span><h3>'+s.n+'</h3><p>'+s.d+'</p>'+(own||p===0?'':'<p class="pp-prix"><b>'+p.toLocaleString('fr-FR')+'</b> zgegcoins</p>')+btn+'</div></div>'+
+      '<div class="pp-grille">'+S.list.map(function(x){var o=S.owns(x.id),pr=S.prix(x);
+        return '<button class="pp-carte-sk r-'+x.r+(x.id===s.id?' sel':'')+(eq===x.id?' on':'')+'" data-voir="'+x.id+'"><img src="'+S.apercu(x.id,redessiner)+'" alt=""><strong>'+x.n+'</strong><small>'+(eq===x.id?'Équipé':o?'À toi':pr.toLocaleString('fr-FR')+' zg')+'</small></button>'}).join('')+'</div>';
+    box.querySelectorAll('[data-voir]').forEach(function(b){b.onclick=function(){choisi=b.dataset.voir;rendreSkins()}});
     box.querySelectorAll('[data-eq]').forEach(function(b){b.onclick=function(){S.equip(b.dataset.eq);chargerSkin();rendreSkins()}});
-    box.querySelectorAll('[data-buy]').forEach(function(b){b.onclick=function(){if(S.buy(b.dataset.buy)){chargerSkin()}rendreSkins()}});
+    box.querySelectorAll('[data-buy]').forEach(function(b){b.onclick=function(){if(S.buy(b.dataset.buy))chargerSkin();rendreSkins()}});
   }
   /* ---------- barre d'infos et fin de partie ---------- */
   var finEnvoyee=false;

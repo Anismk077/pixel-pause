@@ -83,7 +83,7 @@
       equip:function(id){var o=bks();o.e=id;PP.text('bk-save',JSON.stringify(o))}},
     {id:'shuggers',tab:'Space Huggers',n:'Armurerie Space Huggers',sub:'Skins de soldat',game:'shuggers',play:'Jouer à Space Huggers',img:'thumb-shuggers.jpg?v=1',
       ok:function(){return !!(PP.shSkins&&PP.shSkins.buy)},
-      items:function(){var S=PP.shSkins,eq=S.equipped();return S.list.map(function(s){return {id:s.id,n:s.n,d:s.d,p:S.prix(s),r:s.r,own:S.owns(s.id),on:eq===s.id,icon:function(){return svgSoldat(S.couleurs(s.id))}}})},
+      items:function(){var S=PP.shSkins,eq=S.equipped();return S.list.map(function(s){return {id:s.id,n:s.n,d:s.d,p:S.prix(s),r:s.r,own:S.owns(s.id),on:eq===s.id,icon:function(){var u=S.apercu(s.id);return u?'<img class="bq-pix" src="'+u+'" alt="">':svgSoldat(S.couleurs(s.id))}}})},
       buy:function(id){return PP.shSkins.buy(id)},equip:function(id){PP.shSkins.equip(id)}},
     {id:'escalade',tab:'Escalade',n:'Boutique du grimpeur',sub:'Escalade 3D · équipement',game:'escalade',play:'Jouer à l\'Escalade',img:'thumb-escalade.svg?v=1',
       ok:function(){return !!(PP.escalade&&PP.escalade.GEAR)},

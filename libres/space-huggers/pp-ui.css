@@ -27,16 +27,31 @@ kbd{font:700 10px 'IBM Plex Mono',monospace;border:1.5px solid var(--ink);border
 .pp-skins-tete h2{font:400 34px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0;flex:1}
 .pp-porte{font-size:13px;background:#fff;border:2px solid var(--ink);padding:4px 10px}
 .pp-porte b{color:var(--red)}
-#pp-skins-liste{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
-.pp-sk{border:2px solid var(--ink);background:#fff;padding:10px;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-.pp-sk.on{outline:3px solid var(--red);outline-offset:-6px}
-.pp-sk i{width:44px;height:44px;border:2.5px solid var(--ink);border-radius:8px;position:relative;display:block}
-.pp-sk i b{position:absolute;right:5px;top:10px;width:18px;height:8px;border:2px solid var(--ink);border-radius:2px}
-.pp-sk strong{font:400 18px/1.1 Anton,Impact,sans-serif;text-transform:uppercase}
-.pp-sk small{font-size:10px;color:#5c564d;min-height:2.4em}
-.pp-sk button{font:700 11px 'IBM Plex Mono',monospace;border:2px solid var(--ink);background:var(--bg);padding:5px 8px;cursor:pointer;width:100%}
-.pp-sk button.achat{background:var(--ink);color:var(--bg)}
-.pp-sk button:disabled{opacity:.55;cursor:default}
-.pp-sk.r-e{background:#f3ecff}.pp-sk.r-l{background:#fff4dc}.pp-sk.r-m{background:linear-gradient(135deg,#ffe3df,#e5f7ea,#e1e9ff)}
+#pp-skins-liste{display:grid;grid-template-columns:minmax(220px,300px) 1fr;gap:16px;align-items:start}
+.pp-vitrine{border:3px solid var(--ink);background:#fff;display:flex;flex-direction:column;box-shadow:5px 5px 0 var(--ink)}
+.pp-scene{position:relative;height:210px;background:linear-gradient(#2b2440 0%,#4b3d6b 55%,#e2a07a 100%);overflow:hidden;display:flex;align-items:flex-end;justify-content:center;border-bottom:3px solid var(--ink)}
+.pp-scene::after{content:"";position:absolute;left:0;right:0;bottom:0;height:34px;background:repeating-linear-gradient(90deg,#5a4a3a 0 16px,#4d3f31 16px 32px);border-top:4px solid #8a7356}
+.pp-scene::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#fff 1px,transparent 1.5px);background-size:37px 29px;opacity:.5}
+.pp-gros{position:relative;z-index:1;width:min(230px,90%);image-rendering:pixelated;margin-bottom:22px;animation:pp-respire 1.6s ease-in-out infinite}
+@keyframes pp-respire{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.r-e .pp-scene{background:linear-gradient(#1d1240,#5b2a9a 60%,#d77ad8)}.r-l .pp-scene{background:linear-gradient(#2a1206,#8a3a10 60%,#f2b13a)}.r-m .pp-scene{background:linear-gradient(135deg,#ff3b30,#ffd60a,#34c759,#0a84ff,#bf5af2)}
+.pp-fiche{padding:12px 14px 14px;display:flex;flex-direction:column;gap:6px}
+.pp-fiche h3{font:400 30px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0}
+.pp-fiche p{margin:0;font-size:12px;color:#4d483f}
+.pp-prix b{color:var(--red);font-size:16px}
+.pp-rar{align-self:flex-start;font-size:10px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:3px 8px;background:var(--ink);color:var(--bg)}
+.r-e .pp-rar{background:#6b2fb8}.r-l .pp-rar{background:#d97706}.r-m .pp-rar{background:linear-gradient(90deg,#ff3b30,#0a84ff)}
+.pp-fiche .pp-b{font-size:20px;padding:9px 14px;margin-top:6px}
+.pp-b:disabled{opacity:.55;cursor:default;transform:none}
+.pp-grille{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:10px}
+.pp-carte-sk{border:2px solid var(--ink);background:#2f2838;padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;color:var(--bg);font-family:'IBM Plex Mono',monospace;transition:transform .12s,box-shadow .12s;box-shadow:3px 3px 0 var(--ink)}
+.pp-carte-sk:hover{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--ink)}
+.pp-carte-sk img{width:100%;image-rendering:pixelated}
+.pp-carte-sk strong{font:400 15px/1.1 Anton,Impact,sans-serif;text-transform:uppercase}
+.pp-carte-sk small{font-size:10px;opacity:.8}
+.pp-carte-sk.r-e{background:#3b2560}.pp-carte-sk.r-l{background:#5a2c0e}.pp-carte-sk.r-m{background:linear-gradient(135deg,#5b1b2c,#1b3b5b)}
+.pp-carte-sk.sel{outline:3px solid var(--red);outline-offset:2px}
+.pp-carte-sk.on small{color:#7dffa8;opacity:1}
+@media (max-width:640px){#pp-skins-liste{grid-template-columns:1fr}.pp-scene{height:150px}}
 @media (max-height:420px){.pp-titre{font-size:40px}.pp-carte{padding:12px 18px}.pp-touches{display:none}}
 .pp-coop{display:inline-block;background:var(--red);color:var(--bg);font-size:12px;font-weight:700;padding:4px 10px;margin:0 0 14px;letter-spacing:.04em}.pp-coop[hidden]{display:none}

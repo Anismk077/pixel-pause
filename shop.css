@@ -85,3 +85,4 @@ header nav #nav-shop{font-weight:700}
 .ps-buy .primary{background:var(--gold,#e0a91b)!important;color:#141210!important;border:2px solid #141210}
 .ps-shoplink{font:600 12px 'IBM Plex Mono',monospace;color:#141210}
 .bq-act button.eq.on:disabled{opacity:1}
+.bq-ic img.bq-pix{image-rendering:pixelated;object-fit:contain;background:linear-gradient(#2b2440,#4b3d6b 60%,#e2a07a);padding:4px}

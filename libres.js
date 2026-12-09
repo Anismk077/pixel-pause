@@ -74,7 +74,7 @@ window.LIBRES=[
   function start(g){
     var f=frame(g),ov=document.getElementById(g.id+'-ov');
     ov.hidden=true;
-    f.src='libres/'+g.dir+'/index.html?v=5';
+    f.src='libres/'+g.dir+'/index.html?v=6';
     f.onload=function(){try{f.focus({preventScroll:true})}catch(e){}};
   }
   function stop(g){
@@ -106,10 +106,10 @@ window.LIBRES=[
     {id:'or',n:'Plaqué or',d:'Brille dans le noir',r:'e',c:[1,.8,.25],eye:[.1,.1,.1],glow:[.18,.12,0]},
     {id:'neon',n:'Néon',d:'Lueur cyan',r:'e',c:[.25,1,.9],eye:[1,0,.8],glow:[0,.22,.2]},
     {id:'lave',n:'Lave',d:'Brûle et pulse',r:'l',c:[1,.42,.1],eye:[1,1,0],fx:'lave'},
-    {id:'fantome',n:'Fantôme',d:'À moitié transparent',r:'l',c:[.92,.92,1],eye:[.3,1,1],a:.45},
+    {id:'fantome',n:'Fantôme',d:'Translucide, avec une lueur bleue',r:'l',c:[.85,.92,1],eye:[.3,1,1],a:.72,glow:[0,.1,.16]},
     {id:'arcenciel',n:'Arc-en-ciel',d:'Change de couleur sans arrêt',r:'m',c:[1,0,0],eye:[1,1,1],fx:'arc'}
   ];
-  var PRIX={c:150,e:400,l:900,m:2000};
+  var PRIX={c:150,e:400,l:900,m:2000},AP={},PL=new Image();PL.src='libres/space-huggers/tiles.png';
   function lire(){var o=null;try{o=JSON.parse(PP.text('sh-skins')||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!Array.isArray(o.o))o.o=[];if(!o.e)o.e='perso';return o}
   function ecrire(o){PP.text('sh-skins',JSON.stringify({o:o.o,e:o.e}))}
   function coins(){return Math.max(0,Math.round(+(PP.zg?PP.zg.coins():PP.store('zg'))||0))}
@@ -124,6 +124,27 @@ window.LIBRES=[
       var p=PRIX[s.r],c=coins();if(c<p){PP.toast('Pas assez de zgegcoins ('+c.toLocaleString('fr-FR')+' / '+p.toLocaleString('fr-FR')+')','warn');return false}
       PP.store('zg',c-p);try{PP.zg&&PP.zg.refresh()}catch(e){}
       var o=lire();o.o.push(id);o.e=id;ecrire(o);PP.toast('Skin '+s.n+' acheté (−'+p.toLocaleString('fr-FR')+' zgegcoins) et équipé !','ok');try{PP.sfx&&PP.sfx.play('win')}catch(e){}return true},
+    /* aperçu : le vrai soldat du jeu (planche tiles.png), peint aux couleurs du skin, en grand et net */
+    apercu:function(id,cb){var k=PP.shSkins.couleurs(id),cle=id+'|'+JSON.stringify(k.c);if(AP[cle])return AP[cle];
+      if(!PL.complete||!PL.naturalWidth){PL.addEventListener('load',function(){cb&&cb()},{once:true});return ''}
+      var Z=8,c=document.createElement('canvas');c.width=30*Z;c.height=26*Z;var g=c.getContext('2d');g.imageSmoothingEnabled=false;
+      function teinte(sx,sy,sw,sh,dx,dy,dw,dh,col,al,glow){var t=document.createElement('canvas');t.width=dw;t.height=dh;var q=t.getContext('2d');q.imageSmoothingEnabled=false;
+        q.drawImage(PL,sx,sy,sw,sh,0,0,dw,dh);
+        if(col==='ARC'){var gr=q.createLinearGradient(0,0,dw,dh);['#ff3b30','#ffd60a','#34c759','#0a84ff','#bf5af2'].forEach(function(h,i){gr.addColorStop(i/4,h)});q.globalCompositeOperation='multiply';q.fillStyle=gr;q.fillRect(0,0,dw,dh)}
+        else if(col){q.globalCompositeOperation='multiply';q.fillStyle='rgb('+col.map(function(v){return Math.round(v*255)}).join(',')+')';q.fillRect(0,0,dw,dh)}
+        if(glow){q.globalCompositeOperation='lighter';q.fillStyle='rgb('+glow.map(function(v){return Math.round(Math.min(1,v*2.2)*255)}).join(',')+')';q.fillRect(0,0,dw,dh)}
+        q.globalCompositeOperation='destination-in';q.drawImage(PL,sx,sy,sw,sh,0,0,dw,dh);
+        g.globalAlpha=al==null?1:al;g.drawImage(t,dx,dy);g.globalAlpha=1}
+      var col=k.c,arc=k.fx==='arc';
+      /* ombre au sol */
+      g.fillStyle='rgba(0,0,0,.28)';g.fillRect(7*Z,24*Z,14*Z,Z);
+      /* corps (case 5 en 16 px), tête (case 18 en 8 px), yeux (case 19), arme (case 4) */
+      var bx=6*Z,by=8*Z;
+      teinte(80,0,16,16,bx,by,16*Z,16*Z,arc?'ARC':col,k.a,k.glow);
+      teinte(16,8,8,8,bx+4.8*Z,by-5.4*Z,8*Z,8*Z,arc?'ARC':col,k.a,k.glow);
+      teinte(24,8,8,8,bx+4.8*Z,by-5.4*Z,8*Z,8*Z,k.eye,1);
+      teinte(32,0,8,8,bx+13*Z,by+5*Z,10*Z,10*Z,null,1);
+      return AP[cle]=c.toDataURL('image/png')},
     /* couleurs prêtes pour le jeu */
     couleurs:function(id){var s=L.filter(function(x){return x.id===(id||PP.shSkins.equipped())})[0]||L[1];var o={id:s.id,c:s.c,eye:s.eye,glow:s.glow,fx:s.fx,a:s.a};
       if(s.perso){var p={};try{p=PP.perso.get()||{}}catch(e){}o.c=hexRgb(p.topCol||'#e2361b');o.eye=hexRgb(p.eyes||p.hairCol||'#141210')}return o}};
