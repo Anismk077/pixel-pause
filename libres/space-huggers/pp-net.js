@@ -14,14 +14,17 @@
 
   /* ---------- même niveau pour tout le monde ---------- */
   function graine(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-  var nl0=nextLevel,ennemis=[],seedCourant=0;
+  var nl0=nextLevel,ennemis=[],seedCourant=-1;     // -1 : niveau pas encore reçu de l'hôte
   nextLevel=function(ordre){
     if(!(ordre&&typeof ordre==='object'&&ordre.seed!=null))ordre=null;   // resetGame passe un nombre : ce n'est pas un ordre de l'hôte
     if(!hote&&!ordre&&level>0)return;               // un invité attend l'hôte pour changer de niveau
     var seed=ordre?ordre.seed:(Math.random()*1e9|0);
-    if(ordre)level=ordre.level-1;
-    var mr=Math.random;Math.random=graine(seed);
-    try{nl0()}finally{Math.random=mr}
+    var cible=ordre?ordre.level:level+1,meme=cible===level&&level>0;   // on refait le niveau en cours : ni vies, ni pièces en plus
+    var vies=playerLives,pont=window.PPB;
+    level=cible-1;
+    var mr=Math.random;Math.random=graine(seed);if(meme)window.PPB=null;
+    try{nl0()}finally{Math.random=mr;window.PPB=pont}
+    if(meme)playerLives=vies;
     seedCourant=seed;
     ennemis=engineObjects.filter(function(o){return o instanceof Enemy});
     ennemis.forEach(function(e,i){e.ppI=i});
@@ -112,5 +115,9 @@
   setInterval(function(){var ids=N.players.map(function(p){return p.id});Object.keys(fantomes).forEach(function(id){if(ids.indexOf(id)<0){try{fantomes[id].destroy()}catch(e){}players[fantomes[id].playerIndex]=undefined;delete fantomes[id]}})},2000);
   /* un invité demande le niveau en cours jusqu'à ce que l'hôte réponde */
   var recu=false;if(!hote)(function demander(){if(recu)return;envoyer({t:'sh-hello'});setTimeout(demander,1200)})();
+  /* le premier niveau a souvent été généré avant ce fichier (image des tuiles déjà en cache) : l'hôte le refait avec une graine
+     partagée, et le redit toutes les 3 s pour qu'un invité qui a raté le message se recale */
+  if(hote){if(typeof level!=='undefined'&&level>0&&seedCourant<0)nextLevel({seed:Math.random()*1e9|0,level:level});
+    setInterval(function(){if(seedCourant>=0)envoyer({t:'sh-lvl',seed:seedCourant,level:level})},3000)}
   window.ppNet={hote:hote,nb:function(){return N.players.length},ennemis:function(){return ennemis}};
 })();

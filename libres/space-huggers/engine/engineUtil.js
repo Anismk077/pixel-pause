@@ -34,7 +34,8 @@ const randColor    = (cA = new Color, cB = new Color(0,0,0,1), linear)=>
 
 // seeded random numbers - Xorshift
 let randSeed       = 0;
-const randSeeded   = (a=1, b=0)=> b + (a-b)* (Math.sin(++randSeed)**2 * 1e9 % 1);
+// Pixel Pause : hachage entier (le même résultat sur tous les navigateurs, sinon Safari et Chrome génèrent des bases différentes en coop)
+const randSeeded   = (a=1, b=0)=>{let t=Math.imul(++randSeed,0x6D2B79F5)|0;t=Math.imul(t^t>>>15,1|t);t=t+Math.imul(t^t>>>7,61|t)^t;return b + (a-b)*(((t^t>>>14)>>>0)/4294967296)};
 
 // create a 2d vector, can take another Vector2 to copy, 2 scalars, or 1 scalar
 const vec2 = (x=0, y)=> x.x == undefined? new Vector2(x, y == undefined? x : y) : new Vector2(x.x, x.y);
