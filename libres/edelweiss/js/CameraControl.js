@@ -6,7 +6,54 @@ function CameraControl( player, camera ) {
 
 	const MAX_YAW = 0.2 ;
 	const CAMERA_DIRECTION = new THREE.Vector3( 0, 0.4, 1 ).normalize();
-	const DEFAULT_CAMERA_DISTANCE = 2.2 ;
+	var DEFAULT_CAMERA_DISTANCE = 2.2 ;
+
+	/* Pixel Pause : caméra réglable. Glisser la souris ou le doigt sur le décor pour tourner autour
+	   du perso, molette pour zoomer, stick droit de la manette, double-clic ou clic du stick pour recentrer.
+	   Tout est lissé pour que la caméra glisse au lieu de sauter. */
+	const BASE_PITCH = Math.asin( 0.4 / Math.sqrt( 1.16 ) );
+	var vue = { yaw: 0, pitch: BASE_PITCH, dist: 2.2 },
+		vueVoulue = { yaw: 0, pitch: BASE_PITCH, dist: 2.2 };
+	const LIMITES = { yaw: 1.1, pitchMin: 0.08, pitchMax: 1.15, distMin: 1.8, distMax: 4.2 };
+	function borner() {
+		vueVoulue.yaw = Math.max( -LIMITES.yaw, Math.min( LIMITES.yaw, vueVoulue.yaw ) );
+		vueVoulue.pitch = Math.max( LIMITES.pitchMin, Math.min( LIMITES.pitchMax, vueVoulue.pitch ) );
+		vueVoulue.dist = Math.max( LIMITES.distMin, Math.min( LIMITES.distMax, vueVoulue.dist ) );
+	};
+	function recentrer() { vueVoulue.yaw = 0; vueVoulue.pitch = BASE_PITCH; vueVoulue.dist = 2.2; };
+	( function () {
+		const cv = document.getElementById( 'world' );
+		if ( !cv ) return;
+		let glisse = null;
+		cv.addEventListener( 'pointerdown', ( e )=> { glisse = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture( e.pointerId ); } catch ( er ) {} } );
+		cv.addEventListener( 'pointermove', ( e )=> {
+			if ( !glisse || e.pointerId !== glisse.id ) return;
+			const k = e.pointerType === 'touch' ? 1.6 : 1;
+			vueVoulue.yaw -= ( e.clientX - glisse.x ) * 0.006 * k;
+			vueVoulue.pitch += ( e.clientY - glisse.y ) * 0.005 * k;
+			glisse.x = e.clientX; glisse.y = e.clientY;
+			borner();
+		} );
+		const fin = ( e )=> { if ( glisse && e.pointerId === glisse.id ) glisse = null; };
+		cv.addEventListener( 'pointerup', fin );
+		cv.addEventListener( 'pointercancel', fin );
+		cv.addEventListener( 'dblclick', recentrer );
+		cv.addEventListener( 'contextmenu', ( e )=> e.preventDefault() );
+		cv.addEventListener( 'wheel', ( e )=> { e.preventDefault(); vueVoulue.dist *= Math.exp( e.deltaY * 0.0012 ); borner(); }, { passive: false } );
+		cv.style.touchAction = 'none';
+	} )();
+	var r3Avant = false;
+	function manetteCamera() {
+		let pads = navigator.getGamepads ? navigator.getGamepads() : [], g = null;
+		for ( let i = 0; i < pads.length; i++ ) if ( pads[ i ] ) { g = pads[ i ]; break; }
+		if ( !g ) return;
+		const ax = Math.abs( g.axes[ 2 ] || 0 ) > 0.18 ? g.axes[ 2 ] : 0, ay = Math.abs( g.axes[ 3 ] || 0 ) > 0.18 ? g.axes[ 3 ] : 0;
+		if ( ax || ay ) { vueVoulue.yaw -= ax * 0.045; vueVoulue.pitch += ay * 0.03; borner(); }
+		const r3 = !!( g.buttons[ 11 ] && g.buttons[ 11 ].pressed );
+		if ( r3 && !r3Avant ) recentrer();
+		r3Avant = r3;
+	};
+	window.ppCamera = { recentrer, vueVoulue };
 	const MIN_CAMERA_DISTANCE = 1.7 ;
 	const CAMERA_WIDTH = 0.29 ;
 	const CAMERA_TWEENING_SPEED = 0.08 ;
@@ -120,6 +167,12 @@ function CameraControl( player, camera ) {
 
 	function update( delta ) {
 
+		manetteCamera();
+		vue.yaw += ( vueVoulue.yaw - vue.yaw ) * 0.14;
+		vue.pitch += ( vueVoulue.pitch - vue.pitch ) * 0.14;
+		vue.dist += ( vueVoulue.dist - vue.dist ) * 0.14;
+		DEFAULT_CAMERA_DISTANCE = vue.dist;
+
 		group.position.copy( player.position );
 		group.position.z -= 7 ;
 
@@ -200,11 +253,11 @@ function CameraControl( player, camera ) {
 		// to position the camera
 
 		cameraRay.origin.copy( cameraTarget );
-		cameraRay.direction.copy( CAMERA_DIRECTION );
+		cameraRay.direction.set( 0, Math.sin( vue.pitch ), Math.cos( vue.pitch ) );
 
 		cameraRay.direction.applyAxisAngle(
 			cameraRayAxis,
-			-angle
+			-angle - vue.yaw
 		);
 
 		/// CAMERA DISTANCE

@@ -22,6 +22,10 @@ window.LIBRES=[
     desc:'Ton vaisseau est encerclé : vise, tire et ramasse les bonus pour survivre aux vagues d\'ennemis, de plus en plus nombreuses.',
     keys:'<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : bouger · souris : viser et tirer · <kbd>F</kbd> : tir auto · Manette : stick gauche bouger, stick droit viser, RT tirer',
     auteur:'Jack Rugile',licence:'MIT',src:'https://github.com/jackrugile/radius-raid-js13k'},
+  {id:'hextris',dir:'hextris',n:'Hextris',sub:'Réflexion · tourne l\'hexagone, aligne les couleurs',pl:'1',cat:'pc tel solo',
+    desc:'Des blocs de couleur tombent vers l\'hexagone : tourne-le pour coller 3 blocs pareils et les faire disparaître. Ne dépasse pas le bord.',
+    keys:'<kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd> : tourner · <kbd>↓</kbd> ou <kbd>S</kbd> : accélérer · Téléphone : touche à gauche ou à droite · Manette : croix et A',
+    auteur:'Logan Engstrom et Garrett Finucane',licence:'GPL-3.0',src:'https://github.com/Hextris/hextris'},
   {id:'chess',dir:'echecs',n:'Échecs',sub:'Stratégie · contre l\'ordi, 3 niveaux',pl:'1',cat:'pc tel solo',
     desc:'Une partie contre l\'ordinateur. Touche une pièce puis sa case d\'arrivée. Ta partie est gardée si tu quittes.',
     keys:'Souris ou doigt : touche une pièce puis une case · Manette : croix pour bouger, A choisir, B annuler, Y revenir d\'un coup, X nouvelle partie',
@@ -52,6 +56,7 @@ window.LIBRES=[
     edelweiss:{k:'fleurs',v:function(o){return o.flowers||0},c:function(){return 0},t:function(v){return v+' edelweiss'}},
     hexgl:{k:'t',v:function(o){return o.win?Math.round(o.time/100)/10:0},low:1,c:function(o){return o.win?25:3},t:fmtT},
     briques:{k:'h',v:function(o){return o.floors||0},c:function(o){return Math.min(40,Math.floor((o.floors||0)/2))},t:function(v){return v+' étages'}},
+    hextris:{k:'pts',v:function(o){return o.score||0},c:function(o){return Math.min(40,Math.floor((o.score||0)/150))},t:function(v){return Math.round(v).toLocaleString('fr-FR')+' pts'}},
     radius:{k:'pts',v:function(o){return o.score||0},c:function(o){return Math.min(40,Math.floor((o.score||0)/2500))},t:function(v){return Math.round(v).toLocaleString('fr-FR')+' pts'}}
   };
   function best(id,k,v,low){var key='ag-'+id+'-'+k,b=PP.store(key);if(PP.score)PP.score(key,v);if(!b||(low?v<b:v>b)){PP.store(key,v);return true}return false}
@@ -69,7 +74,7 @@ window.LIBRES=[
   function start(g){
     var f=frame(g),ov=document.getElementById(g.id+'-ov');
     ov.hidden=true;
-    f.src='libres/'+g.dir+'/index.html?v=2';
+    f.src='libres/'+g.dir+'/index.html?v=3';
     f.onload=function(){try{f.focus({preventScroll:true})}catch(e){}};
   }
   function stop(g){

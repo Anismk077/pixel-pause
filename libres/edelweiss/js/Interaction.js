@@ -621,6 +621,7 @@ function Interaction() {
 			bonuses[ bonusName ].onGet();
 			showMessage( bonuses[ bonusName ].message );
 			bonuses[ bonusName ].isFound = true ;
+			try { gameState.noterBonus( bonusName ); } catch ( e ) {}
 
 		};
 
@@ -1384,7 +1385,17 @@ function Interaction() {
 
 	//
 
+	/* Pixel Pause : redonne un bonus déjà trouvé, sans message ni zgegcoins, au chargement d'une sauvegarde */
+	function restoreBonus( bonusName ) {
+		const b = bonuses[ bonusName ];
+		if ( !b || b.isFound ) return ;
+		window.ppRestauration = true;
+		try { b.onGet(); } finally { window.ppRestauration = false; }
+		b.isFound = true ;
+	};
+
 	return {
+		restoreBonus,
 		interactWith,
 		trigger,
 		isInDialogue,

@@ -1,0 +1,21 @@
+/* Pixel Pause : Hextris aux couleurs du site (crème, encre, rouge ; Anton et IBM Plex Mono) */
+html,body{background:#f1ece2;color:#141210;overflow:hidden;font-family:'IBM Plex Mono',monospace}
+#HIGHSCORE,#container,#highScoreInGameText,.overlay,#helpScreen{font-family:'IBM Plex Mono',monospace!important;color:#141210}
+#gameoverscreen{background:rgba(241,236,226,.86)!important}
+#container{background:#f1ece2;border:3px solid #141210;box-shadow:8px 8px 0 #141210;padding:22px 34px;min-width:260px}
+.GOTitle,#gameOverBox{font-family:Anton,Impact,sans-serif!important;letter-spacing:.02em;color:#141210!important}
+#gameOverBox{color:#e2361b!important;font-size:46px!important}
+#cScore{font-family:Anton,Impact,sans-serif!important;color:#141210!important}
+#highScoresTitle{font-size:18px!important}
+.score,.scoreNum{font-family:'IBM Plex Mono',monospace!important;color:#141210!important}
+#bottomContainer{text-align:center}
+.pp-btn{font-family:Anton,Impact,sans-serif;font-size:24px;letter-spacing:.03em;text-transform:uppercase;color:#f1ece2;background:#141210;border:3px solid #141210;padding:8px 30px;cursor:pointer;box-shadow:5px 5px 0 #e2361b}
+.pp-btn:hover,.pp-btn:focus-visible{background:#e2361b;border-color:#e2361b;box-shadow:5px 5px 0 #141210;outline:none}
+#highScoreInGameTextHeader,#HIGHSCORE{font-family:Anton,Impact,sans-serif!important;color:#e2361b!important;letter-spacing:.04em}
+#currentHighScore{font-family:'IBM Plex Mono',monospace!important;font-weight:700;color:#141210!important}
+.centeredHeader{font-family:Anton,Impact,sans-serif!important;color:#141210!important;letter-spacing:.03em}
+#helpScreen{background:#f1ece2!important;color:#141210!important;border-right:3px solid #141210}
+#helpScreen a{color:#e2361b}
+#instructions_head{font-family:Anton,Impact,sans-serif!important;color:#e2361b!important}
+#HIGHSCORE{display:none!important}
+html,body,#canvas{background:#f1ece2!important}

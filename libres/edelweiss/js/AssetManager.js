@@ -257,6 +257,13 @@ function AssetManager() {
 
 				// assign character skin
 				let skin = charSkins[ skinIndex % charSkins.length ];
+				/* Pixel Pause : le premier personnage créé est le tien, avec les couleurs de ton perso */
+				if ( window.ppSkinCanvas && !window.ppSkinUsed ) {
+					window.ppSkinUsed = true;
+					skin = window.ppSkinTexRef = new THREE.CanvasTexture( window.ppSkinCanvas );
+					skin.magFilter = THREE.NearestFilter;
+					skin.minFilter = THREE.NearestFilter;
+				};
 				if( skin ) {
 					let body = characters[ i ].getObjectByName( 'hero001' );
 					if( body ) {
@@ -504,7 +511,7 @@ function AssetManager() {
 		if ( bonusName.match( /stamina/ ) ) {
 
 			checkForBonus( edelweisses );
-			if ( window.PPB ) { window.ppFleurs = ( window.ppFleurs || 0 ) + 1; PPB.coins( 8, 'Edelweiss trouvé' ); PPB.record( { flowers: window.ppFleurs } ); PPB.score( 'Edelweiss trouvés <b>' + window.ppFleurs + ' / 7</b>' ); }
+			if ( window.PPB ) { window.ppFleurs = ( window.ppFleurs || 0 ) + 1; if ( !window.ppRestauration ) { PPB.coins( 8, 'Edelweiss trouvé' ); PPB.record( { flowers: window.ppFleurs } ); } PPB.score( 'Edelweiss trouvés <b>' + window.ppFleurs + ' / 7</b>' ); }
 
 		} else {
 

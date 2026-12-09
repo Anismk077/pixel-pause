@@ -213,6 +213,9 @@ function GameState() {
 
         domStaminaBar.style.display = 'flex' ;
 
+        if ( window.ppNouvellePartie ) effacerSauvegarde();
+        else reprendreSauvegarde();
+
         if ( isTouchScreen ) {
 
         	domJoystickContainer.style.display = 'block' ;
@@ -620,9 +623,45 @@ function GameState() {
 
     //
 
-    function setSavedPosition( respawnID ) {
+    /* Pixel Pause : la sauvegarde est gardée dans le navigateur (avant, elle était perdue en quittant le jeu) */
+    const CLE_SAUVEGARDE = 'pp-edelweiss-sauvegarde';
 
-        if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
+    function lireSauvegarde() {
+        try { return JSON.parse( localStorage.getItem( CLE_SAUVEGARDE ) ) || null; } catch ( e ) { return null; }
+    };
+
+    function ecrireSauvegarde( changes ) {
+        const s = lireSauvegarde() || { respawn: null, bonus: [] };
+        Object.assign( s, changes );
+        try { localStorage.setItem( CLE_SAUVEGARDE, JSON.stringify( s ) ); } catch ( e ) {}
+    };
+
+    function noterBonus( nom ) {
+        const s = lireSauvegarde() || { respawn: null, bonus: [] };
+        if ( s.bonus.indexOf( nom ) < 0 ) s.bonus.push( nom );
+        ecrireSauvegarde( { bonus: s.bonus } );
+    };
+
+    function reprendreSauvegarde() {
+        const s = lireSauvegarde();
+        if ( !s ) return false;
+        ( s.bonus || [] ).forEach( ( nom )=> { try { interaction.restoreBonus( nom ); } catch ( e ) {} } );
+        if ( s.respawn !== null && s.respawn !== undefined ) {
+            setSavedPosition( s.respawn, true );
+            resetPlayerPos();
+        };
+        return true;
+    };
+
+    function effacerSauvegarde() {
+        try { localStorage.removeItem( CLE_SAUVEGARDE ); } catch ( e ) {}
+    };
+
+    function setSavedPosition( respawnID, sansEcrire ) {
+
+        if ( !sansEcrire ) ecrireSauvegarde( { respawn: respawnID } );
+
+        if ( atlas.getSceneGraph() == sceneGraphs.mountain && !sansEcrire ) {
 
             checkStage( Math.floor( atlas.player.position.y ) );
             checkStage( Math.floor( atlas.player.position.y ) -1 );
@@ -706,6 +745,10 @@ function GameState() {
         gateTilePos,
         endPassGateAnim,
         setSavedPosition,
+        lireSauvegarde,
+        noterBonus,
+        reprendreSauvegarde,
+        effacerSauvegarde,
         debugLoadGraph,
         update
 	};

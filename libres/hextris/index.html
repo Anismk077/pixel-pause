@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script src="../pp-pont.js"></script>
+<meta charset="utf-8">
+<title>Hextris · Pixel Pause</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style/fa/css/font-awesome.min.css">
+<link rel="stylesheet" href="style/style.css">
+<link rel="stylesheet" href="style/pp.css">
+<script src="vendor/hammer.min.js"></script>
+<script src="vendor/js.cookie.js"></script>
+<script src="vendor/jsonfn.min.js"></script>
+<script src="vendor/keypress.min.js"></script>
+<script src="vendor/jquery.js"></script>
+<script src="js/save-state.js"></script>
+<script src="js/view.js"></script>
+<script src="js/wavegen.js"></script>
+<script src="js/math.js"></script>
+<script src="js/Block.js"></script>
+<script src="js/Hex.js"></script>
+<script src="js/Text.js"></script>
+<script src="js/comboTimer.js"></script>
+<script src="js/checking.js"></script>
+<script src="js/update.js"></script>
+<script src="js/render.js"></script>
+<script src="js/input.js"></script>
+<script src="js/main.js"></script>
+<script src="js/initialization.js"></script>
+<script src="js/manette.js"></script>
+</head>
+<body>
+<canvas id="canvas"></canvas>
+<div id="overlay" class="faded overlay"></div>
+<div id="startBtn"></div>
+<div id="helpScreen" class="unselectable"><div id="inst_main_body"></div></div>
+<img id="openSideBar" class="helpText" src="images/btn_help.svg" alt="Aide">
+<div class="faded overlay"></div>
+<img id="pauseBtn" src="images/btn_pause.svg" alt="Pause">
+<img id="restartBtn" src="images/btn_restart.svg" alt="Recommencer">
+<div id="HIGHSCORE">RECORD</div>
+<div id="highScoreInGameText"><div id="highScoreInGameTextHeader">RECORD</div><div id="currentHighScore">0</div></div>
+<div id="gameoverscreen">
+  <div id="container">
+    <div id="gameOverBox" class="GOTitle">PARTIE FINIE</div>
+    <div id="cScore">0</div>
+    <div id="highScoresTitle" class="GOTitle">TES MEILLEURS SCORES</div>
+    <div class="score"><span class="scoreNum">1.</span> <div id="1place" style="display:inline;">0</div></div>
+    <div class="score"><span class="scoreNum">2.</span> <div id="2place" style="display:inline;">0</div></div>
+    <div class="score"><span class="scoreNum">3.</span> <div id="3place" style="display:inline;">0</div></div>
+  </div>
+  <div id="bottomContainer">
+    <button type="button" id="restart" class="pp-btn">Rejouer</button>
+    <div id="socialShare"></div>
+    <div id="buttonCont"></div>
+  </div>
+</div>
+</body>
+</html>
