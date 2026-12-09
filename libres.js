@@ -5,7 +5,7 @@ window.LIBRES=[
   {id:'shuggers',dir:'space-huggers',n:'Space Huggers',sub:'Plateformes · tout explose, jusqu\'à 4 en coop à la manette',pl:'1–4',cat:'pc solo',
     desc:'Soldat rebelle, tu rases les bases ennemies sur des planètes où tout se casse. 10 clones de réserve, 3 de plus à chaque mission.',
     keys:'<kbd>Q</kbd><kbd>D</kbd> ou croix : bouger · <kbd>Z</kbd> sauter et grimper · <kbd>W</kbd> tirer · <kbd>X</kbd> roulade · <kbd>C</kbd> grenade · Manette : jusqu\'à 4 joueurs',
-    auteur:'Frank Force',licence:'GPL-3.0',src:'https://github.com/KilledByAPixel/SpaceHuggers'},
+    auteur:'Frank Force',licence:'GPL-3.0',src:'https://github.com/KilledByAPixel/SpaceHuggers',online:1},
   {id:'edelweiss',dir:'edelweiss',n:'Edelweiss',sub:'3D · grimpe la montagne, trouve les edelweiss',pl:'1',cat:'pc tel solo 3d',
     desc:'Escalade les Alpes, parle aux habitants et récolte les edelweiss pour gagner endurance, double saut et planeur.',
     keys:'<kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd> : bouger · <kbd>Espace</kbd> : sauter, parler · Manette : stick et A · Téléphone : joystick à l\'écran',
@@ -74,7 +74,7 @@ window.LIBRES=[
   function start(g){
     var f=frame(g),ov=document.getElementById(g.id+'-ov');
     ov.hidden=true;
-    f.src='libres/'+g.dir+'/index.html?v=4';
+    f.src='libres/'+g.dir+'/index.html?v=5';
     f.onload=function(){try{f.focus({preventScroll:true})}catch(e){}};
   }
   function stop(g){
@@ -84,10 +84,47 @@ window.LIBRES=[
   document.addEventListener('DOMContentLoaded',function(){
     LIBRES.forEach(function(g){
       document.getElementById(g.id+'-start').addEventListener('click',function(){start(g)});
-      if(window.PP&&PP.games)PP.games[g.id]={open:function(){},close:function(){stop(g)},restart:function(){stop(g);start(g);return true}};
+      /* dans un salon, les jeux en ligne (Space Huggers) se lancent tout seuls pour tout le monde */
+      if(window.PP&&PP.games)PP.games[g.id]={open:function(){if(g.online&&PP.net&&PP.net.inRoom()){stop(g);start(g)}},close:function(){stop(g)},restart:function(){stop(g);start(g);return true}};
     });
   });
   /* un clic dans le cadre ou sur la scène redonne le clavier au jeu */
   document.addEventListener('pp-fs',function(){var v=document.querySelector('.view.libre.on iframe');if(v&&v.getAttribute('src'))setTimeout(function(){try{v.focus({preventScroll:true})}catch(e){}},80)});
   document.addEventListener('pp-resume',function(){var v=document.querySelector('.view.libre.on iframe');if(v&&v.getAttribute('src'))try{v.focus({preventScroll:true})}catch(e){}});
+})();
+
+/* Pixel Pause — skins de Space Huggers : achetés en zgegcoins (ici, dans le jeu ou dans la Boutique), sauvegardés
+   comme le reste (PP.text('sh-skins') = {o: skins achetés, e: skin équipé}). Couleurs en [r,g,b] de 0 à 1. */
+(function init(){
+  if(!window.PP||!PP.text){document.addEventListener('DOMContentLoaded',init,{once:true});return}
+  var L=[
+    {id:'classique',n:'Classique',d:'Le soldat d\'origine',r:'c',c:[1,1,1],eye:[1,0,0],free:1},
+    {id:'perso',n:'Ton perso',d:'Aux couleurs de ton perso du site',r:'c',perso:1,free:1},
+    {id:'commando',n:'Commando',d:'Vert camouflage',r:'c',c:[.45,.58,.3],eye:[1,.9,.2]},
+    {id:'glace',n:'Glace',d:'Bleu givré',r:'c',c:[.62,.86,1],eye:[0,.45,1]},
+    {id:'rubis',n:'Rubis',d:'Rouge Pixel Pause',r:'c',c:[.89,.21,.11],eye:[1,1,1]},
+    {id:'or',n:'Plaqué or',d:'Brille dans le noir',r:'e',c:[1,.8,.25],eye:[.1,.1,.1],glow:[.18,.12,0]},
+    {id:'neon',n:'Néon',d:'Lueur cyan',r:'e',c:[.25,1,.9],eye:[1,0,.8],glow:[0,.22,.2]},
+    {id:'lave',n:'Lave',d:'Brûle et pulse',r:'l',c:[1,.42,.1],eye:[1,1,0],fx:'lave'},
+    {id:'fantome',n:'Fantôme',d:'À moitié transparent',r:'l',c:[.92,.92,1],eye:[.3,1,1],a:.45},
+    {id:'arcenciel',n:'Arc-en-ciel',d:'Change de couleur sans arrêt',r:'m',c:[1,0,0],eye:[1,1,1],fx:'arc'}
+  ];
+  var PRIX={c:150,e:400,l:900,m:2000};
+  function lire(){var o=null;try{o=JSON.parse(PP.text('sh-skins')||'null')}catch(e){}if(!o||typeof o!=='object')o={};if(!Array.isArray(o.o))o.o=[];if(!o.e)o.e='perso';return o}
+  function ecrire(o){PP.text('sh-skins',JSON.stringify({o:o.o,e:o.e}))}
+  function coins(){return Math.max(0,Math.round(+(PP.zg?PP.zg.coins():PP.store('zg'))||0))}
+  function hexRgb(h){h=String(h||'#ffffff').replace('#','');if(h.length===3)h=h.replace(/./g,'$&$&');var n=parseInt(h,16)||0;return [(n>>16&255)/255,(n>>8&255)/255,(n&255)/255]}
+  PP.shSkins={list:L,price:PRIX,
+    prix:function(s){return s.free?0:PRIX[s.r]},
+    owns:function(id){var s=L.filter(function(x){return x.id===id})[0];return !!s&&(s.free||lire().o.indexOf(id)>=0)},
+    equipped:function(){var e=lire().e;return PP.shSkins.owns(e)?e:'perso'},
+    equip:function(id){if(!PP.shSkins.owns(id))return false;var o=lire();o.e=id;ecrire(o);return true},
+    coins:coins,
+    buy:function(id){var s=L.filter(function(x){return x.id===id})[0];if(!s)return false;if(PP.shSkins.owns(id))return PP.shSkins.equip(id);
+      var p=PRIX[s.r],c=coins();if(c<p){PP.toast('Pas assez de zgegcoins ('+c.toLocaleString('fr-FR')+' / '+p.toLocaleString('fr-FR')+')','warn');return false}
+      PP.store('zg',c-p);try{PP.zg&&PP.zg.refresh()}catch(e){}
+      var o=lire();o.o.push(id);o.e=id;ecrire(o);PP.toast('Skin '+s.n+' acheté (−'+p.toLocaleString('fr-FR')+' zgegcoins) et équipé !','ok');try{PP.sfx&&PP.sfx.play('win')}catch(e){}return true},
+    /* couleurs prêtes pour le jeu */
+    couleurs:function(id){var s=L.filter(function(x){return x.id===(id||PP.shSkins.equipped())})[0]||L[1];var o={id:s.id,c:s.c,eye:s.eye,glow:s.glow,fx:s.fx,a:s.a};
+      if(s.perso){var p={};try{p=PP.perso.get()||{}}catch(e){}o.c=hexRgb(p.topCol||'#e2361b');o.eye=hexRgb(p.eyes||p.hairCol||'#141210')}return o}};
 })();

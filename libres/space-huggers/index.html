@@ -5,7 +5,8 @@
 <title>Space Huggers : Pixel Pause</title>
 <link rel=preconnect href=https://fonts.googleapis.com>
 <link rel=preconnect href=https://fonts.gstatic.com crossorigin>
-<link href='https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@600&display=swap' rel=stylesheet>
+<link href='https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600;700&display=swap' rel=stylesheet>
+<link rel=stylesheet href='pp-ui.css?v=1'>
 <style>html,body{background:#141210;margin:0}</style>
 <link rel=icon type=image/x-icon href='favicon.ico'/>
 <meta name="title" content="Space Huggers"></meta>
@@ -15,18 +16,51 @@
 <meta charset=utf-8>
 </head>
 <body>
-<script src=engine/engineUtil.js?v=2></script>
-<script src=engine/engineDebug.js?v=2></script>
-<script src=engine/engine.js?v=2></script>
-<script src=engine/engineObject.js?v=2></script>
-<script src=engine/engineWebGL.js?v=2></script>
-<script src=engine/engineDraw.js?v=2></script>
-<script src=engine/engineInput.js?v=2></script>
-<script src=engine/engineAudio.js?v=2></script>
-<script src=engine/engineTileLayer.js?v=2></script>
-<script src=engine/engineParticle.js?v=2></script>
-<script src=appObjects.js?v=2></script>
-<script src=appCharacters.js?v=2></script>
-<script src=appEffects.js?v=2></script>
-<script src=appLevel.js?v=2></script>
-<script src=app.js?v=2></script>
+<script src=engine/engineUtil.js?v=3></script>
+<script src=engine/engineDebug.js?v=3></script>
+<script src=engine/engine.js?v=3></script>
+<script src=engine/engineObject.js?v=3></script>
+<script src=engine/engineWebGL.js?v=3></script>
+<script src=engine/engineDraw.js?v=3></script>
+<script src=engine/engineInput.js?v=3></script>
+<script src=engine/engineAudio.js?v=3></script>
+<script src=engine/engineTileLayer.js?v=3></script>
+<script src=engine/engineParticle.js?v=3></script>
+<script src=appObjects.js?v=3></script>
+<script src=appCharacters.js?v=3></script>
+<script src=appEffects.js?v=3></script>
+<script src=appLevel.js?v=3></script>
+<script src=app.js?v=3></script>
+<div id=pp-hud aria-live=off>
+  <span class=hud-c><small>Niveau</small><b id=hud-niv>1</b></span>
+  <span class=hud-c><small>Vies</small><b id=hud-vies>6</b></span>
+  <span class=hud-c><small>Ennemis</small><b id=hud-enn>0</b></span>
+  <span class=hud-c><small>Grenades</small><b id=hud-gre>3</b></span>
+</div>
+<div id=pp-menu class=pp-ecran hidden>
+  <div class=pp-carte>
+    <span class=pp-tag>Pixel Pause · action en 2D</span>
+    <h1 class=pp-titre>Space <span>Huggers</span></h1>
+    <p class=pp-sous>Rase les bases ennemies. Tout explose, même le décor.</p>
+    <p id=pp-coop class=pp-coop hidden></p>
+    <div class=pp-btns><button id=pp-jouer class=pp-b>Jouer</button><button id=pp-btn-skins class="pp-b pp-b2">Skins</button></div>
+    <p class=pp-touches><kbd>Q</kbd><kbd>D</kbd> bouger · <kbd>Z</kbd> sauter · <kbd>W</kbd> tirer · <kbd>X</kbd> roulade · <kbd>C</kbd> grenade · manette : jusqu'à 4 joueurs</p>
+    <p class=pp-credit>Un jeu libre de Frank Force (GPL-3.0), adapté pour Pixel Pause</p>
+  </div>
+</div>
+<div id=pp-skins class=pp-ecran hidden>
+  <div class="pp-carte pp-large">
+    <div class=pp-skins-tete><h2>Skins</h2><span class=pp-porte><b id=pp-coins>0</b> zgegcoins</span><button id=pp-skins-fermer class="pp-b pp-b2 pp-petit">Retour</button></div>
+    <div id=pp-skins-liste></div>
+  </div>
+</div>
+<div id=pp-fin class=pp-ecran hidden>
+  <div class=pp-carte>
+    <h2 class=pp-titre-fin>Plus de clones !</h2>
+    <p class=pp-sous>Tu es allé jusqu'au niveau <b id=pp-fin-niv>1</b>.</p>
+    <p id=pp-fin-txt class=pp-sous></p>
+    <div class=pp-btns><button id=pp-rejouer class=pp-b>Rejouer</button><button id=pp-fin-skins class="pp-b pp-b2">Skins</button></div>
+  </div>
+</div>
+<script src=pp-ui.js?v=1></script>
+<script src=pp-net.js?v=1></script>

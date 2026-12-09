@@ -101,7 +101,7 @@ engineInit(
     for(const player of players)
         minDeadTime = min(minDeadTime, player && player.isDead() ? player.deadTimer.get() : 0);
 
-    if (minDeadTime > 3 && (keyWasPressed(90) || keyWasPressed(32) || gamepadWasPressed(0)) || keyWasPressed(82))
+    if (!window.ppInvite && (minDeadTime > 3 && (keyWasPressed(90) || keyWasPressed(32) || gamepadWasPressed(0)) || keyWasPressed(82)))
         resetGame();
 
     if (levelEndTimer.get() > 3)
@@ -111,7 +111,7 @@ engineInit(
 ///////////////////////////////////////////////////////////////////////////////
 ()=> // appUpdatePost
 {
-    if (players.length == 1)
+    if (players.length == 1 || window.ppOnline)
     {
         const player = players[0];
         if (!player.isDead())
@@ -139,7 +139,7 @@ engineInit(
     // spawn players if they don't exist
     for(let i = maxPlayers;i--;)
     {
-        if (!players[i] && (gamepadWasPressed(0, i)||gamepadWasPressed(1, i)))
+        if (!window.ppOnline && !players[i] && (gamepadWasPressed(0, i)||gamepadWasPressed(1, i)))
         {
             ++playerLives;
             new Player(checkpointPos, i);
@@ -185,27 +185,7 @@ engineInit(
     //const s = 8;
     //const offset = 100*livesPercent;
     //mainContext.drawImage(tileImage, 32, 8, s, s, 32, mainCanvas.height-90, s*9, s*9);
-    mainContext.textAlign = 'center';
-    const p = percent(gameTimer.get(), 8, 10);
-
-    //mainContext.globalCompositeOperation = 'difference';
-    mainContext.fillStyle = new Color(0,0,0,p).rgba();
-    if (p > 0)
-    {
-        //mainContext.fillStyle = (new Color).setHSLA(time/3,1,.5,p).rgba();
-        /* Pixel Pause : titre en Anton, adapté à la largeur de l'écran */
-        const titleSize = Math.min(144, mainCanvas.width/7.5);
-        mainContext.font = titleSize + 'px Anton, Impact, sans-serif';
-        mainContext.fillStyle = new Color(226/255,54/255,27/255,p).rgba();
-        mainContext.fillText('SPACE HUGGERS', mainCanvas.width/2, 40 + titleSize);
-        mainContext.fillStyle = new Color(20/255,18/255,16/255,p).rgba();
-    }
-
-    const subSize = Math.min(30, mainCanvas.width/32);
-    mainContext.font = '600 ' + subSize + 'px "IBM Plex Mono", ui-monospace, monospace';
-    mainContext.lineWidth = 7; mainContext.lineJoin = 'round'; mainContext.strokeStyle = new Color(241/255,236/255,226/255,p).rgba();
-    p > 0 && mainContext.strokeText('UN JEU DE FRANK FORCE · SUR PIXEL PAUSE',mainCanvas.width/2, 40 + Math.min(144, mainCanvas.width/7.5) + subSize*2);
-    p > 0 && mainContext.fillText('UN JEU DE FRANK FORCE · SUR PIXEL PAUSE',mainCanvas.width/2, 40 + Math.min(144, mainCanvas.width/7.5) + subSize*2);
+    // Pixel Pause : titre et infos sont maintenant en HTML (pp-ui.js)
 
     // check if any enemies left
     let enemiesCount = 0;
@@ -219,14 +199,10 @@ engineInit(
         }
     }
 
-    if (!enemiesCount && !levelEndTimer.isSet())
+    if (!enemiesCount && !levelEndTimer.isSet() && !window.ppInvite)
         levelEndTimer.set();
 
-    mainContext.fillStyle = new Color(20/255,18/255,16/255).rgba();
-    mainContext.font = '600 ' + Math.min(30, mainCanvas.width/32) + 'px "IBM Plex Mono", ui-monospace, monospace';
-    mainContext.lineWidth = 7; mainContext.lineJoin = 'round'; mainContext.strokeStyle = '#f1ece2';
-    mainContext.strokeText('NIVEAU ' + level + '     VIES ' + playerLives + '     ENNEMIS ' + enemiesCount, mainCanvas.width/2, mainCanvas.height-40);
-    mainContext.fillText('NIVEAU ' + level + '     VIES ' + playerLives + '     ENNEMIS ' + enemiesCount, mainCanvas.width/2, mainCanvas.height-40);
+    window.ppUI && (ppUI.ennemis = enemiesCount);
 
     // fade in level transition
     const fade = levelEndTimer.isSet() ? percent(levelEndTimer.get(), 3, 1) : percent(levelTimer.get(), .5, 2);

@@ -706,7 +706,7 @@ class Player extends Character
         {
             if (this.persistent && playerLives)
             {
-                if (players.length == 1)
+                if (players.length == 1 || window.ppOnline)
                 {
                     if (this.deadTimer.get() > 2)
                     {
@@ -794,7 +794,7 @@ class Player extends Character
         else
             this.walkSoundTime = .5;
 
-        if (players.length > 1 && !this.isDead())
+        if (players.length > 1 && !this.isDead() && !window.ppOnline)
         {
             // move to other player if offscreen and multiplayer
             if (!isOverlapping(this.pos, this.size, cameraPos, gameplayWindowSize))

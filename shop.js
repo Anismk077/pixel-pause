@@ -35,6 +35,12 @@
       var back=it.k==='back',head=it.k==='acc';md.rotation.y=back?.35:Math.PI+.35;PT.sc.add(md);
       if(head){PT.cam.position.set(0,2.0,2.5);PT.cam.lookAt(0,1.86,0)}else if(back){PT.cam.position.set(0,1.45,3.7);PT.cam.lookAt(0,1.22,0)}else{PT.cam.position.set(0,1.45,2.9);PT.cam.lookAt(0,1.33,0)}
       PT.R.render(PT.sc,PT.cam);PTH[k]=PT.R.domElement.toDataURL('image/png');PT.sc.remove(md);md.traverse(function(o){if(o.geometry)o.geometry.dispose()})}catch(e){PTH[k]=''}return PTH[k]}
+  function svgSoldat(k){var r=function(a,f){f=f||1;return 'rgb('+a.map(function(v){return Math.round(Math.min(1,v*f)*255)}).join(',')+')'},c=r(k.c),d=r(k.c,.7),e=r(k.eye);
+    if(k.fx==='arc')c='url(#shg)';
+    return '<svg viewBox="0 0 64 64"><defs><linearGradient id="shg" x1="0" x2="1"><stop offset="0" stop-color="#e2361b"/><stop offset=".33" stop-color="#e8b923"/><stop offset=".66" stop-color="#2ecc71"/><stop offset="1" stop-color="#3a6ad8"/></linearGradient></defs><g opacity="'+(k.a?.55:1)+'">'+
+      '<rect x="20" y="30" width="24" height="20" rx="3" fill="'+c+'" stroke="#141210" stroke-width="2.5"/><rect x="22" y="50" width="7" height="8" fill="'+d+'" stroke="#141210" stroke-width="2"/><rect x="35" y="50" width="7" height="8" fill="'+d+'" stroke="#141210" stroke-width="2"/>'+
+      '<rect x="18" y="10" width="28" height="22" rx="6" fill="'+c+'" stroke="#141210" stroke-width="2.5"/><rect x="28" y="17" width="16" height="8" rx="2" fill="'+e+'" stroke="#141210" stroke-width="2"/>'+
+      '<rect x="40" y="36" width="18" height="6" fill="#141210"/></g></svg>'}
   function img(u){return u?'<img src="'+u+'" alt="" loading="lazy">':''}
 
   /* ---------- les rayons : chacun lit et écrit la sauvegarde de son jeu ----------
@@ -75,6 +81,10 @@
       buy:function(id){var B=PP.bkShop,o=bks();if(id.indexOf('up-')===0){var u=B.ups.filter(function(x){return 'up-'+x.id===id})[0],l=+o.u[u.id]||0;if(l>=3||!pay(u.p[l]))return false;o.u[u.id]=l+1;PP.text('bk-save',JSON.stringify(o));ok(u.n+' niveau '+(l+1)+' ! (−'+fmt(u.p[l])+' zgegcoins)');return true}
         var b=B.balls.filter(function(x){return x.id===id})[0];if(!b||!pay(b.p))return false;if(o.o.indexOf(id)<0)o.o.push(id);o.e=id;PP.text('bk-save',JSON.stringify(o));ok(b.n+' acheté et équipé ! (−'+fmt(b.p)+' zgegcoins)');return true},
       equip:function(id){var o=bks();o.e=id;PP.text('bk-save',JSON.stringify(o))}},
+    {id:'shuggers',tab:'Space Huggers',n:'Armurerie Space Huggers',sub:'Skins de soldat',game:'shuggers',play:'Jouer à Space Huggers',img:'thumb-shuggers.jpg?v=1',
+      ok:function(){return !!(PP.shSkins&&PP.shSkins.buy)},
+      items:function(){var S=PP.shSkins,eq=S.equipped();return S.list.map(function(s){return {id:s.id,n:s.n,d:s.d,p:S.prix(s),r:s.r,own:S.owns(s.id),on:eq===s.id,icon:function(){return svgSoldat(S.couleurs(s.id))}}})},
+      buy:function(id){return PP.shSkins.buy(id)},equip:function(id){PP.shSkins.equip(id)}},
     {id:'escalade',tab:'Escalade',n:'Boutique du grimpeur',sub:'Escalade 3D · équipement',game:'escalade',play:'Jouer à l\'Escalade',img:'thumb-escalade.svg?v=1',
       ok:function(){return !!(PP.escalade&&PP.escalade.GEAR)},
       items:function(){var g=PP.escalade.gear();return PP.escalade.GEAR.map(function(it){var l=g[it.k]|0;return {id:it.k,n:it.n,d:l<3?it.d[l]:'Niveau max : '+it.d[2],p:l<3?it.p[l]:0,lvl:l,max:3,icon:function(){return '<span class="bq-emo">'+it.ic+'</span>'}}})},
