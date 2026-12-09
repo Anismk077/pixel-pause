@@ -51,7 +51,7 @@
     {id:'maze',name:'Labyrinthe 3D',desc:'Le premier sorti gagne',min:2},
     {id:'wire',name:'Câbles',desc:'Le plus de panneaux en 60 s',min:2},
     {id:'marz',name:'Marzoukeur',desc:'Le plus lourd gagne',min:2},
-    {id:'debouche',name:'Débouche moi',desc:'Même parking, le moins de coups gagne',min:2}
+    {id:'debouche',name:'Débouche moi',desc:'Duo entraide, 1v1 ou tout le salon',min:2}
   ];
   var GN={};ONLINE.forEach(function(g){GN[g.id]=g.name});
   var curGame=null;

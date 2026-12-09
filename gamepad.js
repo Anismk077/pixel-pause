@@ -256,6 +256,8 @@
     poker:{mv:[ARROWS],a:['Space'],b:['KeyF'],x:['KeyC'],y:['KeyR'],lb:['KeyA'],rs:'cursor'},
     /* Memory : la croix ou le stick choisit la carte, A (ou RT) la retourne */
     memory:{mv:[ARROWS],a:['Space'],rs:'cursor'},
+    /* Débouche moi : la croix choisit une voiture, A l'attrape (puis la croix la fait glisser), B annule, X indice, Y recommence, LB carte */
+    debouche:{mv:[ARROWS],a:['Space'],b:['KeyU'],x:['KeyH'],y:['KeyR'],lb:['KeyM'],rb:['KeyG'],rs:'cursor'},
     rr:{mv:[ARROWS],a:['Space'],b:['KeyP'],x:['KeyR'],lb:['Digit2'],rb:['Digit4'],rs:'cursor'}
   };
   /* jeux en vue à la souris capturée : le stick droit tourne la caméra, RT = clic gauche, LT = clic droit */
@@ -266,6 +268,7 @@
   var HELP={
     volt:[['Stick gauche','Bouger'],['Stick droit','Tourner la caméra'],['RT','Tirer'],['LT ou B','Grappin (maintenir)'],['A','Sauter, double saut'],['LB','Glissade'],['RB / L3','Sprint'],['X','Recharger'],['Y','Arme suivante'],['Start','Pause'],['Select','Mode menu']],
     fps:[['Stick gauche','Bouger'],['Stick droit','Tourner la caméra'],['RT','Tirer'],['LT','Viser'],['A','Sauter'],['B','Ouvrir, acheter, relever'],['X','Recharger'],['Y','Arme suivante'],['RB','Courir'],['L3','Trousse de soin'],['LB','Glisser'],['Croix ↑','Carte'],['Croix ↓','Sac'],['Croix →','Poser une défense'],['Croix ←','Changer de défense'],['Start','Pause'],['Select','Mode menu']],
+    debouche:[['Croix / stick','Choisir une voiture, puis la faire glisser'],['A','Attraper / lâcher la voiture'],['B','Annuler'],['X','Indice'],['Y','Recommencer'],['LB','Carte'],['RB','Garage'],['Start','Pause']],
     memory:[['Stick / croix','Choisir une carte'],['A','Retourner la carte'],['Stick droit + RT','Curseur et clic'],['Start','Pause']],
     kart:[['Stick / croix','Tourner'],['RT ou A','Accélérer'],['LT','Freiner, reculer'],['X, RB ou LB','Dérapage et turbo'],['B','Objet'],['Start','Pause']],
     surv:[['Stick gauche','Bouger'],['Stick droit','Tourner la caméra'],['RT','Frapper, couper, tirer'],['Croix','Carte (↑), fabriquer (↓)'],['A','Sauter'],['B','Ouvrir, cueillir, boire'],['X','Manger'],['Y','Se soigner'],['LB','Construire'],['RB / L3','Courir'],['LT','Sac'],['Start','Pause']],
