@@ -244,8 +244,12 @@
     function lev(a,b){if(a===b)return 0;var m=a.length,n=b.length;if(!m)return n;if(!n)return m;var p=[],i,j;for(j=0;j<=n;j++)p[j]=j;
       for(i=1;i<=m;i++){var prev=p[0];p[0]=i;for(j=1;j<=n;j++){var t=p[j];p[j]=Math.min(p[j]+1,p[j-1]+1,prev+(a[i-1]===b[j-1]?0:1));prev=t}}return p[n]}
     /* bonne réponse : identique, ou une faute de frappe sur un mot assez long, ou un pluriel */
-    function match(g,w){var a=norm(g),b=norm(w);if(!a||!b)return false;if(a===b||a===b+'s'||a+'s'===b)return true;return b.length>=6&&lev(a,b)<=1}
-    function close(g,w){var a=norm(g),b=norm(w);return b.length>=4&&lev(a,b)<=2}
+    function match0(g,w){var a=norm(g),b=norm(w);if(!a||!b)return false;if(a===b||a===b+'s'||a+'s'===b)return true;return b.length>=6&&lev(a,b)<=1}
+    function close0(g,w){var a=norm(g),b=norm(w);return b.length>=4&&lev(a,b)<=2}
+    /* le mot est affiché dans la langue des réglages : on accepte le mot français ou sa traduction */
+    function wt(w){var t=PP.t?PP.t(w):w;return t&&t!==w?String(t).replace(/^(the|a|an)\s+/i,''):null}
+    function match(g,w){var t=wt(w);return match0(g,w)||!!(t&&match0(g,t))}
+    function close(g,w){var t=wt(w);return close0(g,w)||!!(t&&close0(g,t))}
     function pick(l){var a=DW[l]||[];return a[Math.floor(Math.random()*a.length)]}
     function me(C){return C.net.me.id}
     function name(C,id){var p=C.net.players.filter(function(q){return q.id===id})[0];return p?p.name:'?'}

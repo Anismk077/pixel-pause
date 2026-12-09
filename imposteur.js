@@ -107,7 +107,7 @@
       h+='<p><b>'+esc(p.name)+'</b>, dernière chance : quel est le mot des civils ?</p><div class="row"><input id="imp-guess" placeholder="Ta réponse" autocomplete="off" style="max-width:320px"><button type="button" id="imp-try">Valider</button></div></div>';
       box.innerHTML=h;$('imp-guess').focus();
       $('imp-try').onclick=function(){
-        if(norm($('imp-guess').value)===norm(g.pair[0]))return end('Mr White a deviné « '+g.pair[0]+' » : '+p.name+' gagne seul !');
+        if(norm($('imp-guess').value)===norm(g.pair[0])||(PP.t&&norm($('imp-guess').value)===norm(PP.t(g.pair[0]))))return end('Mr White a deviné « '+g.pair[0]+' » : '+p.name+' gagne seul !');
         box.querySelector('.panel').insertAdjacentHTML('beforeend','<p class="err">Raté !</p>');setTimeout(next,900);
       };
       return;

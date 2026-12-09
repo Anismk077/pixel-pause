@@ -45,14 +45,51 @@
   };
   var XL=window.PP_LANGS||{};if(LANG!=='fr'&&LANG!=='en'&&!XL[LANG])LANG='fr';var DL=XL[LANG]&&XL[LANG].d||{};
   PP.lang=LANG;
-  PP.t=function(s){if(LANG==='fr')return s;return DL[s]||EN[s]||s};
-  function trText(n){var v=n.nodeValue,t=v&&v.trim();if(!t)return;var r=PP.t(t);if(r!==t)n.nodeValue=v.replace(t,r)}
+  /* textes des jeux (i18n-jeux.js) : le dictionnaire du site reste prioritaire */
+  (function(){var J=window.PP_EN_JEUX||{};for(var k in J)if(!EN.hasOwnProperty(k))EN[k]=J[k]})();
+  var NOCV=new Set(window.PP_TR_NOCANVAS||[]),CACHE=new Map(),FRX=null;
+  function nrm(s){try{s=s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}catch(e){s=s.toLowerCase()}return s.replace(/\s+/g,' ').replace(/^[\s.!?,]+|[\s.!?,]+$/g,'')}
+  function base(s){return DL[s]||EN[s]}
+  /* phrase exacte, puis même phrase en MAJUSCULES */
+  function look(s){var r=base(s);if(r)return r;
+    if(s.length>1&&s===s.toUpperCase()&&s!==s.toLowerCase()){var lo=s.toLowerCase();r=base(lo.charAt(0).toUpperCase()+lo.slice(1))||base(lo);if(r)return r.toUpperCase()}
+    return null}
+  /* morceaux séparés par des nombres ou de la ponctuation : « Vague 3 » → « Wave 3 », « Score : 120 · Niveau 2 »… */
+  var SEP=/(\s*[·:—–|«»()!?,;…\/▶◀►◄★☆✓✔✖✕→←↑↓›‹•]+\s*|\s*\.\s+|\s*[-+−×x]?\d+(?:[.,:h]\d+)*\s*(?:%|s|m|km|kg|pts|cm)?(?![A-Za-zÀ-ÿ])\s*)/;
+  /* bouts de phrases connus au milieu d'un texte (page seulement, jamais dans un canvas) */
+  function frag(t){if(!FRX){var ks=Object.keys(EN).filter(function(k){return k.length>=9&&/\S\s+\S/.test(k)&&/^[A-Za-zÀ-ÿ'’]/.test(k)&&/[A-Za-zÀ-ÿ'’]$/.test(k)}).sort(function(a,b){return b.length-a.length});
+      FRX=ks.length?new RegExp('(^|[^A-Za-zÀ-ÿ])('+ks.map(function(k){return k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}).join('|')+')(?![A-Za-zÀ-ÿ])','g'):/$^/}
+    return t.replace(FRX,function(m,a,k){return a+(base(k)||k)})}
+  /* étiquette courte collée sans séparateur (« NIVEAU FACILE ») : mot à mot, seulement si chaque mot est connu */
+  function words(a,cv){var p=a[0],pt=p.trim(),ws=pt.split(/\s+/);if(ws.length<2||ws.length>4)return false;
+    for(var i=0;i<ws.length;i++){if(cv&&NOCV.has(nrm(ws[i])))return false;var q=look(ws[i]);if(!q||/\s/.test(q)&&q.split(/\s+/).length>3)return false;ws[i]=q}
+    a[0]=p.replace(pt,ws.join(' '));return true}
+  function tr0(s,cv){var t=s.trim();if(!t||!/[A-Za-zÀ-ÿ]/.test(t))return s;
+    if(cv&&NOCV.has(nrm(t)))return s;
+    var r=look(t);if(r)return s.replace(t,r);
+    var parts=t.split(SEP),ch=false;
+    if(parts.length>1)for(var i=0;i<parts.length;i+=2){var p=parts[i],pt=p.trim();if(!pt||(cv&&NOCV.has(nrm(pt))))continue;var q=look(pt);if(q){parts[i]=p.replace(pt,q);ch=true}}
+    if(!ch&&parts.length===1)ch=words(parts,cv);
+    else if(parts.length>1)for(var j=0;j<parts.length;j+=2){var w=[parts[j]];if(words(w,cv)){parts[j]=w[0];ch=true}}
+    var o=ch?parts.join(''):t;if(!cv&&o.length<400)o=frag(o);
+    return o===t?s:s.replace(t,o)}
+  /* cv = texte dessiné dans un canvas */
+  function tr(s,cv){if(LANG==='fr'||typeof s!=='string'||s.length<2)return s;var key=(cv?'\u0001':'')+s,c=CACHE.get(key);if(c!==undefined)return c;
+    var o;try{o=tr0(s,cv)}catch(e){o=s}if(CACHE.size>30000)CACHE.clear();CACHE.set(key,o);return o}
+  PP.t=function(s){if(LANG==='fr')return s;return base(s)||tr(s,0)};
+  function notr(n){var e=n.nodeType===1?n:n.parentElement;return !!(e&&e.closest&&e.closest('[translate="no"],.notranslate,textarea,[contenteditable="true"]'))}
+  function trText(n){var v=n.nodeValue;if(!v||!v.trim()||notr(n))return;var r=tr(v,0);if(r!==v)n.nodeValue=r}
   function trTree(root){if(LANG==='fr'||!root)return;if(root.nodeType===3){trText(root);return}
     if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE'||root.tagName==='CANVAS')return;
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))trText(n);
-    root.querySelectorAll&&root.querySelectorAll('[placeholder]').forEach(function(i){var p=i.getAttribute('placeholder'),r=PP.t(p);if(r!==p)i.setAttribute('placeholder',r)})}
+    root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label]').forEach(function(i){['placeholder','title','aria-label'].forEach(function(a){var p=i.getAttribute(a);if(!p)return;var r=tr(p,0);if(r!==p)i.setAttribute(a,r)})})}
   if(LANG!=='fr'){document.documentElement.lang=LANG;if(XL[LANG]&&XL[LANG].rtl)document.documentElement.classList.add('pp-rtl');trTree(document.body);
-    new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')trText(m.target);else m.addedNodes.forEach(trTree)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
+    new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')trText(m.target);else m.addedNodes.forEach(trTree)})}).observe(document.body,{childList:true,subtree:true,characterData:true});
+    /* texte dessiné dans les jeux (canvas 2D, et textures des jeux 3D) */
+    if(window.CanvasRenderingContext2D){var CP=CanvasRenderingContext2D.prototype;['fillText','strokeText','measureText'].forEach(function(m){var o=CP[m];if(typeof o!=='function')return;
+      CP[m]=function(t){if(typeof t==='string'&&t.length>1){var r=tr(t,1);if(r!==t){var a=Array.prototype.slice.call(arguments);a[0]=r;return o.apply(this,a)}}return o.apply(this,arguments)}})}
+    /* messages des fenêtres du navigateur */
+    ['alert','confirm','prompt'].forEach(function(f){var o=window[f];if(typeof o!=='function')return;window[f]=function(msg){var a=Array.prototype.slice.call(arguments);if(typeof msg==='string')a[0]=tr(msg,0);return o.apply(window,a)}})}
 
   /* nombre de jeux de l'accueil, compté automatiquement */
   (function(){var p=document.querySelector('.mast-side p'),n=document.querySelectorAll('#tiles .row-game').length;if(!p||!n)return;
