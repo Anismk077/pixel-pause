@@ -288,11 +288,11 @@
   /* ---------- caméra ---------- */
   var V=new T.Vector3(),GP={p:new T.Vector3(0,19.6,15.4),l:new T.Vector3(0,0,.78),f:28.9};
   function setCam(o,dt){var c=G.cam,p=GP.p.clone(),l=GP.l.clone(),f=GP.f;
-    if(o.lobby){var t=G.t*.16;p.set(-.6+Math.sin(t)*.6,2.5+Math.sin(t*1.4)*.12,11.6);l.set(-2.1,1.35,1);f=30;G.lob=1}
+    if(o.lobby){var t=G.t*.16;p.set(-.6+Math.sin(t)*.6,2.5+Math.sin(t*1.4)*.12,11.6);l.set(-2.1,1.62,1);f=30;G.lob=1}
     else{if(G.lob){G.lob=0;G.intro=0}G.intro+=dt;var k=clamp(G.intro/1.35,0,1),sd=o.team&&!o.spect?-1:1;k=k*k*(3-2*k);if(k<1){p.lerp(V.set(-3*sd,7,13),1-k);l.lerp(V.set(-6.5*sd,1,0),1-k)}
       if(o.focus){G.cz=Math.min(1,(G.cz||0)+dt*.7);var e=G.cz*G.cz*(3-2*G.cz)*.38;p.lerp(V.set(wx(o.focus.x)*.8,9,9),e);l.lerp(V.set(wx(o.focus.x),.5,wz(o.focus.y)),e)}else G.cz=0}
     G.sh=Math.max(0,G.sh-dt*1.1);var q=G.sh*G.sh*1.6;if(q>0&&!o.lobby){p.x+=rr(-q,q);p.y+=rr(-q,q);l.x+=rr(-q,q)*.6}
-    c.position.copy(p);c.near=o.lobby?6.9:.5;c.fov=f;c.lookAt(l);c.updateProjectionMatrix();c.updateMatrixWorld();G.pm.uniforms.k.value=G.R.domElement.height/(2*Math.tan(f*PI/360))}
+    c.position.copy(p);c.near=o.lobby?7.4:.5;c.fov=f;c.lookAt(l);c.updateProjectionMatrix();c.updateMatrixWorld();G.pm.uniforms.k.value=G.R.domElement.height/(2*Math.tan(f*PI/360))}
   function project(x,y,h){V.set(wx(x),h||0,wz(y)).project(G.cam);return [(V.x*.5+.5)*960,(.5-V.y*.5)*540]}
   function proj3(x,y,z){V.set(x,y,z).project(G.cam);return [(V.x*.5+.5)*960,(.5-V.y*.5)*540]}
   function pick(px,py){if(!G)return [px,py];V.set(px/480-1,1-py/270,.5).unproject(G.cam);var c=G.cam.position,k=c.y/(c.y-V.y);if(c.y-V.y<=.001)return [480,-99];return [(c.x+(V.x-c.x)*k)*K+480,(c.z+(V.z-c.z)*k)*K+240]}
