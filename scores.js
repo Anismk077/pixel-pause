@@ -57,5 +57,7 @@
       .catch(function(){var ol=box.querySelector('.lb-list');if(ol)ol.innerHTML='<li class="lb-wait">Classement indisponible pour l\'instant.</li>'})}
   document.addEventListener('pp-go',function(e){var g=e.detail;if(B[g])setTimeout(function(){render(g)},60)});
   if(PP.cloud&&PP.cloud.whenReady)PP.cloud.whenReady(function(){var g=PP.cur&&PP.cur();if(B[g])render(g)});
-  PP.lb={render:render,boards:B};
+  /* classements ajoutés après coup (mini-jeux, voir aventure.js) : ils ne comptent pas dans le podium de la semaine */
+  function add(g,l){if(B[g])return;B[g]=l;l.forEach(function(b){IDX[b[0]]={g:g,k:b[0],n:b[1],low:!!b[2],f:b[3],id:b[0].replace(/[^a-z0-9]/gi,'_')}});if(PP.cur&&PP.cur()===g)render(g)}
+  PP.lb={render:render,boards:B,add:add};
 })();
