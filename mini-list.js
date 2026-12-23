@@ -1,6 +1,6 @@
 /* Pixel Pause — liste des mini-jeux (ajoutés à la liste arcade, filtre « mini-jeux » de l'accueil) */
 (function(){
-  var S=[['solo','Solo','Bats ton record']],SALON=['online','En salon','Tout le salon joue, le meilleur gagne'],NO={mjmorpion:1,mjnim:1,mjcases:1,mjwestern:1,m3petanque:1,m3volley:1,m3gardien:1};
+  var S=[['solo','Solo','Bats ton record']],SALON=['online','En salon','Tout le salon joue, le meilleur gagne'],NO={mjmorpion:1,mjnim:1,mjwestern:1,m3petanque:1,m3volley:1,m3gardien:1};
   function g(id,n,sub,modes,pl,cat){var on=!NO[id],m=(modes||S).slice();if(on)m.push(SALON);return {id:id,n:n,sub:sub,pl:on?'1–8':(pl||'1'),cat:'mini solo'+(on?' tel':'')+(cat?' '+cat:''),modes:m,img:'mini/t/'+id+'.jpg?v=2'}}
   var IA=[['solo','Contre l\'ordi','Un adversaire coriace'],['facile','Ordi facile','Il fait des erreurs'],['duel','2 joueurs','Même écran, chacun son tour']];
   function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat=o.cat.replace('mini solo','mini solo 3d perso');return o}
@@ -39,15 +39,11 @@
     g('mjtraversee','Traversée','Arcade · la route puis la rivière'),
     g('mjwestern','Western','Duel · dégaine au signal',[['solo','Contre les bandits','De plus en plus rapides'],['duel','2 joueurs','A contre L, même clavier']],'1–2','pc'),
     g('mjinondation','Inondation','Casse-tête · remplis la grille d\'une couleur'),
-    g('mjcases','Points et cases','Duel · ferme les cases',[['solo','Contre l\'ordi','Un adversaire coriace'],['facile','Ordi facile','Il fait des erreurs'],['duel','2 joueurs','Même écran, chacun son tour']],'1–2','pc'),
     g('mjballons','Ballons','Réflexes · éclate-les avant qu\'ils s\'envolent'),
     g('mjrythme','Rythme','Musique · 4 colonnes, D F J K'),
     g('mjalunissage','Alunissage','Pilotage · pose le module en douceur'),
     g('mjjongle','Jongles','Adresse · garde le ballon en l\'air'),
     g('mjsquash','Squash','Réflexes · renvoie la balle contre le mur'),
-    g('mjfourmis','Fourmis','Réflexes · protège ton gâteau'),
-    g('mjartifice','Feu d\'artifice','Timing · fais exploser les fusées au sommet'),
-    g('mjfleches','Flèches','Réflexes · la bonne direction, ou l\'inverse'),
     g('mjparking','Créneau','Adresse · gare la voiture sans rien toucher'),
     g('mjaiguillage','Aiguillage','Réflexion · chaque train dans sa gare'),
     g('mjburger','Burger','Adresse · attrape la commande dans l\'ordre'),
@@ -59,29 +55,13 @@
     g('mjorbite','Orbite','Arcade · change d\'orbite au bon moment'),
     g('mjvoies','Trois voies','Course · change de voie, évite tout'),
     g('mjgravite','Gravité','Arcade · inverse la gravité'),
-    g('mjdix','Fais 10','Calcul · trouve les paires qui font 10'),
-    g('mjsuite','Suite logique','Cerveau · quel nombre vient après ?'),
-    g('mjlaby','Labyrinthe','Réflexion · trouve la sortie, de plus en plus grand'),
-    g('mjcaisses','Caisses','Casse-tête · pousse les caisses sur les croix'),
-    g('mjtuyaux','Tuyaux','Casse-tête · fais couler l\'eau'),
-    g('mjlettres','Pluie de lettres','Clavier · tape les lettres avant le sol'),
-    g('mjplusmoins','Nombre mystère','Logique · plus ou moins ?'),
-    g('mjhanoi','Tours de Hanoï','Casse-tête · déplace la pile'),
-    g('mjpicross','Picross','Logique · noircis les bonnes cases'),
     g('mjsolitaire','Solitaire','Casse-tête · finis avec une seule bille'),
     g('mjothello','Othello','Duel · retourne les pions de l\'ordi'),
     g('mjpoints','Points et carrés','Duel · ferme les carrés avant l\'ordi'),
     g('mjyams','Yams','Dés · 13 tours pour le meilleur total'),
     g('mjmotsmeles','Mots mêlés','Lettres · 8 mots cachés dans la grille'),
     g('mjcomptebon','Le compte est bon','Calcul · atteins le nombre cible'),
-    g('mjtron','Motos lumière','Duel · ne touche aucun mur de lumière'),
-    g('mjescrime','Escrime','Duel · pare, riposte, 5 touches'),
-    g('mjbrasdefer','Bras de fer','Timing · plaque son bras sur la table'),
-    g('mjglisse','Glisse-glace','Casse-tête · glisse jusqu\'au drapeau'),
-    g('mjplinko','Plinko','Chance · vise les 1000 au centre'),
-    g('mjflipper','Flipper','Arcade · bumpers, cibles, 3 billes'),
     g('mjcouteaux','Lancer de couteaux','Timing · plante-les dans la bûche'),
-    g('mjcatapulte','Catapulte','Adresse · éclate les ballons au lance-pierre'),
     g('mjinvasion','Invasion','Arcade · repousse les vaisseaux en rangs'),
     g('mjcroque','Croque-points','Arcade · mange tout, fuis les robots'),
     g('mjantiaerien','Défense antiaérienne','Réflexes · protège tes 6 villes'),
