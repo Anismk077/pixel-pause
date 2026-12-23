@@ -67,18 +67,6 @@
     mouse:function(S,t){if(t==='down')chgo(S)}});
   function chgo(S){var me=S.alive.find(function(p){return p.me});if(!me)return;if(S.ph==='music'){K.sfx('hurt');S.C.pop('Pas encore !');me.g.position.multiplyScalar(1.15);S.pt+=.3;return}if(S.ph==='rush')me.going=true}
 
-  /* ===== 3D 25. DALLES MÉMOIRE ===== */
-  PP.mini({id:'m3dalles',three:true,intro:'Des dalles s\'allument dans un ordre. Retiens-le, puis marche dessus dans le même ordre (clique sur les dalles). Une dalle de plus à chaque manche.',keys:'Clic sur les dalles (ou flèches pour bouger)',
-    init:function(S,C){M3.world(S,{sky:0x1b1a2a,ground:0x2e2c44,near:20,far:50});S.scene.add(new T.AmbientLight(0xaab0ff,.4));S.tl=[];for(var i=0;i<16;i++){var m=M3.box(S,null,1.8,.2,1.8,new T.MeshStandardMaterial({color:0x4a4560,roughness:.6}),(i%4-1.5)*2,.1,(Math.floor(i/4)-1.5)*2);m.userData={i:i};S.tl.push(m)}
-      S.p=M3.perso(S,{z:5});S.seq=[K.ri(0,15)];S.ph='show';S.i=0;S.tm=.8;S.walkTo=null},
-    hud:function(S){return '<span>Manche <b>'+S.seq.length+'</b></span><span>'+(S.ph==='show'?'Regarde…':S.ph==='play'?'À toi : '+S.i+' / '+S.seq.length:'')+'</span>'},
-    step:function(S,C,dt){S.tm-=dt;var p=S.p;S.tl.forEach(function(t){t.material.color.lerp(new T.Color(0x4a4560),Math.min(1,dt*4))});
-      if(S.ph==='show'&&S.tm<=0){if(S.i<S.seq.length){var t=S.tl[S.seq[S.i]];t.material.color.setHex(YEL);K.sfx('count');S.i++;S.tm=Math.max(.35,.75-S.seq.length*.03)}else{S.ph='play';S.i=0}}
-      if(S.walkTo){var dx=S.walkTo.x-p.g.position.x,dz=S.walkTo.z-p.g.position.z,l=Math.hypot(dx,dz);if(l>.15){p.g.position.x+=dx/l*7*dt;p.g.position.z+=dz/l*7*dt;M3.face(p,dx,dz);M3.anim(p,dt,{walk:true,speed:1.5})}else{S.walkTo=null;M3.anim(p,dt,{})}}else M3.anim(p,dt,{});
-      if(S.ph==='next'&&S.tm<=0){S.seq.push(K.ri(0,15));S.ph='show';S.i=0;S.tm=.6}
-      M3.cam(C,0,10,9,0,0,.5,1)},
-    mouse:function(S,t,x,y,C){if(t!=='down'||S.ph!=='play')return;var h=M3.pick(C,x,y,S.tl);if(!h)return;var tl=h.object;S.walkTo={x:tl.position.x,z:tl.position.z};var i=tl.userData.i;if(S.seq[S.i]===i){tl.material.color.setHex(GRN);K.sfx('hit');S.i++;if(S.i>=S.seq.length){S.score=S.seq.length;K.sfx('win');S.ph='next';S.tm=1}}else{tl.material.color.setHex(RED);S.C.shake(8);K.sfx('crash');S.p.st.jump=1;S.end('Tu as retenu <b>'+S.score+'</b> dalles d\'affilée.')}}});
-
   /* ===== 3D 26. COURSE EN SAC ===== */
   PP.mini({id:'m3sac',three:true,intro:'Course en sac contre 3 bots ! Appuie quand le curseur est dans la zone verte pour faire un grand bond. Trop tôt ou trop tard : petit bond, voire chute.',keys:'<kbd>Espace</kbd> ou clic au bon moment',
     init:function(S,C){M3.world(S,{sky:0xa9d6ef,ground:0x7fb069,near:30,far:90,shadow:12});for(var i=0;i<=4;i++)M3.box(S,null,.06,.03,42,WHITE,-4+i*2,.02,-20,{noShadow:true});M3.box(S,null,8,.04,.3,RED,0,.02,-40,{noShadow:true});for(var t=0;t<8;t++){M3.tree(S,-6,-t*6,1.2);M3.tree(S,6,-t*6-3,1.2)}
@@ -91,32 +79,6 @@
     key:function(S,k,down){if(down&&(k==='Space'||k==='ArrowUp'))shop(S)},
     mouse:function(S,t){if(t==='down')shop(S)}});
   function shop(S){if(S.hop>0||S.fall>0)return;var c=S.cur;if(c>=.7&&c<=.9){S.dist=1.9;S.big=1.2;K.sfx('pickup')}else if(c>.55&&c<.97){S.dist=1;S.big=.8;K.sfx('ui')}else{S.fall=.8;K.sfx('hurt');return}S.hop=.45;S.p.st.jump=0}
-
-  /* ===== 3D 27. TRAMPOLINE ===== */
-  PP.mini({id:'m3trampoline',three:true,intro:'Rebondis de plus en plus haut : appuie juste quand tu touches la toile. En l\'air, maintiens ← ou → pour faire des saltos, et atterris debout ! 60 secondes.',keys:'<kbd>Espace</kbd> / clic à l\'atterrissage · <kbd>←</kbd><kbd>→</kbd> saltos en l\'air',
-    init:function(S,C){M3.world(S,{sky:0x9fd0ee,ground:0x7fb069,near:30,far:90});var tr=M3.cyl(S,null,2.2,2.2,.1,INK,0,1,0,{seg:32});M3.cyl(S,null,2.4,2.4,.15,BLU,0,.98,0,{seg:32}).scale.y=.6;for(var i=0;i<6;i++){var a=i/6*6.283;M3.cyl(S,null,.06,.06,1,0x9a9aa0,Math.cos(a)*2.2,.5,Math.sin(a)*2.2)}S.tr=tr;
-      S.p=M3.perso(S,{y:1.05});S.p.yaw=-Math.PI/2;S.y=1.05;S.vy=6;S.rot=0;S.w=0;S.pressed=false;S.combo=0},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Hauteur <b>'+(S.y-1).toFixed(1)+' m</b></span><span>Temps <b>'+Math.max(0,60-S.t).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){if(S.t>=60){S.end();return}var p=S.p,dir=(C.keys.ArrowRight||C.keys.KeyD?1:0)-(C.keys.ArrowLeft||C.keys.KeyA||C.keys.KeyQ?1:0);S.vy-=12*dt;S.y+=S.vy*dt;if(S.y>1.6){S.w+=(dir*7-S.w)*Math.min(1,dt*5);S.rot+=S.w*dt}
-      if(S.y<=1.05&&S.vy<0){var a=((S.rot%6.283)+6.283)%6.283,ok=a<.6||a>5.68,flips=Math.round(Math.abs(S.rot)/6.283);if(!ok){K.sfx('crash');S.C.shake(8);S.C.pop('Chute !','#e2361b');S.vy=4;S.combo=0}else{var boost=S.pressed?1.25:.88;S.vy=Math.min(20,Math.max(5,-S.vy*boost));if(flips){var pts=flips*flips*10*(1+S.combo);S.add(pts);S.C.pop(flips+' salto'+(flips>1?'s':'')+' ! +'+pts);S.combo++;K.sfx('pickup')}else K.sfx('ui')}S.y=1.05;S.rot=0;S.w=0;S.pressed=false;S.tr.scale.y=.5}
-      S.tr.scale.y+=(1-S.tr.scale.y)*Math.min(1,dt*10);p.g.position.y=S.y;p.m.rotation.x=S.rot;p.m.position.y=Math.abs(Math.sin(S.rot/2))*.8;M3.anim(p,dt,{});if(p.P&&S.y>1.6&&dir){p.P.knees.forEach(function(k){k.rotation.x=1.5});p.P.legs.forEach(function(l){l.rotation.x=-1.2})}
-      M3.cam(C,0,Math.max(3,S.y*.7+2),10,0,Math.max(1.5,S.y*.8),0,Math.min(1,dt*4))},
-    key:function(S,k,down){if(down&&k==='Space'&&S.y<1.9&&S.vy<0)S.pressed=true},
-    mouse:function(S,t){if(t==='down'&&S.y<1.9&&S.vy<0)S.pressed=true}});
-
-  /* ===== 3D 28. RICOCHETS ===== */
-  PP.mini({id:'m3ricochets',three:true,intro:'5 galets. Lance-les bien à plat sur le lac pour faire un maximum de ricochets. Arrête la jauge d\'angle bas (zone verte), puis celle de la force haute.',keys:'<kbd>Espace</kbd> ou clic : arrêter la jauge',
-    init:function(S,C){M3.world(S,{sky:0xf3c99a,ground:0xb8a070,near:40,far:120,shadow:10});var w=new T.Mesh(new T.PlaneGeometry(80,80),new T.MeshStandardMaterial({color:0x3a8cc4,roughness:.15,metalness:.2}));w.rotation.x=-Math.PI/2;w.position.set(0,.02,-42);S.scene.add(w);for(var i=0;i<10;i++)M3.tree(S,K.rnd(-30,30),-80,K.rnd(2,3));
-      S.p=M3.perso(S,{z:-.5});S.p.yaw=0;S.n=0;S.st='ang';S.g=0;S.ang=0;S.pw=0;S.rings=[]},
-    hud:function(S){return '<span>Galet <b>'+Math.min(5,S.n+1)+' / 5</b></span><span>'+(S.st==='ang'?'Angle '+bar(S.g,20,0,.2):S.st==='pw'?'Force '+bar(S.g,20,.8,1):'Ricochets : <b>'+(S.sk||0)+'</b>')+'</span><span>Total <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){M3.anim(S.p,dt,{});if(S.st==='ang'||S.st==='pw'){S.g=(Math.sin(S.t*3.2)+1)/2}
-      if(S.st==='fly'){var s=S.stone,u=s.userData;u.vy-=9.8*dt;s.position.y+=u.vy*dt;s.position.z+=u.vz*dt;s.rotation.y+=dt*20;if(s.position.y<=.05){if(u.vy<0&&S.ang<.3&&Math.abs(u.vz)>3){S.sk++;u.vy=-u.vy*.62;u.vz*=.85;s.position.y=.05;K.sfx('tick');var r=M3.cyl(S,null,.3,.3,.01,WHITE,s.position.x,.03,s.position.z,{noShadow:true,seg:20});r.material=new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.7});S.rings.push(r)}else{S.st='done';S.wt=1.5;S.add(S.sk);S.C.pop(S.sk+' ricochet'+(S.sk>1?'s':''));s.visible=false}}}
-      S.rings=S.rings.filter(function(r){r.scale.x+=dt*4;r.scale.z+=dt*4;r.material.opacity-=dt*.5;if(r.material.opacity<=0){S.scene.remove(r);return false}return true});
-      if(S.st==='done'){S.wt-=dt;if(S.wt<=0){S.n++;if(S.n>=5){S.end('<b>'+S.score+'</b> ricochets au total.');return}S.st='ang'}}
-      if(S.st==='fly'){var z=S.stone.position.z;M3.cam(C,3,2.4,z+4.5,0,.5,z-6,Math.min(1,dt*3))}else M3.cam(C,2.2,2,2.6,0,.9,-6,Math.min(1,dt*4))},
-    key:function(S,k,down){if(down&&(k==='Space'||k==='Enter'))rpress(S)},
-    mouse:function(S,t){if(t==='down')rpress(S)}});
-  function rpress(S){if(S.st==='ang'){S.ang=S.g*.9;S.st='pw';K.sfx('ui')}else if(S.st==='pw'){S.pw=S.g;S.st='fly';S.sk=0;var sp=8+S.pw*14;S.stone=M3.cyl(S,null,.12,.12,.04,0x8a8378,.3,1.2,-.8,{seg:10});S.stone.userData={vz:-Math.cos(S.ang)*sp,vy:Math.sin(S.ang)*sp-1};S.p.st.jump=.4;K.sfx('shoot')}}
 
   /* ===== 3D 29. VOLLEY DE PLAGE ===== */
   function vserve(S,who){S.b={x:who?0:0,y:3,z:who?-4:4,vx:0,vy:2,vz:0};S.last=-1;S.touch=0}
