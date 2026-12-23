@@ -116,7 +116,7 @@
   function filters(){
     var old=PP.$('chips'),tiles=PP.$('tiles');if(!old||!tiles||old.dataset.v2)return;
     var ch=old.cloneNode(false);ch.dataset.v2='1';ch.className='filters2';old.parentNode.replaceChild(ch,old);
-    var F=[['all','Tout'],['fav','★ Favoris'],['rec','Récents'],['solo','Solo'],['tel','En ligne'],['pc','Même écran'],['3d','3D']],cur='all',q='';
+    var F=[['all','Tout'],['fav','★ Favoris'],['rec','Récents'],['solo','Solo'],['pc','Même écran'],['3d','3D']],cur='all',q='';
     /* v2 grille : les derniers jeux lancés (accès rapide), rangés dans le profil comme les favoris */
     function recs(){try{return JSON.parse(localStorage.getItem(PP.key('recent'))||'[]')||[]}catch(e){return []}}
     document.addEventListener('pp-go',function(e){var id=e.detail;if(!id||!tiles.querySelector('.row-game[data-go="'+id+'"]'))return;var r=recs().filter(function(x){return x!==id});r.unshift(id);try{localStorage.setItem(PP.key('recent'),JSON.stringify(r.slice(0,12)))}catch(er){}counts();if(cur==='rec')apply()});

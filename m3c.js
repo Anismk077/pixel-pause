@@ -119,11 +119,29 @@
   function rpress(S){if(S.st==='ang'){S.ang=S.g*.9;S.st='pw';K.sfx('ui')}else if(S.st==='pw'){S.pw=S.g;S.st='fly';S.sk=0;var sp=8+S.pw*14;S.stone=M3.cyl(S,null,.12,.12,.04,0x8a8378,.3,1.2,-.8,{seg:10});S.stone.userData={vz:-Math.cos(S.ang)*sp,vy:Math.sin(S.ang)*sp-1};S.p.st.jump=.4;K.sfx('shoot')}}
 
   /* ===== 3D 29. VOLLEY DE PLAGE ===== */
+  /* ballon, persos et caméra du match en salon */
+  function vvall(S,C,dt){var b=S.b;if(!(S.wait>0)){b.vy-=7*dt;b.x+=b.vx*dt;b.y=Math.max(.27,b.y+b.vy*dt);b.z+=b.vz*dt}S.ball.position.set(b.x,b.y,b.z);
+    [S.p,S.ai].forEach(function(p,i){var g=p.g.position,w=S.mvd;if(i!==S.vs.me){var q=S.q[i],dx=q[0]-g.x,dz=q[1]-g.z,l=Math.hypot(dx,dz);w=l>.12;if(w)M3.face(p,dx,dz);else p.yaw=i?Math.PI:0;g.x+=dx*Math.min(1,dt*14);g.z+=dz*Math.min(1,dt*14)}M3.anim(p,dt,{walk:w,speed:1.3})});
+    var k=S.vs.me===1?-1:1;M3.cam(C,0,7,14*k,0,1,0,1)}
   function vserve(S,who){S.b={x:who?0:0,y:3,z:who?-4:4,vx:0,vy:2,vz:0};S.last=-1;S.touch=0}
-  PP.mini({id:'m3volley',three:true,rec:false,intro:'Volley de plage en 1 contre 1. Place-toi sous le ballon : tu le renvoies automatiquement s\'il passe près de toi (et <kbd>Espace</kbd> pour smasher). Premier à 7 points.',keys:'Flèches / ZQSD · <kbd>Espace</kbd> : smash quand le ballon est près',
+  PP.mini({id:'m3volley',
+    /* chacun déplace son perso chez lui (aucun retard), le chef calcule le ballon et les points ; le 2e joueur voit le terrain depuis son côté */
+    vs:{n:2,regle:'Place-toi sous le ballon pour le renvoyer, saute pour smasher. Premier à 7 points.',hz:20,get:function(S){var b=S.b,r2=function(v){return Math.round(v*100)/100};return {b:[b.x,b.y,b.z,b.vx,b.vy,b.vz].map(r2),pts:S.pts,w:S.wait>0?1:0,q:[S.p,S.ai].map(function(p){return [r2(p.g.position.x),r2(p.g.position.z)]}),l:S.last}},
+      set:function(S,o){var b=o.b;S.b={x:b[0],y:b[1],z:b[2],vx:b[3],vy:b[4],vz:b[5]};if(o.pts.join()!==S.pts.join())K.sfx(o.pts[S.vs.me]>S.pts[S.vs.me]?'pickup':'hurt');else if(o.l!==S.last&&o.l>=0){K.sfx('hit');[S.p,S.ai][o.l].st.jump=.6}S.pts=o.pts;S.wait=o.w;S.last=o.l;S.q=o.q},
+      act:function(S,i,a){if(!a)return;if(a.s)S.smv[i]=.35;if(a.x!=null)S.q[i]=[K.clamp(+a.x||0,-4.5,4.5),i?K.clamp(+a.z||0,-8.5,-.6):K.clamp(+a.z||0,.6,8.5)]},
+      input:function(S,e){return e.down&&e.k==='Space'?{s:1}:null},
+      local:function(S,C,dt){var i=S.vs.me,p=[S.p,S.ai][i],d=M3.dir(C),k=i?-1:1,g=p.g.position;g.x=K.clamp(g.x+d[0]*k*6*dt,-4.5,4.5);g.z=K.clamp(g.z+d[1]*k*6*dt,i?-8.5:.6,i?-.6:8.5);S.mvd=!!(d[0]||d[1]);if(S.mvd)M3.face(p,d[0]*k,d[1]*k);else p.yaw=i?Math.PI:0;
+        S.st0=(S.st0||0)-dt;if(S.st0<=0){S.st0=.05;S.vsSend({x:Math.round(g.x*100)/100,z:Math.round(g.z*100)/100})}},
+      anim:function(S,C,dt){vvall(S,C,dt)},
+      step:function(S,C,dt){S.smv=S.smv.map(function(v){return Math.max(0,v-dt)});var b=S.b;
+        if(S.wait>0){S.wait-=dt;if(S.wait<=0){if(Math.max(S.pts[0],S.pts[1])>=7){S.vsEnd(S.pts[0]>=7?0:1,'<b>'+Math.max.apply(null,S.pts)+' – '+Math.min.apply(null,S.pts)+'</b>');return}vserve(S,S.srv)}vvall(S,C,dt);return}
+        vvall(S,C,dt);[S.p,S.ai].forEach(function(pl,who){if(S.last!==who&&b.y<2.6&&b.y>.6&&Math.hypot(b.x-pl.g.position.x,b.z-pl.g.position.z)<1.2){S.last=who;var tz2=(who?1:-1)*K.rnd(2.5,7),tx2=K.rnd(-3.5,3.5),sm=S.smv[who]>0&&b.y>1.4,tt=sm?.75:1.4;b.vx=(tx2-b.x)/tt;b.vz=(tz2-b.z)/tt;b.vy=sm?-.5:((.3-b.y)/tt+3.5*tt);pl.st.jump=.6;K.sfx(sm?'shoot':'hit')}});
+        if(Math.abs(b.z)<.15&&b.y<2.1&&b.y>0){b.vz=-b.vz*.3;b.z+=b.vz>0?.2:-.2}
+        if(b.y<=.28){var inside=Math.abs(b.x)<=4&&Math.abs(b.z)<=8,win=inside||S.last===-1?(b.z>0?1:0):1-S.last;S.pts[win]++;S.srv=win;S.vsPop('Point pour '+K.vsName(S,win));K.sfx(win===S.vs.me?'pickup':'hurt');S.wait=1.4;b.y=.28}},
+      hud:function(S){return '<span>'+PP.esc(K.vsName(S,0))+' <b>'+S.pts[0]+'</b> – <b>'+S.pts[1]+'</b> '+PP.esc(K.vsName(S,1))+'</span><span>Premier à <b>7</b></span>'}},three:true,rec:false,intro:'Volley de plage en 1 contre 1. Place-toi sous le ballon : tu le renvoies automatiquement s\'il passe près de toi (et <kbd>Espace</kbd> pour smasher). Premier à 7 points.',keys:'Flèches / ZQSD · <kbd>Espace</kbd> : smash quand le ballon est près',
     init:function(S,C){M3.world(S,{sky:0x8fd0f5,ground:0xf0dca0,shadow:12,groundLight:0xd8c080});M3.box(S,null,8.2,.02,.1,BLU,0,.02,8,{noShadow:true});M3.box(S,null,8.2,.02,.1,BLU,0,.02,-8,{noShadow:true});M3.box(S,null,.1,.02,16,BLU,-4,.02,0,{noShadow:true});M3.box(S,null,.1,.02,16,BLU,4,.02,0,{noShadow:true});
       M3.cyl(S,null,.06,.06,2.6,WHITE,-4.3,1.3,0);M3.cyl(S,null,.06,.06,2.6,WHITE,4.3,1.3,0);var net=new T.Mesh(new T.PlaneGeometry(8.6,1,20,4),new T.MeshBasicMaterial({color:0xffffff,wireframe:true}));net.position.set(0,2.1,0);S.scene.add(net);
-      S.p=M3.perso(S,{z:5});S.ai=M3.perso(S,{random:true,z:-5});S.ball=M3.sph(S,null,.28,0xfff0a0,0,3,4,{seg:14});S.pts=[0,0];vserve(S,0);S.sm=0;S.wait=0},
+      S.p=M3.perso(S,{z:5,av:S.vs&&K.vsAv(S,0)});S.ai=M3.perso(S,{random:true,av:S.vs&&K.vsAv(S,1),z:-5});S.ai.yaw=Math.PI;S.smv=[0,0];S.q=[[0,5],[0,-5]];S.ball=M3.sph(S,null,.28,0xfff0a0,0,3,4,{seg:14});S.pts=[0,0];vserve(S,0);S.sm=0;S.wait=0},
     hud:function(S){return '<span>Toi <b>'+S.pts[0]+'</b> – <b>'+S.pts[1]+'</b> Ordi</span>'},
     step:function(S,C,dt){var p=S.p,a=S.ai,b=S.b,d=M3.dir(C);p.g.position.x=K.clamp(p.g.position.x+d[0]*6*dt,-4.5,4.5);p.g.position.z=K.clamp(p.g.position.z+d[1]*6*dt,.6,8.5);if(d[0]||d[1])M3.face(p,d[0],d[1]);else p.yaw=0;M3.anim(p,dt,{walk:!!(d[0]||d[1]),speed:1.3});if(S.sm>0)S.sm-=dt;
       if(S.wait>0){S.wait-=dt;if(S.wait<=0){if(Math.max.apply(null,S.pts)>=7){if(S.pts[0]>S.pts[1])S.win('Tu gagnes <b>'+S.pts[0]+' – '+S.pts[1]+'</b> !',true);else S.end('L\'ordi gagne '+S.pts[1]+' – '+S.pts[0]+'.',true);return}vserve(S,S.srv)}S.ball.position.set(b.x,b.y,b.z);M3.cam(C,0,7,14,0,1,0,1);return}

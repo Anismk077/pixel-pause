@@ -1,4 +1,4 @@
-/* Pixel Pause : échecs contre l'ordinateur.
+/* Pixel Pause : échecs contre l'ordinateur, ou entre joueurs d'un salon.
    Plateau à toucher (une pièce, puis sa case), utilisable à la souris, au doigt et à la manette.
    L'ordinateur utilise l'IA de « simple-chess-ai » (ia.js). */
 (function () {
@@ -14,6 +14,14 @@
   if (!NIV[niveau]) niveau = 2;
   var VAL = { p: 1, n: 3, b: 3, r: 5, q: 9 };
 
+  /* ---------- salon : le chef arbitre, les deux premiers jouent, les autres regardent, le gagnant reste ----------
+     duel = { w: {id, n}, b: {id, n}, pgn, fin: texte ou '', gagnant: id ou null, v: {nom: victoires} } */
+  var PONT = null, duel = null, file = [], moi = null, chef = false;
+  try { if (window.parent !== window && window.parent.PP_libres && window.parent.PP_libres.salon) PONT = window.parent.PP_libres.salon; } catch (e) {}
+  function gens() { var i = PONT && JSON.parse(PONT.info()); if (!i) { moi = null; return []; } moi = i.me; chef = i.host; return i.l; }
+  function envoyer(m) { PONT.envoyer(JSON.stringify(m)); }
+  function couleur() { return !duel ? 'w' : duel.w.id === moi ? 'w' : duel.b.id === moi ? 'b' : null; }
+
   function img(p) { return 'img/pieces/' + p.color + p.type.toUpperCase() + '.png'; }
 
   /* ---------- taille du plateau ---------- */
@@ -27,18 +35,21 @@
   taille();
 
   /* ---------- construction ---------- */
-  for (var r = 8; r >= 1; r--) {
-    for (var c = 0; c < 8; c++) {
-      var sq = COLS[c] + r;
+  var retourne = false;
+  function construire() {
+   plateau.innerHTML = '';
+   for (var i = 0; i < 64; i++) {
+      var r = retourne ? 1 + (i >> 3) : 8 - (i >> 3), c = retourne ? 7 - i % 8 : i % 8, sq = COLS[c] + r;
       var d = document.createElement('div');
       d.className = 'case ' + ((r + c) % 2 ? 'c' : 'f');
       d.dataset.sq = sq;
-      if (c === 0) d.insertAdjacentHTML('beforeend', '<span class="coord l">' + r + '</span>');
-      if (r === 1) d.insertAdjacentHTML('beforeend', '<span class="coord n">' + COLS[c] + '</span>');
+      if (i % 8 === 0) d.insertAdjacentHTML('beforeend', '<span class="coord l">' + r + '</span>');
+      if (i >= 56) d.insertAdjacentHTML('beforeend', '<span class="coord n">' + COLS[c] + '</span>');
       plateau.appendChild(d);
       cases[sq] = d;
-    }
+   }
   }
+  construire();
 
   function dessiner() {
     Object.keys(cases).forEach(function (sq) {
@@ -62,6 +73,7 @@
 
   function statut() {
     var s = el('statut'), txt, cls = '';
+    if (duel) { statutDuel(s); return; }
     if (game.in_checkmate()) { txt = game.turn() === 'w' ? 'Échec et mat : l\'ordi gagne' : 'Échec et mat : tu gagnes !'; cls = 'fin'; }
     else if (game.in_stalemate()) { txt = 'Pat : match nul'; cls = 'fin'; }
     else if (game.in_threefold_repetition()) { txt = 'Répétition : match nul'; cls = 'fin'; }
@@ -85,22 +97,24 @@
     var nb = { w: { p: 8, n: 2, b: 2, r: 2, q: 1 }, b: { p: 8, n: 2, b: 2, r: 2, q: 1 } };
     game.board().forEach(function (row) { row.forEach(function (p) { if (p && nb[p.color][p.type] !== undefined) nb[p.color][p.type]--; }); });
     var html = '';
+    var adv = couleur() === 'b' ? 'w' : 'b';
     ['q', 'r', 'b', 'n', 'p'].forEach(function (t) {
-      for (var i = 0; i < Math.max(0, nb.b[t]); i++) html += '<img src="img/pieces/b' + t.toUpperCase() + '.png" alt="">';
+      for (var i = 0; i < Math.max(0, nb[adv][t]); i++) html += '<img src="img/pieces/' + adv + t.toUpperCase() + '.png" alt="">';
     });
     el('pris').innerHTML = html;
   }
 
   /* ---------- coups du joueur ---------- */
   function choisir(sq) {
-    if (pense || game.game_over() || game.turn() !== 'w') return;
+    var co = couleur();
+    if (pense || game.game_over() || game.turn() !== co || (duel && duel.fin)) return;
     var m = cibles.filter(function (x) { return x.to === sq; });
     if (sel && m.length) {
       if (m[0].flags.indexOf('p') >= 0) return promotion(sel, sq);
       return jouer({ from: sel, to: sq });
     }
     var p = game.get(sq);
-    if (p && p.color === 'w') {
+    if (p && p.color === co) {
       sel = sq === sel ? null : sq;
       cibles = sel ? game.moves({ square: sel, verbose: true }) : [];
     } else {
@@ -110,6 +124,7 @@
   }
 
   function jouer(coup) {
+    if (duel) { jouerDuel(coup); return; }
     var m = game.move(coup);
     sel = null; cibles = [];
     if (!m) { dessiner(); return; }
@@ -126,7 +141,7 @@
     var box = document.createElement('div');
     box.className = 'promo';
     box.innerHTML = '<div>' + ['q', 'r', 'b', 'n'].map(function (t) {
-      return '<button type="button" data-t="' + t + '"><img src="img/pieces/w' + t.toUpperCase() + '.png" alt=""></button>';
+      return '<button type="button" data-t="' + t + '"><img src="img/pieces/' + couleur() + t.toUpperCase() + '.png" alt=""></button>';
     }).join('') + '</div>';
     document.querySelector('.plateau-cadre').appendChild(box);
     box.querySelector('button').focus();
@@ -140,6 +155,7 @@
 
   /* ---------- coup de l'ordinateur ---------- */
   function ordi() {
+    if (duel) { pense = false; return; }
     if (game.game_over()) { pense = false; dessiner(); return; }
     var mv;
     if (niveau === 1 && Math.random() < 0.25) {
@@ -157,7 +173,7 @@
   }
 
   /* ---------- sauvegarde de la partie en cours ---------- */
-  function sauver() { try { localStorage.setItem('pp-echecs-partie', game.pgn()); } catch (e) {} }
+  function sauver() { if (duel) return; try { localStorage.setItem('pp-echecs-partie', game.pgn()); } catch (e) {} }
   function charger() {
     try {
       var pgn = localStorage.getItem('pp-echecs-partie');
@@ -169,11 +185,13 @@
   }
 
   function nouvelle() {
+    if (duel) { suivante(); return; }
     game.reset(); sel = null; cibles = []; dernier = null; pense = false;
     try { localStorage.removeItem('pp-echecs-partie'); } catch (e) {}
     dessiner();
   }
   function annuler() {
+    if (duel) { abandonner(); return; }
     if (pense) return;
     game.undo();
     if (game.turn() === 'b') game.undo();
@@ -200,7 +218,8 @@
 
   /* ---------- clavier et manette : un cadre rouge se promène sur le plateau ---------- */
   function bouger(dx, dy) {
-    if (!curseur) curseur = sel || 'e2';
+    if (!curseur) curseur = sel || (retourne ? 'e7' : 'e2');
+    if (retourne) { dx = -dx; dy = -dy; }
     var c = COLS.indexOf(curseur[0]) + dx, r = +curseur[1] + dy;
     c = Math.max(0, Math.min(7, c)); r = Math.max(1, Math.min(8, r));
     curseur = COLS[c] + r;
@@ -258,7 +277,98 @@
     requestAnimationFrame(manette);
   })();
 
+  /* ---------- parties entre joueurs du salon ---------- */
+  function statutDuel(s) {
+    var co = couleur(), t = game.turn(), cls = '', txt;
+    if (duel.fin) { txt = duel.fin; cls = 'fin'; }
+    else if (t === co) txt = game.in_check() ? 'Échec ! À toi de jouer' : 'À toi de jouer';
+    else { txt = 'Au tour de ' + duel[t].n; cls = 'ordi'; }
+    s.textContent = txt; s.className = 'statut ' + cls;
+    el('qui').textContent = duel.w.n + ' contre ' + duel.b.n;
+    el('niveaux').style.display = 'none';
+    el('nouvelle').textContent = duel.fin ? 'Partie suivante' : co ? 'Partie en cours' : 'Tu regardes';
+    el('nouvelle').disabled = !duel.fin;
+    el('annuler').textContent = 'Abandonner';
+    el('annuler').style.display = co && !duel.fin ? '' : 'none';
+    var v = Object.keys(duel.v || {});
+    document.querySelector('.aide').textContent = v.length ? 'Victoires : ' + v.map(function (n) { return n + ' ' + duel.v[n]; }).join(', ') : 'Le gagnant reste sur l\'échiquier, le suivant du salon prend la place du perdant.';
+  }
+  function contreOrdi() {
+    duel = null; retourne = false; sel = null; cibles = []; pense = false; construire();
+    el('qui').textContent = 'Toi contre l\'ordi'; el('niveaux').style.display = '';
+    el('nouvelle').textContent = 'Nouvelle partie'; el('nouvelle').disabled = false;
+    el('annuler').textContent = 'Annuler mon coup'; el('annuler').style.display = '';
+    document.querySelector('.aide').textContent = AIDE;
+    game.reset(); dernier = null; charger(); dessiner();
+  }
+  function montrer(d) {
+    var avant = game.history().length;
+    duel = d;
+    if (d.pgn) game.load_pgn(d.pgn); else game.reset();
+    var h = game.history({ verbose: true }); dernier = h[h.length - 1] || null;
+    if (h.length !== avant) { sel = null; cibles = []; var bx = document.querySelector('.promo'); if (bx) bx.remove(); }
+    pense = false;
+    var rt = couleur() === 'b';
+    if (rt !== retourne) { retourne = rt; curseur = null; construire(); }
+    dessiner();
+  }
+  function diffuser() { duel.pgn = game.pgn(); envoyer({ t: 'ch-s', d: duel }); montrer(duel); }
+  function rang() { var l = gens(); file = file.filter(function (i) { return l.some(function (p) { return p.id === i; }); }); l.forEach(function (p) { if (file.indexOf(p.id) < 0) file.push(p.id); }); return l; }
+  function lancer() {
+    var l = rang(); if (l.length < 2) { envoyer({ t: 'ch-s', d: null }); contreOrdi(); return; }
+    var j = file.slice(0, 2).map(function (i) { return l.filter(function (p) { return p.id === i; })[0]; });
+    /* celui qui arrive prend les blancs */
+    game.reset();
+    duel = { w: { id: j[1].id, n: j[1].n }, b: { id: j[0].id, n: j[0].n }, fin: '', gagnant: null, v: duel && duel.v || {} };
+    diffuser();
+  }
+  function terminer(gagnant, texte) {
+    if (duel.fin) return;
+    duel.fin = texte; duel.gagnant = gagnant ? gagnant.id : null;
+    if (gagnant) { duel.v[gagnant.n] = (duel.v[gagnant.n] || 0) + 1; PONT.points(gagnant.n); }
+    var perdants = [duel.w.id, duel.b.id].filter(function (i) { return !gagnant || i !== gagnant.id; });
+    file = file.filter(function (i) { return perdants.indexOf(i) < 0; }).concat(perdants);
+    diffuser();
+  }
+  function coupDuel(id, coup) {
+    if (!duel || duel.fin || duel[game.turn()].id !== id) return;
+    if (!game.move(coup)) { diffuser(); return; }
+    if (game.in_checkmate()) { var g = duel[game.turn() === 'w' ? 'b' : 'w']; terminer(g, 'Échec et mat : ' + g.n + ' gagne !'); }
+    else if (game.game_over()) terminer(null, 'Match nul');
+    else diffuser();
+  }
+  function jouerDuel(coup) {
+    sel = null; cibles = [];
+    if (chef) { coupDuel(moi, coup); return; }
+    var m = game.move(coup); if (m) { dernier = m; envoyer({ t: 'ch-m', c: { from: coup.from, to: coup.to, promotion: coup.promotion } }); }
+    dessiner();
+  }
+  function perd(id) { if (!duel || duel.fin) return; var g = duel.w.id === id ? duel.b : duel.b.id === id ? duel.w : null; if (g) terminer(g, (g === duel.w ? duel.b : duel.w).n + ' abandonne : ' + g.n + ' gagne !'); }
+  function abandonner() { if (!couleur() || duel.fin) return; if (chef) perd(moi); else envoyer({ t: 'ch-ab' }); }
+  function suivante() { if (!duel.fin) return; if (chef) lancer(); else envoyer({ t: 'ch-next' }); }
+  var AIDE = document.querySelector('.aide').textContent;
+  window.PPCH = function (json, de) {
+    var m = JSON.parse(json);
+    if (m.t === 'players') {
+      var l = rang();
+      if (!l.length) { if (duel) contreOrdi(); return; }
+      if (!chef) return;
+      if (l.length < 2) { if (duel) contreOrdi(); return; }
+      if (!duel) { lancer(); return; }
+      var parti = ['w', 'b'].filter(function (c) { return !l.some(function (p) { return p.id === duel[c].id; }); })[0];
+      if (parti && !duel.fin) perd(duel[parti].id);
+      return;
+    }
+    if (chef) {
+      if (m.t === 'ch-hi') { rang(); if (duel) diffuser(); else lancer(); }
+      if (m.t === 'ch-m') coupDuel(de, m.c);
+      if (m.t === 'ch-ab') perd(de);
+      if (m.t === 'ch-next' && duel && duel.fin) lancer();
+    } else if (m.t === 'ch-s') { gens(); if (m.d) montrer(m.d); else contreOrdi(); }
+  };
+
   niveaux();
   charger();
+  if (rang().length > 1) { if (chef) lancer(); else envoyer({ t: 'ch-hi' }); }
   dessiner();
 })();

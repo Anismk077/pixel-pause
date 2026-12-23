@@ -44,6 +44,7 @@ h1 span{color:var(--red)}
 .niveaux button.on{background:var(--ink);color:var(--bg)}
 .btn{font:400 22px/1 var(--display);text-transform:uppercase;background:var(--ink);color:var(--bg);border:2px solid var(--ink);padding:12px;cursor:pointer;box-shadow:5px 5px 0 var(--red)}
 .btn:hover,.btn:focus-visible{background:var(--red);border-color:var(--red);box-shadow:5px 5px 0 var(--ink);outline:none}
+.btn:disabled{opacity:.45;cursor:default;pointer-events:none}
 .btn.clair{background:var(--panel);color:var(--ink);box-shadow:5px 5px 0 var(--ink)}
 .btn.clair:hover{background:var(--ink);color:var(--bg)}
 .coups{font:400 12px/1.6 var(--mono);background:var(--panel);border:2px solid var(--ink);padding:8px 10px;height:110px;overflow-y:auto;color:var(--mute)}
@@ -71,7 +72,7 @@ h1 span{color:var(--red)}
   <div class="plateau-cadre"><div id="plateau"></div></div>
   <div class="cote">
     <div class="ligne-titre">
-      <div><span class="etiquette">Toi contre l'ordi</span><h1>Éch<span>ecs</span></h1></div>
+      <div><span class="etiquette" id="qui">Toi contre l'ordi</span><h1>Éch<span>ecs</span></h1></div>
     </div>
     <div class="statut" id="statut">À toi de jouer</div>
     <div class="niveaux" id="niveaux">
@@ -88,6 +89,6 @@ h1 span{color:var(--red)}
 </div>
 <script src="lib/chess.js"></script>
 <script src="ia.js"></script>
-<script src="jeu.js"></script>
+<script src="jeu.js?v=2"></script>
 </body>
 </html>

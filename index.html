@@ -26,6 +26,7 @@
 <link rel="stylesheet" href="soutien.css?v=1.0">
 <link rel="stylesheet" href="shop.css?v=1.1">
 <link rel="stylesheet" href="libres.css?v=1.1">
+<link rel="stylesheet" href="potes.css?v=1">
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
 <link rel="stylesheet" href="lite.css?v=1.2">
 </head>
@@ -51,7 +52,6 @@
     <span>Filtrer :</span>
     <button type="button" class="chip on" data-f="all">tout</button>
     <button type="button" class="chip" data-f="pc">même PC</button>
-    <button type="button" class="chip" data-f="tel">en ligne</button>
     <button type="button" class="chip" data-f="solo">solo</button>
     <button type="button" class="chip" data-f="3d">3D</button>
     <button type="button" class="chip" data-f="mini">mini-jeux</button>
@@ -393,6 +393,7 @@
 <script src="basket3d.js?v=1.1"></script>
 <script src="shop.js?v=1.2"></script>
 <script>PP.arcadeRun()</script>
+<script src="potes.js?v=1"></script>
 <script src="anim.js?v=1.2"></script>
 <script src="ball.js?v=1.0"></script>
 <script src="boot.js?v=7.1"></script>

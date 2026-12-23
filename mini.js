@@ -23,40 +23,104 @@
   K.sfx=function(n){try{sfx.play(n)}catch(e){}};
   PP.MJ=K;
 
-  /* ===== mode « En salon » commun : tout le salon joue la même partie, scores en direct, classement final ===== */
-  var net=PP.net,CT={},PEND={};
-  function ON(S,d){return S.mode==='online'&&!d.ownOnline&&net&&net.inRoom()}
+  /* ===== mode « En salon » commun =====
+     1) concours : tout le salon joue la même partie (mêmes tirages au sort), scores en direct, classement final ;
+     2) duel (d.vs) : de vrais matchs entre joueurs, le chef fait tourner la partie, les autres regardent et prennent la place du perdant. */
+  var net=PP.net,CT={},PEND={},LIM=60;
+  function ON(S,d){return S.mode==='online'&&!d.ownOnline&&!S.vs&&net&&net.inRoom()}
   function nameOf(id){var p=(net.players||[]).filter(function(q){return q.id===id})[0];return p?p.name:'?'}
-  function onStart(C){var c=C;c.hide();var st=PP.$(c.id+'-start');if(st)st.hidden=false;c.d.start(c);c.go()}
-  function onSend(S,d,over){var b=S.board=S.board||{};b[net.me.id]={n:net.me.name||'Moi',s:S.score,o:over||!!S.over};try{net.relay({t:'mj-sc',id:d.id,s:S.score,o:!!(over||S.over)})}catch(e){}}
-  function rank(S,d){var b=S.board||{};return Object.keys(b).map(function(k){return {id:k,n:b[k].n,s:b[k].s,o:b[k].o}}).sort(function(a,c){return d.low?(a.o&&c.o?a.s-c.s:(c.o?1:0)-(a.o?1:0)):c.s-a.s})}
-  function onHud(S,d){var r=rank(S,d).slice(0,4);if(r.length<2)return '';return '<span>'+r.map(function(x,i){return (i+1)+'. '+PP.esc(x.n)+' <b>'+x.s+'</b>'+(x.o?' ✓':'')}).join(' · ')+'</span>'}
-  function onOver(S,d,C){var r=rank(S,d),n=(net.players||[]).length,done=r.filter(function(x){return x.o}).length,all=done>=n;
-    var html=S.endMsg+'<br><br><b>Classement du salon</b>'+(all?'':' <i>('+done+' / '+n+' ont fini)</i>')+'<br>'+r.map(function(x,i){return (i+1)+'. '+PP.esc(x.n)+' : <b>'+x.s+'</b>'+(x.o?'':' <i>(joue encore)</i>')}).join('<br>');
-    if(all&&!S.wonChecked){S.wonChecked=true;if(r[0]&&r[0].id===net.me.id&&n>1){C.win();K.sfx('win')}}
-    C.over(all?(r[0]&&r[0].id===net.me.id?'Tu gagnes !':(r[0]?PP.esc(r[0].n)+' gagne !':'Fin')):'Fin de partie',html,net.isHost?'Rejouer pour tout le salon':false,net.isHost?function(){net.all({t:'mj-go',id:d.id})}:null)}
-  function onMsg(m,from,S,d,C){if(m.t==='rel'&&m.d&&m.d.t==='mj-sc'&&m.d.id===d.id){var b=S.board=S.board||{};b[m.from]={n:nameOf(m.from),s:m.d.s,o:m.d.o};if(S.over)onOver(S,d,C)}}
-  if(net&&net.on)net.on(function(m){if(!m||m.t!=='mj-go'||!m.id)return;if(PP.cur&&PP.cur()===m.id&&CT[m.id]&&CT[m.id].C.mode==='online'){CT[m.id].go();return}PEND[m.id]=1;try{PP.go(m.id)}catch(e){}});
+  function here(id){return (net.players||[]).some(function(p){return p.id===id})}
+  /* tirage au sort commun : la même graine donne la même grille à tout le salon */
+  function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
+  function seeded(S,fn){if(!S.rg)return fn();var r=Math.random;Math.random=S.rg;try{return fn()}finally{Math.random=r}}
+  K.seeded=function(seed,fn){return seeded({rg:rng(seed)},fn)};
+  function onStart(C,m){var c=C;c.hide();var st=PP.$(c.id+'-start');if(st)st.hidden=false;c._seed=m&&m.seed||0;c.cd=!c.d._own;try{c.d.start(c);c.go()}finally{c.cd=false;c._seed=0}}
+  function launchAll(d){net.all({t:'mj-go',id:d.id,seed:1+Math.floor(Math.random()*1e9)})}
+  function askHost(d,C){net.send({t:'mj-ask',id:d.id});var m=PP.$(C.id+'-msg');if(m)m.innerHTML+='<br><i>Demande envoyée au chef du salon…</i>'}
+  function onSend(S,d,over){var b=S.board=S.board||{},f=!!S.fail;b[net.me.id]={n:net.me.name||'Moi',s:S.score,o:over||!!S.over,f:f};try{net.relay({t:'mj-sc',id:d.id,s:S.score,o:!!(over||S.over),f:f})}catch(e){}}
+  /* classement : quand le plus petit score gagne (chrono…), seuls ceux qui ont fini comptent */
+  function rank(S,d){var b=S.board||{},v=function(a){return !d.low?0:a.f?2:a.o?0:1};return Object.keys(b).map(function(k){return {id:k,n:b[k].n,s:b[k].s,f:!!b[k].f,o:b[k].o||!here(k),g:!here(k)}}).sort(function(a,c){return v(a)-v(c)||(d.low?a.s-c.s:c.s-a.s)})}
+  function sc(x,d){return d.low&&x.f?'éliminé':d.low&&!x.o?'…':x.s}
+  function onHud(S,d){var r=rank(S,d).slice(0,4);if(r.length<2)return '';return '<span>'+r.map(function(x,i){return (i+1)+'. '+PP.esc(x.n)+' <b>'+sc(x,d)+'</b>'+(x.o?' ✓':'')}).join(' · ')+'</span>'+(S.lim!=null?'<span>Tes potes ont fini : <b style="color:#e2361b">'+Math.ceil(S.lim)+' s</b></span>':'')}
+  function onOver(S,d,C){var r=rank(S,d),miss=(net.players||[]).filter(function(p){return !(S.board||{})[p.id]}).length,n=r.length+(S.ovT&&performance.now()-S.ovT>8000?0:miss),done=r.filter(function(x){return x.o}).length,all=done>=n;
+    if(!S.ovT)S.ovT=performance.now();if(!all&&miss&&!S.recheck){S.recheck=1;setTimeout(function(){if(S.over&&PP.cur()===d.id)onOver(S,d,C)},8200)}
+    var html=S.endMsg+'<br><br><b>Classement du salon</b>'+(all?'':' <i>('+done+' / '+n+' ont fini)</i>')+'<br>'+r.map(function(x,i){return (i+1)+'. '+PP.esc(x.n)+' : <b>'+sc(x,d)+'</b>'+(x.o?'':' <i>(joue encore)</i>')}).join('<br>');
+    var win=r[0]&&!(d.low&&r[0].f)?r[0]:null;
+    if(all&&!S.wonChecked){S.wonChecked=true;if(win&&win.id===net.me.id&&r.length>1){C.win();K.sfx('win')}if(net.isHost&&PP.soiree&&r.length>1)PP.soiree.add(r.filter(function(x){return !(d.low&&x.f)}).map(function(x){return x.n}))}
+    C.over(all?(win?(win.id===net.me.id?'Tu gagnes !':PP.esc(win.n)+' gagne !'):'Personne ne gagne'):'Fin de partie',html,net.isHost?'Rejouer pour tout le salon':'Demander une revanche',net.isHost?function(){launchAll(d)}:function(){askHost(d,C)})}
+  function onMsg(m,from,S,d,C){if(m.t==='rel'&&m.d&&m.d.t==='mj-sc'&&m.d.id===d.id){var b=S.board=S.board||{};b[m.from]={n:nameOf(m.from),s:m.d.s,o:m.d.o,f:m.d.f};if(S.over)onOver(S,d,C)}
+    /* un joueur qui quitte le salon ne bloque pas le classement */
+    if(m.t==='players'&&S.over&&S.endMsg!=null&&net.inRoom())onOver(S,d,C)}
+  /* quand la moitié du salon a fini, les autres ont encore 60 s : personne n'attend un quart d'heure */
+  function limit(S,d,dt){var r=rank(S,d),o=r.filter(function(x){return x.id!==net.me.id&&!x.g}),f=o.filter(function(x){return x.o}).length;if(S.lim==null){if(o.length&&f*2>=o.length+1)S.lim=LIM;return}
+    S.lim-=dt;if(S.lim<=0)S.end((d.low?'Temps écoulé : tu n\'as pas fini à temps.':'Temps écoulé ! Score : <b>'+S.score+'</b>'),!!d.low)}
+  if(net&&net.on)net.on(function(m){if(!m||!m.id)return;
+    if(m.t==='mj-ask'&&net.isHost){var X=CT[m.id];if(X&&PP.cur()===m.id&&!X.C.running)X.again();return}
+    if(m.t!=='mj-go')return;if(PP.cur&&PP.cur()===m.id&&CT[m.id]&&CT[m.id].C.mode==='online'){CT[m.id].go(m);return}PEND[m.id]=m;try{PP.go(m.id)}catch(e){}});
+
+  /* ---------- Duels en salon ----------
+     d.vs={n: 2 joueurs, hz: envois par seconde, get(S), set(S,o,C), act(S,place,action), input(S,evenement), step(S,C,dt) chez le chef,
+           anim(S,C,dt) chez les autres, local(S,C,dt) partout, hud(S)} */
+  function vsNm(S,i){var s=S.vs.seats[i];return s?s.n:'?'}
+  K.vsName=vsNm;
+  K.vsAv=function(S,i){var s=S.vs&&S.vs.seats[i],p=s&&(net.players||[]).filter(function(q){return q.id===s.id})[0];return p&&p.av||null};
+  K.vsLine=function(S,txt){return S.vs.me<0?'Tu regardes · '+txt:txt};
+  function VS(d,get){var q=[],V={wins:{},last:null};
+    function present(){q=q.filter(here);(net.players||[]).forEach(function(p){if(q.indexOf(p.id)<0)q.push(p.id)})}
+    function tally(){var a=Object.keys(V.wins).filter(here).sort(function(x,y){return V.wins[y]-V.wins[x]});return a.length?'<br><br><b>Victoires</b><br>'+a.map(function(i){return PP.esc(nameOf(i))+' : <b>'+V.wins[i]+'</b>'}).join('<br>'):''}
+    V.need=2;
+    V.launch=function(){if(!net.isHost)return;present();if(q.length<V.need){PP.toast('Il faut un pote dans le salon pour ce duel','warn');if(PP.potes)PP.potes.invite();return}
+      net.all({t:'vs-go',g:d.id,seats:q.slice(0,d.vs.n).map(function(i){return {id:i,n:nameOf(i)}})})};
+    V.begin=function(C,seats){C._vs={seats:seats,me:-1,host:net.isHost,t:0,last:''};seats.forEach(function(s,i){if(s.id===net.me.id)C._vs.me=i});C.hide();var st=PP.$(C.id+'-start');if(st)st.hidden=false;C.cd=true;try{C.d.start(C);C.go()}finally{C.cd=false}
+      var S=get();if(S.vs.me<0)PP.toast('Tu regardes ce match, tu joues au prochain','ok')};
+    V.arm=function(S,C){
+      S.vsSend=function(a){if(S.over||S.vs.me<0)return;if(S.vs.host)d.vs.act(S,S.vs.me,a,C);else net.send({t:'vs-a',g:d.id,a:a})};
+      S.vsPop=function(t,col){C.pop(t,col);if(S.vs.host)net.broadcast({t:'vs-p',g:d.id,x:t,c:col||null})};
+      S.vsSfx=function(n){K.sfx(n);if(S.vs.host)net.broadcast({t:'vs-p',g:d.id,f:n})};
+      /* w : place du gagnant (-1 : égalité) */
+      S.vsEnd=function(w,msg){if(S.over||!S.vs.host)return;push(S,true);var s=w>=0?S.vs.seats[w]:null;if(s){V.wins[s.id]=(V.wins[s.id]||0)+1;if(PP.soiree)PP.soiree.add([s.n])}
+        /* le gagnant reste, les autres joueurs du match passent derrière la file */
+        var ids=S.vs.seats.map(function(x){return x.id}),lose=ids.filter(function(i){return !s||i!==s.id});q=q.filter(function(i){return lose.indexOf(i)<0}).concat(lose);if(q.length<=S.vs.seats.length)q.reverse();
+        net.all({t:'vs-end',g:d.id,w:s?s.id:null,n:s?s.n:null,msg:msg||'',wins:V.wins})}};
+    function push(S,force){var o=d.vs.get(S),j=JSON.stringify(o);if(!force&&j===S.vs.last)return;S.vs.last=j;net.broadcast({t:'vs-s',g:d.id,s:JSON.parse(j)})}
+    V.step=function(S,C,dt){var v=d.vs;if(v.local&&S.vs.me>=0)v.local(S,C,dt);if(S.over)return;
+      if(S.vs.host){v.step(S,C,dt);if(S.over)return;S.vs.t-=dt;if(S.vs.t<=0){S.vs.t=1/(v.hz||8);push(S)}}else if(v.anim)v.anim(S,C,dt)};
+    V.input=function(S,e){if(S.vs.me<0||!d.vs.input)return;var a=d.vs.input(S,e);if(a!=null)S.vsSend(a)};
+    V.intro=function(C){present();var n=q.length,h=net.isHost,who=n>=2?PP.esc(nameOf(q[0]))+' contre '+PP.esc(nameOf(q[1])):'';
+      C.over((d.title||C.L.n)+' · entre potes',d.vs.regle+'<br><br>'+(n>2?'<b>Le gagnant reste</b>, le suivant du salon prend sa revanche. Les autres regardent en direct.':n===2?'<b>'+who+'</b>':'<b>Il faut un pote</b> : envoie-lui le lien du salon.')+(h?'':'<br><i>Le chef du salon lance la partie.</i>'),n<V.need?'Inviter un pote':h?'Lancer':'Demander le départ',function(){if(n<V.need&&(net.players||[]).length<V.need){if(PP.potes)PP.potes.invite();return}if(h)V.launch();else askHost(d,C)})};
+    V.msg=function(m,from,S,C){if(m.t==='players'){present();
+        if(S.vs&&S.vs.host&&!S.over){S.vs.seats.forEach(function(s,i){if(here(s.id)||s.gone)return;s.gone=1;S.vsEnd(1-i,PP.esc(s.n)+' a quitté la partie.')})}
+        else if(!C.running&&!V.ended&&!S.vs)V.intro(C);return}
+      if(m.g!==d.id)return;
+      if(m.t==='vs-go'){V.ended=false;V.begin(C,m.seats);return}
+      if(!S.vs)return;
+      if(m.t==='vs-a'&&S.vs.host&&!S.over&&C.running){var i=-1;S.vs.seats.forEach(function(s,k){if(s.id===from)i=k});if(i>=0)d.vs.act(S,i,m.a,C);return}
+      if(m.t==='vs-s'&&!S.vs.host&&!S.over){d.vs.set(S,m.s,C);return}
+      if(m.t==='vs-p'&&!S.vs.host){if(m.f)K.sfx(m.f);else C.pop(m.x,m.c);return}
+      if(m.t==='vs-end'){V.ended=true;C.hud(d.vs.hud(S));V.wins=m.wins||{};S.over=true;C.stop();C.loop();var me=net.me.id;if(m.w===me){C.win();K.sfx('win')}else K.sfx(S.vs.me>=0?'lose':'pickup');
+        C.over(m.w?(m.w===me?'Tu gagnes !':PP.esc(m.n)+' gagne !'):'Match terminé',m.msg+tally(),net.isHost?((net.players||[]).length>d.vs.n?'Match suivant':'Revanche'):'Demander la suite',function(){if(net.isHost)V.launch();else askHost(d,C)})}};
+    return V}
   PP.mini=function(d){
-    var S={score:0,t:0,mode:''};
-    function fresh(C,live){if(live&&d.ownOnline){C.subs.forEach(function(u){try{u()}catch(e){}});C.subs=[]}if(d.three&&PP.M3)PP.M3.reset(S,C);S={score:0,t:0,mode:C.mode,fx:[],C:C,over:false,board:{},live:!!live};if(d.three&&PP.M3)PP.M3.setup(S,C,d);
-      S.end=function(msg,noRec){if(S.over)return;S.over=true;C.stop();var rec='';
+    var S={score:0,t:0,mode:''},V=d.vs?VS(d,function(){return S}):null;d._own=!!d.ownOnline;
+    function fresh(C,live){if(live&&d.ownOnline){C.subs.forEach(function(u){try{u()}catch(e){}});C.subs=[]}if(d.three&&PP.M3)PP.M3.reset(S,C);S={score:0,t:0,mode:C.mode,fx:[],C:C,over:false,board:{},live:!!live};if(live&&C._vs){S.vs=C._vs;V.arm(S,C)}C._vs=null;if(live&&C._seed&&!d.ownOnline&&!S.vs)S.rg=rng(C._seed);if(d.three&&PP.M3)PP.M3.setup(S,C,d);
+      S.end=function(msg,noRec){if(S.over)return;if(S.vs)return;S.over=true;S.fail=!!(d.low&&noRec);C.stop();var rec='';
         if(!noRec&&d.rec!==false){var k=d.recKey?d.recKey(S):S.mode,v=d.recVal?d.recVal(S):S.score,nw=C.best(k,v,d.low);rec=nw?'<br><b>Nouveau record !</b>':'<br>Record : <b>'+C.best(k)+'</b>';if(nw)K.sfx('win');else K.sfx('lose')}
         if(ON(S,d)){S.endMsg=(msg||('Score : <b>'+S.score+'</b>'));onSend(S,d,true);onOver(S,d,C);return}
         C.over(d.endTitle?d.endTitle(S):'Fin de partie',(msg||('Score : <b>'+S.score+'</b>'))+rec,'Rejouer')};
       S.win=function(msg,noRec){C.win();K.sfx('win');S.end(msg,noRec)};
       S.add=function(n){S.score+=n};
-      if(d.init)d.init(S,C)}
+      if(d.init)seeded(S,function(){d.init(S,C)})}
     PP.arcade({id:d.id,three:!!d.three,
-      setup:function(C){fresh(C);C.keysText(typeof d.keys==='function'?d.keys(C.mode):(d.keys||''));C.hud('');CT[d.id]={C:C,go:function(){onStart(C)}};
-        if(C.mode==='online'){if(!d.ownOnline)C.listen(function(m,from){onMsg(m,from,S,d,C)});var host=net.isHost;C.over(d.title||C.L.n,(typeof d.intro==='function'?d.intro(d.ownOnline?'online':'solo'):(d.intro||''))+(d.ownOnline?'':'<br><br><b>En salon</b> : tout le salon joue en même temps, le meilleur score gagne.')+(host?'':'<br><i>Le chef du salon lance la partie.</i>'),host?'Lancer pour tout le salon':false,host?function(){net.all({t:'mj-go',id:d.id})}:null);if(PEND[d.id]){delete PEND[d.id];setTimeout(function(){onStart(C)},300)}return}
+      setup:function(C){fresh(C);C.keysText(typeof d.keys==='function'?d.keys(C.mode):(d.keys||''));C.hud('');CT[d.id]={C:C,go:function(m){onStart(C,m)},again:function(){if(V)V.launch();else if(!d.ownOnline||S.over||!S.live)launchAll(d)}};
+        if(C.mode==='online'&&V){V.ended=false;C.listen(function(m,from){V.msg(m,from,S,C)});V.intro(C);return}
+        if(C.mode==='online'){if(!d.ownOnline)C.listen(function(m,from){onMsg(m,from,S,d,C)});var host=net.isHost;C.over(d.title||C.L.n,(typeof d.intro==='function'?d.intro(d.ownOnline?'online':'solo'):(d.intro||''))+(d.ownOnline?'':'<br><br><b>Entre potes</b> : tout le salon joue la même partie en même temps, '+(d.low?'le plus rapide':'le meilleur score')+' gagne.')+(host?'':'<br><i>Le chef du salon lance la partie.</i>'),host?'Lancer pour tout le salon':'Demander le départ',host?function(){launchAll(d)}:function(){askHost(d,C)});if(PEND[d.id]){var pm=PEND[d.id];delete PEND[d.id];setTimeout(function(){onStart(C,pm)},300)}return}
         var r=d.rec===false?'':'<br>Record : <b>'+(C.best(d.recKey?d.recKey(S):C.mode)||'—')+'</b>';
         C.over(d.title||C.L.n,(typeof d.intro==='function'?d.intro(C.mode):(d.intro||''))+r,'Jouer')},
       start:function(C){fresh(C,true)},
-      step:function(C,dt){if(S.over)return;S.t+=dt;if(d.step)d.step(S,C,dt);if(ON(S,d)){S.sendT=(S.sendT||0)-dt;if(S.sendT<=0){S.sendT=.5;onSend(S,d,false)}}if(!S.over)C.hud((d.hud?d.hud(S):'<span>Score <b>'+S.score+'</b></span>')+(ON(S,d)?onHud(S,d):''))},
+      step:function(C,dt){if(S.over)return;S.t+=dt;if(S.vs){V.step(S,C,dt);if(!S.over)C.hud(d.vs.hud(S)+(S.vs.me<0?'<span><i>Tu regardes</i></span>':''));return}if(d.step)seeded(S,function(){d.step(S,C,dt)});if(ON(S,d)&&!S.over)limit(S,d,dt);if(ON(S,d)&&!S.over){S.sendT=(S.sendT||0)-dt;if(S.sendT<=0){S.sendT=.5;onSend(S,d,false)}}if(!S.over)C.hud((d.hud?d.hud(S):'<span>Score <b>'+S.score+'</b></span>')+(ON(S,d)?onHud(S,d):''))},
       draw:function(C,dt){if(d.three){if(d.draw)d.draw(S,null,C,C.running?dt:0);if(C.R&&S.scene)C.R.render(S.scene,C.cam);return}if(!C.g)return;C.g.save();if(d.draw)d.draw(S,C.g,C,C.running?dt:0);K.fx(S,C.g,C.running?dt:0);C.g.restore()},
-      key:function(C,k,down,e){if(d.key&&C.running&&!S.over)d.key(S,k,down,C,e)},
-      mouse:function(C,t,x,y,e){if(d.mouse&&C.running&&!S.over)d.mouse(S,t,x,y,C,e)},
+      key:function(C,k,down,e){if(S.vs){if(C.running&&!S.over)V.input(S,{k:k,down:down});return}if(d.key&&C.running&&!S.over)seeded(S,function(){d.key(S,k,down,C,e)})},
+      mouse:function(C,t,x,y,e){if(S.vs){if(C.running&&!S.over)V.input(S,{m:t,x:x,y:y});return}if(d.mouse&&C.running&&!S.over)seeded(S,function(){d.mouse(S,t,x,y,C,e)})},
       close:function(C){if(d.close)d.close(S,C)}});
   };
   PP.mini.room={send:onSend,over:onOver,msg:onMsg,hud:onHud};
