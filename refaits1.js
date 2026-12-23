@@ -20,7 +20,7 @@
     var cat=M3.group(S,g,-.9,h+1,.8);M3.sph(S,cat,.22,0x3a3632,0,.2,0,{seg:8});M3.sph(S,cat,.17,0x3a3632,0,.48,.08,{seg:8});[-.09,.09].forEach(function(a){M3.cone(S,cat,.06,.13,0x3a3632,a,.66,.08,{seg:4});M3.sph(S,cat,.03,YEL,a,.5,.24,{seg:6})});cat.visible=false;
     return {x:x,z:z,h:h,g:g,fl:fl,fs:fs,cat:cat,f:0,lost:false,saved:false,sm:0}}
   function truck(S){
-    var g=M3.group(S,null,0,0,4),b=M3.group(S,g);M3.box(S,b,1.25,.8,1.7,RED,0,.8,.45,{r:.4});M3.box(S,b,1.25,1.05,.85,RED,0,.92,-.85,{r:.4});M3.box(S,b,1.1,.45,.1,0x9fd8f0,0,1.12,-1.27,{r:.2});M3.box(S,b,1.29,.12,2.6,CR,0,.62,0);
+    var g=M3.group(S,null,0,0,4),b=M3.group(S,g);var cc=S.skin&&S.skin.v||RED,cm={r:.4,m:S.skin&&S.skin.m||0};M3.box(S,b,1.25,.8,1.7,cc,0,.8,.45,cm);M3.box(S,b,1.25,1.05,.85,cc,0,.92,-.85,cm);M3.box(S,b,1.1,.45,.1,0x9fd8f0,0,1.12,-1.27,{r:.2});M3.box(S,b,1.29,.12,2.6,CR,0,.62,0);
     [-.62,.62].forEach(function(x){M3.box(S,b,.06,.35,.5,0x9fd8f0,x,1.15,-.85,{r:.2})});[-.22,.22].forEach(function(x){M3.box(S,b,.06,.06,1.9,0xc9c6c0,x,1.42,.5)});for(var i=0;i<5;i++)M3.box(S,b,.44,.05,.06,0xc9c6c0,0,1.42,-.3+i*.4);
     var wh=[];[[-.62,-.85],[.62,-.85],[-.62,.8],[.62,.8]].forEach(function(p){var w=M3.cyl(S,b,.32,.32,.24,INK,p[0],.32,p[1],{seg:14});w.rotation.z=Math.PI/2;M3.cyl(S,w,.14,.14,.26,0xc9c6c0,0,0,0,{seg:8});wh.push(w)});
     var li=[-.3,.3].map(function(x,k){return M3.box(S,b,.3,.16,.22,K3.glow(S,k?0x3f8aff:0xff4030),x,1.54,-.85)});
@@ -157,7 +157,7 @@
     init:function(S){K3.world(S,{sky:0xe9d6b8,top:0xc99a6a,ground:0x6f8f86,near:40,far:90,shadow:13});S.piv=M3.group(S,null,0,1.4,0);var g=S.piv;M3.box(S,g,16.4,.4,11.6,0xd9a868,0,-.2,0,{r:.55});var gr=[];for(var i=0;i<14;i++)gr.push({x:0,y:.003,z:-5.2+i*.8,sx:15.6});K3.inst(S,new T.BoxGeometry(1,.004,.03),0xb98548,gr,{par:g,noShadow:true});
       [[0,-5.65,16.4,.35],[0,5.65,16.4,.35]].forEach(function(q){M3.box(S,g,q[2],.95,q[3],0x7a4a2c,q[0],.1,q[1],{r:.5})});[-8.03,8.03].forEach(function(x){M3.box(S,g,.35,.95,11.6,0x7a4a2c,x,.1,0,{r:.5})});
       M3.cyl(S,null,.6,1.2,1,0x3a3632,0,.5,0);[-8.4,8.4].forEach(function(x){var k=M3.cyl(S,g,.5,.5,.35,YEL,x,-.1,0,{seg:22});k.rotation.z=Math.PI/2});
-      S.lv=0;S.life=5;S.lt=0;S.stars=0;S.bm=M3.sph(S,g,BR,0xdfe6ee,0,BR,0,{r:.12,m:.75,seg:28});S.mk=M3.sph(S,S.bm,.1,RED,0,BR*.8,0,{seg:8});S.tilt=null;S.done=0;bbuild(S)},
+      S.lv=0;S.life=5;S.lt=0;S.stars=0;S.bm=M3.sph(S,g,BR,S.skin&&S.skin.v||0xdfe6ee,0,BR,0,{r:.12,m:.75,seg:28});S.mk=M3.sph(S,S.bm,.1,RED,0,BR*.8,0,{seg:8});S.tilt=null;S.done=0;bbuild(S)},
     view:function(S,C,k){M3.cam(C,0,17.5,11.2,0,.8,.5,k)},
     hud:function(S){return '<span>Plateau <b>'+Math.min(8,S.lv+1)+' / 8</b></span><span>Score <b>'+S.score+'</b></span><span>Étoiles <b>'+S.stars+'</b></span><span>Billes <b>'+K3.hearts(S.life,5).replace(/♥/g,'●')+'</b></span>'},
     step:function(S,C,dt){var d=M3.dir(C),b=S.b;if(d[0]||d[1])S.tilt=null;var tx=S.tilt?S.tilt[0]:d[0],tz=S.tilt?S.tilt[1]:d[1];if(S.done>0||S.fall>0)tx=tz=0;var k=Math.min(1,dt*7);S.ax+=(tx-S.ax)*k;S.az+=(tz-S.az)*k;S.piv.rotation.z=-S.ax*.2;S.piv.rotation.x=S.az*.2;
@@ -180,6 +180,7 @@
      BARBOUILLE : 4 persos, chacun son rouleau, le plus de terrain gagne
      ===================================================================== */
   var AW=24,AH=14,GW=72,GH=42,CV=48,BT=75,BCOL=[BLU,RED,YEL,0x35c07a],BHEX=['#3fa9ff','#e2361b','#f3c623','#35c07a'],BN=['Toi','Rouge','Jaune','Vert'],CRT=[[0,0],[-6,-3.2],[6,3.2],[-6,3.2],[6,-3.2]];
+  function tint(S){var v=S.skin&&S.skin.v;BCOL[0]=v||BLU;BHEX[0]=v?'#'+('00000'+v.toString(16)).slice(-6):'#3fa9ff'}
   function splat(S,p,x,z,r){var g=S.pg,px=(x+AW/2)*CV,py=(z+AH/2)*CV,i;g.fillStyle=BHEX[p.i];g.beginPath();g.arc(px,py,r*CV,0,6.3);g.fill();if(r>1||Math.random()<.25)for(i=0;i<(r>1?14:2);i++){var a=Math.random()*6.283,q=r*CV*(.95+Math.random()*.4);g.beginPath();g.arc(px+Math.cos(a)*q,py+Math.sin(a)*q,CV*(.06+Math.random()*.13)*(r>1?1.7:1),0,6.3);g.fill()}
     S.pd=true;var gx=(x+AW/2)/AW*GW,gy=(z+AH/2)/AH*GH,R=r/AW*GW;for(var yy=Math.max(0,Math.floor(gy-R));yy<=Math.min(GH-1,gy+R);yy++)for(var xx=Math.max(0,Math.floor(gx-R));xx<=Math.min(GW-1,gx+R);xx++){var ex=xx+.5-gx,ey=yy+.5-gy;if(ex*ex+ey*ey<=R*R){var o=S.gr[yy*GW+xx];if(o!==p.i+1){if(o)S.nb[o-1]--;S.gr[yy*GW+xx]=p.i+1;S.nb[p.i]++}}}}
   function own(S,x,z){return S.gr[K.clamp(Math.floor((z+AH/2)/AH*GH),0,GH-1)*GW+K.clamp(Math.floor((x+AW/2)/AW*GW),0,GW-1)]}
@@ -188,7 +189,7 @@
   K3.game({id:'mjbarbouille',fov:40,
     intro:'Toi contre 3 robots, chacun avec son rouleau. Recouvre le plus de terrain en 75 secondes ! Tu vas plus vite sur ta couleur. Lance une <b>boule de peinture</b> pour peindre devant toi et assommer un robot. Bonus : gros rouleau, vitesse, explosion.',
     keys:'Flèches / ZQSD (ou maintiens le clic, le doigt) · <kbd>Espace</kbd> : boule de peinture',
-    init:function(S){K3.world(S,{sky:0xa9d6ef,top:0x5aa9e0,ground:0x4f8f86,near:45,far:100,shadow:17});
+    init:function(S){tint(S);K3.world(S,{sky:0xa9d6ef,top:0x5aa9e0,ground:0x4f8f86,near:45,far:100,shadow:17});
       var c=document.createElement('canvas');c.width=AW*CV;c.height=AH*CV;S.pg=c.getContext('2d');S.pg.fillStyle='#f4efe4';S.pg.fillRect(0,0,c.width,c.height);S.pg.strokeStyle='rgba(20,18,16,.07)';S.pg.lineWidth=2;for(var i=0;i<=12;i++){S.pg.beginPath();S.pg.moveTo(i*96,0);S.pg.lineTo(i*96,c.height);S.pg.stroke();S.pg.beginPath();S.pg.moveTo(0,i*96);S.pg.lineTo(c.width,i*96);S.pg.stroke()}
       S.tx=new T.CanvasTexture(c);S.tx.colorSpace=T.SRGBColorSpace;S.tx.anisotropy=4;var fl=new T.Mesh(new T.PlaneGeometry(AW,AH),new T.MeshStandardMaterial({map:S.tx,roughness:.45}));fl.rotation.x=-Math.PI/2;fl.position.y=.12;fl.receiveShadow=true;S.scene.add(fl);M3.box(S,null,AW+.1,.2,AH+.1,0xd8cfbd,0,0,0);
       [-1,1].forEach(function(s){M3.box(S,null,AW+1.2,.9,.55,INK,0,.45,s*(AH/2+.3));M3.box(S,null,.55,.9,AH+1.2,INK,s*(AW/2+.3),.45,0);M3.box(S,null,AW+1.2,.12,.6,YEL,0,.95,s*(AH/2+.3));M3.box(S,null,.6,.12,AH+1.2,YEL,s*(AW/2+.3),.95,0)});

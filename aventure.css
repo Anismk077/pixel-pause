@@ -78,7 +78,10 @@
 .av-g.shop{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:0}
 .av .it{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding:12px}.av .it.on{background:#f3c623}
 .av-sw{height:74px;background:var(--cad);display:grid;place-items:center;font-size:34px;color:#141210;border:2px solid #141210}
+.av-sw[data-t=amb]{background:linear-gradient(#5aa9e0 0 55%,#8fbf68 55%)}.av-sw[data-t=amb]::after{content:'';width:26px;height:26px;border-radius:50%;background:#f3c623;border:3px solid #e2361b}
 .av-sw[data-t=cadre]{background:#4b9ac0;border-width:8px}
+/* .av-pic : le perso habillé */
+.av-sw{overflow:hidden}.av-pic{width:96px;height:96px;object-fit:contain;margin-top:6px}
 /* cadres (sur le jeu et dans la boutique) */
 .stage[data-cadre]:not([data-cadre="0"]),.av-sw[data-t=cadre]{border-color:var(--cad)!important}
 .stage[data-cadre]:not([data-cadre="0"]){border-width:8px!important;border-style:solid}

@@ -43,7 +43,7 @@
       var fl=0;S.sh.forEach(function(s){if(c.vy<0&&c.y>s.y-.05&&c.y-CR0<s.y&&Math.abs(c.x-s.x)<s.w/2&&Math.abs(c.z-TZ)<.55)fl=s.y});
       if(c.y<fl+CR0){c.y=fl+CR0;if(c.vy<-1.5){c.vy*=-.35;K.sfx('tick')}else c.vy=0;c.vx*=.7;c.vz*=.7;c.wx*=.6;c.wz*=.6;if(Math.abs(c.vy)<.2&&Math.hypot(c.vx,c.vz)<.35&&(fl===0||c.l>1)){c.st='lie';c.rz=Math.PI/2;c.rx=0;c.l=fl?.6:0}}
       S.cans.forEach(function(o){if(o===c||o.st==='gone'||o.st==='lie')return;var h=bump(S,C,c,o,CR0*2);if(!h||h.v<.5)return;var i=h.v*.55;if(o.st==='rest'){if(h.v>(o.t==='h'?2.2:.9))wake(S,C,o,h.x*i,h.y*i*.5+.4,h.z*i)}else{o.vx+=h.x*i;o.vy+=h.y*i;o.vz+=h.z*i}c.vx-=h.x*i;c.vy-=h.y*i;c.vz-=h.z*i})})}
-  function throwB(S,C){if(S.st!=='aim'||S.balls<=0||S.ball)return;var pw=S.ch,tf=.62-.3*pw,x0=.5,y0=1.45,z0=4.6,a=S.aim;S.balls--;S.cb=0;K.sfx('boost');var m=M3.sph(S,null,.17,CR,x0,y0,z0,{r:.5});M3.box(S,m,.36,.05,.05,RED,0,0,0);S.ball={x:x0,y:y0,z:z0,vx:(a.x-x0)/tf,vy:(a.y-y0)/tf+4.9*tf,vz:(TZ+.2-z0)/tf,m:m,p:1+pw,l:0,tr:0};S.ch=0;S.arm=.35}
+  function throwB(S,C){if(S.st!=='aim'||S.balls<=0||S.ball)return;var pw=S.ch,tf=.62-.3*pw,x0=.5,y0=1.45,z0=4.6,a=S.aim;S.balls--;S.cb=0;K.sfx('boost');var m=M3.sph(S,null,.17,S.skin&&S.skin.v||CR,x0,y0,z0,{r:.5});M3.box(S,m,.36,.05,.05,S.skin&&S.skin.v2||RED,0,0,0);S.ball={x:x0,y:y0,z:z0,vx:(a.x-x0)/tf,vy:(a.y-y0)/tf+4.9*tf,vz:(TZ+.2-z0)/tf,m:m,p:1+pw,l:0,tr:0};S.ch=0;S.arm=.35}
   K3.game({id:'m3chamboule',fov:44,camK:5,
     intro:'La fête foraine a 8 stands. Vise, puis lance : un petit clic pour un lancer souple, <b>maintiens</b> pour lancer fort. Vise le bas de la pile pour tout faire tomber ! Les boîtes dorées valent 4 fois plus, les noires sont lourdes. Ne touche pas au nounours. Tu as droit à <b>3 stands ratés</b>.',
     keys:'Souris ou doigt : viser · clic (maintenir = plus fort) : lancer · ou flèches + <kbd>Espace</kbd>',
@@ -62,7 +62,7 @@
       /* viseur et balles en réserve */
       S.aim=v3(0,1.4,TZ);S.cr=M3.group(S);var r=new T.Mesh(new T.RingGeometry(.17,.215,30),basic(0xffffff,{depthTest:false,transparent:true}));S.cr.add(r);var r2=new T.Mesh(new T.CircleGeometry(.04,12),basic(RED,{depthTest:false,transparent:true}));S.cr.add(r2);S.crm=r;r.renderOrder=r2.renderOrder=8;
       S.dots=K3.inst(S,new T.SphereGeometry(.035,8,6),null,Array.from({length:10},function(){return {s:0}}),{noShadow:true,mat:basic(0xffffff,{transparent:true,opacity:.7})});
-      S.res=[];for(i=0;i<5;i++)S.res.push(M3.sph(S,null,.15,CR,1.9+i*.36,1.15,.65,{r:.5}));S.hb=M3.sph(S,null,.15,CR,.5,1.3,4.4,{r:.5});
+      S.res=[];for(i=0;i<5;i++)S.res.push(M3.sph(S,null,.15,S.skin&&S.skin.v||CR,1.9+i*.36,1.15,.65,{r:.5}));S.hb=M3.sph(S,null,.15,S.skin&&S.skin.v||CR,.5,1.3,4.4,{r:.5});
       S.n=0;S.rat=0;S.cb=0;S.arm=0;S.hold=false;mkStand(S)},
     view:function(S,C,k){M3.cam(C,S.aim.x*.12,2.05,7.4,S.aim.x*.2,1.85,-3,k)},
     hud:function(S){return '<span>Stand <b>'+(S.n+1)+' / 8</b></span><span>Score <b>'+S.score+'</b></span><span>Boîtes <b>'+S.dn+' / '+S.tot+'</b></span><span>Stands ratés <b>'+S.rat+' / 3</b></span>'},
@@ -120,7 +120,7 @@
       M3.box(S,null,26,9,.3,0x4a3a44,0,3.4,-11);for(i=0;i<4;i++){M3.box(S,null,2.2,.18,.5,INK,-4.8+i*3.2,6.1,-3);M3.box(S,null,2,.06,.4,K3.glow(S,0xfff2c0),-4.8+i*3.2,5.98,-3)}
       [-1,1].forEach(function(k){var sg=K3.sprite(k<0?'PIXEL':'BOXING','#f3c623',1.35);sg.material.depthTest=true;sg.position.set(k<0?-7.4:5.2,4.3,-10.4);S.scene.add(sg)});
       /* sac suspendu */
-      M3.box(S,null,.18,.18,9,0x55505a,0,5.6,0);S.bg=M3.group(S,null,0,5.5,-.1);for(i=0;i<9;i++)M3.sph(S,S.bg,.06,0xb8bcc4,0,-.1-i*.19,0,{seg:8,m:.6,r:.3});S.bb=M3.group(S,S.bg,0,-3.45,0);M3.cyl(S,S.bb,.5,.54,2,RED,0,.2,0,{r:.42,seg:26});M3.sph(S,S.bb,.5,RED,0,1.2,0,{r:.42}).scale.y=.45;M3.sph(S,S.bb,.54,0xa8230f,0,-.8,0,{r:.42}).scale.y=.45;[.85,-.45].forEach(function(y){M3.cyl(S,S.bb,.535,.545,.14,CR,0,y,0,{seg:26})});var lo=new T.Mesh(new T.CircleGeometry(.24,5),M3.mat(S,YEL,.4));lo.position.set(0,.25,.535);S.bb.add(lo);
+      M3.box(S,null,.18,.18,9,0x55505a,0,5.6,0);S.bg=M3.group(S,null,0,5.5,-.1);for(i=0;i<9;i++)M3.sph(S,S.bg,.06,0xb8bcc4,0,-.1-i*.19,0,{seg:8,m:.6,r:.3});S.bb=M3.group(S,S.bg,0,-3.45,0);var bc=S.skin&&S.skin.v||RED;M3.cyl(S,S.bb,.5,.54,2,bc,0,.2,0,{r:.42,seg:26});M3.sph(S,S.bb,.5,bc,0,1.2,0,{r:.42}).scale.y=.45;M3.sph(S,S.bb,.54,S.skin&&S.skin.v||0xa8230f,0,-.8,0,{r:.42}).scale.y=.45;[.85,-.45].forEach(function(y){M3.cyl(S,S.bb,.535,.545,.14,CR,0,y,0,{seg:26})});var lo=new T.Mesh(new T.CircleGeometry(.24,5),M3.mat(S,YEL,.4));lo.position.set(0,.25,.535);S.bb.add(lo);
       S.p=M3.perso(S,{z:1.55,scale:.86});S.p.yaw=0;if(S.p.P)S.p.P.hands&&S.p.P.hands.forEach(function(h){M3.sph(S,h,.15,RED,0,-.03,0,{r:.35,seg:14})});
       S.co=M3.perso(S,{random:true,x:-2.5,z:-1.3,yaw:Math.PI-1.1});
       S.ar={};Object.keys(PT).forEach(function(k){S.ar[k]=arrow(PT[k].a,hex(PT[k].c))});S.rt=circTex();
