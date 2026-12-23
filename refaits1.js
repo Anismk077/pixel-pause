@@ -53,8 +53,8 @@
       /* nouveaux feux : un seul au début, puis de plus en plus */
       S.sp-=dt;if(S.sp<=0){S.sp=Math.max(3.6,7-S.t*.03);var ok=S.h.filter(function(h){return !h.lost&&!h.f});if(ok.length)ignite(S,K.pick(ok))}
       /* lance */
-      var tg=null,bd=6.6;S.h.forEach(function(h){if(h.f>0){var q=K.dist(h.x,h.z,S.x,S.z);if(q<bd){bd=q;tg=h}}});
-      if(tg&&S.w>0){S.w=Math.max(0,S.w-dt*.13);tg.f-=dt*1.15;var ta=Math.atan2(-(tg.x-S.x),-(tg.z-S.z));tk.tu.rotation.y=ta;S.jet-=dt;
+      var tg=null,bd=7.4;S.h.forEach(function(h){if(h.f>0){var q=K.dist(h.x,h.z,S.x,S.z);if(q<bd){bd=q;tg=h}}});
+      if(tg&&S.w>0){S.w=Math.max(0,S.w-dt*.13);tg.f-=dt*1.6;var ta=Math.atan2(-(tg.x-S.x),-(tg.z-S.z));tk.tu.rotation.y=ta;S.jet-=dt;
         while(S.jet<=0){S.jet+=.018;var u=Math.random();K3.burst(S,S.x+(tg.x-S.x)*u,1.8+(tg.h-.6)*u+Math.sin(u*Math.PI)*1.6,S.z+(tg.z-S.z)*u,[0x6fd0ff,0xffffff,BLU],{n:1,sp:.5,up:.4,g:6,s:.26,l:.3})}
         S.snd=(S.snd||0)-dt;if(S.snd<=0){S.snd=.16;K.sfx('tick')}
         if(tg.f<=0){tg.f=0;S.out++;var pts=10+(tg.cat.visible?15:0);S.add(pts);if(tg.cat.visible){S.cats++;K3.label(S,tg.x,tg.h+3,tg.z,'CHAT SAUVÉ +'+pts,'#3fe09a',1.5)}else K3.label(S,tg.x,tg.h+3,tg.z,'+'+pts,'#f3c623',1.2);K3.burst(S,tg.x,tg.h+1,tg.z,K3.CONF,{n:18,sp:4,up:6});K.sfx('pickup')}}
