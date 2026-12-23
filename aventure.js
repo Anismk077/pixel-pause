@@ -158,8 +158,10 @@
   PP.mini=function(d){
     if(!on(d.id)){base(d);return}
     if(!d.shop&&PP.avSkins)d.shop=PP.avSkins(d.id);INFO[d.id]=d;var A=PP.arcade,init=d.init;
-    d.init=function(S,C){S.skin=d.shop?worn('s-'+d.id,d.shop.l):null;if(init)init(S,C);if(!S.live||C.mode==='online')return;
+    d.init=function(S,C){S.skin=d.shop?worn('s-'+d.id,d.shop.l):null;if(init)init(S,C);S.C=S.C||C;if(PP.decor)PP.decor(S,C,d.id);if(!S.live||C.mode==='online')return;
       if(C._av&&C._av.t!=='m')arm(S,C,C._av);else{strip(C,false);var e=S.end;S.end=function(m,r){if(S.over)return;e.call(S,m,r);var x=PP.$(d.id+'-msg');if(x)x.insertAdjacentHTML('beforeend',links())}}};
+    /* le décor bouge avec le jeu (public, eau, lumières) */
+    if(d.three&&d.step){var st0=d.step;d.step=function(S,C,dt){st0(S,C,dt);if(PP.decor)PP.decor.step(S,C,dt)}}
     PP.arcade=function(def){wrap(def,d);A(def)};
     try{base(d)}finally{PP.arcade=A}};
   for(var x in base)PP.mini[x]=base[x];
