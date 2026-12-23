@@ -2,6 +2,7 @@
    ce sont les règles Firestore qui décident qui peut lire quoi (propriétaire + documents admins/{uid} avec permissions).
    Onglets : Vue d'ensemble (stats générales), Joueurs (comptes ET invités, fiche détaillée avec tout l'historique),
    Salons (ouverts maintenant + historique), Nouveautés (mini rapport de chaque mise à jour, lu dans nouveautes/journal.json),
+   Jeux finis (une case par jeu : cochée = fini à 100 %, rangé dans config/site.fini),
    Admins (permissions de chaque admin). */
 (function(){
   'use strict';
@@ -55,12 +56,12 @@
   /* ---------- squelette : onglets ---------- */
   function render(){
     if(!isAdmin){box.innerHTML='<div class="panel"><p class="muted">Page réservée aux admins.</p></div>';return}
-    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
+    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['done','Jeux finis',''],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
     if(!T.length){box.innerHTML='<div class="panel"><p class="muted">Tu es admin, mais aucune permission ne t\'a encore été donnée.</p></div>';return}
     if(!T.some(function(t){return t[0]===tab}))tab=T[0][0];
     box.innerHTML='<div class="ad-top"><div class="ad-tabs" role="tablist">'+T.map(function(t){return '<button type="button" role="tab" class="'+(t[0]===tab?'on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><span class="ad-me">'+esc(C.name||'')+' · '+esc(me.role||'Admin')+'</span></div><div class="ad-body"><p class="wait">Chargement…</p></div>';
     box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;render()}});
-    ({home:home,players:players,rooms:rooms,news:news,msgs:msgs,admins:admins})[tab]();
+    ({home:home,players:players,rooms:rooms,done:done,news:news,msgs:msgs,admins:admins})[tab]();
   }
 
   /* ---------- Vue d'ensemble ---------- */
@@ -255,6 +256,38 @@
         db.collection('usernames').doc(n.toLowerCase()).get().then(function(d){if(!d.exists)throw {message:'Aucun compte ne s\'appelle '+n};var u=d.data();
           return db.collection('admins').doc(u.uid).set({name:u.name||n,role:'Admin',perms:{stats:true,players:true},by:C.name||'',t:Date.now()})})
           .then(function(){PP.toast(n+' est maintenant admin','ok');syncAdm();admins()}).catch(function(e){PP.toast((e&&e.message)||C.msg(e),'warn')})};
+    }).catch(fail)}
+
+  /* ---------- Jeux finis : une case par jeu, cochée quand il est jouable à 100 % ----------
+     La liste (noms, images) est lue dans les tuiles de l'accueil : elle suit donc les jeux ajoutés, retirés ou renommés.
+     Les cases sont rangées dans config/site.fini = {idDuJeu: date}, partagées entre tous les appareils. */
+  var dFilt='all',dQ='';
+  function plain(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim()}
+  function done(){var ref=C.db.collection('config').doc('site'),edit=me.owner||can('block');
+    ref.get().then(function(d){if(tab!=='done')return;
+      var fini=(d.exists&&d.data().fini)||{},list=[];
+      document.querySelectorAll('#tiles .row-game[data-go]').forEach(function(r){var n=r.querySelector('.rg-name'),im=r.querySelector('.rg-img');list.push({id:r.dataset.go,n:n?n.textContent:r.dataset.go,img:im?im.getAttribute('src'):''})});
+      function info(id){return fini[id]?'Fini le '+new Date(fini[id]).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):'À finir'}
+      box.querySelector('.ad-body').innerHTML='<div class="ad-sec"><b>Jeux finis à 100 %</b><span class="muted">'+(edit?'coche un jeu quand il n\'a plus de bug et qu\'il est propre et jouable à 100 %':'lecture seule')+'</span></div>'+
+        '<div class="dn-prog"><span class="ad-bt"><i id="dn-bar"></i></span><b id="dn-n" aria-live="polite"></b></div><input id="dn-q" type="search" placeholder="Chercher un jeu…" aria-label="Chercher un jeu" autocomplete="off" value="'+esc(dQ)+'"><div class="ad-filt" id="dn-f"></div>'+
+        '<div class="dn-list">'+list.map(function(g){return '<label class="dn'+(edit?'':' ro')+'" data-g="'+esc(g.id)+'">'+(g.img?'<img src="'+esc(g.img)+'" alt="" loading="lazy" decoding="async">':'<span class="dn-noimg"></span>')+'<span class="dn-t"><b>'+esc(g.n)+'</b><small></small></span><input type="checkbox" aria-label="'+esc(g.n)+' : fini à 100 %"'+(edit?'':' disabled')+'></label>'}).join('')+'</div><p class="muted" id="dn-empty" hidden></p>';
+      var rows=box.querySelectorAll('.dn');
+      function paint(){var n=0,vis=0,s=plain(dQ);list.forEach(function(g,i){var el=rows[i],ok=!!fini[g.id];if(ok)n++;
+          el.classList.toggle('ok',ok);el.querySelector('input').checked=ok;el.querySelector('small').textContent=info(g.id);
+          el.hidden=(dFilt==='ok'?!ok:dFilt==='todo'?ok:false)||(!!s&&plain(g.n).indexOf(s)<0);if(!el.hidden)vis++});
+        $('dn-bar').style.width=(list.length?n/list.length*100:0)+'%';$('dn-n').textContent=n+' / '+list.length;
+        $('dn-empty').hidden=vis>0;$('dn-empty').textContent=s?'Aucun jeu trouvé.':dFilt==='ok'?'Aucun jeu fini pour l\'instant.':'Tous les jeux sont finis !';
+        $('dn-f').innerHTML=[['all','Tous',list.length],['todo','À finir',list.length-n],['ok','Finis',n]].map(function(f){return '<button type="button" class="mini '+(dFilt===f[0]?'primary':'ghost')+'" data-df="'+f[0]+'">'+f[1]+' <small>'+f[2]+'</small></button>'}).join('');
+        $('dn-f').querySelectorAll('[data-df]').forEach(function(b){b.onclick=function(){dFilt=b.dataset.df;paint()}})}
+      list.forEach(function(g,i){var c=rows[i].querySelector('input');c.onchange=function(){var old=fini[g.id],on=c.checked,o={};
+        if(on)fini[g.id]=Date.now();else delete fini[g.id];
+        o[g.id]=on?fini[g.id]:C.FV.delete();c.disabled=true;
+        /* la case suit tout de suite ; si Firestore refuse, elle revient comme avant */
+        rows[i].classList.toggle('ok',on);rows[i].querySelector('small').textContent='Enregistrement…';
+        ref.set({fini:o},{merge:true}).then(function(){PP.toast(g.n+(on?' : fini à 100 %':' : à finir'),'ok')},function(e){if(old)fini[g.id]=old;else delete fini[g.id];PP.toast('Pas enregistré : '+C.msg(e),'warn')})
+          .then(function(){c.disabled=false;if(tab==='done'&&document.contains(c))paint()})}});
+      $('dn-q').oninput=function(){dQ=this.value;paint()};
+      paint();
     }).catch(fail)}
 
   /* ---------- Nouveautés : mini rapport de chaque mise à jour ----------
