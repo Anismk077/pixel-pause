@@ -165,7 +165,7 @@
     step:function(S,C,dt){if(S.flash>0)S.flash-=dt;if(!S.d.length){S.wait-=dt;if(S.wait<=0){if(S.v>=15){S.end('<b>'+S.hits+'</b> disques sur 30 · score <b>'+S.score+'</b>');return}S.v++;S.ammo=3;for(var i=0;i<2;i++){var L=Math.random()<.5;S.d.push({x:L?-20:W+20,y:K.rnd(380,480),vx:(L?1:-1)*K.rnd(260,420)+(S.v*8)*(L?1:-1),vy:-K.rnd(330,420),a:0})}}}
       S.d=S.d.filter(function(d){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=200*dt;d.a+=dt*10;return d.y<H+40&&d.x>-60&&d.x<W+60&&!d.dead});if(!S.d.length&&S.wait<=0)S.wait=1},
     mouse:function(S,t,x,y){if(t!=='down'||S.ammo<=0||!S.d.length)return;S.ammo--;S.flash=.08;K.sfx('shoot');S.d.forEach(function(d){if(!d.dead&&K.dist(x,y,d.x,d.y)<34){d.dead=true;S.hits++;S.add(Math.round(10+Math.abs(d.vx)/40));K.burst(S,d.x,d.y,'#ff8a3d',20,260)}})},
-    draw:function(S,g){var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#7cc4f0');gr.addColorStop(1,'#cfe8f5');g.fillStyle=gr;g.fillRect(0,0,W,H);K.box(g,0,H-60,W,60,'#4f7a3a');
+    draw:function(S,g){K.bg(g,'#7cc4f0');K.box(g,0,H-60,W,60,'#4f7a3a');
       S.d.forEach(function(d){g.save();g.translate(d.x,d.y);g.scale(1,.45+.15*Math.sin(d.a));K.circ(g,0,0,22,'#ff8a3d',INK,3);g.restore()});if(S.flash>0){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,0,W,H)}}});
 
   /* ===== 14. REBOND : monte de plateforme en plateforme ===== */
