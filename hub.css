@@ -330,3 +330,14 @@ body.room-side .rd-games{max-height:220px;overflow:auto}
 .nw-noimg .nw-txt{border-left:4px solid var(--acc)}
 .nw-raw{opacity:.75;border-style:dashed}
 @keyframes fadeUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* Admin > Jeux finis */
+#dn-q{width:100%;margin-top:12px;padding:10px;border:2px solid var(--line);font:500 14px var(--font)}
+.dn-prog{display:flex;align-items:center;gap:12px}.dn-prog .ad-bt{flex:1}.dn-prog .ad-bt i{background:var(--acc2);animation:none;transition:width .25s}.dn-prog b{font:700 14px var(--mono)}
+.dn-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:10px;margin-top:10px}
+.dn{display:flex;align-items:center;gap:12px;padding:8px 14px 8px 8px;background:var(--panel);border:2px solid var(--line);cursor:pointer}.dn[hidden]{display:none}.dn.ro{cursor:default}
+.dn img,.dn-noimg{flex:none;width:112px;aspect-ratio:16/9;object-fit:cover;border:2px solid var(--line);background:#141210}
+.dn-t{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.dn-t b{font-size:15px;line-height:1.2;overflow-wrap:anywhere}.dn-t small{font:600 11px var(--mono);color:var(--mute)}
+.dn input{flex:none;width:28px;height:28px;margin:0;accent-color:var(--acc2);cursor:inherit}
+.dn.ok{border-color:var(--acc2)}.dn.ok small{color:var(--acc2)}
+.dn:not(.ro):hover{background:var(--panel2)}
+@media (max-width:400px){.dn-list{grid-template-columns:1fr}.dn img,.dn-noimg{width:88px}}
