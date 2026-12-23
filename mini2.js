@@ -104,22 +104,6 @@
     mouse:function(S,t,x){if(t==='move')S.mx=x},
     draw:function(S,g){K.bg(g,'#f1ece2');K.box(g,0,470,W,70,'#c8b89a');var L=260,tx=S.x+Math.sin(S.a)*L,ty=440-Math.cos(S.a)*L;K.line(g,S.x,440,tx,ty,'#8a5a3a',12);K.circ(g,tx,ty,14,RED,INK,3);K.box(g,S.x-30,440,60,20,'#d9a47a',INK,3,8);K.line(g,S.x,460,S.x,530,'#d9a47a',16)}});
 
-  /* ===== 24. PÊCHE ===== */
-  PP.mini({id:'mjpeche',intro:'60 secondes. Descends ton hameçon et clique (ou Espace) quand un poisson passe dessus pour le ferrer. Les gros poissons sont plus profonds.',keys:'<kbd>↑</kbd><kbd>↓</kbd> ou la souris : profondeur · <kbd>Espace</kbd> ou clic : ferrer',
-    init:function(S){S.hy=200;S.f=[];S.sp=0;S.my=null;S.reel=null},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,60-S.t).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){if(S.t>=60){S.end();return}if(S.reel){S.reel.y-=300*dt;if(S.reel.y<120){S.add(S.reel.p);S.C.pop('+'+S.reel.p);K.sfx('pickup');S.reel=null}return}
-      var v=(C.keys.ArrowDown?1:0)-(C.keys.ArrowUp?1:0);if(v)S.my=null;if(S.my!=null)S.hy+=K.clamp(S.my-S.hy,-400*dt,400*dt);else S.hy+=v*300*dt;S.hy=K.clamp(S.hy,150,510);
-      S.sp-=dt;if(S.sp<=0){S.sp=K.rnd(.5,1.1);var y=K.rnd(170,510),sz=y>400?3:y>280?2:1,L=Math.random()<.5;S.f.push({x:L?-40:W+40,y:y,v:(L?1:-1)*K.rnd(80,180)/sz*1.4,s:sz,c:K.pick([ORA,YEL,BLU,PUR]),ph:K.rnd(6)})}
-      S.f=S.f.filter(function(f){f.x+=f.v*dt;f.y+=Math.sin(S.t*3+f.ph)*20*dt;return f.x>-80&&f.x<W+80})},
-    key:function(S,k,down){if(down&&k==='Space')phook(S)},
-    mouse:function(S,t,x,y){if(t==='move')S.my=y;if(t==='down')phook(S)},
-    draw:function(S,g){K.bg(g,'#a9d6ef');var gr=g.createLinearGradient(0,140,0,H);gr.addColorStop(0,'#3a8cc4');gr.addColorStop(1,'#123a5a');g.fillStyle=gr;g.fillRect(0,140,W,H);K.box(g,W/2-90,110,140,34,'#8a5a3a',INK,3,8);
-      var hy=S.reel?S.reel.y:S.hy;K.line(g,W/2,40,W/2,hy,'rgba(20,18,16,.7)',2);K.line(g,W/2-60,120,W/2,40,'#5b3b22',6);g.beginPath();g.arc(W/2+6,hy,8,0,Math.PI);g.strokeStyle=INK;g.lineWidth=3;g.stroke();
-      S.f.forEach(function(f){fishDraw(g,f.x,f.y,f.s*12,f.c,f.v>0)});if(S.reel)fishDraw(g,W/2,S.reel.y+16,S.reel.s*12,S.reel.c,true)}});
-  function fishDraw(g,x,y,r,c,R){g.save();g.translate(x,y);if(!R)g.scale(-1,1);g.beginPath();g.ellipse(0,0,r*1.6,r,0,0,6.283);g.fillStyle=c;g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();g.beginPath();g.moveTo(-r*1.4,0);g.lineTo(-r*2.4,-r*.8);g.lineTo(-r*2.4,r*.8);g.closePath();g.fill();g.stroke();K.circ(g,r*.8,-r*.2,r*.18,INK);g.restore()}
-  function phook(S){if(S.reel)return;for(var i=0;i<S.f.length;i++){var f=S.f[i];if(Math.abs(f.x-W/2)<f.s*18&&Math.abs(f.y-S.hy)<f.s*14){S.reel={y:S.hy,p:f.s===3?50:f.s===2?25:10,s:f.s,c:f.c};S.f.splice(i,1);K.sfx('hit');return}}K.sfx('ui')}
-
   /* ===== 25. BÛCHE : lance les couteaux ===== */
   function blv(S){S.ang=0;S.k=[];S.left=5+Math.min(5,S.lv);S.vs=1.5+S.lv*.3;S.dir=1;var n=Math.min(4,Math.floor(S.lv/2));for(var i=0;i<n;i++)S.k.push(i*6.283/n+K.rnd(.3))}
   PP.mini({id:'mjbuche',intro:'La bûche tourne. Plante tous tes couteaux dedans sans toucher ceux déjà plantés.',keys:'<kbd>Espace</kbd> ou clic : lancer',

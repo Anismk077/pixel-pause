@@ -27,7 +27,6 @@
     g('mjbarrage','Barrage','Arcade · défends ta base des vaisseaux'),
     g('mjfil','Fil de fer','Adresse · suis le chemin sans toucher'),
     g('mjequilibre','Équilibre','Adresse · garde le bâton debout'),
-    g('mjpeche','Pêche','Calme · ferre les poissons en 60 secondes'),
     g('mjbuche','Bûche','Adresse · plante les couteaux dans la bûche'),
     g('mjsudoku','Sudoku','Réflexion · grilles générées à l\'infini',[['facile','Facile','Beaucoup de chiffres donnés'],['solo','Moyen','Le classique'],['dur','Difficile','Très peu d\'indices']]),
     g('mjmot','Mot mystère','Mots · 5 lettres, 6 essais'),
@@ -112,7 +111,6 @@
     g3('m3tapis','Tapis roulant','3D · esquive les caisses qui arrivent'),
     g3('m3cambriole','Cambriolage','3D · vole le diamant sans te faire voir'),
     g3('m3rochers','Rochers','3D · esquive les rochers qui dévalent'),
-    g3('m3peche','Pêche au lac','3D · ferre et remonte les poissons'),
     g3('m3parachute','Parachute','3D · saute de l\'avion et atterris sur la cible')
   ];
   /* v-tri : ces 6 jeux ne sont plus sur l'accueil, ce sont des manches de Dernier Debout (tirées au sort dans party.js) */
