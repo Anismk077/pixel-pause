@@ -12,8 +12,11 @@
   function sm(a,b,v){v=clamp((v-a)/(b-a),0,1);return v*v*(3-2*v)}
 
   /* ---------- formes de base ---------- */
+  /* téléphone et tablette : formes un peu moins découpées, moitié moins de triangles à dessiner */
+  var LITE=!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+  function sg(n){return LITE&&n>=8?Math.max(6,Math.round(n*.34)*2):n}
   var GC={};
-  function sphere(a,b){var k='s'+a+'_'+b;if(!GC[k]){var g=new T.SphereGeometry(1,a,b);g.rotateY(-PI/2);GC[k]=g}return GC[k]}
+  function sphere(a,b){a=sg(a);b=sg(b);var k='s'+a+'_'+b;if(!GC[k]){var g=new T.SphereGeometry(1,a,b);g.rotateY(-PI/2);GC[k]=g}return GC[k]}
   function rbox(w,h,d,r,s){s=(s||1)*2+1;r=Math.min(r,w/2,h/2,d/2);var g=new T.BoxGeometry(1,1,1,s,s,s),P=g.attributes.position,N=g.attributes.normal,bx=w/2-r,by=h/2-r,bz=d/2-r,hs=.5/s;
     for(var i=0;i<P.count;i++){var x=P.getX(i),y=P.getY(i),z=P.getZ(i),nx=x-Math.sign(x)*hs,ny=y-Math.sign(y)*hs,nz=z-Math.sign(z)*hs,l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
       P.setXYZ(i,bx*Math.sign(x)+nx*r,by*Math.sign(y)+ny*r,bz*Math.sign(z)+nz*r);N.setXYZ(i,nx,ny,nz)}return g}
@@ -27,9 +30,9 @@
     if(vol<0)for(i=0;i<ix.length;i+=3){var z=ix[i+1];ix[i+1]=ix[i+2];ix[i+2]=z}
     var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setIndex(ix);g.computeVertexNormals();return g}
   /* loft : anneaux elliptiques empilés [y, rx, rz, cx, cz] */
-  function loft(R,seg){seg=seg||14;return skin(R.map(function(r){var o=[];for(var j=0;j<seg;j++){var a=j/seg*PI*2;o.push([(r[3]||0)+Math.sin(a)*r[1],r[0],(r[4]||0)+Math.cos(a)*(r[2]==null?r[1]:r[2])])}return o}),seg)}
+  function loft(R,seg){seg=sg(seg||14);return skin(R.map(function(r){var o=[];for(var j=0;j<seg;j++){var a=j/seg*PI*2;o.push([(r[3]||0)+Math.sin(a)*r[1],r[0],(r[4]||0)+Math.cos(a)*(r[2]==null?r[1]:r[2])])}return o}),seg)}
   /* tube : chemin de points [x,y,z,rayon], lissé, bouts arrondis */
-  function tube(P,seg,sub,flat){seg=seg||8;sub=sub||3;var c=[],i,k;
+  function tube(P,seg,sub,flat){seg=sg(seg||8);sub=sub||3;var c=[],i,k;
     function cr(a,b,d,e,t){return .5*((2*b)+(-a+d)*t+(2*a-5*b+4*d-e)*t*t+(-a+3*b-3*d+e)*t*t*t)}
     if(P.length<3&&sub>1&&!P.keep)sub=Math.min(sub,3);
     for(i=0;i<P.length-1;i++){var p0=P[Math.max(0,i-1)],p1=P[i],p2=P[i+1],p3=P[Math.min(P.length-1,i+2)];for(k=0;k<sub;k++){var t=k/sub;c.push([cr(p0[0],p1[0],p2[0],p3[0],t),cr(p0[1],p1[1],p2[1],p3[1],t),cr(p0[2],p1[2],p2[2],p3[2],t),p1[3]+(p2[3]-p1[3])*t])}}
@@ -42,7 +45,7 @@
       var r=Math.max(.002,c[i][3]);if(i===0){add(-r*.85,r*.5)}add(0,r);if(i===n-1){add(r*.85,r*.5)}}
     return skin(rings,seg)}
   function extr(pts,d,bev){var s=new T.Shape();pts.forEach(function(p,i){i?s.lineTo(p[0],p[1]):s.moveTo(p[0],p[1])});var g=new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelSegments:1,steps:1});g.translate(0,0,-d/2);return g}
-  function torus(R,r,a,b,arc){return new T.TorusGeometry(R,r,a||6,b||16,arc||PI*2)}
+  function torus(R,r,a,b,arc){return new T.TorusGeometry(R,r,a||6,sg(b||16),arc||PI*2)}
 
   /* ---------- assemblage : une seule géométrie avec couleurs, matières et poids d'os ---------- */
   var _m=new T.Matrix4(),_nm=new T.Matrix3(),_q=new T.Quaternion(),_e=new T.Euler(),_v=new T.Vector3(),_n=new T.Vector3();
@@ -496,5 +499,5 @@
     G.b.forEach(function(d){var b=new T.Bone(),pa=d[1]?G.b.filter(function(x){return x[0]===d[1]})[0]:null;b.name=d[0];b.position.set(d[2]-(pa?pa[2]:0),d[3]-(pa?pa[3]:0),d[4]-(pa?pa[4]:0));b.r0=b.position.clone();B[d[0]]=b;bones.push(b);if(pa)B[d[1]].add(b);else R=b});
     m.add(R);m.updateMatrixWorld(true);var sk=new T.Skeleton(bones);m.bind(sk,new T.Matrix4());m.frustumCulled=false;var o=null;if(out){o=new T.SkinnedMesh(G.g,out);o.bind(sk,new T.Matrix4());o.frustumCulled=false;m.add(o)}
     return {mesh:m,out:o,B:B,sk:sk}}
-  window.TWP={reg:function(id,fn,cfg){MK[id]=fn;if(cfg)CFG[id]=cfg},pauseLogo:pauseLogo,lerp:lerp,rot:rot,TP:TP,CFG:CFG,make:make,geo:geo,pose:pose,kf:kf,sm:sm,Mdl:Mdl,loft:loft,tube:tube,rbox:rbox,extr:extr,sphere:sphere,torus:torus,rock:rock,skin:skin,star:star,BOLT:BOLT,ids:Object.keys(MK),GOLD:GOLD};
+  window.TWP={LITE:LITE,reg:function(id,fn,cfg){MK[id]=fn;if(cfg)CFG[id]=cfg},pauseLogo:pauseLogo,lerp:lerp,rot:rot,TP:TP,CFG:CFG,make:make,geo:geo,pose:pose,kf:kf,sm:sm,Mdl:Mdl,loft:loft,tube:tube,rbox:rbox,extr:extr,sphere:sphere,torus:torus,rock:rock,skin:skin,star:star,BOLT:BOLT,ids:Object.keys(MK),GOLD:GOLD};
 })();
