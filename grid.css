@@ -16,7 +16,7 @@
 #tiles.gridv{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:12px;padding:14px 0 6px}
 #v-menu.pp-grid .cursor-img{display:none!important}
 
-.gridv .row-game{display:flex;flex-direction:column;min-width:0;padding:0!important;border:2px solid var(--line);background:var(--panel);overflow:hidden;gap:0;
+.gridv .row-game{display:flex;flex-direction:column;align-items:stretch;min-width:0;padding:0!important;border:2px solid var(--line);background:var(--panel);overflow:hidden;gap:0;
   transition:transform .18s cubic-bezier(.2,.8,.2,1),box-shadow .18s cubic-bezier(.2,.8,.2,1),background-color .15s,color .15s,opacity .3s ease}
 .gridv .row-game>*{min-width:0}
 
@@ -25,7 +25,7 @@
 
 /* textes en bas */
 .gridv .rg-name{order:1;font:400 clamp(14px,1.3vw,17px)/1 var(--display)!important;text-transform:uppercase;margin:9px 9px 0;white-space:normal;overflow-wrap:anywhere;transform:none!important}
-.gridv .rg-sub{order:2;font:500 11px/1.35 var(--mono)!important;color:var(--mute);text-align:left!important;white-space:normal!important;margin:4px 9px 8px;overflow-wrap:break-word}
+.gridv .rg-sub{order:2;font:500 11px/1.35 var(--mono)!important;color:var(--mute);text-align:left!important;white-space:normal!important;margin:4px 9px 15px;overflow-wrap:break-word}
 .gridv .row-game .rg-rate{order:3;margin:auto 8px 6px!important;gap:5px;grid-column:auto!important;grid-row:auto!important}
 .gridv .rg-stars i{font-size:11px!important}
 .gridv .rg-rate small{display:none}

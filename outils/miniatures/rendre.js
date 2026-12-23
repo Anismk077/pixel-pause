@@ -8,7 +8,7 @@ const b64=f=>fs.readFileSync(f).toString('base64'),anton=b64(M+'/@fontsource/ant
   const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
   const N=3;let file=ids.length?ids:null,errs=0;
   await Promise.all([...Array(N)].map(async()=>{
-    const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.stack.slice(0,300)));
+    const p=await b.newPage();p.on('pageerror',e=>console.log('ERR',e.message));
     await p.setContent(`<style>@font-face{font-family:Anton;src:url(data:font/woff;base64,${anton})}@font-face{font-family:"IBM Plex Mono";font-weight:600;src:url(data:font/woff;base64,${mono})}</style><body>`);
     await p.evaluate(async()=>{await document.fonts.load('20px Anton');await document.fonts.load('600 20px "IBM Plex Mono"')});
     await p.addScriptTag({path:M+'/three/build/three.min.js'});
