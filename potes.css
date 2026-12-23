@@ -23,7 +23,7 @@ body.fs-mode .potes-bar{display:none}
 .ptv .inv-list{max-height:180px;overflow:auto}
 @keyframes pvIn{from{opacity:0}}@keyframes pvDot{to{opacity:.25}}
 @media (prefers-reduced-motion:reduce){.ptv-ov,.ptv-dot{animation:none}}
-@media (max-width:600px){.potes-bar{gap:8px 12px}.pb-go{width:100%;justify-content:center}.pb-inv{margin-left:0}}
+@media (max-width:600px){.potes-bar{gap:8px 12px}.pb-go{width:100%;justify-content:center}.pb-t{order:3;width:100%}}
 /* salon : score de la soirée et choix du jeu */
 .so-l{list-style:none;margin:0;padding:0}.so-l li{display:flex;align-items:center;gap:10px;padding:6px 0;border-top:1.5px solid rgba(20,18,16,.12)}.so-l li:first-child{border-top:0}
 .so-l b{margin-left:auto;font:400 24px/1 var(--display,Anton,Impact,sans-serif)}.so-l i{font:600 13px var(--mono);font-style:normal;color:var(--mute);width:20px}.so-l li:first-child b{color:var(--acc)}

@@ -22,8 +22,11 @@
   function all(){var v=game();if(v)paint(v);if(box)count()}
 
   function create(id,btn){
-    btn.disabled=true;btn.lastChild.textContent='Création du salon…';
+    if(net.inRoom()){invite();return}
+    if(btn&&btn.disabled)return;
+    if(btn){btn.disabled=true;if(btn.classList.contains('pb-go'))btn.lastChild.textContent='Création du salon…'}
     PP.room.create(function(err){
+      if(btn)btn.disabled=false;
       if(bars[id])bars[id].dataset.s='';
       if(err){paint(id);PP.toast(err,'warn');return}
       if(PP.cur()===id)PP.go(id);          /* le jeu se rouvre directement en mode entre potes */
@@ -63,7 +66,8 @@
     if(PP.room.bindFriends)PP.room.bindFriends(box);
     count();c.focus({preventScroll:true});
   }
-  PP.potes={invite:invite};
+  /* jouer(id) : crée le salon et relance le jeu entre potes ; un bouton data-pb="go" n'importe où dans un jeu fait pareil */
+  PP.potes={invite:invite,jouer:function(id){create(id||game())}};
 
   /* une barre par jeu de l'accueil (et pour les épreuves de Dernier Debout) */
   var ids={};document.querySelectorAll('#tiles .row-game').forEach(function(r){ids[r.dataset.go]=1});

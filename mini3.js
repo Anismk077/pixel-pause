@@ -125,11 +125,11 @@
   function tdie(S,m){S.life--;K.sfx('crash');S.C.shake(8);S.C.pop(m,'#e2361b');if(S.life<=0){S.end('Traversées <b>'+S.lv+'</b> · score <b>'+S.score+'</b>');return}S.r=0;S.c=7}
 
   /* ===== 39. WESTERN : duel au soleil ===== */
-  function wres(S,w,txt){S.ph='res';S.tt=0;S.winner=w;S.loser=1-w;S.pts[w]++;S.res=txt;K.sfx(w===S.vs.me?'pickup':'hurt')}
+  function wres(S,w,txt){S.ph='res';S.tt=0;S.winner=w;S.loser=1-w;S.pts[w]++;S.res=txt;K.sfx(w===S.duel.me?'pickup':'hurt')}
   function wround(S){S.rn=(S.rn||0)+1;S.ms=[null,null];S.gr=null;S.shot=false;S.ph='wait';S.go=K.rnd(1.5,4);S.tt=0;S.res='';S.ai=S.mode==='duel'?0:Math.max(.2,.55-S.lvl*.04)}
   PP.mini({id:'mjwestern',
     /* chacun mesure son temps sur son appareil à partir du signal : une connexion lente n'avantage personne */
-    vs:{n:2,regle:'Dégaine au signal « FEU ! ». Trop tôt = manche perdue. Le premier à 5 manches gagne.',get:function(S){return {ph:S.ph,pts:S.pts,res:S.res,w:S.winner,l:S.loser,rn:S.rn}},set:function(S,o){if(o.rn!==S.rn)S.shot=false;if(o.ph!==S.ph||o.rn!==S.rn){S.tt=0;if(o.ph==='fire')K.sfx('go');if(o.ph==='res')K.sfx(o.w===S.vs.me?'shoot':'hurt')}S.ph=o.ph;S.pts=o.pts;S.res=o.res;S.winner=o.w;S.loser=o.l;S.rn=o.rn},
+    vs:{n:2,regle:'Dégaine au signal « FEU ! ». Trop tôt = manche perdue. Le premier à 5 manches gagne.',get:function(S){return {ph:S.ph,pts:S.pts,res:S.res,w:S.winner,l:S.loser,rn:S.rn}},set:function(S,o){if(o.rn!==S.rn)S.shot=false;if(o.ph!==S.ph||o.rn!==S.rn){S.tt=0;if(o.ph==='fire')K.sfx('go');if(o.ph==='res')K.sfx(o.w===S.duel.me?'shoot':'hurt')}S.ph=o.ph;S.pts=o.pts;S.res=o.res;S.winner=o.w;S.loser=o.l;S.rn=o.rn},
       act:function(S,i,a){if(S.ph==='res'||!a||S.ms[i]!=null)return;if(a.e){if(S.ph==='wait'||S.ph==='fire')wres(S,1-i,K.vsName(S,i)+' : trop tôt !');return}if(S.ph!=='fire')return;S.ms[i]=Math.max(60,Math.round(+a.ms)||999);if(S.gr==null)S.gr=.6},
       input:function(S,e){if(!(e.m==='down'||e.down&&/^(Space|Enter|KeyA|KeyQ|KeyL)$/.test(e.k||''))||S.shot||S.ph==='res')return null;S.shot=true;K.sfx('shoot');return S.ph==='fire'?{ms:S.tt*1000}:{e:1}},
       step:function(S,C,dt){S.tt+=dt;if(S.ph==='wait'&&S.tt>=S.go){S.ph='fire';S.tt=0;K.sfx('go')}
@@ -145,7 +145,7 @@
     draw:function(S,g){K.bg(g,S.ph==='fire'?'#f3c99a':'#e9a86a');K.circ(g,W/2,140,60,'#fff2c0');K.box(g,0,380,W,160,'#c89a5a');
       [[200,0],[760,1]].forEach(function(p){var dead=S.ph==='res'&&S.loser===p[1],x=p[0],dir=p[1]?-1:1;g.save();g.translate(x,380);if(dead)g.rotate(dir*-1.2);K.box(g,-16,-100,32,60,p[1]?INK:'#6a3a1a',CR,2,6);K.circ(g,0,-115,15,'#d9a47a',INK,3);K.box(g,-26,-128,52,6,INK);K.box(g,-14,-145,28,18,INK);K.line(g,-8,-40,-10,0,INK,6);K.line(g,8,-40,10,0,INK,6);
         if(S.ph==='res'&&S.winner===p[1])K.line(g,dir*10,-80,dir*44,-84,'#4a4540',6);g.restore()});
-      if(S.vs)[200,760].forEach(function(x,i){K.mono(g,K.vsName(S,i)+(S.vs.me===i?' (toi)':''),x,425,16,INK)});if(S.ph==='wait')K.txt(g,'Attends…',W/2,300,60,INK);if(S.ph==='fire')K.txt(g,'FEU !',W/2,300,110,RED);if(S.ph==='res')K.txt(g,S.res,W/2,300,44,INK)}});
+      if(S.duel)[200,760].forEach(function(x,i){K.mono(g,K.vsName(S,i)+(S.duel.me===i?' (toi)':''),x,425,16,INK)});if(S.ph==='wait')K.txt(g,'Attends…',W/2,300,60,INK);if(S.ph==='fire')K.txt(g,'FEU !',W/2,300,110,RED);if(S.ph==='res')K.txt(g,S.res,W/2,300,44,INK)}});
   function wshot(S,who){if(S.ph==='wait'){S.ph='res';S.tt=0;S.loser=who;S.winner=1-who;S.res=(S.mode==='duel'?'Joueur '+(who+1):who?'Le bandit':'Toi')+' : trop tôt !';if(S.mode==='duel')S.pts[1-who]++;else if(who===0)S.lost=true;else{S.add(1);S.lvl++}K.sfx('hurt');return}
     if(S.ph!=='fire')return;var ms=Math.round(S.tt*1000);S.ph='res';S.tt=0;S.winner=who;S.loser=1-who;K.sfx('shoot');if(S.mode==='duel'){S.pts[who]++;S.res='Joueur '+(who+1)+' en '+ms+' ms'}else if(who===0){S.add(1);S.lvl++;S.res='Touché en '+ms+' ms';S.C.win&&0}else{S.lost=true;S.res='Le bandit tire en '+ms+' ms'}}
 
