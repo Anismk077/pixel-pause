@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-23 22:36", "quoi": "Les deux jeux de pêche sont retirés : Pêche et Pêche au lac. Il reste 161 jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-23-sans-peche.jpg", "commit": ""},
     {"date": "2026-12-23 22:32", "quoi": "Nouvelles miniatures pour tous les jeux : de petites scènes 3D avec ton perso. Les textes sous chaque jeu se lisent en entier, et la boule qui tombait sur l'accueil est partie.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-23-miniatures.jpg", "commit": ""},
     {"date": "2026-12-23 22:25", "quoi": "Admin : nouvel onglet Jeux finis. Chaque jeu avec son image et une case à cocher quand il est fini à 100 % (plus de bug, propre, jouable), avec le total, une recherche et un tri À finir / Finis.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-23-admin-jeux-finis.jpg", "commit": ""},
     {"date": "2026-12-23 22:20", "quoi": "Grand tri : 20 mini-jeux retirés (Fourmis, Feu d'artifice, Flèches, Points et cases, Fais 10, Suite logique, Labyrinthe, Caisses, Tuyaux, Pluie de lettres, Nombre mystère, Tours de Hanoï, Picross, Motos lumière, Escrime, Bras de fer, Glisse-glace, Plinko, Flipper, Catapulte). Il reste 163 jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-23-tri-20-jeux.jpg", "commit": ""},
