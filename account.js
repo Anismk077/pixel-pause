@@ -17,7 +17,6 @@
     {id:'imp',n:'Mot imposteur',rec:function(){return ''},win:'—'},
     {id:'prob',n:'Le plus probable',rec:function(){return ''},win:'—'}
   ].concat((window.ARCADE_LIST||[]).map(function(g){return {id:g.id,n:g.n,rec:function(){var k=Object.keys(localStorage).filter(function(x){return x.indexOf(PP.key('ag-'+g.id+'-'))===0})[0];return k?localStorage.getItem(k):''},win:'Partie gagnée'}}));
-  var THUMB={};'arch bowl bricks c4 draw foot fps geo golf hockey hoops imp kart maze memory mines navale party plane pong pool prob quiz reflex run snake stack sumo surv tanks time typing'.split(' ').forEach(function(k){THUMB[k]=1});
   function profiles(){try{return JSON.parse(localStorage.getItem('pp-profiles'))||[]}catch(e){return []}}
   function saveProfiles(l){try{localStorage.setItem('pp-profiles',JSON.stringify(l))}catch(e){}}
   function h(s){var x=0;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return String(x)}
@@ -92,7 +91,7 @@
     x+='</div></div>';
     /* stats par jeu */
     var gl=GAMES.map(function(g){return {g:g,p:PP.store('st-'+g.id+'-parties'),w:PP.store('st-'+g.id+'-win'),r:g.rec()}}).sort(function(a,b){return (b.p-a.p)||(b.r?1:0)-(a.r?1:0)});
-    x+='<div class="acc-h acc-gh"><b>Mes jeux</b><span class="muted">'+tot.g+' / '+GAMES.length+' essayés</span></div><div class="acc-games">'+gl.map(function(o,i){var g=o.g;return '<button type="button" class="acc-g'+(o.p||o.r?'':' off')+'" data-go="'+esc(g.id)+'" style="--d:'+Math.min(i,12)*30+'ms">'+(THUMB[g.id]?'<img src="thumb-'+g.id+'.jpg?v=7.0" alt="" loading="lazy">':'<span class="acc-gi">'+esc(g.n.slice(0,1))+'</span>')+'<span class="acc-gt"><b>'+esc(g.n)+'</b><small>'+(o.r?'Record : '+esc(o.r):o.p?'Pas encore de record':'Pas encore joué')+'</small></span><span class="acc-gn"><b>'+o.p+'</b><small>parties</small>'+(g.win!=='—'?'<b>'+o.w+'</b><small>victoires</small>':'')+'</span></button>'}).join('')+'</div>';
+    x+='<div class="acc-h acc-gh"><b>Mes jeux</b><span class="muted">'+tot.g+' / '+GAMES.length+' essayés</span></div><div class="acc-games">'+gl.map(function(o,i){var g=o.g;return '<button type="button" class="acc-g'+(o.p||o.r?'':' off')+'" data-go="'+esc(g.id)+'" style="--d:'+Math.min(i,12)*30+'ms">'+'<img src="'+PP_MINIATURE(g.id)+'" alt="" loading="lazy">'+'<span class="acc-gt"><b>'+esc(g.n)+'</b><small>'+(o.r?'Record : '+esc(o.r):o.p?'Pas encore de record':'Pas encore joué')+'</small></span><span class="acc-gn"><b>'+o.p+'</b><small>parties</small>'+(g.win!=='—'?'<b>'+o.w+'</b><small>victoires</small>':'')+'</span></button>'}).join('')+'</div>';
     /* profils locaux */
     x+='<details class="acc-local"'+(CL&&CL.state!=='off'&&!CL.offline?'':' open')+'><summary>'+(CL&&CL.state!=='off'?'Jouer sans compte en ligne (profils gardés seulement sur cet appareil)':'Profils sur cet appareil')+'</summary>';
     x+='<div class="acc-cols"><div class="panel"><h3 class="t">Créer un profil local</h3><label class="lbl" for="acc-new">Pseudo</label><input id="acc-new" maxlength="14" placeholder="Ton pseudo"><label class="lbl" for="acc-pin" style="margin-top:10px">Code à 4 chiffres (facultatif)</label><input id="acc-pin" maxlength="4" inputmode="numeric" placeholder="Pour que personne ne joue sur ton profil"><p class="err" id="acc-err"></p><button type="button" id="acc-create">Créer et jouer</button></div>';

@@ -140,7 +140,7 @@
   var VIS={invite:'Privé : seulement avec le lien ou le code',friends:'Amis : tes amis le voient et peuvent entrer',public:'Public : tout le monde le voit dans la liste'};
   function gamesHtml(){var n=net.players.length;return '<div class="rg-list">'+ONLINE.map(function(g){
       var ok=n>=g.min,why=ok?(g.max&&n>g.max?T('Les ')+g.max+T(' premiers jouent'):g.desc):T('Il faut ')+g.min+' '+T('joueurs'),votes=(rs.props[g.id]||[]).length,mine=(rs.props[g.id]||[]).indexOf(net.me.id)>=0;
-      return '<div class="rg-it'+(ok?'':' locked')+(votes?' voted':'')+'"><img src="thumb-'+g.id+'.jpg?v=3.3" alt="" loading="lazy"><span class="rg-t"><b>'+esc(g.name)+'</b><small>'+esc(why)+'</small></span>'+(votes?'<span class="rt-votes">'+votes+'</span>':'')+
+      return '<div class="rg-it'+(ok?'':' locked')+(votes?' voted':'')+'"><img src="'+PP_MINIATURE(g.id)+'" alt="" loading="lazy"><span class="rg-t"><b>'+esc(g.name)+'</b><small>'+esc(why)+'</small></span>'+(votes?'<span class="rt-votes">'+votes+'</span>':'')+
         '<span class="rg-b">'+(net.isHost?'<button type="button" class="mini primary" data-launch="'+g.id+'"'+(ok?'':' disabled')+'>'+T('Lancer')+'</button>':'')+'<button type="button" class="mini ghost'+(mine?' on':'')+'" data-prop="'+g.id+'">'+T(mine?'Proposé ✓':'Proposer')+'</button></span></div>'}).join('')+'</div>'}
   function render(){
     bar();
