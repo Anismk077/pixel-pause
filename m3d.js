@@ -113,20 +113,4 @@
       S.score=Math.floor(S.t*10)+S.pts;M3.cam(C,0,4,9,0,.5,-6,1)},
     mouse:function(S,t,x,y,C){if(t==='move'||t==='down'){var g=M3.ground(C,x,y,0);if(g)S.mx=g.x}}});
 
-  /* ===== 3D 40. PÊCHE AU LAC ===== */
-  PP.mini({id:'m3peche',three:true,intro:'Assis sur le ponton, lance ta ligne et attends que le bouchon plonge. Ferre vite ! Puis remonte le poisson en gardant la tension dans la zone verte. 90 secondes.',keys:'<kbd>Espace</kbd> ou clic : lancer / ferrer · maintiens pour mouliner',
-    init:function(S,C){M3.world(S,{sky:0xf3c99a,ground:0x7fb069,near:30,far:90,shadow:10});var w=new T.Mesh(new T.PlaneGeometry(60,60),new T.MeshStandardMaterial({color:0x3a8cc4,roughness:.2,metalness:.1}));w.rotation.x=-Math.PI/2;w.position.set(0,.02,-32);S.scene.add(w);M3.box(S,null,2,.2,6,WOOD,0,.4,-1);for(var i=0;i<8;i++)M3.tree(S,-20+i*6,-55,2.5);
-      S.p=M3.perso(S,{y:.5,z:-3});S.p.yaw=0;S.rod=M3.group(S,S.p.g,.3,1.2,-.2);var rd=M3.cyl(S,S.rod,.02,.03,2.4,INK,0,1.2,0);S.rod.rotation.x=-.6;S.bob=M3.sph(S,null,.12,RED,0,.1,-10,{seg:8});S.bob.visible=false;S.st='idle';S.ten=.5;S.fish=0;S.hold=false;S.line=new T.Line(new T.BufferGeometry().setFromPoints([new T.Vector3(),new T.Vector3()]),new T.LineBasicMaterial({color:0x222222}));S.scene.add(S.line);S.line.visible=false},
-    hud:function(S){return '<span>Poissons <b>'+S.fish+'</b> · score <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,90-S.t).toFixed(0)+'</b></span><span>'+(S.st==='wait'?'Attends que ça morde…':S.st==='bite'?'<b>FERRE !</b>':S.st==='reel'?'Tension '+bar(S.ten,20,.35,.75)+' · '+Math.round(S.prog*100)+' %':S.st==='idle'?'Lance ta ligne':'')+'</span>'},
-    step:function(S,C,dt){if(S.t>=90){S.end('<b>'+S.fish+'</b> poissons pêchés · score <b>'+S.score+'</b>');return}M3.anim(S.p,dt,{});var hold=C.keys.Space||S.hold;
-      if(S.st==='cast'){S.ct+=dt/.6;var u=Math.min(1,S.ct);S.bob.position.set(0,.1+Math.sin(u*Math.PI)*3,-3.5-u*S.dist);if(u>=1){S.st='wait';S.wt=K.rnd(1.5,5)}}
-      if(S.st==='wait'){S.wt-=dt;S.bob.position.y=.1+Math.sin(S.t*2)*.03;if(S.wt<=0){S.st='bite';S.bt=.7;K.sfx('tick')}}
-      if(S.st==='bite'){S.bt-=dt;S.bob.position.y=-.1+Math.sin(S.t*30)*.06;if(S.bt<=0){S.st='idle';S.bob.visible=false;S.line.visible=false;S.C.pop('Il s\'est échappé…')}}
-      if(S.st==='reel'){S.pull=Math.sin(S.t*S.fs)*.5+.5;S.ten+=((hold?.9:-.6)+S.pull*S.size*.5-.25)*dt;S.ten=K.clamp(S.ten,0,1);if(S.ten>=.35&&S.ten<=.75)S.prog+=dt*.22/S.size;if(hold){S.bob.position.z=-3.5-S.dist*(1-S.prog)}S.bob.position.x=Math.sin(S.t*2.3)*S.size;
-        if(S.ten>=1||S.ten<=0){S.st='idle';S.bob.visible=false;S.line.visible=false;K.sfx('hurt');S.C.pop(S.ten>=1?'Ligne cassée !':'Le poisson s\'est décroché','#e2361b')}if(S.prog>=1){S.st='idle';S.fish++;var pts=Math.round(10*S.size*S.size);S.add(pts);K.sfx('win');S.C.pop('Poisson de '+(S.size*1.2).toFixed(1)+' kg ! +'+pts);S.bob.visible=false;S.line.visible=false}}
-      S.rod.rotation.x=S.st==='reel'?-.6-Math.sin(S.t*8)*.15:-.6;if(S.line.visible){var tip=new T.Vector3(0,2.4,0);S.rod.children[0].localToWorld(tip.set(0,1.2,0));S.line.geometry.setFromPoints([tip,S.bob.position.clone()])}
-      M3.cam(C,3,3.5,2,0,.5,-9,1)},
-    key:function(S,k,down){if(down&&k==='Space')fpress(S)},
-    mouse:function(S,t){if(t==='down'){S.hold=true;fpress(S)}if(t==='up')S.hold=false}});
-  function fpress(S){if(S.st==='idle'){S.st='cast';S.ct=0;S.dist=K.rnd(5,12);S.bob.visible=true;S.line.visible=true;S.p.st.jump=.3;K.sfx('ui')}else if(S.st==='bite'){S.st='reel';S.ten=.5;S.prog=0;S.size=K.rnd(.8,2.6);S.fs=K.rnd(1.5,3.5);K.sfx('hit')}else if(S.st==='wait'){S.st='idle';S.bob.visible=false;S.line.visible=false}}
 })();
