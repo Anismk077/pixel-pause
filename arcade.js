@@ -34,7 +34,7 @@
         if(!b){b=document.createElement('div');b.className='ag-who';st.appendChild(b)}var i=net.slot(net.me.id),pic='';try{pic=PP.perso.img(PP.perso.get(),24,'ag-who-pic')}catch(e){}
         b.innerHTML=pic+'<span>Tu es <b>'+PP.esc(net.me.name||'?')+'</b> · joueur '+(i+1)+'/'+net.players.length+'</span>';b.hidden=false}
       function begin(){C.running=true;grab();C.last=0;cancelAnimationFrame(C.raf);C.raf=requestAnimationFrame(loop)}
-      C.go=function(){C.hide();var tk=++cdTok;badge();if(!CDG){begin();return}
+      C.go=function(){C.hide();var tk=++cdTok;badge();if(!CDG&&!C.cd){begin();return}
         C.running=false;C.loop();['3','2','1'].forEach(function(n,i){setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;C.pop(n,null,'110px');sfx.play('tick')},i*550)});
         setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;C.pop('GO !','#e2361b','110px');sfx.play('go');begin()},1650)};
       function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step){if(C.duo)C.duo.step(dt);else d.step(C,dt)}if(d.draw){if(C.fit)C.fit();d.draw(C,dt)}C.raf=requestAnimationFrame(loop)}
@@ -89,7 +89,7 @@
     function keysFor(hA,gA){var K={};['j1','j2'].forEach(function(side){var a=side==='j1'?hA:gA;for(var b in D[side])D[side][b].forEach(function(c){K[c]=!!a[b]})});return K}
     function withMode(fn){var m=C.mode;C.mode=p2()?'duel':(d.duoSolo||'solo');try{return fn()}finally{C.mode=m}}
     var over0=C.over,pop0=C.pop,shake0=C.shake,hud0=C.hud;C._o=[over0,pop0,shake0,hud0];
-    C.over=function(t,msg,btn,cb){if(host()&&!cb){net.broadcast({t:'ag-ov',g:g,ti:nm(t),m:nm(msg)})}return over0(nm(t),nm(msg),btn,cb)};
+    C.over=function(t,msg,btn,cb){if(host()&&!cb){var gw=/^J([12])\b/.exec(t);if(gw&&p2()&&PP.soiree)PP.soiree.add([net.players[gw[1]-1].name]);net.broadcast({t:'ag-ov',g:g,ti:nm(t),m:nm(msg)})}return over0(nm(t),nm(msg),btn,cb)};
     C.pop=function(t,col,size){if(host())ev.push(['p',t,col||null,size||null]);return pop0(t,col,size)};
     C.shake=function(k){if(host())ev.push(['s',k||6]);return shake0(k)};
     C.hud=function(h){h=nm(h);hudH=h;return hud0(h)};
@@ -112,8 +112,8 @@
       if(m.t==='ag-ov'){C.stop();over0(m.ti,m.m,'Revanche',function(){C.duo.btn()})}});
     /* l'invité ne fait pas tourner la partie : il affiche l'état reçu de l'hôte */
     var b=p2(),i=net.slot(net.me.id),who=host()?'Tu es J1 ('+(D.sides?D.sides[0]:'à gauche')+') : '+(b?'contre '+PP.esc(b.name):'en attente d\'un 2e joueur, l\'ordi joue en face'):i===1?'Tu es J2 ('+(D.sides?D.sides[1]:'à droite')+') contre '+PP.esc(net.players[0].name):'Tu regardes le match : seuls les 2 premiers du salon jouent.';
-    C.keysText('En ligne · <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches'+(D.j1.F?' · <kbd>Espace</kbd> ou <kbd>Entrée</kbd> tirer':''));
-    over0(L0(C)+' · en ligne',who+'<br>'+(host()?'Lance quand ton adversaire est prêt.':'L\'hôte lance la partie.'),host()?'Lancer':i===1?'Je suis prêt':false)}
+    C.keysText('Entre potes · <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches'+(D.j1.F?' · <kbd>Espace</kbd> ou <kbd>Entrée</kbd> tirer':''));
+    over0(L0(C)+' · entre potes',who+'<br>'+(host()?'Lance quand ton adversaire est prêt.':'L\'hôte lance la partie.'),host()?'Lancer':i===1?'Je suis prêt':false)}
   function L0(C){return C.L.n}
 
   /* ---------- Course au score en ligne (Bowling, Mini-golf, Billard, Memory…) ----------
@@ -122,26 +122,28 @@
   var RACE={bowl:{m:'solo',u:' pts'},
     pool:{m:'solo',low:1,u:' coups'},memory:{m:'solo',low:1,u:' coups'},mines:{m:'mid',low:1,u:' s'},
     bricks:{m:'solo',u:' pts'},stack:{m:'solo',u:' étages'},flap:{m:'solo',u:' cheminées'},snakeio:{m:'solo',u:' de taille'},maze:{m:'mid',low:1,u:' s'},wire:{m:'solo',u:' panneaux'},marz:{m:'solo',u:' kg'},
-    debouche:{m:'mid',low:1,u:' coups',cb:1}};
+    debouche:{m:'mid',low:1,u:' coups',cb:1},
+    term:{m:'chrono',u:' commandes'},cisco:{m:'missions',low:1,u:' s',cb:1},roue:{m:'solo',u:' jetons'}};
   PP.arcRace=RACE;
   function raceIntro(C){var h=net.isHost;
-    C.keysText('En ligne : tout le salon joue en même temps, chacun sur son appareil');
-    C.over(C.L.n+' · en ligne','Tout le salon joue la même épreuve en même temps, chacun sur son appareil. '+(RACE[C.id].low?'Le plus petit score gagne.':'Le meilleur score gagne.')+'<br>'+(h?net.players.length+' joueur'+(net.players.length>1?'s':'')+' dans le salon.':'L\'hôte lance la partie (tu peux la demander).'),h?'Lancer pour tout le salon':'Demander le départ',function(){raceAsk(C)})}
+    C.keysText('Entre potes : tout le salon joue en même temps, chacun sur son appareil');
+    C.over(C.L.n+' · entre potes','Tout le salon joue la même épreuve en même temps, chacun sur son appareil. '+(RACE[C.id].low?'Le plus petit score gagne.':'Le meilleur score gagne.')+'<br>'+(h?net.players.length+' joueur'+(net.players.length>1?'s':'')+' dans le salon.':'L\'hôte lance la partie (tu peux la demander).'),h?'Lancer pour tout le salon':'Demander le départ',function(){raceAsk(C)})}
   function raceAsk(C){if(net.isHost)raceLaunch(C);else{net.send({t:'ar-ask',g:C.id});var m=PP.$(C.id+'-msg');if(m)m.innerHTML+='<br><i>Demande envoyée à l\'hôte…</i>'}}
   function raceLaunch(C){var ids=net.players.map(function(p){return p.id}),b={};net.players.forEach(function(p){b[p.id]={n:p.name,s:null,o:0}});C._rh={rd:Date.now(),b:b,ids:ids};net.all({t:'ar-go',g:C.id,rd:C._rh.rd,b:b,seed:Math.floor(Math.random()*1e6)})}
   function raceStart(C,rd,b,seed){var R0=RACE[C.id],view=$('v-'+C.id);C._race={rd:rd,b:b,done:false,me:null};
     if(view)view.querySelectorAll('.ag-modes .mode').forEach(function(x){x.classList.toggle('on',x.dataset.m==='online')});
     C.running=false;C.mode=R0.m;C._rgo=1;try{C.d.setup(C)}finally{C._rgo=0}
     if(!C._ro){var o=C.over;C._ro=o;C.over=function(t,msg,btn,cb){var R=C._race;if(R&&!R.done&&(!cb||RACE[C.id].cb)&&btn&&/Rejouer|Revanche|Recommencer|Nouveau labyrinthe|Niveau /.test(btn))return raceFinish(C,t,msg);return o.apply(C,arguments)}}
-    if(C.d.race&&C.d.race.prep)C.d.race.prep(C,seed|0);else C.d.start(C);C.go()}
+    var go=function(){if(C.d.race&&C.d.race.prep)C.d.race.prep(C,seed|0);else C.d.start(C)};if(PP.MJ&&PP.MJ.seeded)PP.MJ.seeded(1+(seed|0),go);else go();C.go()}
   function raceScore(msg){var m=/<b>\s*(-?\d+(?:[.,]\d+)?)/.exec(String(msg||''));return m?parseFloat(m[1].replace(',','.')):null}
   function raceFinish(C,t,msg){var R=C._race;R.done=true;R.me={t:t,msg:msg,s:raceScore(msg)};net.send({t:'ar-sc',g:C.id,rd:R.rd,s:R.me.s});raceShow(C)}
   function raceRank(C){var R=C._race,R0=RACE[C.id],here={};net.players.forEach(function(p){here[p.id]=1});
     return Object.keys(R.b).map(function(id){var q=R.b[id];return {id:id,n:q.n,s:q.s,o:q.o||!here[id]}}).sort(function(a,b){if(a.s==null&&b.s==null)return 0;if(a.s==null)return 1;if(b.s==null)return -1;return R0.low?a.s-b.s:b.s-a.s})}
   function raceShow(C){var R=C._race;if(!R||!R.done)return;var R0=RACE[C.id],r=raceRank(C),all=r.every(function(x){return x.o}),me=net.me.id;
     var list=r.map(function(x,i){var b=x.id===me;return (i+1)+'. '+(b?'<b>':'')+PP.esc(x.n)+(b?'</b>':'')+' : '+(x.s==null?(x.o?'raté':'<i>joue encore…</i>'):'<b>'+x.s+'</b>'+R0.u)}).join('<br>');
-    var win=all&&r[0]&&r[0].id===me&&r[0].s!=null&&r.length>1;if(win&&!R.won){R.won=1;C.win();PP.sfx.play('win')}
-    var title=all?(r[0]&&r[0].s!=null?(r[0].id===me?'Tu gagnes !':PP.esc(r[0].n)+' gagne !'):'Fin'):R.me.t;
+    var tie=r[0]&&r[1]&&r[0].s!=null&&r[0].s===r[1].s,win=all&&!tie&&r[0]&&r[0].id===me&&r[0].s!=null&&r.length>1;if(win&&!R.won){R.won=1;C.win();PP.sfx.play('win')}
+    if(all&&net.isHost&&!R.pts&&r.length>1){R.pts=1;if(PP.soiree){var ok=r.filter(function(x){return x.s!=null});PP.soiree.add(ok.map(function(x){return x.n}),ok.map(function(x){return x.s}))}}
+    var title=all?(tie?'Égalité !':r[0]&&r[0].s!=null?(r[0].id===me?'Tu gagnes !':PP.esc(r[0].n)+' gagne !'):'Fin'):R.me.t;
     C._ro.call(C,title,(R.me.msg||'')+'<br><br><b>Classement du salon</b>'+(all?'':' <i>(on attend les autres)</i>')+'<br>'+list,net.isHost?'Rejouer pour tout le salon':'Demander une revanche',function(){raceAsk(C)})}
   function raceNet(C){net.on(function(m,from){if(!m||m.g!==C.id)return;var H=C._rh;
     if(net.isHost&&H){if(m.t==='ar-sc'&&m.rd===H.rd&&H.b[from]){H.b[from].s=m.s;H.b[from].o=1;net.all({t:'ar-b',g:C.id,rd:H.rd,b:H.b})}}
