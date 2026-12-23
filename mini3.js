@@ -151,28 +151,6 @@
     draw:function(S,g){K.bg(g,'#2b2622');S.g.forEach(function(v,i){K.box(g,200+(i%12)*40,30+Math.floor(i/12)*40,40,40,FC[v])});K.box(g,200,30,480,480,null,CR,3);FC.forEach(function(c,i){K.box(g,730,46+i*76,150,64,c,CR,3,10);K.mono(g,String(i+1),750,78+i*76,16,INK)})}});
   function fpick(S,c){if(c===S.g[0])return;Object.keys(S.own).forEach(function(i){S.g[i]=c});S.mv++;K.sfx('ui');var n=fgrow(S);if(n===144){S.add(1);S.C.win();K.sfx('win');S.C.pop('Grille remplie !');fnew(S)}else if(S.mv>=S.max)S.end('Plus de coups ! Grilles réussies : <b>'+S.score+'</b>')}
 
-  /* ===== 41. POINTS ET CASES ===== */
-  var DN=5;
-  function dinit(S){S.h={};S.v={};S.box={};S.turn=0;S.sc=[0,0];S.ai=0}
-  function dkey(t,r,c){return t+r+'_'+c}
-  function dclose(S,who){var got=0;for(var r=0;r<DN-1;r++)for(var c=0;c<DN-1;c++){var k=r+'_'+c;if(S.box[k]!=null)continue;if(S.h[dkey('h',r,c)]&&S.h[dkey('h',r+1,c)]&&S.v[dkey('v',r,c)]&&S.v[dkey('v',r,c+1)]){S.box[k]=who;S.sc[who]++;got++}}return got}
-  function dlines(S){var L=[];for(var r=0;r<DN;r++)for(var c=0;c<DN-1;c++)if(!S.h[dkey('h',r,c)])L.push(['h',r,c]);for(r=0;r<DN-1;r++)for(c=0;c<DN;c++)if(!S.v[dkey('v',r,c)])L.push(['v',r,c]);return L}
-  function dsides(S,r,c){return (S.h[dkey('h',r,c)]?1:0)+(S.h[dkey('h',r+1,c)]?1:0)+(S.v[dkey('v',r,c)]?1:0)+(S.v[dkey('v',r,c+1)]?1:0)}
-  function dplay(S,l){var o=l[0]==='h'?S.h:S.v;o[dkey(l[0],l[1],l[2])]=1;K.sfx('ui');var g=dclose(S,S.turn);if(g)K.sfx('pickup');else S.turn=1-S.turn;
-    if(S.sc[0]+S.sc[1]===(DN-1)*(DN-1)){var a=S.sc[0],b=S.sc[1];if(S.mode==='duel')S.end(a===b?'Égalité '+a+' – '+b:'<b>Joueur '+(a>b?1:2)+'</b> gagne '+Math.max(a,b)+' – '+Math.min(a,b),true);else if(a>b)S.win('Tu gagnes <b>'+a+' – '+b+'</b> !',true);else S.end(a===b?'Égalité '+a+' – '+b:'L\'ordi gagne '+b+' – '+a,true)}}
-  function dbad(S,l){/* une ligne qui donne une 3e côte à une case */var cells=l[0]==='h'?[[l[1]-1,l[2]],[l[1],l[2]]]:[[l[1],l[2]-1],[l[1],l[2]]];return cells.some(function(p){return p[0]>=0&&p[1]>=0&&p[0]<DN-1&&p[1]<DN-1&&dsides(S,p[0],p[1])===2})}
-  function dgood(S,l){var cells=l[0]==='h'?[[l[1]-1,l[2]],[l[1],l[2]]]:[[l[1],l[2]-1],[l[1],l[2]]];return cells.some(function(p){return p[0]>=0&&p[1]>=0&&p[0]<DN-1&&p[1]<DN-1&&dsides(S,p[0],p[1])===3})}
-  PP.mini({id:'mjcases',rec:false,intro:function(m){return 'Chacun son tour, trace un trait entre deux points voisins. Celui qui ferme une case la gagne et rejoue. '+(m==='duel'?'Deux joueurs, même écran.':'Contre l\'ordi.')},keys:'Clic entre deux points',
-    init:function(S){dinit(S)},
-    hud:function(S){return '<span>'+(S.mode==='duel'?'J1':'Toi')+' <b>'+S.sc[0]+'</b> – <b>'+S.sc[1]+'</b> '+(S.mode==='duel'?'J2':'Ordi')+'</span><span>'+(S.turn?(S.mode==='duel'?'Au joueur 2':'L\'ordi joue…'):(S.mode==='duel'?'Au joueur 1':'À toi'))+'</span>'},
-    step:function(S,C,dt){if(S.mode==='duel'||S.turn!==1)return;S.ai+=dt;if(S.ai<.5)return;S.ai=0;var L=dlines(S);if(!L.length)return;var easy=S.mode==='facile'&&Math.random()<.4;var g=L.filter(function(l){return dgood(S,l)}),safe=L.filter(function(l){return !dbad(S,l)});dplay(S,!easy&&g.length?g[0]:!easy&&safe.length?K.pick(safe):K.pick(L))},
-    mouse:function(S,t,x,y){if(t!=='down'||(S.mode!=='duel'&&S.turn===1))return;var sp=100,x0=W/2-sp*2,y0=70,best=null,bd=30;
-      for(var r=0;r<DN;r++)for(var c=0;c<DN-1;c++){var d=K.dist(x,y,x0+c*sp+sp/2,y0+r*sp);if(d<bd&&!S.h[dkey('h',r,c)]){bd=d;best=['h',r,c]}}
-      for(r=0;r<DN-1;r++)for(c=0;c<DN;c++){d=K.dist(x,y,x0+c*sp,y0+r*sp+sp/2);if(d<bd&&!S.v[dkey('v',r,c)]){bd=d;best=['v',r,c]}}if(best)dplay(S,best)},
-    draw:function(S,g){K.bg(g,'#f1ece2');var sp=100,x0=W/2-sp*2,y0=70,cols=[RED,BLU];
-      Object.keys(S.box).forEach(function(k){var p=k.split('_');K.box(g,x0+(+p[1])*sp+6,y0+(+p[0])*sp+6,sp-12,sp-12,cols[S.box[k]],null,0,8)});
-      for(var r=0;r<DN;r++)for(var c=0;c<DN;c++){if(c<DN-1)K.line(g,x0+c*sp,y0+r*sp,x0+(c+1)*sp,y0+r*sp,S.h[dkey('h',r,c)]?INK:'rgba(20,18,16,.1)',S.h[dkey('h',r,c)]?6:3);if(r<DN-1)K.line(g,x0+c*sp,y0+r*sp,x0+c*sp,y0+(r+1)*sp,S.v[dkey('v',r,c)]?INK:'rgba(20,18,16,.1)',S.v[dkey('v',r,c)]?6:3)}
-      for(r=0;r<DN;r++)for(c=0;c<DN;c++)K.circ(g,x0+c*sp,y0+r*sp,8,INK)}});
 
   /* ===== 42. BALLONS ===== */
   PP.mini({id:'mjballons',intro:'45 secondes. Éclate les ballons avant qu\'ils s\'envolent. Les dorés valent plus, les noirs coûtent des points.',keys:'Clic ou toucher',
