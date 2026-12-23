@@ -27,42 +27,8 @@
     mouse:function(S,t,x){if(t==='move'||t==='down')S.mx=x},
     draw:function(S,g){K.bg(g,'#d8c8a8');K.box(g,0,0,W,40,'#b09870');K.box(g,S.tg.x-50,0,100,40,YEL,INK,2);K.line(g,0,300,W,300,RED,3);K.circ(g,S.b.x,S.b.y,13,INK);K.box(g,S.px-70,480,140,14,BLU,INK,3,7)}});
 
-  /* ===== 48. FOURMIS ===== */
-  PP.mini({id:'mjfourmis',intro:'Des fourmis foncent sur ton gâteau ! Écrase-les avant qu\'elles n\'arrivent. Les rouges demandent deux coups. Le gâteau a 8 parts.',keys:'Clic ou toucher',
-    init:function(S){S.a=[];S.sp=0;S.cake=8},
-    hud:function(S){return '<span>Fourmis <b>'+S.score+'</b></span><span>Gâteau <b>'+S.cake+' / 8</b></span>'},
-    step:function(S,C,dt){S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.25,1.1-S.t/70);var a=K.rnd(6.283),r=Math.random()<.2;S.a.push({x:W/2+Math.cos(a)*560,y:H/2+Math.sin(a)*400,hp:r?2:1,red:r,v:K.rnd(50,80)+S.t*1.2,w:K.rnd(6)})}
-      S.a.forEach(function(a){var dx=W/2-a.x,dy=H/2-a.y,d=Math.hypot(dx,dy);a.w+=dt*8;a.x+=(dx/d*a.v+Math.sin(a.w)*30*(-dy/d))*dt;a.y+=(dy/d*a.v+Math.sin(a.w)*30*(dx/d))*dt;if(d<60){a.dead=true;S.cake--;K.sfx('hurt');S.C.shake(4);if(S.cake<=0)S.end('Le gâteau est mangé ! Fourmis écrasées : <b>'+S.score+'</b>')}});S.a=S.a.filter(function(a){return !a.dead})},
-    mouse:function(S,t,x,y){if(t!=='down')return;var hit=false;S.a.forEach(function(a){if(!hit&&K.dist(x,y,a.x,a.y)<26){hit=true;a.hp--;if(a.hp<=0){a.dead=true;S.add(a.red?2:1);K.burst(S,a.x,a.y,a.red?RED:INK,10)}K.sfx('hit')}});S.a=S.a.filter(function(a){return !a.dead})},
-    draw:function(S,g){K.bg(g,'#e9e2d3');for(var i=0;i<12;i++)K.line(g,0,i*48,W,i*48,'rgba(20,18,16,.05)',2);K.circ(g,W/2,H/2,70,'#fff',INK,3);for(i=0;i<8;i++){if(i<S.cake){g.beginPath();g.moveTo(W/2,H/2);g.arc(W/2,H/2,58,i*Math.PI/4,(i+1)*Math.PI/4);g.closePath();g.fillStyle=i%2?'#f29ab0':'#f7c0cf';g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke()}}K.circ(g,W/2,H/2,10,RED);
-      S.a.forEach(function(a){var ang=Math.atan2(H/2-a.y,W/2-a.x);g.save();g.translate(a.x,a.y);g.rotate(ang);var c=a.red?RED:INK;K.circ(g,-10,0,7,c);K.circ(g,2,0,6,c);K.circ(g,12,0,6,c);for(var j=-1;j<=1;j++){K.line(g,2+j*5,0,j*5+Math.sin(a.w+j)*3,-12,c,2);K.line(g,2+j*5,0,j*5-Math.sin(a.w+j)*3,12,c,2)}g.restore()})}});
 
-  /* ===== 49. FEU D'ARTIFICE ===== */
-  PP.mini({id:'mjartifice',intro:'Les fusées montent puis ralentissent. Clique dessus juste à leur point le plus haut pour un tir parfait. Une explosion fait sauter les fusées voisines. 3 fusées ratées et c\'est fini.',keys:'Clic ou toucher',
-    init:function(S){S.r=[];S.sp=0;S.miss=0;S.ex=[]},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Ratées <b>'+S.miss+' / 3</b></span>'},
-    step:function(S,C,dt){S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.4,1.3-S.t/80);S.r.push({x:K.rnd(80,W-80),y:H+10,vx:K.rnd(-40,40),vy:-K.rnd(480,620),c:K.pick([RED,YEL,BLU,GRN,PUR,ORA])})}
-      S.r.forEach(function(r){r.vy+=420*dt;r.x+=r.vx*dt;r.y+=r.vy*dt;if(r.vy>140&&!r.dead){r.dead=true;S.miss++;K.sfx('lose');if(S.miss>=3)S.end('3 fusées ratées. Score <b>'+S.score+'</b>')}});S.r=S.r.filter(function(r){return !r.dead});
-      S.ex.forEach(function(e){e.t+=dt});S.ex=S.ex.filter(function(e){return e.t<1})},
-    mouse:function(S,t,x,y){if(t!=='down')return;var best=null;S.r.forEach(function(r){if(K.dist(x,y,r.x,r.y)<40)best=r});if(best)boom(S,best,1)},
-    draw:function(S,g){K.bg(g,'#0e0d1a');for(var i=0;i<40;i++){g.fillStyle='rgba(255,255,255,.4)';g.fillRect((i*233)%W,(i*97)%300,2,2)}K.box(g,0,500,W,40,'#1d1c24');
-      S.ex.forEach(function(e){for(var j=0;j<18;j++){var a=j*.349,d=e.t*130*(1+e.p*.3);g.globalAlpha=1-e.t;K.circ(g,e.x+Math.cos(a)*d,e.y+Math.sin(a)*d+e.t*e.t*60,4,e.c);g.globalAlpha=1}});
-      S.r.forEach(function(r){var top=Math.abs(r.vy)<90;K.line(g,r.x,r.y,r.x-r.vx*.05,r.y-r.vy*.05+16,'rgba(255,200,120,.6)',3);K.box(g,r.x-6,r.y-14,12,24,r.c,top?'#fff':INK,top?3:2);g.beginPath();g.moveTo(r.x-6,r.y-14);g.lineTo(r.x,r.y-26);g.lineTo(r.x+6,r.y-14);g.fillStyle=CR;g.fill()})}});
-  function boom(S,r,chain){if(r.dead)return;r.dead=true;var v=Math.abs(r.vy),p=v<70?3:v<180?2:1;S.add(p*chain);S.ex.push({x:r.x,y:r.y,c:r.c,t:0,p:p});K.sfx(p===3?'pickup':'hit');if(p===3)S.C.pop(chain>1?'Parfait ! x'+chain:'Parfait !');
-    S.r.forEach(function(o){if(!o.dead&&K.dist(o.x,o.y,r.x,r.y)<110)boom(S,o,chain+1)})}
 
-  /* ===== 50. FLÈCHES ===== */
-  var DIRS=['ArrowUp','ArrowRight','ArrowDown','ArrowLeft'],ALT={KeyW:0,KeyZ:0,KeyD:1,KeyS:2,KeyA:3,KeyQ:3};
-  PP.mini({id:'mjfleches',intro:'Une flèche apparaît : appuie vite sur la même direction. Si elle est rouge, appuie sur la direction opposée ! Le temps pour répondre diminue. 3 erreurs et c\'est fini.',keys:'<kbd>↑</kbd> <kbd>→</kbd> <kbd>↓</kbd> <kbd>←</kbd> (ou ZQSD), ou clic sur les flèches à l\'écran',
-    init:function(S){S.err=0;fnew(S)},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Erreurs <b>'+S.err+' / 3</b></span>'},
-    step:function(S,C,dt){S.tl-=dt;if(S.tl<=0)fans(S,-1)},
-    key:function(S,k,down){if(!down)return;var d=DIRS.indexOf(k);if(d<0&&ALT[k]!=null)d=ALT[k];if(d>=0)fans(S,d)},
-    mouse:function(S,t,x,y){if(t!=='down')return;var P=[[W/2,420],[W/2+110,480],[W/2,480],[W/2-110,480]];P.forEach(function(p,i){if(i===0){if(K.dist(x,y,W/2,410)<45)fans(S,0)}else if(K.dist(x,y,p[0],p[1])<45)fans(S,i)})},
-    draw:function(S,g){K.bg(g,CR);var c=S.red?RED:INK;g.save();g.translate(W/2,200);g.rotate(S.d*Math.PI/2);g.beginPath();g.moveTo(0,-110);g.lineTo(90,-10);g.lineTo(35,-10);g.lineTo(35,100);g.lineTo(-35,100);g.lineTo(-35,-10);g.lineTo(-90,-10);g.closePath();g.fillStyle=c;g.fill();g.restore();
-      K.box(g,W/2-200,340,400*Math.max(0,S.tl/S.tm),10,S.tl<.4?RED:INK);[[W/2,410,0],[W/2+110,480,1],[W/2,480,2],[W/2-110,480,3]].forEach(function(p){K.box(g,p[0]-40,p[1]-30,80,60,'#fff',INK,3,8);K.txt(g,['↑','→','↓','←'][p[2]],p[0],p[1],34,INK)});if(S.red)K.mono(g,'À L\'ENVERS !',W/2,40,22,RED)}});
-  function fnew(S){S.d=K.ri(0,3);S.red=S.score>4&&Math.random()<.35;S.tm=Math.max(.55,1.6-S.score*.03);S.tl=S.tm}
-  function fans(S,d){var want=S.red?(S.d+2)%4:S.d;if(d===want){S.add(1);K.sfx('tick')}else{S.err++;K.sfx('hurt');S.C.shake(5);if(S.err>=3){S.end('Bonnes réponses : <b>'+S.score+'</b>');return}}fnew(S)}
 
   /* ===== 51. CRÉNEAU ===== */
   function cnew(S){var lv=S.lv,gap=Math.max(88,150-lv*10);S.slot={x:K.rnd(260,W-260),w:gap};S.car={x:120,y:200,a:0,v:0};S.cars=[{x:S.slot.x-gap/2-60,w:110},{x:S.slot.x+gap/2+60,w:110}];S.tl=30}

@@ -31,3 +31,5 @@ body.fs-mode .potes-bar{display:none}
 .rg-more{display:block;margin:14px auto 0}.rg-none{margin:12px 0}
 .rd-q{width:100%;box-sizing:border-box;margin:6px 0}.rd-games{max-height:220px;overflow:auto}
 body .rd-panel>.rp-grid,body .rd-panel>.rd-head,body .rd-panel>.ch-form{flex:none}
+.rd-panel .rd-rnd{font:600 12px var(--mono);padding:8px 10px;margin:0 0 8px;background:var(--text);color:var(--bg);width:100%;box-sizing:border-box}
+body.pp-inroom #v-roue:has(.mode.on[data-m="online"]) .cs-cur,body.pp-inroom #v-roue:has(.mode.on[data-m="online"]) .cs-bar{display:none}

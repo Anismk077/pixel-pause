@@ -395,7 +395,7 @@
     function land(C){var ki=SEG[segAt()],K=KINDS[ki],b=S.bets[ki]||0,win=b?b*(K.m+1):0,tot=total();S.res=ki;S.phase='done';S.glow=1.2;
       if(win){BK.add(win);S.msg='×'+K.m+' ! Tu gagnes '+win+' (+'+(win-tot)+')';S.msgc=win>tot?GRN:YEL;C.pop('×'+K.m+' !',K.m>=10?YEL:GRN,K.m>=20?'110px':'80px');sfx.play('win');if(win>tot)C.win();if(K.m>=20)C.shake(8)}
       else{S.msg='La roue s\'arrête sur '+(K.k==='★'||K.k==='PP'?K.k:'×'+K.m)+' : perdu';S.msgc=RED;sfx.play('lose')}
-      if(S.race){S.race.n++;if(S.race.n>=RN||S.race.b<10){setTimeout(function(){if(S.race){var b=S.race.b;C.stop();C.over('Fin des '+RN+' tours','<b>'+b+'</b> jetons','Rejouer')}},1600)}return}
+      if(S.race){S.race.n++;if(S.race.n>=RN||S.race.b<10){setTimeout(function(){if(S.race){var b=S.race.b;C.stop();C.over(b<10?'Plus de jetons':'Fin des '+RN+' tours','<b>'+b+'</b> jetons','Rejouer')}},1600)}return}
       record(C)}
     PP.arcade({id:'roue',
       setup:function(C){S=fresh();U=UI();C.keysText('Clique une case pour miser, puis <kbd>Espace</kbd> pour lancer la roue · jetons virtuels, pas d\'argent réel');
