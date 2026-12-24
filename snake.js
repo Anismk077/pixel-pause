@@ -26,7 +26,7 @@
 
   function startMode(m){
     mode=m;$('sn-mode').hidden=true;$('sn-game').hidden=false;
-    $('sn-title').textContent={solo:'Solo',duel:'Duel',online:'En ligne'}[m];
+    $('sn-title').textContent={solo:'Solo',duel:'Duel',online:'Entre potes'}[m];
     $('sn-msg').textContent={solo:'Mange les paquets, évite les murs et ta queue. Ça accélère.',duel:'Joueur 1 : flèches · Joueur 2 : ZQSD. Le dernier en vie gagne.',online:net.isHost?'Tu lances la partie pour tout le salon.':'L\'hôte lance la partie.'}[m];
     $('sn-keys').innerHTML={solo:'<kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Espace</kbd> pause',duel:'J1 <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> · J2 <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> · <kbd>Espace</kbd> pause',online:'<kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>, ou les boutons sur téléphone'}[m];
     $('sn-start').hidden=(m==='online'&&!net.isHost);$('sn-start').textContent='Jouer';

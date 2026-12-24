@@ -476,7 +476,7 @@
     race:{prep:function(C,n){S.race=true;S.mode='mid';startLv(C,n%60)}},
     setup:function(C){CC=C;css();var keep=S||{};S={scr:'menu',mode:DIFS.indexOf(C.mode)>=0?C.mode:'easy',fx:[],btns:[],mx:-1,my:-1,t:0,mates:{},skinOf:keep.skinOf||{},nameOf:keep.nameOf||{},skin:mySkin(),myName:(CC.net.me&&CC.net.me.name)||(PP.myName&&PP.myName())||'Toi'};C.hud('');
       if(C._rgo){S.race=true;S.mode='mid';return}
-      if(!picked){if(DIFS.indexOf(C.mode)<0)C.mode='easy';menu(C);return}
+      if(!picked&&!(C.net.inRoom()&&/^(online|duo|v1)$/.test(C.mode))){if(DIFS.indexOf(C.mode)<0)C.mode='easy';menu(C);return}
       var m=C.mode;S.myName=(CC.net.inRoom()&&CC.net.me.name)||S.myName;
       if(DIFS.indexOf(m)>=0){S.mode=m;openMap(C,Math.min(done(m),LV[m].length-1));C.go();return}
       if(m==='bot'){botMatch(C);return}

@@ -156,7 +156,7 @@
   function soireeHtml(){var p=rs.pts||{},k=Object.keys(p).sort(function(a,b){return p[b]-p[a]});
     return '<div class="panel"><label class="lbl">'+T('Score de la soirée')+'</label>'+(k.length?'<ol class="so-l">'+k.slice(0,8).map(function(n,i){return '<li><i>'+(i+1)+'</i>'+esc(n)+'<b>'+p[n]+'</b></li>'}).join('')+'</ol>'+(net.isHost?'<button type="button" class="mini ghost" data-so0>'+T('Remettre à zéro')+'</button>':''):'<p class="muted">'+T('Chaque concours et chaque duel rapporte des points : 3 au premier, 2 au deuxième, 1 au troisième.')+'</p>')+'</div>'}
   /* names : du premier au dernier ; scores (facultatif) : à score égal, même place et mêmes points */
-  PP.soiree={add:function(names,scores){if(!net.isHost||!net.inRoom())return;rs.pts=rs.pts||{};names.forEach(function(n,i){var pt=3-(scores?scores.indexOf(scores[i]):i);if(pt>0)rs.pts[n]=(rs.pts[n]||0)+pt});pushRs()}};
+  PP.soiree={pts:function(){return rs.pts||{}},add:function(names,scores){if(!net.isHost||!net.inRoom())return;rs.pts=rs.pts||{};names.forEach(function(n,i){var pt=3-(scores?scores.indexOf(scores[i]):i);if(pt>0)rs.pts[n]=(rs.pts[n]||0)+pt});pushRs()}};
   function render(){
     bar();
     if(!net.inRoom())return setup();

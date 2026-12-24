@@ -140,7 +140,8 @@
   function grand(id,ty){var def=PP.arcade.defs&&PP.arcade.defs[id];if(!def)return;INFO[id]={id:id,grand:ty,shop:PP.avSkins&&PP.avSkins(id)};
     var setup=def.setup,step=def.step,close=def.close;
     def.setup=function(C){CT[id]=C;hook(C);if(C._skip||(C._av&&C._av.t==='m'&&ty===2&&C.mode!=='online'))return setup.call(def,C);
-      strip(C,false);C._av=null;if(C.mode==='online'){shut(C);view(C).classList.remove('av-solo');return setup.call(def,C)}
+      /* C._rgo : départ d'un concours de salon (le mode solo est lancé par arcade.js) : pas d'écran de menu par-dessus */
+      strip(C,false);C._av=null;if(C.mode==='online'||C._rgo){shut(C);view(C).classList.remove('av-solo');return setup.call(def,C)}
       C._first=1;try{setup.call(def,C)}finally{C._first=0}C.hide();view(C).classList.add('av-solo');menu(C)};
     if(step)def.step=function(C,dt){var R=C._av,sp=R&&R.t==='n'&&C.mode!=='online'?R.L.sp:1;step.call(def,C,dt*sp)};
     def.close=function(C){if(C){strip(C,false);C._av=null}if(close)return close.apply(def,arguments)}}

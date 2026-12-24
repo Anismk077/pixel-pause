@@ -33,3 +33,45 @@ body.fs-mode .potes-bar{display:none}
 body .rd-panel>.rp-grid,body .rd-panel>.rd-head,body .rd-panel>.ch-form{flex:none}
 .rd-panel .rd-rnd{font:600 12px var(--mono);padding:8px 10px;margin:0 0 8px;background:var(--text);color:var(--bg);width:100%;box-sizing:border-box}
 body.pp-inroom #v-roue:has(.mode.on[data-m="online"]) .cs-cur,body.pp-inroom #v-roue:has(.mode.on[data-m="online"]) .cs-bar{display:none}
+/* ---------- avant la partie, dans un salon : même présentation que l'écran du jeu solo ---------- */
+.pl-i{display:none}
+.view.pl-room>.ag-modes .mode:not(.pl-ok),.view.pl-room .av-ret,.view.pl-room:not(.pl-chef)>.ag-modes,.view.pl-room .mm-tomenu,.view.pl-room .ty-tomenu,.view.pl-room #sn-back,.view.pl-on .dw-box,.view.pl-room .db-back{display:none!important}
+.view.pl-room:not(:has(>.ag-modes .pl-ok))>.ag-modes{display:none!important}
+#sn-game .pl-p{margin-top:28px}
+.view.pl-chef.pl-room:has(>.ag-modes .pl-ok)>.ag-modes,#v-memory.pl-chef.pl-room>.ag-modes,#v-debouche.pl-chef.pl-room>.ag-modes{display:flex!important}
+.view.pl-on .hud,.view.pl-on>.ag-hud,.view.pl-on>.stage-bar,.view.pl-on>.pad{display:none!important}
+.view.pl-on .stage:has(>.overlay){aspect-ratio:auto;overflow:visible;max-width:960px;background:#141210;border:2px solid #141210;box-shadow:8px 8px 0 #e2361b}
+.view.pl-on .stage:has(>.overlay)>:not(.overlay){position:absolute!important;visibility:hidden!important;pointer-events:none}
+.view.pl-on .stage>.overlay{position:relative;inset:auto;display:grid;grid-template-columns:minmax(120px,34%) 1fr;grid-template-rows:1fr auto auto auto 1fr;align-items:start;justify-items:start;gap:0 24px;min-height:250px;max-height:none;overflow:visible;padding:0 24px 0 0!important;text-align:left;background:#141210;color:#f1ece2;animation:none}
+.view.pl-on .overlay>*{grid-column:2;max-width:100%;margin:0;animation:none}
+.view.pl-on .overlay>.pl-i{display:block;grid-column:1;grid-row:1/-1;align-self:stretch;width:100%;min-height:250px;background:#2a2622 center/cover no-repeat}
+.view.pl-on .overlay>h3{grid-row:1;align-self:end;padding-top:24px;font:400 clamp(26px,4vw,42px)/1.04 Anton,Impact,sans-serif;text-wrap:balance}
+.view.pl-on .overlay>p{grid-row:2;padding:12px 0 18px;max-width:62ch;font:500 14px/1.55 "IBM Plex Mono",monospace;color:#cfc7b8}
+.view.pl-on .overlay>p b{color:#f1ece2}
+.view.pl-on .overlay>:not(.pl-i,h3,p,button){grid-row:3;margin-bottom:18px;justify-content:flex-start}
+.view.pl-on .overlay>button.primary{grid-row:4;min-height:56px;margin-bottom:24px;padding:12px 26px;border:0;background:#e2361b;color:#fff;font:400 22px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em;box-shadow:none}
+.view.pl-on .overlay>.fts-btn,.view.pl-on .overlay>.kts-btn{grid-row:4;justify-self:end;position:static!important;margin:4px 0 0}
+.view.pl-on .overlay>button.primary:hover{background:#f1ece2;color:#141210}
+.view.pl-on .overlay>button.primary:focus-visible{outline:3px solid #3fa9ff;outline-offset:3px}
+.pl-p{max-width:960px;margin:28px auto 22px}
+.pl-p[hidden]{display:none}
+.pl-p h3{font:400 24px/1 Anton,Impact,sans-serif;text-transform:uppercase;margin:0 0 12px}
+.pl-p ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px}
+.pl-p li{display:flex;align-items:center;gap:12px;min-width:0;min-height:62px;padding:10px 14px;box-sizing:border-box;background:#faf6ee;border:2px solid #141210;box-shadow:4px 4px 0 #141210}
+.pl-p li>span:not([aria-hidden]){min-width:0;display:grid;gap:3px}
+.pl-p li b{font:400 20px/1.1 Anton,Impact,sans-serif;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-p li small{font:500 12.5px "IBM Plex Mono",monospace;color:#5a5348}
+.pl-p li i{margin-left:auto;font:700 13px "IBM Plex Mono",monospace;font-style:normal;white-space:nowrap}
+.pl-p li.pl-add{padding:0;background:none;border-style:dashed;box-shadow:none}
+.pl-add button{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:12px;width:100%;min-height:58px;padding:0 14px;font:600 14px "IBM Plex Mono",monospace;color:#141210}
+.pl-add button:hover{background:#141210;color:#f1ece2}.pl-add button:focus-visible{outline:3px solid #3fa9ff}
+.pl-add button span{font:400 28px/1 Anton,Impact,sans-serif;color:#e2361b}
+@media (max-width:700px){
+  .view.pl-on .stage:has(>.overlay){box-shadow:5px 5px 0 #e2361b}
+  .view.pl-on .stage>.overlay{grid-template-columns:1fr;grid-template-rows:auto;padding:0!important;gap:0}
+  .view.pl-on .overlay>*{grid-column:1;padding-left:16px!important;padding-right:16px!important}
+  .view.pl-on .overlay>.pl-i{grid-row:1;min-height:0;height:140px;padding:0!important}
+  .view.pl-on .overlay>h3{grid-row:2;padding-top:18px}.view.pl-on .overlay>p{grid-row:3}.view.pl-on .overlay>:not(.pl-i,h3,p,button){grid-row:4}
+  .view.pl-on .overlay>button.primary{grid-row:5;width:calc(100% - 32px);margin:0 16px 18px}
+  .pl-p ul{grid-template-columns:1fr}}
+.view.pl-on #quiz-ov>h3{margin-top:0}

@@ -533,7 +533,7 @@
     PP.arcade({id:'memory',
       race:{prep:function(C,seed){deal(C,seed,0,true)}},
       setup:function(C){var keep=S&&S.sel;S={sel:keep||0,fx:[],names:['J1','J2'],me:0};deal(C,null,0,false);
-        if(!picked&&!C._rgo){if(C.mode==='online'||C.mode==='v1')C.mode='facile';menu(C);return}
+        if(!picked&&!C._rgo&&!(C.net.inRoom()&&(C.mode==='online'||C.mode==='v1'))){if(C.mode==='online'||C.mode==='v1')C.mode='facile';menu(C);return}
         C.keysText('Souris ou doigt : touche une carte · Clavier ou manette : <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> puis <kbd>Espace</kbd>');
         var L=S.L,net=C.net;
         if(C.mode==='v1'){
