@@ -1,7 +1,7 @@
 /* Pixel Pause — liste des jeux « arcade » : crée leurs pages et leurs lignes dans l'accueil
    (chargé avant core.js pour que la pause et le plein écran s'y branchent aussi). */
 /* miniature d'un jeu : dessinée par outils/miniatures ; change v quand on les refait */
-window.PP_MINIATURE=function(id){return (/^(mj|m3)/.test(id)?'mini/t/':'thumb-')+id+'.jpg?v=9'};
+window.PP_MINIATURE=function(id){return (/^(mj|m3)/.test(id)?'mini/t/':'thumb-')+id+'.jpg?v=10'};
 window.ARCADE_LIST=[
   {id:'c4',n:'Quatre en ligne',sub:'Stratégie · aligne 4 jetons, jusqu\'à 4 joueurs',pl:'1–4',cat:'pc tel solo',modes:[['facile','Ordi facile','Il fait des erreurs'],['solo','Ordi moyen','Un adversaire équilibré'],['dur','Ordi difficile','Il calcule 6 coups d\'avance'],['b3','Contre 2 ordis','Grande grille, 3 couleurs'],['b4','Contre 3 ordis','Grande grille, 4 couleurs'],['duel','2 joueurs','Chacun son tour, même écran'],['p3','3 joueurs','Grande grille, même écran'],['p4','4 joueurs','Grande grille, même écran'],['online','Entre potes','2 à 4 potes du salon']]},
   {id:'hockey',n:'Air Hockey',sub:'Duel · palets et rebonds, même clavier ou en ligne',pl:'1–2',cat:'pc solo',modes:[['facile','Ordi facile','Il fait des erreurs'],['solo','Ordi moyen','Un adversaire équilibré'],['dur','Ordi difficile','Il calcule 6 coups d\'avance'],['duel','2 joueurs','ZQSD contre flèches'],['online','Entre potes','Duel contre un pote du salon']]},

@@ -9,3 +9,14 @@ MODULES=/tmp/mini/node_modules node outils/miniatures/rendre.js kart mjbille # q
 ```
 
 Il faut aussi Playwright (Chromium). Les images (640×360) vont dans `thumb-<id>.jpg` ou `mini/t/<id>.jpg`. Ensuite, change le `v=` de `PP_MINIATURE` dans `arcade-list.js` (et des `thumb-` d'`index.html`) pour vider le cache.
+
+## Miniatures filmées dans le vrai jeu + mini vidéos au survol (depuis le 24/12/2026)
+
+Les miniatures sont maintenant de vraies images des jeux, et `survol.js` lance `mini/v/<jeu>.mp4` au passage de la souris.
+
+1. `node outils/miniatures/filmer.js <jeux…> --sortie=/tmp/films --s=8` : ouvre le site dans un Chromium sans écran (Playwright, three et les polices Fontsource dans `MODULES=…/node_modules`), et un robot joue. Un robot par jeu : `robots.js` (mini-jeux), `robots-grands.js` (grands jeux) ; `film-page.js` tient l'horloge et la souris.
+2. `python3 outils/miniatures/monter.py /tmp/films --jeux=a,b --planche=/tmp/planche.jpg` : montre le résultat. `choix.json` fixe le moment et le cadrage quand le choix automatique ne va pas.
+3. La même commande avec `--ecrire` écrit la miniature et la vidéo. `--zoom=geo,time` : ces deux jeux dépendent de cartes et de photos en ligne, leur miniature dessinée bouge doucement.
+4. Change le `?v=` des miniatures (`arcade-list.js`, `shop.js`, `index.html`) et des vidéos (`survol.js`).
+
+Nouveau jeu : écris son robot, filme, monte. Sans vidéo, la carte garde simplement sa miniature. Les vidéos ne sont pas mises dans l'appli Android.

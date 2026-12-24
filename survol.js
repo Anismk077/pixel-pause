@@ -1,0 +1,26 @@
+/* Pixel Pause — au passage de la souris sur une carte, une mini vidéo du vrai jeu se lance sur la miniature.
+   Rien n'est téléchargé tant qu'on ne survole pas ; rien au doigt, en mode léger, en économie de données
+   ou si l'appareil demande moins d'animations. Vidéos : mini/v/<jeu>.mp4 (voir outils/miniatures). */
+(function(){
+  var tiles=document.getElementById('tiles');
+  if(!tiles||!window.matchMedia||!matchMedia('(hover:hover) and (pointer:fine)').matches)return;
+  var calme=matchMedia('(prefers-reduced-motion:reduce)'),net=navigator.connection,carte=null,film=null,attente=0,absents={};
+  function arret(){clearTimeout(attente);if(carte)carte.classList.remove('filme');carte=null;if(film){film.pause();film.removeAttribute('src');film.load();film.remove();film=null}}
+  function lance(c){
+    var im=c.querySelector('.rg-img'),id=c.dataset.go;if(!im||!im.offsetWidth)return;
+    var v=film=document.createElement('video');v.className='rg-vid';v.muted=v.loop=v.playsInline=true;v.setAttribute('aria-hidden','true');
+    v.style.width=im.clientWidth+'px';v.style.height=im.clientHeight+'px';
+    v.addEventListener('playing',function(){v.classList.add('on');c.classList.add('filme')},{once:true});
+    v.addEventListener('error',function(){if(film===v){absents[id]=1;arret()}});
+    v.src='mini/v/'+id+'.mp4?v=10';c.appendChild(v);var p=v.play();if(p)p.catch(function(){});
+  }
+  tiles.addEventListener('pointerover',function(e){
+    if(e.pointerType==='touch')return;
+    var c=e.target.closest('.row-game[data-go]');if(c===carte)return;arret();
+    if(!c||absents[c.dataset.go]||calme.matches||net&&net.saveData||document.documentElement.classList.contains('pp-lite')||document.body.classList.contains('pp-lite'))return;
+    carte=c;attente=setTimeout(function(){lance(c)},120);
+  });
+  tiles.addEventListener('pointerleave',arret);
+  document.addEventListener('click',arret);
+  document.addEventListener('visibilitychange',function(){if(document.hidden)arret()});
+})();
