@@ -74,7 +74,7 @@
 "radius": {"cadre": [150, 130, 540], "image": 92, "lumiere": 1.35},
 "roue": {"cadre": [10, 5, 950]},
 "rr": {"cadre": null},
-"run": {"image": 19},
+"run": {"image": 142, "mini": 161, "cadre": null},
 "snake": {"cadre": [170, 130, 640], "image": 46},
 "snakeio": {"image": 52},
 "stack": {"cadre": null},
