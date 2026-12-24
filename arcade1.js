@@ -110,19 +110,21 @@
     function corner(o,r,b){if(!((o.x<12+RC||o.x>W-12-RC)&&(o.y<12+RC||o.y>H-12-RC)))return false;var cx=o.x<W/2?12+RC:W-12-RC,cy=o.y<H/2?12+RC:H-12-RC,dx=o.x-cx,dy=o.y-cy,d=Math.hypot(dx,dy),mx=RC-r;
       if(d>mx&&d>0){var nx=dx/d,ny=dy/d;o.x=cx+nx*mx;o.y=cy+ny*mx;if(b){var vn=o.vx*nx+o.vy*ny;if(vn>0){o.vx-=1.92*vn*nx;o.vy-=1.92*vn*ny}}return true}return false}
     function clampP(P){var ox=P.x,oy=P.y;if(P.y<R_P+12)P.y=R_P+12;if(P.y>H-R_P-12)P.y=H-R_P-12;if(Math.abs(P.y-H/2)>=GOAL/2){if(P.x<R_P+12)P.x=R_P+12;if(P.x>W-R_P-12)P.x=W-R_P-12}corner(P,R_P,false);return Math.hypot(P.x-ox,P.y-oy)>.3}
+    /* contre l'ordi, quel que soit son niveau */
+    function bot(C){return C.mode==='solo'||C.mode==='facile'||C.mode==='dur'}
     PP.arcade({id:'hockey',
       duo:{j1:{U:['KeyW','KeyZ'],D:['KeyS'],L:['KeyA','KeyQ'],R:['KeyD']},j2:{U:['ArrowUp'],D:['ArrowDown'],L:['ArrowLeft'],R:['ArrowRight']},get:function(){return S},set:function(s){S=s}},
-      setup:function(C){S={sc:[0,0],mouse:null,fx:[]};reset(0);C.keysText(C.mode==='solo'?'Ton palet suit la souris (ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>) · premier à '+WIN:'J1 <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> · J2 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · premier à '+WIN);
+      setup:function(C){S={sc:[0,0],mouse:null,fx:[]};reset(0);C.keysText(bot(C)?'Ton palet suit la souris (ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>) · premier à '+WIN:'J1 <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> · J2 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · premier à '+WIN);
         C.over('Air Hockey','Marque dans le but d\'en face. Frappe fort en arrivant vite sur le palet. Premier à '+WIN+' buts.','Engagement')},
       start:function(C){S.sc=[0,0];reset(0)},
-      mouse:function(C,t,x,y){if(C.mode==='solo')S.mouse=[x,y]},
+      mouse:function(C,t,x,y){if(bot(C))S.mouse=[x,y]},
       step:function(C,dt){
         var k=C.keys;function ctl(m,i,up,lf,dn,rt){var sp=640,ax=(k[rt]?1:0)-(k[lf]?1:0),ay=(k[dn]?1:0)-(k[up]?1:0);if(ax||ay){var l=Math.hypot(ax,ay);m.x+=ax/l*sp*dt;m.y+=ay/l*sp*dt}}
         var m0=S.m[0],m1=S.m[1];m0.px=m0.x;m0.py=m0.y;m1.px=m1.x;m1.py=m1.y;
-        if(C.mode==='solo'&&S.mouse&&!(k.KeyW||k.KeyA||k.KeyS||k.KeyD||k.KeyZ||k.KeyQ)){m0.x+=(S.mouse[0]-m0.x)*Math.min(1,dt*18);m0.y+=(S.mouse[1]-m0.y)*Math.min(1,dt*18)}
+        if(bot(C)&&S.mouse&&!(k.KeyW||k.KeyA||k.KeyS||k.KeyD||k.KeyZ||k.KeyQ)){m0.x+=(S.mouse[0]-m0.x)*Math.min(1,dt*18);m0.y+=(S.mouse[1]-m0.y)*Math.min(1,dt*18)}
         ctl(m0,0,'KeyW','KeyA','KeyS','KeyD');ctl(m0,0,'KeyZ','KeyQ','KeyS','KeyD');
         if(C.mode==='duel')ctl(m1,1,'ArrowUp','ArrowLeft','ArrowDown','ArrowRight');
-        else{var p=S.p,tx=W-110,ty=H/2;if(p.x>W/2-40){tx=p.x+28;ty=p.y;if(p.vx>200&&p.x<W-200){tx=W-120;ty=p.y}}else{ty=H/2+(p.y-H/2)*.5}var sp=430*dt,dx=tx-m1.x,dy=ty-m1.y,dl=Math.hypot(dx,dy);if(dl>1){m1.x+=dx/dl*Math.min(dl,sp);m1.y+=dy/dl*Math.min(dl,sp)}}
+        else{var p=S.p,tx=W-110,ty=H/2;if(p.x>W/2-40){tx=p.x+28;ty=p.y;if(p.vx>200&&p.x<W-200){tx=W-120;ty=p.y}}else{ty=H/2+(p.y-H/2)*.5}var sp=(C.mode==='facile'?270:C.mode==='dur'?620:430)*dt,dx=tx-m1.x,dy=ty-m1.y,dl=Math.hypot(dx,dy);if(dl>1){m1.x+=dx/dl*Math.min(dl,sp);m1.y+=dy/dl*Math.min(dl,sp)}}
         [m0,m1].forEach(function(m,i){m.x=Math.max(i?W/2+R_M:R_M+12,Math.min(i?W-R_M-12:W/2-R_M,m.x));m.y=Math.max(R_M+12,Math.min(H-R_M-12,m.y));corner(m,R_M,false);m.vx=(m.x-m.px)/Math.max(dt,1e-3);m.vy=(m.y-m.py)/Math.max(dt,1e-3)});
         if(S.wait>0){S.wait-=dt;return}
         S.hitCd=Math.max(0,(S.hitCd||0)-dt);
@@ -132,7 +134,7 @@
           if(P.x<R_P+12&&!inGoal){P.x=R_P+12;P.vx=Math.abs(P.vx)*.92;sfx.play('tick')}if(P.x>W-R_P-12&&!inGoal){P.x=W-R_P-12;P.vx=-Math.abs(P.vx)*.92;sfx.play('tick')}
           if(corner(P,R_P,true)&&S.hitCd<=0&&Math.hypot(P.vx,P.vy)>80){sfx.play('tick');S.hitCd=.08}
           if(P.x<-R_P||P.x>W+R_P){var sc=P.x<0?1:0;S.sc[sc]++;C.pop('BUT !',sc?'#3fa9ff':'#e2361b');C.shake(10);sfx.play(sc===0||C.mode==='duel'?'win':'lose');for(var f=0;f<30;f++)S.fx.push({x:P.x<0?20:W-20,y:P.y,vx:(Math.random()-.5)*500,vy:(Math.random()-.5)*500,t:1});
-            if(S.sc[sc]>=WIN){C.stop();if(C.mode==='solo'&&sc===0)C.win();C.over(C.mode==='solo'?(sc===0?'Victoire !':'Perdu'):(sc===0?'J1 gagne !':'J2 gagne !'),S.sc[0]+' – '+S.sc[1],'Revanche');return}reset(sc===0?2:1);return}
+            if(S.sc[sc]>=WIN){C.stop();if(bot(C)&&sc===0)C.win();C.over(bot(C)?(sc===0?'Victoire !':'Perdu'):(sc===0?'J1 gagne !':'J2 gagne !'),S.sc[0]+' – '+S.sc[1],'Revanche');return}reset(sc===0?2:1);return}
           S.m.forEach(function(m){var dx=P.x-m.x,dy=P.y-m.y,d=Math.hypot(dx,dy),md=R_M+R_P;if(d<md){if(d<=0){dx=m.x<W/2?1:-1;dy=0;d=1}var nx=dx/d,ny=dy/d;P.x=m.x+nx*md;P.y=m.y+ny*md;var rv=(P.vx-m.vx)*nx+(P.vy-m.vy)*ny;
               if(rv<0){P.vx-=1.9*rv*nx;P.vy-=1.9*rv*ny;if(S.hitCd<=0){sfx.play('hit');S.hitCd=.12;for(var q=0;q<6;q++)S.fx.push({x:P.x-nx*R_P,y:P.y-ny*R_P,vx:(Math.random()-.5)*260,vy:(Math.random()-.5)*260,t:.5})}}
               /* palet écrasé entre un maillet et la bande : le maillet recule et le palet file le long de la bande vers le centre */
@@ -142,7 +144,7 @@
         S.still=spd<35?(S.still||0)+dt:0;if(S.still>2.2){var cd=Math.hypot(W/2-P.x,H/2-P.y)||1;P.vx+=(W/2-P.x)/cd*190+(Math.random()-.5)*60;P.vy+=(H/2-P.y)/cd*190+(Math.random()-.5)*60;S.still=0}
         S.tr=S.tr||[];S.tr.push([P.x,P.y,spd]);if(S.tr.length>9)S.tr.shift();
         S.fx=S.fx.filter(function(f){f.t-=dt*1.5;f.x+=f.vx*dt;f.y+=f.vy*dt;return f.t>0});
-        C.hud('<span>J1 <b>'+S.sc[0]+'</b></span><span>'+(C.mode==='solo'?'Ordi':'J2')+' <b>'+S.sc[1]+'</b></span>')},
+        C.hud('<span>J1 <b>'+S.sc[0]+'</b></span><span>'+(bot(C)?'Ordi':'J2')+' <b>'+S.sc[1]+'</b></span>')},
       draw:function(C){var g=C.g;var bg=g.createLinearGradient(0,0,0,H);bg.addColorStop(0,'#dfe9ef');bg.addColorStop(1,'#c9d8e2');g.fillStyle=INK;g.fillRect(0,0,W,H);ag.rr(g,8,8,W-16,H-16,60);g.fillStyle=bg;g.fill();
         g.strokeStyle=RED;g.lineWidth=4;g.beginPath();g.moveTo(W/2,10);g.lineTo(W/2,H-10);g.stroke();g.beginPath();g.arc(W/2,H/2,70,0,7);g.stroke();g.strokeStyle=BLU;[0,W].forEach(function(x){g.beginPath();g.arc(x,H/2,GOAL/2+30,0,7);g.stroke()});
         for(var i=0;i<40;i++){g.fillStyle='rgba(20,18,16,.08)';g.beginPath();g.arc(40+(i%10)*98,60+Math.floor(i/10)*140,2,0,7);g.fill()}
