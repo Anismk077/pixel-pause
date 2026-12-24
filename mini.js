@@ -47,7 +47,8 @@
     var html=S.endMsg+'<br><br><b>Classement du salon</b>'+(all?'':' <i>('+done+' / '+n+' ont fini)</i>')+'<br>'+r.map(function(x,i){return (i+1)+'. '+PP.esc(x.n)+' : <b>'+sc(x,d)+'</b>'+(x.o?'':' <i>(joue encore)</i>')}).join('<br>');
     var win=r[0]&&!(d.low&&r[0].f)?r[0]:null,tie=win&&r[1]&&r[1].s===win.s&&!(d.low&&r[1].f);
     if(all&&!S.wonChecked){S.wonChecked=true;if(win&&!tie&&win.id===net.me.id&&r.length>1){C.win();K.sfx('win')}if(net.isHost&&PP.soiree&&r.length>1){var ok=r.filter(function(x){return !(d.low&&x.f)});PP.soiree.add(ok.map(function(x){return x.n}),ok.map(function(x){return x.s}))}}
-    C.over(all?(tie?'Égalité !':win?(win.id===net.me.id?'Tu gagnes !':PP.esc(win.n)+' gagne !'):'Personne ne gagne'):'Fin de partie',html,net.isHost?'Rejouer pour tout le salon':'Demander une revanche',net.isHost?function(){launchAll(d)}:function(){askHost(d,C)})}
+    C.over(all?(tie?'Égalité !':win?(win.id===net.me.id?'Tu gagnes !':PP.esc(win.n)+' gagne !'):'Personne ne gagne'):'Fin de partie',html,net.isHost?'Rejouer pour tout le salon':'Demander une revanche',net.isHost?function(){launchAll(d)}:function(){askHost(d,C)});
+    if(!all&&PP.regarde)PP.regarde(d.id,function(){return S.over?rank(S,d).filter(function(x){return !x.o}).map(function(x){return x.id}):[]})}
   function onMsg(m,from,S,d,C){if(m.t==='rel'&&m.d&&m.d.t==='mj-sc'&&m.d.id===d.id){var b=S.salonB=S.salonB||{};b[m.from]={n:nameOf(m.from),s:m.d.s,o:m.d.o,f:m.d.f};if(S.over)onOver(S,d,C)}
     /* un joueur qui quitte le salon ne bloque pas le classement */
     if(m.t==='players'&&S.over&&S.endMsg!=null&&net.inRoom())onOver(S,d,C)}

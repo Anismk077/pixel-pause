@@ -115,7 +115,7 @@
      En salon, un petit minuteur à part prend le relais tant que la page est cachée. */
   (function(){
     if(!window.Worker||!window.Blob)return;var W=null,q=new Map(),n=0,nat=0,real=window.requestAnimationFrame.bind(window);
-    function flush(t){var l=Array.from(q.keys());l.forEach(function(i){var f=q.get(i);if(!f)return;q.delete(i);try{f(t)}catch(e){setTimeout(function(){throw e},0)}})}
+    function flush(t){var l=Array.from(q.keys());l.forEach(function(i){var f=q.get(i);if(!f)return;q.delete(i);try{f(t)}catch(e){setTimeout(function(){throw e},0)}});if(PP.apresImage)PP.apresImage(t)}
     function arm(){if(!nat)nat=real(function(t){nat=0;flush(t)})}
     window.requestAnimationFrame=function(f){q.set(++n,f);arm();return n};
     window.cancelAnimationFrame=function(i){q.delete(i)};

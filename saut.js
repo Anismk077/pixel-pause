@@ -164,7 +164,8 @@ for(var a=e0;a<TW;a++)for(var b=0;b<RH;b++)g[b][a]=' ';
   function launch(C){GH={};RES={};try{C.net.relay({t:'sp-go'})}catch(e){}fresh(C);C.go()}
   function showRes(C){var rows=[{n:myName(),sc:S.score,lv:S.lv,won:S.won?1:0,me:1}],now=performance.now();Object.keys(RES).forEach(function(k){rows.push(RES[k])});
     rows.sort(function(a,b){return (b.won-a.won)||(b.lv-a.lv)||(b.sc-a.sc)});var still=Object.keys(GH).filter(function(k){return !RES[k]&&now-GH[k].at<5000}).length;
-    var host=C.net.isHost;C.over(S.won?'Arrivé !':'Course terminée',rows.map(function(r,i){var t=(i+1)+'. '+PP.esc(r.n||'?')+' — '+(r.won?'les '+NW+' mondes':'monde '+(r.lv+1))+' · '+r.sc+' pts';return r.me?'<b>'+t+'</b>':t}).join('<br>')+(still?'<br><small>'+still+' joueur'+(still>1?'s':'')+' encore en course…</small>':'')+(host?'':'<br>L\'hôte peut relancer une course.'),host?'Rejouer':false,host?function(){launch(C)}:null)}
+    var host=C.net.isHost;C.over(S.won?'Arrivé !':'Course terminée',rows.map(function(r,i){var t=(i+1)+'. '+PP.esc(r.n||'?')+' — '+(r.won?'les '+NW+' mondes':'monde '+(r.lv+1))+' · '+r.sc+' pts';return r.me?'<b>'+t+'</b>':t}).join('<br>')+(still?'<br><small>'+still+' joueur'+(still>1?'s':'')+' encore en course…</small>':'')+(host?'':'<br>L\'hôte peut relancer une course.'),host?'Rejouer':false,host?function(){launch(C)}:null);
+    var gh=GH;if(still&&PP.regarde)PP.regarde('saut',function(){var t=performance.now();return GH===gh?Object.keys(gh).filter(function(k){return !RES[k]&&t-gh[k].at<5000}):[]})}
 
   /* ---------- boss ---------- */
   function openGate(){var A=S.L.arena;for(var ty=0;ty<RH;ty++)if(S.L.g[ty][A+3]==='X')S.L.g[ty][A+3]=' '}

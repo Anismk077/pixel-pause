@@ -193,6 +193,9 @@ PP.net=(function(){
 
   /* Relais : un message de n'importe qui, renvoyé à tous les autres (positions, scores…) */
   function relay(d){if(isHost)broadcast({t:'rel',from:'host',d:d});else if(hostConn)try{hostConn.send({t:'rel',d:d})}catch(e){}}
+  /* octets qui attendent de partir (vers un joueur précis, ou en tout) : sert à ne pas noyer une connexion lente */
+  function waiting(c){return c&&c.dataChannel?(c.dataChannel.bufferedAmount||0)+(c.bufferSize||0)*16000:0}
+  function charge(id){if(!isHost)return waiting(hostConn);if(id)return waiting(conns[id]);return Object.keys(conns).reduce(function(a,k){return Math.max(a,waiting(conns[k]))},0)}
   function slot(id){for(var i=0;i<players.length;i++)if(players[i].id===id)return i;return -1}
   function leave(quiet){
     /* on oublie la connexion avant de la couper : sinon sa fermeture passait pour une panne et on était remis dans le salon qu'on quittait */
@@ -214,7 +217,7 @@ PP.net=(function(){
     migrating=true;broadcast({t:'migrate',to:h.id,name:h.name,code:m.code});emit({t:'migrating',chef:h.name,mine:false,me:true},'host');var nm=me.name;
     setTimeout(function(){leave(true);if(h.leave){forget();migrating=false;emit({t:'players',players:[]},'host')}else rejoin(m.code,nm,0)},400)});
 
-  return {relay:relay,slot:slot,host:host,join:join,leave:quit,send:send,all:all,to:to,broadcast:broadcast,on:on,
+  return {relay:relay,charge:charge,get relais(){return !!(peer&&peer.relay)},slot:slot,host:host,join:join,leave:quit,send:send,all:all,to:to,broadcast:broadcast,on:on,
     get code(){return code},get isHost(){return isHost},get me(){return me},get players(){return players},
     inRoom:inRoom,ready:ready,setGate:function(f){gate=f},alive:function(){return !!(peer&&!peer.disconnected&&!peer.destroyed)},handover:handover,kick:kick,setAvatar:function(a){myAv=a;players.forEach(function(p){if(p.id===me.id)p.av=a})},get migrating(){return migrating},onStatus:function(f){statusCb=f},
     inviteLink:function(){return location.origin+location.pathname+'?salon='+code}};
