@@ -151,7 +151,7 @@
   function gamesHtml(){var n=net.players.length,l=found(rq),cut=!rq&&!rall?CORE:l.length;return (l.length?'':'<p class="muted rg-none">'+T('Aucun jeu ne correspond.')+'</p>')+'<div class="rg-list">'+l.slice(0,cut).map(function(g){
       var ok=n>=g.min,why=ok?(g.max&&n>g.max?(g.max===2?T('Deux jouent, les autres regardent'):T('Les ')+g.max+T(' premiers jouent')):g.desc):T('Il faut ')+g.min+' '+T('joueurs'),votes=(rs.props[g.id]||[]).length,mine=(rs.props[g.id]||[]).indexOf(net.me.id)>=0;
       return '<div class="rg-it'+(ok?'':' locked')+(votes?' voted':'')+'"><img src="'+esc(thumb(g.id))+'" alt="" loading="lazy" decoding="async"><span class="rg-t"><b>'+esc(g.name)+'</b><small>'+esc(why)+'</small></span>'+(votes?'<span class="rt-votes">'+votes+'</span>':'')+
-        '<span class="rg-b">'+(net.isHost?'<button type="button" class="mini primary" data-launch="'+g.id+'"'+(ok?'':' disabled')+'>'+T('Lancer')+'</button>':'')+'<button type="button" class="mini ghost'+(mine?' on':'')+'" data-prop="'+g.id+'">'+T(mine?'Proposé ✓':'Proposer')+'</button></span></div>'}).join('')+'</div>'+(cut<l.length?'<button type="button" class="ghost rg-more" data-rall>'+T('Voir les ')+(l.length-cut)+T(' autres jeux')+'</button>':'')}
+        '<span class="rg-b">'+(net.isHost?'<button type="button" class="mini primary" data-launch="'+g.id+'"'+(ok?'':' disabled')+'>'+T('Lancer')+'</button>':'')+''+(net.isHost&&rs.mode!=='vote'?'':'<button type="button" class="mini ghost'+(mine?' on':'')+'" data-prop="'+g.id+'">'+T(mine?'Proposé ✓':'Proposer')+'</button>')+'</span></div>'}).join('')+'</div>'+(cut<l.length?'<button type="button" class="ghost rg-more" data-rall>'+T('Voir les ')+(l.length-cut)+T(' autres jeux')+'</button>':'')}
   /* score de la soirée : 3, 2 et 1 points aux trois premiers de chaque concours ou duel, gardés par le chef */
   function soireeHtml(){var p=rs.pts||{},k=Object.keys(p).sort(function(a,b){return p[b]-p[a]});
     return '<div class="panel"><label class="lbl">'+T('Score de la soirée')+'</label>'+(k.length?'<ol class="so-l">'+k.slice(0,8).map(function(n,i){return '<li><i>'+(i+1)+'</i>'+esc(n)+'<b>'+p[n]+'</b></li>'}).join('')+'</ol>'+(net.isHost?'<button type="button" class="mini ghost" data-so0>'+T('Remettre à zéro')+'</button>':''):'<p class="muted">'+T('Chaque concours et chaque duel rapporte des points : 3 au premier, 2 au deuxième, 1 au troisième.')+'</p>')+'</div>'}
@@ -171,7 +171,7 @@
       '<label class="lbl" style="margin-top:12px">'+T('Choix du jeu')+'</label>'+seg('mode',[['chef','Le chef décide'],['vote','Vote du salon']])+'</div>';
     else h+='<div class="panel"><p class="muted">'+T(rs.mode==='vote'?'Propose un jeu : dès que plus de la moitié du salon vote pour lui, il se lance.':'Propose un jeu dans le chat, les autres votent, le chef lance.')+'</p></div>';
     h+='<div class="panel"><label class="lbl">'+T('Inviter des amis')+'</label>'+invHtml()+'</div>'+soireeHtml()+'</div></div>';
-    h+='<label class="lbl rm-gl">'+T(host?'Lance un jeu, ou regarde ce que le salon propose':'Propose un jeu au salon')+'</label><div class="rg-tools"><input id="rg-q" type="search" placeholder="'+T('Chercher parmi ')+ONLINE.length+T(' jeux…')+'" aria-label="'+T('Chercher un jeu')+'" value="'+esc(rq).replace(/"/g,'&quot;')+'"><button type="button" class="ink" data-rnd>'+T('Jeu au hasard')+'</button></div><div id="rg-zone">'+gamesHtml()+'</div></div>';
+    h+='<label class="lbl rm-gl">'+T(host?'Lance un jeu pour tout le salon':'Propose un jeu au salon')+'</label><div class="rg-tools"><input id="rg-q" type="search" placeholder="'+T('Chercher parmi ')+ONLINE.length+T(' jeux…')+'" aria-label="'+T('Chercher un jeu')+'" value="'+esc(rq).replace(/"/g,'&quot;')+'"><button type="button" class="ink" data-rnd>'+T('Jeu au hasard')+'</button></div><div id="rg-zone">'+gamesHtml()+'</div></div>';
     var a0=document.activeElement,qf=a0&&a0.id==='rg-q'?a0.selectionStart:null;
     box.innerHTML=h;bindRoom(box);if(qf!=null){var qi=$('rg-q');qi.focus({preventScroll:true});try{qi.setSelectionRange(qf,qf)}catch(e){}}var lg=$('rc-log');if(lg)lg.scrollTop=lg.scrollHeight;
   }
@@ -286,18 +286,34 @@
   /* fin de partie : le panneau s'ouvre pour proposer la suite et parler */
   document.addEventListener('pp-gameover',function(){if(!net.inRoom())return;dock();dockOpen=true;var pn=$('rd-panel');if(pn){pn.hidden=false;unread=0;dockBadge();renderDock();var d=pn.querySelector('.rd-more');if(d)d.open=true}});
   function dockBadge(){var b=$('rd-badge');if(b){b.hidden=!unread||dockOpen;b.textContent=unread}}
-  function dockGames(){return found(dq).map(function(g){var v=(rs.props[g.id]||[]).length;return '<button type="button" class="mini'+((rs.props[g.id]||[]).indexOf(net.me.id)>=0?' on':'')+'" data-prop="'+g.id+'">'+esc(g.name)+(v?' · '+v:'')+'</button>'}).join('')}
-  function renderDock(){var p=$('rd-panel');if(!p)return;var a=document.activeElement,keep=a&&p.contains(a)&&a.closest('.rc-form')?a.value:null,inQ=a&&p.contains(a)&&a.classList.contains('rd-q'),od=p.querySelector('.rd-more'),op=od&&od.open;
-    p.innerHTML='<div class="rd-head"><b>'+esc(rs.name||('Salon '+net.code))+'</b><button type="button" class="mini ghost" id="rd-close">×</button></div>'+playersHtml(true)+
-      '<div class="ch-log" id="rd-log">'+chatHtml()+'</div>'+chatForm()+
-      '<details class="rd-more"'+(op||document.body.classList.contains('room-side')?' open':'')+'><summary>'+T('Proposer un jeu')+'</summary><input class="rd-q" type="search" placeholder="'+T('Chercher un jeu…')+'" aria-label="'+T('Chercher un jeu')+'" value="'+esc(dq).replace(/"/g,'&quot;')+'"><button type="button" class="mini rd-rnd" data-rnd>'+T('Jeu au hasard')+'</button><div class="rd-games">'+dockGames()+'</div></details>';
-    bindRoom(p);$('rd-close').onclick=function(){dockOpen=false;p.hidden=true;sideOff=true;document.body.classList.remove('room-side')};var lg=$('rd-log');if(lg)lg.scrollTop=lg.scrollHeight;
-    var dqi=p.querySelector('.rd-q');dqi.oninput=function(){dq=dqi.value;var z=p.querySelector('.rd-games');z.innerHTML=dockGames();bindGames(z)};dqi.onkeydown=function(e){e.stopPropagation()};if(inQ){dqi.focus({preventScroll:true});dqi.setSelectionRange(dq.length,dq.length)}
-    if(keep!==null){var i=p.querySelector('.rc-form input');i.value=keep;i.focus()}
-  }
+  /* Le panneau est construit une fois, puis chaque morceau n'est redessiné que s'il change : les images ne clignotent pas,
+     la liste ne remonte pas en haut et ce qu'on est en train d'écrire reste en place. */
+  function part(el,h){if(el._h===h)return false;var t=el.scrollTop;el._h=h;el.innerHTML=h;el.scrollTop=t;return true}
+  function dockGames(){return found(dq).map(function(g){var v=(rs.props[g.id]||[]).length;return '<button type="button" class="mini'+((rs.props[g.id]||[]).indexOf(net.me.id)>=0?' on':'')+'" data-prop="'+g.id+'">'+esc(g.name)+(v?' · '+v:'')+'</button>'}).join('')||'<p class="muted">'+T('Aucun jeu ne correspond.')+'</p>'}
+  function dockTiles(){return ONLINE.map(function(g){return '<button type="button" class="ri" data-launch="'+g.id+'"><img src="'+esc(thumb(g.id))+'" alt="" loading="lazy" decoding="async" width="104" height="65"><b>'+esc(g.name)+'</b><i hidden></i></button>'}).join('')}
+  /* le chef : tous les jeux en petites images. Les jeux proposés par les potes passent devant. */
+  function tilesState(z){var ok={},n=net.players.length,vu=0;found(dq).forEach(function(g){ok[g.id]=g});var cur=gid();
+    z.querySelectorAll('.ri').forEach(function(b){var id=b.dataset.launch,g=ok[id],v=(rs.props[id]||[]).length,few=g&&n<g.min,now=id===cur,t=now?T('En cours'):v?v+' '+T(v>1?'votes':'vote'):few?g.min+' '+T('joueurs'):'',e=b.lastChild;
+      b.hidden=!g;if(g)vu++;b.disabled=!!few;b.classList.toggle('now',now);b.classList.toggle('voted',!!v);b.style.order=v?-v:'';
+      if(e.textContent!==t)e.textContent=t;e.hidden=!t;b.setAttribute('aria-label',T('Lancer')+' '+b.children[1].textContent+(t?', '+t:''))});
+    z.parentNode.querySelector('.rg-none').hidden=vu>0}
+  function renderDock(){var p=$('rd-panel');if(!p)return;var host=net.isHost,kind=host?'chef':'joueur';
+    if(p._kind!==kind||!p.firstChild){var i0=p.querySelector('.rc-form input'),txt=i0?i0.value:'';p._kind=kind;
+      p.innerHTML='<div class="rd-head"><b></b><button type="button" class="mini ghost" id="rd-close" aria-label="'+T('Fermer')+'">×</button></div><div class="rd-pl"></div><div class="ch-log" id="rd-log"></div>'+chatForm()+
+        (host?'<section class="rd-lance"><div class="rd-gh"><b>'+T('Lancer un jeu')+'</b><button type="button" class="mini" data-rnd>'+T('Au hasard')+'</button></div>':'<details class="rd-more"'+(document.body.classList.contains('room-side')?' open':'')+'><summary>'+T('Proposer un jeu')+'</summary>')+
+        '<input class="rd-q" type="search" placeholder="'+T('Chercher un jeu…')+'" aria-label="'+T('Chercher un jeu')+'">'+
+        (host?'<p class="muted rg-none" hidden>'+T('Aucun jeu ne correspond.')+'</p><div class="rd-im">'+dockTiles()+'</div></section>':'<button type="button" class="mini rd-rnd" data-rnd>'+T('Jeu au hasard')+'</button><div class="rd-games"></div></details>');
+      bindRoom(p);var ci=p.querySelector('.rc-form input');if(txt)ci.value=txt;
+      $('rd-close').onclick=function(){dockOpen=false;p.hidden=true;sideOff=true;document.body.classList.remove('room-side')};
+      var q=p.querySelector('.rd-q');q.value=dq;q.oninput=function(){dq=q.value;games(p)};q.onkeydown=function(e){e.stopPropagation()}}
+    var h=p.querySelector('.rd-head b'),nm=rs.name||('Salon '+net.code);if(h.textContent!==nm)h.textContent=nm;
+    var pl0=p.querySelector('.rd-pl');if(part(pl0,playersHtml(true)))pl0.querySelectorAll('[data-pid]').forEach(function(b){b.onclick=function(){openCard(b.dataset.pid,b.dataset.name)}});
+    var lg=$('rd-log'),bas=!lg._h||lg.scrollHeight-lg.scrollTop-lg.clientHeight<60;if(part(lg,chatHtml())){bindChat(lg)}if(bas)lg.scrollTop=lg.scrollHeight;
+    games(p)}
+  function games(p){var z=p.querySelector('.rd-im');if(z){tilesState(z);return}z=p.querySelector('.rd-games');if(part(z,dockGames()))bindGames(z)}
 
   /* ---------- Messages réseau ---------- */
-  document.addEventListener('pp-go',function(e){var v=e.detail;if(PP.cur()==='room'&&!net.inRoom())watchDir();else unwatchDir();if(!net.inRoom()||!net.isHost)return;if(!ONLINE.some(function(g){return g.id===v})||v===curGame)return;curGame=v;publish();net.broadcast({t:'launch',game:v})});
+  document.addEventListener('pp-go',function(e){var v=e.detail;if(PP.cur()==='room'&&!net.inRoom())watchDir();else unwatchDir();if(!net.inRoom()||!net.isHost)return;if(!ONLINE.some(function(g){return g.id===v})||v===curGame)return;curGame=v;publish();net.broadcast({t:'launch',game:v});if(dockOpen)renderDock()});
   var knownIds={};
   net.on(function(msg,from){
     if(net.isHost){
