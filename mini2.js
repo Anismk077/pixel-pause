@@ -84,16 +84,37 @@
       K.box(g,0,H-30,W,30,'#2b2622');K.box(g,S.x-26,H-50,52,22,RED,CR,2,6);K.box(g,S.x-5,H-72,10,24,CR)}});
 
   /* ===== 22. FIL DE FER : main sûre ===== */
-  function fpath(S){S.pts=[];var y=H/2;for(var i=0;i<=24;i++){S.pts.push([60+i*35,y]);y=K.clamp(y+K.rnd(-70,70),70,H-70)}S.w=Math.max(18,44-S.lv*4)}
-  PP.mini({id:'mjfil',intro:'Pose ta souris sur le rond vert, puis suis le chemin jusqu\'au drapeau sans toucher les bords. Chaque niveau rétrécit le chemin.',keys:'Souris ou doigt',
-    init:function(S){S.lv=1;S.on=false;fpath(S)},
-    hud:function(S){return '<span>Niveau <b>'+S.lv+'</b></span><span>'+(S.on?'Ne touche pas les bords !':'Va sur le rond vert')+'</span>'},
-    mouse:function(S,t,x,y){if(t!=='move'&&t!=='down')return;var p0=S.pts[0];if(!S.on){if(K.dist(x,y,p0[0],p0[1])<S.w*.6){S.on=true;S.max=0;K.sfx('go')}return}
-      var best=1e9,seg=0;for(var i=0;i<S.pts.length-1;i++){var a=S.pts[i],b=S.pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],t2=K.clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy),0,1),d=K.dist(x,y,a[0]+dx*t2,a[1]+dy*t2);if(d<best){best=d;seg=i}}
-      if(best>S.w/2){S.C.shake(8);K.sfx('crash');S.end('Tu as touché le bord au niveau <b>'+S.lv+'</b>.');return}if(seg>S.max+2)return;S.max=Math.max(S.max,seg);
-      var e=S.pts[S.pts.length-1];if(K.dist(x,y,e[0],e[1])<S.w*.6){S.score=S.lv;S.lv++;S.on=false;K.sfx('win');S.C.pop('Niveau '+S.lv);fpath(S)}},
-    draw:function(S,g){K.bg(g,'#2b2622');g.lineCap='round';g.lineJoin='round';g.beginPath();S.pts.forEach(function(p,i){g[i?'lineTo':'moveTo'](p[0],p[1])});g.strokeStyle=RED;g.lineWidth=S.w+8;g.stroke();g.strokeStyle=CR;g.lineWidth=S.w;g.stroke();
-      var p0=S.pts[0],e=S.pts[S.pts.length-1];K.circ(g,p0[0],p0[1],S.w*.45,S.on?'#9bd3b0':GRN);K.line(g,e[0],e[1],e[0],e[1]-40,INK,3);g.fillStyle=YEL;g.fillRect(e[0],e[1]-40,24,16)}});
+  /* 3 formes de fil : la vague, le zigzag, le serpent (de plus en plus de virages) */
+  function fpath(S){var p=[],i,lv=S.lv,k=0;try{var L=S.C&&S.C._av&&S.C._av.L;k=L?L.k:0}catch(e){}var T=lv+k;
+    if(T<3||lv%3===1){var n=6+Math.min(6,T),y=K.rnd(200,340);for(i=0;i<=n;i++){p.push([70+i*820/n,y]);y=K.clamp(y+(i%2?1:-1)*K.rnd(50,80+T*12),80,H-80)}}
+    else if(lv%3===2){n=8+Math.min(6,T);for(i=0;i<=n;i++)p.push([70+i*820/n,i%2?K.rnd(90,190):K.rnd(350,450)])}
+    else{var R=T>6?4:3,h=(H-150)/(R-1);for(var r=0;r<R;r++)for(i=0;i<5;i++){var x=100+i*190;p.push([r%2?W-x:x,75+r*h+(i>0&&i<4?K.rnd(-22,22):0)])}}
+    S.pts=fcat(p,10);S.w=Math.max(24,54-T*3.4);S.max=0;S.on=false;S.tr=[];S.b={x:S.pts[0][0],y:S.pts[0][1]};S.sp=[];
+    var m=S.pts.length,ns=lv<4?0:Math.min(3,Math.floor(lv/3));for(i=0;i<ns;i++){var c=m*(.35+i*.22);S.sp.push({p:c,a:c-m*.07,b:c+m*.07,v:(i%2?1:-1)*(7+lv)})}}
+  /* La boule verte suit le doigt ou la souris et laisse sa trace. Toucher le bord coûte une vie et ramène au dernier palier. */
+  function fcat(p,q){var o=[];for(var i=0;i<p.length-1;i++){var a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];for(var k=0;k<q;k++){var t=k/q,u=t*t,v=u*t;o.push([0,1].map(function(n){return .5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*u+(3*b[n]-a[n]-3*c[n]+d[n])*v)}))}}o.push(p[p.length-1]);return o}
+  function fnear(S,x,y,i0,i1){var r={d:1e9,s:0};for(var i=Math.max(0,i0);i<Math.min(S.pts.length-1,i1);i++){var a=S.pts[i],b=S.pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],t=K.clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1),d=K.dist(x,y,a[0]+dx*t,a[1]+dy*t);if(d<r.d)r={d:d,s:i+t}}return r}
+  function flost(S,why){if(S.inv>0)return;S.life--;S.C.shake(8);K.sfx('crash');K.burst(S,S.b.x,S.b.y,YEL,18);if(S.life<=0){S.end((why||'Tu as touché le bord')+' au fil <b>'+S.lv+'</b>.<br>Score <b>'+S.score+'</b>');return}var q=Math.floor(S.max/S.pts.length*4)/4,p=S.pts[Math.floor(q*(S.pts.length-1))];S.max=q*(S.pts.length-1);S.b={x:p[0],y:p[1]};S.tr=[];S.on=false;S.inv=.8;S.C.pop('Aïe ! '+S.life+(S.life>1?' vies':' vie'),'#e2361b')}
+  PP.mini({id:'mjfil',intro:'Attrape la boule verte et emmène-la jusqu\'au drapeau : elle suit ta souris ou ton doigt. Ne touche pas les bords ! 3 vies, un palier tous les quarts de fil. Le fil devient plus fin et plus tordu, et des étincelles arrivent au fil 4.',keys:'Souris ou doigt (maintiens-le) · ou flèches / ZQSD',
+    init:function(S){S.lv=1;S.life=3;S.inv=0;S.ptr=null;fpath(S)},
+    hud:function(S){return '<span>Fil <b>'+S.lv+'</b></span><span>Score <b>'+S.score+'</b></span><span>Vies <b style="color:#e2361b">'+'♥'.repeat(Math.max(0,S.life))+'</b></span><span>'+(S.on?'Ne touche pas les bords !':'Attrape la boule verte')+'</span>'},
+    mouse:function(S,t,x,y,C,e){if(t==='up'){if(e&&e.pointerType==='touch'){S.ptr=null;S.on=false}return}S.ptr=[x,y];if(!S.on&&K.dist(x,y,S.b.x,S.b.y)<Math.max(34,S.w)){S.on=true;S.tr=[[S.b.x,S.b.y]];K.sfx('go')}},
+    step:function(S,C,dt){if(S.inv>0)S.inv-=dt;var k=C.keys,dx=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA||k.KeyQ?1:0),dy=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW||k.KeyZ?1:0),mv=null;
+      if(dx||dy){var l=Math.hypot(dx,dy);mv=[S.b.x+dx/l*210*dt,S.b.y+dy/l*210*dt];S.on=true;S.ptr=null}
+      else if(S.on&&S.ptr){var ex=S.ptr[0]-S.b.x,ey=S.ptr[1]-S.b.y,m=Math.hypot(ex,ey),st=Math.min(m,Math.max(m*14*dt,60*dt),1100*dt);if(m>.4)mv=[S.b.x+ex/m*st,S.b.y+ey/m*st]}
+      S.sp.forEach(function(s){s.p+=s.v*dt;if(s.p>s.b||s.p<s.a){s.v=-s.v;s.p=K.clamp(s.p,s.a,s.b)}});
+      if(mv){/* on avance par petits pas : la boule ne saute jamais par-dessus un bord */
+        var ox=S.b.x,oy=S.b.y,n=Math.max(1,Math.ceil(Math.hypot(mv[0]-ox,mv[1]-oy)/5));for(var i=1;i<=n;i++){S.b.x=ox+(mv[0]-ox)*i/n;S.b.y=oy+(mv[1]-oy)*i/n;var r=fnear(S,S.b.x,S.b.y,Math.floor(S.max)-14,Math.floor(S.max)+9);if(r.d>S.w/2-4){if(S.inv>0){S.b.x=ox+(mv[0]-ox)*(i-1)/n;S.b.y=oy+(mv[1]-oy)*(i-1)/n;break}flost(S);return}S.max=Math.max(S.max,r.s)}
+        var q=S.tr[S.tr.length-1];if(!q||K.dist(q[0],q[1],S.b.x,S.b.y)>5)S.tr.push([S.b.x,S.b.y])}
+      for(i=0;i<S.sp.length;i++){var p=S.pts[Math.floor(S.sp[i].p)];if(K.dist(p[0],p[1],S.b.x,S.b.y)<17){flost(S,'Une étincelle t\'a grillé');return}}
+      var f=S.max/(S.pts.length-1),e=S.pts[S.pts.length-1],sc=(S.lv-1)*10+Math.min(9,Math.floor(f*10));if(sc>S.score){S.score=sc;K.sfx('ui')}
+      if(f>.93&&K.dist(S.b.x,S.b.y,e[0],e[1])<Math.max(14,S.w*.5)){S.score=S.lv*10;S.lv++;K.sfx('win');K.burst(S,e[0],e[1],GRN,26);S.C.pop('Fil '+S.lv);fpath(S)}},
+    draw:function(S,g){K.bg(g,'#2b2622');g.lineCap='round';g.lineJoin='round';function way(l,c,w){g.beginPath();l.forEach(function(p,i){g[i?'lineTo':'moveTo'](p[0],p[1])});g.strokeStyle=c;g.lineWidth=w;g.stroke()}
+      g.save();g.translate(0,7);way(S.pts,'rgba(0,0,0,.35)',S.w+14);g.restore();way(S.pts,Math.sin(S.t*9)>0?RED:'#ff5a3a',S.w+10);way(S.pts,CR,S.w);
+      [.25,.5,.75].forEach(function(q){var p=S.pts[Math.floor(q*(S.pts.length-1))];K.circ(g,p[0],p[1],S.w*.3,S.max/(S.pts.length-1)>=q?'#9bd3b0':'#d8cfbd')});if(S.tr.length>1)way(S.tr,GRN,Math.max(6,S.w*.28));
+      S.sp.forEach(function(s){var p=S.pts[Math.floor(s.p)];g.beginPath();for(var i=0;i<12;i++){var a=i*Math.PI/6+S.t*8,r=i%2?7:16;g.lineTo(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r)}g.closePath();g.fillStyle=YEL;g.fill();g.strokeStyle=RED;g.lineWidth=2.5;g.stroke()});
+      var e=S.pts[S.pts.length-1];K.line(g,e[0],e[1],e[0],e[1]-46,INK,4);g.fillStyle=YEL;g.beginPath();g.moveTo(e[0],e[1]-46);g.lineTo(e[0]+30,e[1]-36+Math.sin(S.t*5)*2);g.lineTo(e[0],e[1]-26);g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();
+      if(!S.on){g.globalAlpha=.5+.4*Math.sin(S.t*6);K.circ(g,S.b.x,S.b.y,24+Math.sin(S.t*6)*4,null,GRN,4);g.globalAlpha=1}if(!(S.inv>0&&Math.floor(S.inv*12)%2))K.circ(g,S.b.x,S.b.y,Math.max(9,Math.min(13,S.w*.32)),GRN,INK,3)}});
 
   /* ===== 23. ÉQUILIBRE : garde le bâton debout ===== */
   PP.mini({id:'mjequilibre',intro:'Un bâton tient en équilibre sur ta main. Déplace la main pour qu\'il ne tombe pas. Le vent se lève avec le temps !',keys:'<kbd>←</kbd><kbd>→</kbd> ou la souris',

@@ -56,7 +56,8 @@
     flush(c,d.t==='pc'?0:26);after(C)}
   function after(C){var before=S.ok.slice();check();var n=0;S.ok.forEach(function(o,i){if(o&&!before[i]){n++;S.flashObj=1.2;S.newObj=i}});if(n){sfx.play('pickup')}
     if(S.M.obj.length&&S.ok.every(Boolean)&&!S.over)win(C)}
-  function win(C){var M=S.M,st=S.nh===0?3:S.nh<=2?2:1,sec=Math.round(S.t),prev=prog()[M.id],r0=rank();S.over=true;C.stop();sfx.play('win');setProg(M.id,st,sec);C.win();C.pop('MISSION RÉUSSIE !',GRN,'54px');var r1=rank();
+  function win(C){if(S.race){var rs=Math.round(S.t)+S.nh*30;S.over=true;C.stop();C.pop('MISSION RÉUSSIE !',GRN,'54px');setTimeout(function(){C.over('Mission réussie','<b>'+rs+'</b> s'+(S.nh?' ('+S.nh+' indice'+(S.nh>1?'s':'')+', 30 s de pénalité chacun)':''),'Rejouer')},900);return}
+    var M=S.M,st=S.nh===0?3:S.nh<=2?2:1,sec=Math.round(S.t),prev=prog()[M.id],r0=rank();S.over=true;C.stop();sfx.play('win');setProg(M.id,st,sec);C.win();C.pop('MISSION RÉUSSIE !',GRN,'54px');var r1=rank();
     setTimeout(function(){var nx=typeof S.mi==='number'&&S.mi+1<MS.length;C.over(M.n,'<b>'+'★★★'.slice(0,st)+'☆☆☆'.slice(0,3-st)+'</b> · '+M.obj.length+' objectifs en '+fmt(sec)+', '+S.nh+' indice'+(S.nh>1?'s':'')+'.'+(prev&&prev.s>=st?'':'<br><b>Nouveau record !</b>')+'<br>'+M.fin+'<br>Grade : <b>'+r1[0]+'</b>'+(r1[0]!==r0[0]?' 🎉 <b>Promotion !</b>':'')+' · ★ '+stars(),nx?'Mission suivante':'Missions',function(){S.over=false;if(nx)open(S.mi+1);else S.scr='menu';C.go()})},900)}
   function fmt(s){return s<60?s+' s':Math.floor(s/60)+' min '+(s%60<10?'0':'')+s%60}
   function hint(){if(S.over||!S.M.obj.length)return;var i=S.ok.indexOf(false);if(i<0)return;if(!S.hs[i]){S.hs[i]=1;S.nh++}var c=con();c.out('💡 Indice ('+(i+1)+') : '+S.M.obj[i].h,YEL);flush(c);sfx.play('ui')}
@@ -110,7 +111,7 @@
         ag.mono(g,ok?'✓':'○',px+14,y,11,ok?GRN2:'rgba(20,18,16,.45)','left');y=wrap(g,t,px+28,y,pw-40,12,ok?'rgba(20,18,16,.45)':INK,10,null,3)+1});}
     else{y=wrap(g,M.intro,px+12,y,pw-24,13,INK,10);y=wrap(g,'Idées : VLAN + trunk entre SW1 et SW2, router-on-a-stick, OSPF entre R1 et R2, DHCP sur R1… « show running-config » pour tout vérifier.',px+12,y+4,pw-24,13,'rgba(20,18,16,.65)',10)}
     var by=H-84;if(M.obj.length&&!S.over)btn(g,px+10,by,pw-20,28,'💡 INDICE ('+S.nh+')',hint,false,RED,11);
-    btn(g,px+10,H-50,(pw-26)/2,26,'← MISSIONS',function(){S.scr='menu'},false,null,10);btn(g,px+16+(pw-26)/2,H-50,(pw-26)/2,26,'RECOMMENCER',function(){open(S.mi)},false,null,10)}
+    btn(g,px+10,H-50,(pw-26)/2,26,S.race?'ABANDONNER':'← MISSIONS',function(){if(S.race){S.over=true;C.stop();C.over('Abandon','Tu as abandonné la mission.','Rejouer');return}S.scr='menu'},false,null,10);btn(g,px+16+(pw-26)/2,H-50,(pw-26)/2,26,'RECOMMENCER',function(){open(S.mi)},false,null,10)}
   /* ---------------- jeu ---------------- */
   function fresh(C){var m=C.mode;S={mode:m,scr:'menu',btns:[],tt:0,t:0,mx:0,my:0,flash:0,flashObj:0};if(m==='libre'){open('libre');S.scr='play'}if(m==='vm'&&window.PP_CISCO_VM)PP_CISCO_VM.fresh(C,S)}
   var wheelOn=false;
@@ -122,6 +123,8 @@
       if(S.mode==='libre'){C.over('Bac à sable','2 routeurs, 2 switchs et 4 PC déjà câblés, aucune consigne. Entraîne-toi sur ce que tu veux avec les vraies commandes Cisco.','Ouvrir le bac à sable');return}
       C.over('Cisco','<b>13 missions</b> pour apprendre les réseaux comme en BTS SIO : adresses IP, switch, routeur, VLAN, trunk, routage inter-VLAN, routes statiques, RIP, OSPF, DHCP, dépannage et sécurité.<br>Tu tapes les vraies commandes Cisco (abréviations comprises), le réseau réagit vraiment.<br>Grade : <b>'+r[0]+'</b> · ★ '+stars()+' · '+n+' missions terminées','Voir les missions')},
     start:function(C){fresh(C)},
+    /* concours en salon : la même mission pour tout le monde (tirée au sort), indices = +30 s */
+    race:{prep:function(C,seed){fresh(C);S.race=true;open(seed%MS.length);S.scr='play'}},
     mouse:function(C,t,x,y){if(!S)return;S.mx=x;S.my=y;if(S.mode==='vm'&&window.PP_CISCO_VM){PP_CISCO_VM.mouse(C,S,t,x,y);return}if(t!=='down'||!C.running)return;
       var b=null;S.btns.forEach(function(r){if(x>=r[0]&&x<=r[0]+r[2]&&y>=r[1]&&y<=r[1]+r[3])b=r});if(b){sfx.play('ui');b[4]();return}
       if(S.scr==='play'&&S.devHit)S.devHit.forEach(function(d){if(Math.hypot(x-d[0],y-d[1])<22){if((S.M.lock||[]).indexOf(d[2])>=0&&S.N.dev[d[2]].t==='pc'){PP.toast('Ce serveur appartient au fournisseur d\'accès','warn');return}S.sel=d[2];S.scroll=0;sfx.play('ui')}})},

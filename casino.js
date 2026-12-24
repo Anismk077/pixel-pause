@@ -382,22 +382,26 @@
      ===================================================================== */
   (function(){
     var S,U,SEG=[],A=Math.PI*2/54;
+    /* concours en salon : 1000 jetons à part et 10 tours, ta réserve n'est pas touchée */
+    var RN=10,BK={get:function(){return S&&S.race?S.race.b:BANK.get()},add:function(v){if(S&&S.race)S.race.b=Math.max(0,S.race.b+v);else BANK.add(v)}};
     var KINDS=[{k:'1',m:1,n:24,c:'#f1ece2',t:INK},{k:'2',m:2,n:15,c:BLU,t:INK},{k:'5',m:5,n:7,c:GRN,t:INK},{k:'10',m:10,n:4,c:'#7b3fd1',t:CR},{k:'20',m:20,n:2,c:YEL,t:INK},{k:'★',m:40,n:1,c:RED,t:CR},{k:'PP',m:40,n:1,c:INK,t:YEL}];
     /* répartition régulière des cases autour de la roue */
     (function(){var pos=[];KINDS.forEach(function(K,ki){for(var j=0;j<K.n;j++)pos.push({p:(j+.5)/K.n+ki*.013,k:ki})});pos.sort(function(a,b){return a.p-b.p});SEG=pos.map(function(o){return o.k})})();
     function fresh(){return {phase:'bet',rot:Math.random()*7,v:0,bets:{},unit:10,res:-1,msg:'',msgc:CR,lastSeg:-1,last:null,glow:0}}
     function total(){var t=0;for(var k in S.bets)t+=S.bets[k];return t}
     function segAt(){var a=((-Math.PI/2-S.rot)%(Math.PI*2)+Math.PI*4)%(Math.PI*2);return Math.floor(a/A)%54}
-    function addBet(ki){if(S.phase!=='bet')return;if(total()+S.unit>BANK.get()){PP.toast('Pas assez de jetons','warn');return}S.bets[ki]=(S.bets[ki]||0)+S.unit;sfx.play('ui')}
-    function spin(C){if(S.phase!=='bet'||!total())return;BANK.add(-total());S.last=JSON.parse(JSON.stringify(S.bets));S.phase='spin';S.v=9+Math.random()*5;S.msg='';sfx.play('go')}
+    function addBet(ki){if(S.phase!=='bet')return;if(total()+S.unit>BK.get()){PP.toast('Pas assez de jetons','warn');return}S.bets[ki]=(S.bets[ki]||0)+S.unit;sfx.play('ui')}
+    function spin(C){if(S.phase!=='bet'||!total())return;BK.add(-total());S.last=JSON.parse(JSON.stringify(S.bets));S.phase='spin';S.v=9+Math.random()*5;S.msg='';sfx.play('go')}
     function land(C){var ki=SEG[segAt()],K=KINDS[ki],b=S.bets[ki]||0,win=b?b*(K.m+1):0,tot=total();S.res=ki;S.phase='done';S.glow=1.2;
-      if(win){BANK.add(win);S.msg='×'+K.m+' ! Tu gagnes '+win+' (+'+(win-tot)+')';S.msgc=win>tot?GRN:YEL;C.pop('×'+K.m+' !',K.m>=10?YEL:GRN,K.m>=20?'110px':'80px');sfx.play('win');if(win>tot)C.win();if(K.m>=20)C.shake(8)}
+      if(win){BK.add(win);S.msg='×'+K.m+' ! Tu gagnes '+win+' (+'+(win-tot)+')';S.msgc=win>tot?GRN:YEL;C.pop('×'+K.m+' !',K.m>=10?YEL:GRN,K.m>=20?'110px':'80px');sfx.play('win');if(win>tot)C.win();if(K.m>=20)C.shake(8)}
       else{S.msg='La roue s\'arrête sur '+(K.k==='★'||K.k==='PP'?K.k:'×'+K.m)+' : perdu';S.msgc=RED;sfx.play('lose')}
+      if(S.race){S.race.n++;if(S.race.n>=RN||S.race.b<10){setTimeout(function(){if(S.race){var b=S.race.b;C.stop();C.over(b<10?'Plus de jetons':'Fin des '+RN+' tours','<b>'+b+'</b> jetons','Rejouer')}},1600)}return}
       record(C)}
     PP.arcade({id:'roue',
       setup:function(C){S=fresh();U=UI();C.keysText('Clique une case pour miser, puis <kbd>Espace</kbd> pour lancer la roue · jetons virtuels, pas d\'argent réel');
-        C.over('La Roue','Mise sur un chiffre : si la roue s\'arrête dessus, tu gagnes ta mise multipliée (×1, ×2, ×5, ×10, ×20, et ×40 pour ★ et PP). Tu as <b>'+BANK.get()+' jetons</b> (virtuels).','Jouer')},
+        C.over('La Roue','Mise sur un chiffre : si la roue s\'arrête dessus, tu gagnes ta mise multipliée (×1, ×2, ×5, ×10, ×20, et ×40 pour ★ et PP). Tu as <b>'+BK.get()+' jetons</b> (virtuels).','Jouer')},
       start:function(C){S=fresh()},
+      race:{prep:function(C){S=fresh();S.race={b:1000,n:0}}},
       step:function(C,dt){if(S.glow>0)S.glow-=dt;if(S.phase!=='spin')return;S.rot+=S.v*dt;S.v-=dt*(S.v>2?1.6:.9);
         var sg=segAt();if(sg!==S.lastSeg){S.lastSeg=sg;S.tick=.08;if(S.v<6)sfx.play('tick')}
         if(S.v<=0){S.v=0;land(C)}},
@@ -405,7 +409,7 @@
       key:function(C,k,down){if(!down||!C.running)return;keyUI(U,k)},
       draw:function(C){var g=C.g;U.btns=[];g.fillStyle='#211d1a';g.fillRect(0,0,W,H);
         var gr=g.createRadialGradient(270,280,40,270,280,330);gr.addColorStop(0,'#3a2f26');gr.addColorStop(1,'#141210');g.fillStyle=gr;g.fillRect(0,0,560,H);
-        bankBar(g);
+        if(S.race){g.fillStyle='rgba(20,18,16,.75)';rr(g,12,12,250,40,10);g.fill();chip(g,36,32,100,13);mono(g,S.race.b+' jetons · tour '+Math.min(RN,S.race.n+1)+'/'+RN,58,32,14,YEL,'left')}else bankBar(g);
         /* roue */
         var cx=270,cy=290,R=215;g.save();g.translate(cx,cy);
         g.fillStyle='#5a3a1e';g.beginPath();g.arc(0,0,R+18,0,7);g.fill();g.fillStyle='#d4a32a';g.beginPath();g.arc(0,0,R+8,0,7);g.fill();
@@ -432,11 +436,11 @@
         if(S.phase==='bet'){
           mono(g,'Jeton :',600,398,13,'rgba(241,236,226,.7)','left');[10,50,100,500].forEach(function(v,k){var x=680+k*62;chip(g,x,398,v,S.unit===v?24:19);if(S.unit===v){g.strokeStyle=YEL;g.lineWidth=3;g.beginPath();g.arc(x,398,27,0,7);g.stroke()}U.btns.push({x:x-24,y:374,w:48,h:48,fn:function(){S.unit=v;sfx.play('tick')}})});
           mono(g,'Total misé : '+tot,600,440,14,YEL,'left');
-          if(refillOk()&&!tot){button(U,g,600,460,330,54,'Recharger 1000 jetons',function(){refill(C)},{col:'#7b3fd1',key:'Space',sub:'jetons gratuits'});return}
+          if(!S.race&&refillOk()&&!tot){button(U,g,600,460,330,54,'Recharger 1000 jetons',function(){refill(C)},{col:'#7b3fd1',key:'Space',sub:'jetons gratuits'});return}
           button(U,g,600,460,100,54,'Effacer',function(){S.bets={};sfx.play('ui')},{col:'#3a3632',hcol:'#4a4642',off:!tot});
-          button(U,g,710,460,100,54,'Remiser',function(){var t=0;for(var k in S.last)t+=S.last[k];if(t<=BANK.get()){S.bets=JSON.parse(JSON.stringify(S.last));sfx.play('ui')}},{col:'#3a3632',hcol:'#4a4642',off:!S.last||!!tot,size:13});
+          button(U,g,710,460,100,54,'Remiser',function(){var t=0;for(var k in S.last)t+=S.last[k];if(t<=BK.get()){S.bets=JSON.parse(JSON.stringify(S.last));sfx.play('ui')}},{col:'#3a3632',hcol:'#4a4642',off:!S.last||!!tot,size:13});
           button(U,g,820,460,120,54,'Lancer',function(){spin(C)},{off:!tot,key:['Space','Enter'],sub:'Espace'})}
-        else if(S.phase==='done'){button(U,g,660,460,220,54,'Nouvelle mise',function(){S.phase='bet';S.bets={};S.res=-1;S.msg=''},{key:['Space','Enter'],sub:'Espace'})}
+        else if(S.phase==='done'){if(S.race&&(S.race.n>=RN||S.race.b<10))return;button(U,g,660,460,220,54,'Nouvelle mise',function(){S.phase='bet';S.bets={};S.res=-1;S.msg=''},{key:['Space','Enter'],sub:'Espace'})}
         else mono(g,'La roue tourne…',760,480,16,CR)
       }});
   })();
