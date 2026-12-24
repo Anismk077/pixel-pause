@@ -113,3 +113,12 @@
   .av-hud{top:4px;right:4px;width:46%;padding:4px 6px 6px;font-size:10px}.av-pr{height:10px}.av-pr u{font-size:11px;line-height:14px}.av-pr em{font-size:8.5px;line-height:10px}
 }
 @media (prefers-reduced-motion:reduce){.av-me,.av-fete i,.av-st i.on{animation:none}.av-fete{display:none}}
+
+.av-hud .g{color:#f3c623;font-weight:600;width:100%;font-size:11px;margin-top:3px}
+.av-ret{display:none;margin:0 0 8px}.av-solo:not(.av-on)>.av-ret,.av-solo:not(.av-on) .av-ret{display:inline-block}
+/* téléphone : le menu dans le jeu prend tout l'écran au lieu d'être coupé */
+.pp-touch.fs-mode .stage.fs-on>.overlay:not([hidden]){position:fixed;inset:0;overflow-y:auto;justify-content:safe center;padding:64px 14px 28px;z-index:12;overscroll-behavior:contain;touch-action:pan-y}
+.pp-touch.fs-mode .stage.fs-on>.overlay>*{flex-shrink:0;max-width:100%;box-sizing:border-box}
+.pp-touch.fs-mode .stage.fs-on .fs-tools{z-index:14}
+.pp-touch.fs-mode .view.on:has(.stage.fs-on>.overlay:not([hidden])) .pad.pad-ov{display:none!important}
+.pp-touch .qz-ths{grid-template-columns:repeat(2,minmax(0,1fr))}.pp-touch .qz-th{box-sizing:border-box;min-width:0}

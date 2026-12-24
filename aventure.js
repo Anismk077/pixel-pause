@@ -24,10 +24,17 @@
     m3flechettes:[190,60,'pts',{n:1,max:450}],m3curling:[18,120,'pts',{n:1,max:44}],m3plongeon:[120,60,'pts'],m3slalom:[260,60,'pts'],m3poules:[16,60,'poules'],m3tondeuse:[68,75,'%',{max:99}],m3livreur:[6,80,'pizzas'],
     m3tour:[22,60,'plateformes'],m3patinoire:[16,60,'étoiles'],m3pinata:[55,30,'bonbons'],m3jongles:[13,30,'touches'],m3danse:[900,60,'pts'],m3cambriole:[2,80,'diamants'],m3parachute:[150,110,'pts'],
     mjmorpion:[1,60,'',{win:1,n:1}],m3petanque:[1,90,'',{win:1,n:1}],m3volley:[1,70,'',{win:1}],mille:[90,45,'pts'],
-    mjpompiers:[280,120,'pts'],mjserveur:[190,120,'€'],mjbille:[480,120,'pts',{max:1300}],mjbarbouille:[28,75,'%',{max:62}],mjgrenouille:[260,60,'pts'],mjsurf:[800,60,'pts'],m3nuages:[420,60,'pts'],m3ricochets:[240,60,'pts',{n:1}],
-    m3chamboule:[900,90,'pts',{max:1900}],m3boxe:[2400,75,'pts'],m3trampoline:[1700,75,'pts'],m3dalles:[230,90,'pts',{n:1}]};
+    mjpompiers:[280,120,'pts'],mjserveur:[170,120,'€'],mjbille:[480,120,'pts',{max:1300}],mjbarbouille:[28,75,'%',{max:62}],mjgrenouille:[260,60,'pts'],mjsurf:[800,60,'pts'],m3nuages:[420,60,'pts'],m3ricochets:[240,60,'pts',{n:1}],
+    m3chamboule:[900,90,'pts',{max:1900}],m3boxe:[2400,75,'pts'],m3trampoline:[1700,75,'pts'],m3dalles:[230,90,'pts',{n:1}],
+    /* grands jeux : g = nom du record donné à C.best (le score n'est connu qu'à la fin), m = modes joués par difficulté */
+    stack:[26,60,'étages',{g:'h',m:['solo']}],bricks:[3200,120,'pts',{g:'pts',m:['solo']}],flap:[24,60,'cheminées',{g:'pts',m:['solo','solo','hard','hard']}],wire:[11,60,'panneaux',{g:'pts',m:['solo'],n:1}],marz:[260,90,'kg',{g:'kg',m:['solo']}],
+    bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}],snakeio:[260,120,'points',{g:'m',m:['solo','solo','big','big']}],reflex:[330,20,'ms',{g:'*',low:1,n:1,m:['facile','solo','dur','extreme']}],pool:[34,240,'coups',{g:'coups',low:1,n:1,m:['solo']}],mines:[70,120,'s',{g:'*',low:1,n:1,m:['easy','easy','mid','mid']}],
+    c4:[1,90,'',{g:'*',win:1,n:1,m:['facile','solo','dur','dur']}],hockey:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}],pong:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}],tanks:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}]};
+  /* grands jeux qui ont déjà leurs propres niveaux : même écran d'accueil, avec leurs modes */
+  var SOLO=['typing','quiz','memory','maze','potion','blocs','bj','poker','roue','rr','navale','plane','saut','baton','tennis'];
   var DIF=[{n:'Facile',c:'#3fe09a',a:.12,b:.5,s0:.82,s1:.94,z:3},{n:'Moyen',c:'#3fa9ff',a:.3,b:.78,s0:.95,s1:1.06,z:5},{n:'Difficile',c:'#f3c623',a:.5,b:1.05,s0:1.05,s1:1.18,z:8},{n:'Expert',c:'#e2361b',a:.75,b:1.4,s0:1.16,s1:1.32,z:12}];
   var WO=[{n:'Échauffement',d:'Atteins l\'objectif, tranquille',c:'#7fbf5c',i:'★'},{n:'Turbo',d:'Tout va plus vite',c:'#ff8a3d',i:'»'},{n:'Contre la montre',d:'Le temps est limité',c:'#3fa9ff',i:'⏱'},{n:'Marathon',d:'Des objectifs plus hauts',c:'#a46bff',i:'∞'},{n:'Duel final',d:'Atteins l\'objectif avant le robot',c:'#e2361b',i:'VS'}];
+  var WOG=['Pour se mettre en jambes','Tout va plus vite','Il faut être régulier','Des objectifs plus hauts','Réservé aux champions'],WOL=['On apprend','On accélère','On se concentre','On enchaîne','Le dernier effort'];
   var BOTS=[{n:'Bidule',d:'Il débute, il se trompe beaucoup',f:.35},{n:'Turbine',d:'Il joue correctement',f:.65},{n:'Méga-Bit',d:'Rapide et régulier',f:1},{n:'Le Patron',d:'Presque imbattable',f:1.45}];
   var NW=5,NL=10,TOT=NW*NL;
 
@@ -35,10 +42,10 @@
   function nice(v){if(v<12)return Math.max(1,Math.round(v));if(v<60)return Math.round(v);if(v<400)return Math.round(v/5)*5;return Math.round(v/10)*10}
   function level(id,k,n){var t=T[id],o=t[3]||{},D=DIF[k],w=Math.floor(n/NL),p=(n%NL+w*4)/(NL-1+(NW-1)*4),f=D.a+(D.b-D.a)*p,sp=D.s0+(D.s1-D.s0)*p,L={k:k,n:n,w:w,u:t[2]};
     if(o.low){var m=[2.6,1.8,1.3,.95][k]*(1-.32*p),g=t[0]*m,r=function(x){return x<40?Math.round(x*10)/10:Math.round(x)};L.low=1;L.sp=1;L.g=[r(g),r(g*.82),r(g*.66)];return L}
-    if(o.win){L.win=1;L.g=[1,1,1];L.sp=o.n?1:sp;return L}
+    if(o.win){L.win=1;L.g=[1,1,1];L.sp=o.n?1:o.g?Math.max(.9,sp):sp;return L}
     if(w===1)sp=Math.max(1.05,sp*1.12);if(w===3)f*=1.2;if(o.n)sp=1;
     var a=o.min?o.min+(t[0]*1.4-o.min)*f/1.4:t[0]*f,mx=o.max||1e9;if(a*1.7>mx)a=mx/1.7;var g1=nice(a),g2=Math.max(g1+1,nice(a*1.3)),g3=Math.max(g2+1,nice(a*1.7));if(g1<4&&o.n){g2=g1+1;g3=g1+2}
-    L.g=[g1,g2,g3];L.sp=Math.round(sp*100)/100;if(o.end){L.end=1;return L}
+    L.g=[g1,g2,g3];L.sp=Math.round(sp*100)/100;if(o.end){L.end=1;return L}if(o.g)return L;
     /* durée laissée : large au début, serrée en expert */
     if(w===2)L.lim=Math.round((t[1]*Math.max(f,g1/t[0])*[2.1,1.75,1.45,1.25][k]+8)/L.sp);
     if(w===4)L.rv=Math.round((t[1]*Math.max(f,g1/t[0])*[2,1.6,1.3,1.1][k]+6)/L.sp);
@@ -74,23 +81,29 @@
   function view(C){return document.getElementById('v-'+C.id)}
   function panel(C){var v=view(C),p=v.querySelector('.av');if(!p){p=document.createElement('section');p.className='av';var a=v.querySelector('.ag-modes');v.insertBefore(p,a);p.addEventListener('click',function(e){var b=e.target.closest('[data-a]');if(b&&!b.disabled)act(C,b.dataset.a,b)});p.addEventListener('dblclick',function(e){var b=e.target.closest('[data-a^="n:"]');if(b&&!b.disabled)act(C,'jouer')})}return p}
   function open(C){C.running=false;C.stop();view(C).classList.add('av-on');if(window.PP_fs){var st=C.cv.parentNode;if(PP_fs.isOn(st))PP_fs.toggle(st)}}
-  function shut(C){view(C).classList.remove('av-on')}
+  function shut(C){var v=view(C);v.classList.remove('av-on');
+    /* retour au menu à tout moment */
+    if(!v.querySelector('.av-ret')){var b=document.createElement('button');b.type='button';b.className='av-back av-ret';b.dataset.av='menu';b.textContent='← Menu du jeu';var h=PP.$(C.id+'-hud')||C.cv.parentNode;h.parentNode.insertBefore(b,h)}}
   function me(n){try{return PP.perso.img(PP.perso.get(),n||44,'av-me')}catch(e){return ''}}
   function isWin(id){return T[id]&&T[id][3]&&T[id][3].win}
   function card(a,ic,n,d,x,cls){return '<button type="button" class="av-c '+(cls||'')+'" data-a="'+a+'"><span class="av-i">'+ic+'</span><span class="av-n">'+n+'</span><span class="av-d">'+d+'</span>'+(x?'<span class="av-x">'+x+'</span>':'')+'</button>'}
-  function menu(C){var d=INFO[C.id],id=C.id,t=T[id],h='',o=data(id),k=o.k||0,n=Math.min(TOT-1,done(id,k)),rec=d.rec===false?0:C.best(d.recKey?d.recKey({mode:C.L.modes[0][0]}):C.L.modes[0][0]);
+  function wtxt(id,w){var o=T[id][3]||{};return o.g?(o.n||o.low?WOL:WOG)[w]:o.low||o.win?'De plus en plus dur':WO[w].d}
+  function wnom(id,w){var o=T[id][3]||{};return o.g&&w===2?'Sang-froid':o.g&&w===4?'Légende':WO[w].n}
+  function menu(C){var d=INFO[C.id],id=C.id,t=T[id],h='',o=data(id),k=o.k||0,n=Math.min(TOT-1,done(id,k)),rec=d.grand?(t&&t[3].g!=='*'?C.best(t[3].g):0):d.rec===false?0:C.best(d.recKey?d.recKey({mode:C.L.modes[0][0]}):C.L.modes[0][0]);
     open(C);C.scr='menu';
-    if(t)h+='<button type="button" class="av-go" data-a="suite"><span class="av-gi" style="background-image:url(&quot;'+C.L.img+'&quot;)"></span><span class="av-gt"><small>Aventure · '+DIF[k].n+' · '+WO[Math.floor(n/NL)].n+'</small><b>'+(done(id,k)?'Continuer':'Commencer')+' · niveau '+(n+1)+'</b><i>Objectif : '+goalTxt(level(id,k,n))+'</i></span><span class="av-ga" aria-hidden="true">▶</span></button>';
+    if(t)h+='<button type="button" class="av-go" data-a="suite"><span class="av-gi" style="background-image:url(&quot;'+(C.L.img||'thumb-'+id+'.jpg?v=8.3')+'&quot;)"></span><span class="av-gt"><small>Aventure · '+DIF[k].n+' · '+wnom(id,Math.floor(n/NL))+'</small><b>'+(done(id,k)?'Continuer':'Commencer')+' · niveau '+(n+1)+'</b><i>Objectif : '+goalTxt(level(id,k,n))+'</i></span><span class="av-ga" aria-hidden="true">▶</span></button>';
+    var ex=C.L.modes.filter(function(m){return m[0]!=='online'&&m[0]!=='v1'});if(id==='memory'||id==='quiz')ex=[['solo','Jouer',id==='quiz'?'14 thèmes au choix, défi du jour':'Seul, contre l\'ordi ou à deux']];
+    if(!t&&ex.length){var m0=ex[0];h+='<button type="button" class="av-go" data-a="m:'+m0[0]+'"><span class="av-gi" style="background-image:url(&quot;'+(C.L.img||'thumb-'+id+'.jpg?v=8.3')+'&quot;)"></span><span class="av-gt"><small>'+(ex.length>1?'Pour commencer':'Contre l\'ordi')+'</small><b>'+esc(m0[1]==='Solo'||m0[1]==='Partie libre'?'Jouer':m0[1])+'</b><i>'+esc(m0[2])+'</i></span><span class="av-ga" aria-hidden="true">▶</span></button>';if(id==='memory'||id==='quiz')h=h.replace('Contre l\'ordi</small>','Partie libre</small>');ex=ex.slice(1)}
     h+='<div class="av-g">';if(t)h+=card('aventure','▲','Aventure','200 niveaux, 4 difficultés',sum(id)+' / '+TOT*12+' ★','r');
-    if(t&&!(t[3]&&(t[3].low||t[3].win||t[3].end)))h+=card('ordi','VS','Contre l\'ordi','4 robots à battre en direct',(o.b.filter(function(x){return x}).length)+' / 4 battus','b');
-    var ex=C.L.modes.filter(function(m){return m[0]!=='online'});ex.forEach(function(m){var solo=m[0]==='solo'&&ex.length===1;h+=card('m:'+m[0],solo?'∞':m[0]==='duel'?'2J':'●',solo?'Partie libre':esc(m[1]),solo?'Sans objectif, pour le record':esc(m[2]),solo&&rec?'Record '+fr(rec):'')});
+    if(t&&!(t[3]&&(t[3].low||t[3].win||t[3].end||t[3].g)))h+=card('ordi','VS','Contre l\'ordi','4 robots à battre en direct',(o.b.filter(function(x){return x}).length)+' / 4 battus','b');
+    ex.forEach(function(m){var solo=m[0]==='solo'&&ex.length===1&&m[1]!=='Jouer'&&d.grand!==2;h+=card('m:'+m[0],solo?'∞':m[0]==='duel'?'2J':'●',solo?'Partie libre':esc(m[1]),solo?'Sans objectif, pour le record':esc(m[2]),solo&&rec?'Record '+fr(rec):'')});
     var own=0,all=0;shopLists(d).forEach(function(l){l.l.forEach(function(i){all++;if(owns(l.k,i))own++})});h+=card('shop',COIN,d.shop?esc(d.shop.n):'Boutique',d.shop?'Skins, ambiances, cadres et fêtes':'Ambiances, cadres et fêtes',own+' / '+all,'y')+'</div>';
-    h+='<details class="av-how"'+(done(id,0)||rec?'':' open')+'><summary>Comment jouer</summary><p>'+(typeof d.intro==='function'?d.intro('solo'):d.intro||'')+'</p><p class="av-k">'+(typeof d.keys==='function'?d.keys(C.mode):d.keys||'')+'</p></details>';
+    h+='<details class="av-how"'+(done(id,0)||rec?'':' open')+'><summary>Comment jouer</summary><p>'+(d.grand?clean(C._intro):typeof d.intro==='function'?d.intro('solo'):d.intro||'')+'</p><p class="av-k">'+(d.grand?PP.$(id+'-keys').innerHTML:typeof d.keys==='function'?d.keys(C.mode):d.keys||'')+'</p></details>';
     panel(C).innerHTML=h}
   var NODE=[[7,74],[25,82],[43,70],[61,82],[80,72],[92,46],[74,28],[55,36],[36,24],[15,34]];
   function map(C,k,w,sel){var id=C.id,o=data(id),dn=done(id,k);o.k=k;if(w==null)w=Math.min(NW-1,Math.floor(Math.min(dn,TOT-1)/NL));if(sel==null)sel=Math.floor(Math.min(dn,TOT-1)/NL)===w?Math.min(dn,TOT-1):w*NL;C.sel=sel;C.w=w;C.scr='map';open(C);
     var W=WO[w],h='<div class="av-h"><button type="button" class="av-back" data-a="menu">← Menu</button><h3>Aventure</h3><span class="av-tot">'+sum(id)+' ★</span></div><div class="av-t" role="tablist">'+DIF.map(function(D,i){return '<button type="button" role="tab" aria-selected="'+(i===k)+'" class="'+(i===k?'on':'')+'" style="--c:'+D.c+'" data-a="d:'+i+'"><b>'+D.n+'</b><i>'+sum(id,i)+' / '+TOT*3+' ★</i></button>'}).join('')+'</div>';
-    h+='<div class="av-map w'+w+'" style="--c:'+W.c+'"><div class="av-wh"><button type="button" data-a="w:'+(w-1)+'"'+(w?'':' disabled')+' aria-label="Monde précédent">◀</button><span><b>Monde '+(w+1)+' · '+W.n+'</b><i>'+(T[id][3]&&(T[id][3].low||T[id][3].win)?'De plus en plus dur':W.d)+'</i></span><button type="button" data-a="w:'+(w+1)+'"'+(w<NW-1?'':' disabled')+' aria-label="Monde suivant">▶</button></div><div class="av-path"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="'+curve()+'"/><path class="b" d="'+curve()+'"/></svg>';
+    h+='<div class="av-map w'+w+'" style="--c:'+W.c+'"><div class="av-wh"><button type="button" data-a="w:'+(w-1)+'"'+(w?'':' disabled')+' aria-label="Monde précédent">◀</button><span><b>Monde '+(w+1)+' · '+wnom(id,w)+'</b><i>'+wtxt(id,w)+'</i></span><button type="button" data-a="w:'+(w+1)+'"'+(w<NW-1?'':' disabled')+' aria-label="Monde suivant">▶</button></div><div class="av-path"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path class="a" d="'+curve()+'"/><path class="b" d="'+curve()+'"/></svg>';
     NODE.forEach(function(p,i){var n=w*NL+i,op=n<=dn,s=starsAt(id,k,n);h+='<button type="button" class="av-l'+(op?'':' off')+(s?' ok':'')+(n===sel?' sel':'')+(i===NL-1?' boss':'')+'" style="left:'+p[0]+'%;top:'+p[1]+'%" data-a="n:'+n+'"'+(op?'':' disabled')+' aria-label="Niveau '+(n+1)+(op?'':' bloqué')+'"><b>'+(op?n+1:'<svg viewBox="0 0 16 16"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v7H3V7zm2 0h4V5a2 2 0 0 0-4 0z"/></svg>')+'</b>'+(s?'<i>'+'★'.repeat(s)+'<u>'+'★'.repeat(3-s)+'</u></i>':'')+(n===sel?me(46):'')+'</button>'});
     panel(C).innerHTML=h+'</div></div>'+detail(id,k,sel,dn)}
   function curve(){var s='M'+NODE[0].join(' ');for(var i=1;i<NODE.length;i++){var a=NODE[i-1],b=NODE[i],p=NODE[i-2]||a,q=NODE[i+1]||b;s+=' C'+[a[0]+(b[0]-p[0])/6,a[1]+(b[1]-p[1])/6,b[0]-(q[0]-a[0])/6,b[1]-(q[1]-a[1])/6].map(function(v){return v.toFixed(1)}).join(' ')+' '+b.join(' ')}return s}
@@ -105,9 +118,30 @@
   function buy(C,k,i){var l=shopLists(INFO[C.id]).filter(function(x){return x.k===k})[0],it=by(l.l,i),g=gl();if(!owns(k,it)){var c=coins();if(c<it.p){PP.toast('Il te manque '+(it.p-c)+' zgegcoins','warn');K.sfx('lose');return}PP.store('zg',c-it.p);try{PP.zg.refresh()}catch(e){}g.o[k+':'+it.id]=1;PP.toast(it.n+' : c\'est à toi !','ok');K.sfx('win')}else K.sfx('ui');g[k]=it.id;PP.text('av-shop',JSON.stringify(g));frame(C);shop(C)}
 
   /* ---------- lancer une partie ---------- */
-  function play(C,run){C._av=run;C.onBtn=null;shut(C);frame(C);var st=C.cv.parentNode;
+  function play(C,run){if(INFO[C.id].grand){playG(C,run);return}C._av=run;C.onBtn=null;shut(C);frame(C);var st=C.cv.parentNode;
     var w=mode(C);if(C.mode!==w){C.mode=w;C._skip=1;try{C.d.setup(C)}finally{C._skip=0}C.loop()}
     C.d.start(C);C.go();if(C.onresize)C.onresize();if(document.body.classList.contains('pp-touch')&&window.PP_fs&&!PP_fs.isOn(st))setTimeout(function(){if(!PP_fs.isOn(st))PP_fs.toggle(st)},30);else try{st.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+  function full(C){var st=C.cv.parentNode;if(document.body.classList.contains('pp-touch')&&window.PP_fs&&!PP_fs.isOn(st))setTimeout(function(){if(!PP_fs.isOn(st))PP_fs.toggle(st)},30);else try{st.scrollIntoView({block:'nearest',behavior:'smooth'})}catch(e){}}
+  /* grands jeux : on prépare le mode, on saute l'écran « Jouer » et on attend C.best / C.win / C.over */
+  function playG(C,run){var id=C.id,ownMenu=INFO[id].grand===2;C.stop();run.live=0;C._av=run;C.onBtn=null;shut(C);frame(C);strip(C,false);
+    C.mode=run.t==='m'?run.m:T[id][3].m[Math.min(run.L.k,T[id][3].m.length-1)];view(C).querySelectorAll('.ag-modes .mode').forEach(function(b){b.classList.toggle('on',b.dataset.m===C.mode)});
+    C._skip=1;try{C.d.setup(C);C.loop();if(!ownMenu)C.d.start(C)}finally{C._skip=0}
+    if(!ownMenu){run.live=run.t==='n'?1:0;if(run.live){run.e=strip(C,true);run.h='';draw(C,{score:0},run)}C.go()}full(C)}
+  function back(C){var m=PP.$(C.id+'-msg'),o=PP.$(C.id+'-ov');if(m&&o&&!o.hidden&&!m.querySelector('[data-av=menu]'))m.insertAdjacentHTML('beforeend',links())}
+  function hook(C){if(C._avh)return;C._avh=1;var ov=C.over,be=C.best,wi=C.win;
+    C.best=function(k,v,low){var R=C._av;if(v!=null&&k!=='av'&&R&&R.live)R.v=v;return be.call(C,k,v,low)};
+    C.win=function(){if(C._av&&C._av.live)C._av.won=1;return wi.call(C)};
+    C.over=function(t,m,b,cb){var R=C._av;if(R&&R.live&&!C._skip){R.live=0;var o=T[C.id][3],bad=o.low&&R.v==null;finish({score:R.v||0},C,R,'<b>'+esc(t)+'</b> '+(m||''),bad,!!R.won);return}
+      ov.call(C,t,m,b,cb);if(C._first)C._intro=m||'';if(R&&C.mode!=='online'&&!C._skip&&INFO[C.id].grand===1)back(C)}}
+  /* texte d'aide sans les boutons ni les cartes de l'écran de départ d'origine */
+  function clean(h){var e=document.createElement('div');e.innerHTML=h||'';e.querySelectorAll('button,input,select,svg,div,section,ul,label,span').forEach(function(x){x.remove()});return e.innerHTML.replace(/(<br>\s*)?Record[^<]*<b>[^<]*<\/b>/g,'').replace(/(<br>\s*)?(Choisis [^<:]*:?|Record[^<]*—)\s*(?=<br>|$)/g,'').replace(/(<br>\s*)+$/,'')}
+  function grand(id,ty){var def=PP.arcade.defs&&PP.arcade.defs[id];if(!def)return;INFO[id]={id:id,grand:ty,shop:PP.avSkins&&PP.avSkins(id)};
+    var setup=def.setup,step=def.step,close=def.close;
+    def.setup=function(C){CT[id]=C;hook(C);if(C._skip||(C._av&&C._av.t==='m'&&ty===2&&C.mode!=='online'))return setup.call(def,C);
+      strip(C,false);C._av=null;if(C.mode==='online'){shut(C);view(C).classList.remove('av-solo');return setup.call(def,C)}
+      C._first=1;try{setup.call(def,C)}finally{C._first=0}C.hide();view(C).classList.add('av-solo');menu(C)};
+    if(step)def.step=function(C,dt){var R=C._av,sp=R&&R.t==='n'&&C.mode!=='online'?R.L.sp:1;step.call(def,C,dt*sp)};
+    def.close=function(C){if(C){strip(C,false);C._av=null}if(close)return close.apply(def,arguments)}}
   function mode(C){var r=C._av;if(r.t==='m')return r.m;var l=C.L.modes.map(function(m){return m[0]});if(isWin(C.id)&&r.t==='n')return r.L.k===0&&l.indexOf('facile')>=0?'facile':l[0];if(C.id==='mjsudoku'||C.id==='mille')return ['facile','solo','dur','dur'][r.L?r.L.k:Math.min(2,r.i||0)];return l.indexOf('solo')>=0?'solo':l[0]}
   function act(C,a,b){var p=a.split(':'),id=C.id,o=data(id);if(p[0]!=='i')K.sfx('ui');
     if(a==='menu')menu(C);else if(a==='aventure')map(C,o.k||0);else if(a==='ordi')ordi(C);else if(a==='shop')shop(C);
@@ -119,7 +153,7 @@
 
   /* ---------- pendant la partie : objectif, étoiles, temps, robot ---------- */
   function strip(C,on){var st=C.cv.parentNode,e=st.querySelector('.av-hud');if(!on){if(e)e.remove();return null}if(!e){e=document.createElement('div');e.className='av-hud';st.insertBefore(e,st.querySelector('.overlay'))}return e}
-  function draw(C,S,R){var h,L=R.L;if(R.t==='n'){if(L.win)h='<b>Niveau '+(L.n+1)+' · gagne le match</b>';else if(L.low)h='<b>Niveau '+(L.n+1)+' · ≤ '+fr(L.g[0])+' '+L.u+'</b>';
+  function draw(C,S,R){var h,L=R.L;if(R.t==='n'){if(T[C.id][3]&&T[C.id][3].g)h='<b>Niveau '+(L.n+1)+' · '+(L.win?'gagne la partie':(L.low?'≤ ':'')+fr(L.g[0])+' '+L.u)+'</b>'+(L.win?'':'<b class="g">★★ '+fr(L.g[1])+' · ★★★ '+fr(L.g[2])+'</b>');else if(L.win)h='<b>Niveau '+(L.n+1)+' · gagne le match</b>';else if(L.low)h='<b>Niveau '+(L.n+1)+' · ≤ '+fr(L.g[0])+' '+L.u+'</b>';
       else{var m=L.g[2],v=Math.max(0,S.score);h='<b>Niveau '+(L.n+1)+' · '+fr(Math.floor(v))+' / '+fr(v<L.g[0]?L.g[0]:v<L.g[1]?L.g[1]:m)+'</b>'+(L.lim?'<b class="'+(L.lim-R.s<6?'red':'')+'">'+Math.max(0,Math.ceil(L.lim-R.s))+' s</b>':'')+'<span class="av-pr"><i style="width:'+Math.min(100,v/m*100).toFixed(1)+'%"></i>'+L.g.map(function(g){return '<u class="'+(v>=g?'on':'')+'" style="left:'+(g/m*100).toFixed(1)+'%">★</u>'}).join('')+'</span>';if(L.rv)h+='<span class="av-pr rv"><i style="width:'+(Math.min(1,R.rv/L.g[0])*L.g[0]/m*100).toFixed(1)+'%"></i><em>Robot</em></span>'}}
     else h='<b>Premier à '+fr(R.F)+' '+T[C.id][2]+'</b><span class="av-pr"><i style="width:'+Math.min(100,S.score/R.F*100).toFixed(1)+'%"></i><em>Toi '+fr(Math.floor(S.score))+'</em></span><span class="av-pr rv"><i style="width:'+Math.min(100,R.rv/R.F*100).toFixed(1)+'%"></i><em>'+BOTS[R.i].n+' '+fr(Math.floor(R.rv))+'</em></span>';
     if(R.h!==h){R.h=h;R.e.innerHTML=h}}
@@ -171,9 +205,10 @@
   /* jeux concernés : tous les mini-jeux de l'accueil sauf les mondes ouverts et les manches de Dernier Debout */
   var OFF={golf:1,arch:1,hoops:1,m3penalty:1,m3neige:1};
   function on(id){if(OFF[id])return false;var L=(window.ARCADE_LIST||[]).filter(function(g){return g.id===id})[0];return !!L&&!L.dd}
+  Object.keys(T).forEach(function(id){if(T[id][3]&&T[id][3].g)grand(id,1)});SOLO.forEach(function(id){grand(id,2)});
   PP.aventure={level:level,table:T,dif:DIF,games:INFO,ct:CT,play:play,menu:menu};
 
   /* ---------- classements : record et étoiles de chaque mini-jeu ---------- */
-  function boards(){if(!PP.lb||!PP.lb.add)return;Object.keys(INFO).forEach(function(id){var t=T[id],l=[],o=t&&t[3]||{};if(t)l.push(['ag-'+id+'-av','Étoiles',0,' ★']);if(INFO[id].rec!==false&&t&&!INFO[id].recKey)l.push(['ag-'+id+'-solo','Record',o.low?1:0,' '+t[2]]);if(INFO[id].recKey&&id==='mjsudoku')l.push(['ag-mjsudoku-solo','Record',1,' s']);if(l.length)PP.lb.add(id,l)})}
+  function boards(){if(!PP.lb||!PP.lb.add)return;Object.keys(INFO).forEach(function(id){var t=T[id],l=[],o=t&&t[3]||{};if(t)l.push(['ag-'+id+'-av','Étoiles',0,' ★']);if(!INFO[id].grand&&INFO[id].rec!==false&&t&&!INFO[id].recKey)l.push(['ag-'+id+'-solo','Record',o.low?1:0,' '+t[2]]);if(INFO[id].recKey&&id==='mjsudoku')l.push(['ag-mjsudoku-solo','Record',1,' s']);if(l.length)PP.lb.add(id,l)})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boards);else boards();
 })();

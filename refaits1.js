@@ -102,7 +102,7 @@
     hud:function(S){return '<span>Pourboires <b>'+S.score+' €</b></span><span>Servis <b>'+S.served+'</b></span><span>Fâchés <b>'+S.ang+' / '+SMAX+'</b></span><span>Temps <b>'+mmss(ST-S.t)+'</b></span>'},
     step:function(S,C,dt){
       if(S.t>=ST){S.win('Fin du service ! <b>'+S.served+'</b> commandes servies, <b>'+S.score+' €</b> de pourboires.');return}
-      var d=M3.dir(C);if(d[0]||d[1])S.to=null;else if(S.to){var tx=S.to.x-S.x,tz=S.to.z-S.z,l=Math.hypot(tx,tz);if(l<.15)S.to=null;else d=[tx/l,tz/l]}
+      var d=M3.dir(C);if(d[0]||d[1])S.to=null;else if(S.to){var tx=S.to.x-S.x,tz=S.to.z-S.z,l=Math.hypot(tx,tz);/* bloqué par une table : on n'insiste pas */if(l>(S.tl||99)-.02)S.stk=(S.stk||0)+dt;else{S.stk=0;S.tl=l}if(l<.15||S.stk>.45){S.to=null;S.stk=0;S.tl=99}else d=[tx/l,tz/l]}else S.tl=99
       var kk=Math.min(1,dt*12);S.vx+=(d[0]*7.2-S.vx)*kk;S.vz+=(d[1]*7.2-S.vz)*kk;S.x=K.clamp(S.x+S.vx*dt,-10,10);S.z=K.clamp(S.z+S.vz*dt,-4.45,7.4);
       TB.forEach(function(t){[[0,0,1.35],[0,-1.3,.85]].forEach(function(o){var ox=S.x-t[0],oz=S.z-t[1]-o[1],q=Math.hypot(ox,oz);if(q<o[2]){if(q<.01){ox=.01;q=.01}
           /* on glisse autour de la table au lieu de rester collé dessus */
@@ -115,7 +115,7 @@
       /* poubelle : plateau vidé au bout à droite du bar */
       /* clients */
       S.sp-=dt;var free=S.tb.filter(function(t){return !t.c&&t.cool<=0}),busy=S.tb.filter(function(t){return t.c}).length;
-      if(S.sp<=0&&free.length){S.sp=Math.max(1.7,4.6-S.t*.028);var t=K.pick(free),nw=S.t>25&&Math.random()<.2+S.t*.004?2:1,w=[];for(var i=0;i<nw;i++)w.push(K.ri(0,S.t<15?2:3));t.c={w:w,p:1,pt:Math.max(11,19-S.t*.06)+(nw-1)*5};t.p.g.visible=true;t.b.visible=true;t.p.st.wave=1.6;K.sfx('join')}
+      if(S.sp<=0&&free.length){S.sp=Math.max(1.7,4.6-S.t*.028);var t=K.pick(free),nw=S.t>25&&Math.random()<.2+S.t*.004?2:1,w=[];for(var i=0;i<nw;i++)w.push(K.ri(0,S.t<15?2:3));t.c={w:w,p:1,pt:Math.max(12,20-S.t*.06)+(nw-1)*5};t.p.g.visible=true;t.b.visible=true;t.p.st.wave=1.6;K.sfx('join')}
       for(var q=0;q<S.tb.length;q++){var tb=S.tb[q];tb.cool-=dt;if(tb.leave>0){tb.leave-=dt;M3.anim(tb.p,dt,{});K3.sit(tb.p);tb.p.st.wave=1;if(tb.leave<=0){tb.p.g.visible=false;tb.gl.clear()}continue}
         if(!tb.c)continue;var c=tb.c;c.p-=dt/c.pt;M3.anim(tb.p,dt,{});K3.sit(tb.p);if(c.p<.3&&tb.p.P)M3.arms(tb.p,1.2+Math.sin(S.t*22)*.25,0,1.2-Math.sin(S.t*22)*.25,0);
         drawB(tb.b,c.w,Math.max(0,c.p));tb.b.position.y=3.55+(c.p<.3?Math.sin(S.t*18)*.07:0);

@@ -2,7 +2,7 @@
 (function(){
   'use strict';
   var $=PP.$,sfx=PP.sfx,net=PP.net,DEF={};
-  PP.arcade=function(d){DEF[d.id]=d};
+  PP.arcade=function(d){DEF[d.id]=d};PP.arcade.defs=DEF;
   /* v-tri : jeux 2D nets en plein écran et sur écrans HD. La toile prend la taille affichée × la densité de pixels
      (jusqu'à ×3), les jeux continuent de dessiner en C.W×C.H : on agrandit simplement le repère. */
   function hiDpi(C){var g=C.g,k=1,st0=g.setTransform.bind(g),gt0=g.getTransform?g.getTransform.bind(g):null;
