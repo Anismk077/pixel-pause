@@ -116,16 +116,16 @@
   function filters(){
     var old=PP.$('chips'),tiles=PP.$('tiles');if(!old||!tiles||old.dataset.v2)return;
     var ch=old.cloneNode(false);ch.dataset.v2='1';ch.className='filters2';old.parentNode.replaceChild(ch,old);
-    var F=[['all','Tout'],['fav','★ Favoris'],['rec','Récents'],['solo','Solo'],['pc','Même écran'],['3d','3D']],cur='all',q='';
+    var F=[['all','Tout'],['fav','Favoris'],['rec','Récents'],['solo','Solo'],['pc','Même écran'],['tel','Chacun son écran'],['3d','3D']],cur='all',q='';
     /* v2 grille : les derniers jeux lancés (accès rapide), rangés dans le profil comme les favoris */
     function recs(){try{return JSON.parse(localStorage.getItem(PP.key('recent'))||'[]')||[]}catch(e){return []}}
     document.addEventListener('pp-go',function(e){var id=e.detail;if(!id||!tiles.querySelector('.row-game[data-go="'+id+'"]'))return;var r=recs().filter(function(x){return x!==id});r.unshift(id);try{localStorage.setItem(PP.key('recent'),JSON.stringify(r.slice(0,12)))}catch(er){}counts();if(cur==='rec')apply()});
     /* v77 : favoris — une étoile sur chaque jeu, rangée dans le profil (donc sauvegardée avec le compte) */
     function favs(){try{return JSON.parse(localStorage.getItem(PP.key('favs'))||'[]')||[]}catch(e){return []}}
     function isFav(r){return favs().indexOf(r.dataset.go)>=0}
-    function stars(){var f=favs();rows().forEach(function(r){var st=r.querySelector('.rg-fav');if(!st){st=document.createElement('span');st.className='rg-fav';st.setAttribute('role','button');st.tabIndex=0;r.appendChild(st)}var on=f.indexOf(r.dataset.go)>=0;st.classList.toggle('on',on);st.textContent=on?'★':'☆';st.title=on?'Retirer des favoris':'Mettre en favori';st.setAttribute('aria-label',st.title)})}
+    function stars(){var f=favs();rows().forEach(function(r){var st=r.querySelector('.rg-fav');if(!st){st=document.createElement('span');st.className='rg-fav';st.setAttribute('role','button');st.tabIndex=0;r.appendChild(st)}var on=f.indexOf(r.dataset.go)>=0;st.classList.toggle('on',on);st.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5 4.2 12.8a5 5 0 0 1 7-7.1l.8.8.8-.8a5 5 0 0 1 7 7.1z"/></svg>';st.title=on?'Retirer des favoris':'Mettre en favori';st.setAttribute('aria-label',st.title)})}
     function toggleFav(r){var f=favs(),id=r.dataset.go,i=f.indexOf(id);if(i>=0)f.splice(i,1);else f.push(id);try{localStorage.setItem(PP.key('favs'),JSON.stringify(f))}catch(e){}
-      stars();counts();apply();if(PP.toast)PP.toast(i>=0?'Retiré des favoris':'Ajouté aux favoris ★','ok');if(PP.sfx&&PP.sfx.play)PP.sfx.play(i>=0?'ui':'pickup')}
+      stars();counts();apply();if(PP.toast)PP.toast(i>=0?'Retiré des favoris':'Ajouté aux favoris','ok');if(PP.sfx&&PP.sfx.play)PP.sfx.play(i>=0?'ui':'pickup')}
     function counts(){ch.querySelectorAll('[data-f2]').forEach(function(b){b.querySelector('small').textContent=cnt(b.dataset.f2)})}
     function inCat(r,f){return f==='all'||(f==='fav'?isFav(r):f==='rec'?recs().indexOf(r.dataset.go)>=0:r.dataset.cat.split(' ').indexOf(f)>=0)}
     tiles.addEventListener('click',function(e){var st=e.target.closest('.rg-fav');if(!st)return;e.preventDefault();e.stopPropagation();toggleFav(st.closest('.row-game'))},true);
@@ -140,7 +140,7 @@
     var v0='grid';try{v0=localStorage.getItem('pp-view')||'grid'}catch(e){}setView(v0);
     vw.addEventListener('click',function(e){var b=e.target.closest('[data-vw]');if(!b)return;setView(b.dataset.vw,true);PP.sfx&&PP.sfx.play&&PP.sfx.play('ui')});
     var lab=ch.querySelector('.f2-s');if(lab){var k=document.createElement('span');k.className='f2-key';k.innerHTML='<kbd>/</kbd>';lab.appendChild(k)}
-    function apply(){var vis=0,rl=recs();rows().forEach(function(r){r.style.order=cur==='rec'?rl.indexOf(r.dataset.go):'';var name=(r.querySelector('.rg-name')||r).textContent.toLowerCase()+' '+((r.querySelector('.rg-sub')||{}).textContent||'').toLowerCase();var ok=inCat(r,cur)&&(!q||name.indexOf(q)>=0);r.classList.toggle('hide',!ok);if(ok&&!r.classList.contains('blocked'))vis++});tiles.classList.toggle('filtered',cur!=='all'||!!q);var no=ch.querySelector('.f2-none');no.textContent=cur==='rec'&&!q?'Aucun jeu lancé pour l\'instant : tes derniers jeux apparaîtront ici.':cur==='fav'&&!q?'Pas encore de favori : touche l\'étoile ☆ à côté d\'un jeu pour l\'ajouter ici.':'Aucun jeu ne correspond.';no.hidden=vis>0}
+    function apply(){var vis=0,rl=recs();rows().forEach(function(r){r.style.order=cur==='rec'?rl.indexOf(r.dataset.go):'';var name=(r.querySelector('.rg-name')||r).textContent.toLowerCase()+' '+((r.querySelector('.rg-sub')||{}).textContent||'').toLowerCase();var ok=inCat(r,cur)&&(!q||name.indexOf(q)>=0);r.classList.toggle('hide',!ok);if(ok&&!r.classList.contains('blocked'))vis++});tiles.classList.toggle('filtered',cur!=='all'||!!q);var no=ch.querySelector('.f2-none');no.textContent=cur==='rec'&&!q?'Aucun jeu lancé pour l\'instant : tes derniers jeux apparaîtront ici.':cur==='fav'&&!q?'Pas encore de favori : touche le cœur sur un jeu pour l\'ajouter ici.':'Aucun jeu ne correspond.';no.hidden=vis>0}
     ch.addEventListener('click',function(e){var b=e.target.closest('[data-f2]');if(!b)return;cur=b.dataset.f2;ch.querySelectorAll('[data-f2]').forEach(function(x){x.classList.toggle('on',x===b)});apply();
       /* v2 : sur téléphone les jeux filtrés sont sous l'écran, on y descend pour qu'on voie le résultat (Favoris, Récents…) */
       try{b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});var tr=tiles.getBoundingClientRect();if(tr.top>innerHeight*.6){var hd=document.querySelector('body>header');var y=ch.getBoundingClientRect().top+scrollY-((hd?hd.offsetHeight:0)+8);window.scrollTo({top:y,behavior:'smooth'})}}catch(er){}PP.sfx&&PP.sfx.play&&PP.sfx.play('ui')});
@@ -152,17 +152,12 @@
   }
   filters();
 
-  /* ---------- Ton perso sur l'accueil ---------- */
-  var home=null,bubT=0;
-  var LINES=['Salut {n} !','On fait une partie ?','Clique-moi !','Prêt pour Zone Morte ?','Tes potes t\'attendent','Joli look aujourd\'hui'];
+  /* ---------- Ton perso sur l'accueil : il te salue, et il saute quand on clique dessus ---------- */
+  var home=null;
   function homeSetup(){
-    var mast=document.querySelector('#v-menu .mast');if(!mast||!window.THREE||mast.querySelector('.mast-perso'))return;
-    var d=document.createElement('div');d.className='mast-perso';d.innerHTML='<div class="mp-bub" id="mp-bub"></div><canvas id="mp-cv" aria-label="Ton perso"></canvas><button type="button" class="mini ghost mp-edit" data-go="perso">Modifier mon perso</button>';
-    mast.insertBefore(d,mast.querySelector('.mast-side'));mast.classList.add('has-perso');
-    home=PP.perso.stage(PP.$('mp-cv'),{hello:true,autoWave:true,yaw:Math.PI+.2,onClick:function(){home.jump();home.wave();say(true)}});
-    say();setInterval(function(){if(PP.cur()==='menu')say()},6500);
+    var d=document.querySelector('#v-menu .mast-perso');if(!d||!window.THREE||home)return;
+    home=PP.perso.stage(PP.$('mp-cv'),{hello:true,autoWave:true,yaw:Math.PI+.2,onClick:function(){home.jump();home.wave()}});
   }
-  var li=0;function say(next){var b=PP.$('mp-bub');if(!b)return;var nm=(C&&C.name)||PP.profile()||'';var l=LINES[li%LINES.length];li++;if(!nm&&l.indexOf('{n}')>=0)l='Salut !';b.textContent=l.replace('{n}',nm);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
   document.addEventListener('pp-perso',function(e){if(home)home.set(e.detail)});
   if(document.readyState==='complete')setTimeout(homeSetup,50);else window.addEventListener('load',function(){setTimeout(homeSetup,50)});
 })();
