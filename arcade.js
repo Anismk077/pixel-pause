@@ -144,7 +144,8 @@
     var tie=r[0]&&r[1]&&r[0].s!=null&&r[0].s===r[1].s,win=all&&!tie&&r[0]&&r[0].id===me&&r[0].s!=null&&r.length>1;if(win&&!R.won){R.won=1;C.win();PP.sfx.play('win')}
     if(all&&net.isHost&&!R.pts&&r.length>1){R.pts=1;if(PP.soiree){var ok=r.filter(function(x){return x.s!=null});PP.soiree.add(ok.map(function(x){return x.n}),ok.map(function(x){return x.s}))}}
     var title=all?(tie?'Égalité !':r[0]&&r[0].s!=null?(r[0].id===me?'Tu gagnes !':PP.esc(r[0].n)+' gagne !'):'Fin'):R.me.t;
-    C._ro.call(C,title,(R.me.msg||'')+'<br><br><b>Classement du salon</b>'+(all?'':' <i>(on attend les autres)</i>')+'<br>'+list,net.isHost?'Rejouer pour tout le salon':'Demander une revanche',function(){raceAsk(C)})}
+    C._ro.call(C,title,(R.me.msg||'')+'<br><br><b>Classement du salon</b>'+(all?'':' <i>(on attend les autres)</i>')+'<br>'+list,net.isHost?'Rejouer pour tout le salon':'Demander une revanche',function(){raceAsk(C)});
+    if(!all&&PP.regarde)PP.regarde(C.id,function(){return C._race===R&&R.done?raceRank(C).filter(function(x){return !x.o}).map(function(x){return x.id}):[]})}
   function raceNet(C){net.on(function(m,from){if(!m||m.g!==C.id)return;var H=C._rh;
     if(net.isHost&&H){if(m.t==='ar-sc'&&m.rd===H.rd&&H.b[from]){H.b[from].s=m.s;H.b[from].o=1;net.all({t:'ar-b',g:C.id,rd:H.rd,b:H.b})}}
     if(net.isHost&&m.t==='ar-ask'&&(!C._race||C._race.done))raceLaunch(C);

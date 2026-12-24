@@ -105,7 +105,7 @@
     if(S.on&&S.pend&&!garbage(C))return;spawn(C)}
   function end(C,won){if(S.over)return;S.over=true;S.goT=0;S.cur=null;C.stop();C.running=true;
     var lost=!won;if(lost){snd.over();C.shake(8)}
-    if(S.on){sendSt(C);var left=alive().length,me0=S;setTimeout(function(){if(S!==me0||S.wait)return;C.over('Éliminé !','Ta grille est pleine. Tu as envoyé <b>'+S.sent+'</b> lignes aux autres.'+(left>1?'<br>Attends la fin de la manche : '+left+' joueurs encore en vie.':''),false)},700);return}
+    if(S.on){sendSt(C);var left=alive().length,me0=S;setTimeout(function(){if(S!==me0||S.wait)return;C.over('Éliminé !','Ta grille est pleine. Tu as envoyé <b>'+S.sent+'</b> lignes aux autres.'+(left>1?'<br>Attends la fin de la manche : '+left+' joueurs encore en vie.':''),false);if(left>1&&PP.regarde)PP.regarde('blocs',function(){return S===me0&&!S.wait?alive():[]})},700);return}
     var t,msg,coin=Math.floor(S.lines/10);
     if(S.mode==='sprint'){if(won){var sec=Math.round(S.time*10)/10,nb=C.best('sprint',sec,true);sfx.play('win');C.win();t='30 lignes !';msg='Temps : <b>'+sec.toFixed(1)+' s</b> · '+S.pieces+' pièces posées'+(nb?'<br><b>Nouveau record !</b>':'<br>Record : '+C.best('sprint')+' s')}else{t='Perdu';msg='Tu avais fait <b>'+S.lines+'</b> lignes sur 30.'}}
     else{var key=S.mode==='chrono'?'chrono':'pts',nb2=C.best(key,S.score);if(nb2&&S.score)sfx.play('win');if(S.score>=5000)C.win();t=S.mode==='chrono'&&won?'Temps écoulé !':'Partie terminée';
