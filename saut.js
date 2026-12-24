@@ -161,7 +161,9 @@ for(var a=e0;a<TW;a++)for(var b=0;b<RH;b++)g[b][a]=' ';
   /* ---------- course en salon : chacun joue sa partie, les autres apparaissent en fantômes ---------- */
   var GH={},RES={};
   function myName(){try{return (PP.net.me&&PP.net.me.name)||'Moi'}catch(e){return 'Moi'}}
-  function launch(C){GH={};RES={};try{C.net.relay({t:'sp-go'})}catch(e){}fresh(C);C.go()}
+  function launch(C){GH={};RES={};try{C.net.relay({t:'sp-go'})}catch(e){}fresh(C);ligne();C.go()}
+  /* au départ, les joueurs sont côte à côte au lieu d'être l'un sur l'autre */
+  function ligne(){var p=S.ps&&S.ps[0];if(p)p.x+=Math.max(0,PP.net.slot(PP.net.me.id))%4*30}
   function showRes(C){var rows=[{n:myName(),sc:S.score,lv:S.lv,won:S.won?1:0,me:1}],now=performance.now();Object.keys(RES).forEach(function(k){rows.push(RES[k])});
     rows.sort(function(a,b){return (b.won-a.won)||(b.lv-a.lv)||(b.sc-a.sc)});var still=Object.keys(GH).filter(function(k){return !RES[k]&&now-GH[k].at<5000}).length;
     var host=C.net.isHost;C.over(S.won?'Arrivé !':'Course terminée',rows.map(function(r,i){var t=(i+1)+'. '+PP.esc(r.n||'?')+' — '+(r.won?'les '+NW+' mondes':'monde '+(r.lv+1))+' · '+r.sc+' pts';return r.me?'<b>'+t+'</b>':t}).join('<br>')+(still?'<br><small>'+still+' joueur'+(still>1?'s':'')+' encore en course…</small>':'')+(host?'':'<br>L\'hôte peut relancer une course.'),host?'Rejouer':false,host?function(){launch(C)}:null);
@@ -222,7 +224,7 @@ for(var a=e0;a<TW;a++)for(var b=0;b<RH;b++)g[b][a]=' ';
         :'<kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd> courir · <kbd>Espace</kbd>, <kbd>↑</kbd> ou <kbd>Z</kbd> sauter (reste appuyé pour sauter plus haut) · <kbd>E</kbd> coup de bâton · <kbd>F</kbd> ou <kbd>Maj</kbd> boule de feu · frappe les blocs par en dessous');
       var rules='<br>Écrase les ennemis en leur sautant dessus et ramasse les bâtons par terre (Branche, Bambou, Gourdin, Baguette de pain, Parapluie) pour leur donner des coups avec <b>E</b>. Les blocs ✦ cachent des cristaux et des bonus : Gélule (grandir), Flamme (boules de feu), Plume (double saut, planer), Trèfle (attire les pièces), Prisme (invincible). Un boss t\'attend au bout de chaque monde.';
       if(S.mode==='online'){C.listen(function(m){if(m.t!=='rel'||!m.d)return;var d=m.d,f=m.from;
-          if(d.t==='sp-go'){GH={};RES={};fresh(C);C.go();return}
+          if(d.t==='sp-go'){GH={};RES={};fresh(C);ligne();C.go();return}
           if(d.t==='sp-p'){var o=GH[f];d.at=performance.now();d.rx=o?o.rx:d.x;d.ry=o?o.ry:d.y;GH[f]=d;return}
           if(d.t==='sp-end'){RES[f]={n:d.n,sc:d.sc|0,lv:d.lv|0,won:d.won?1:0};if(S&&S.over)showRes(C)}});
         C.over('Saute-Pixel · En salon','Course à travers les '+NW+' mondes avec tout le salon : les autres joueurs apparaissent en fantômes. Le plus loin gagne, puis les points départagent. 5 vies chacun. Ramasse les bâtons par terre et frappe avec E.'+(C.net.isHost?'':'<br><b>L\'hôte lance la course.</b>'),C.net.isHost?'Lancer la course':false,C.net.isHost?function(){launch(C)}:null);return}

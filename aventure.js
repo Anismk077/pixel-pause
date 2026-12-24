@@ -134,16 +134,16 @@
     C.best=function(k,v,low){var R=C._av;if(v!=null&&k!=='av'&&R&&R.live)R.v=v;return be.call(C,k,v,low)};
     C.win=function(){if(C._av&&C._av.live)C._av.won=1;return wi.call(C)};
     C.over=function(t,m,b,cb){var R=C._av;if(R&&R.live&&!C._skip){R.live=0;var o=T[C.id][3],bad=o.low&&R.v==null;finish({score:R.v||0},C,R,'<b>'+esc(t)+'</b> '+(m||''),bad,!!R.won);return}
-      ov.call(C,t,m,b,cb);if(C._first)C._intro=m||'';if(R&&C.mode!=='online'&&!C._skip&&INFO[C.id].grand===1)back(C)}}
+      ov.call(C,t,m,b,cb);if(C._first)C._intro=m||'';if(R&&!salon(C)&&!C._skip&&INFO[C.id].grand===1)back(C)}}
   /* texte d'aide sans les boutons ni les cartes de l'écran de départ d'origine */
   function clean(h){var e=document.createElement('div');e.innerHTML=h||'';e.querySelectorAll('button,input,select,svg,div,section,ul,label,span').forEach(function(x){x.remove()});return e.innerHTML.replace(/(<br>\s*)?Record[^<]*<b>[^<]*<\/b>/g,'').replace(/(<br>\s*)?(Choisis [^<:]*:?|Record[^<]*—)\s*(?=<br>|$)/g,'').replace(/(<br>\s*)+$/,'')}
   function grand(id,ty){var def=PP.arcade.defs&&PP.arcade.defs[id];if(!def)return;INFO[id]={id:id,grand:ty,shop:PP.avSkins&&PP.avSkins(id)};
     var setup=def.setup,step=def.step,close=def.close;
-    def.setup=function(C){CT[id]=C;hook(C);if(C._skip||(C._av&&C._av.t==='m'&&ty===2&&C.mode!=='online'))return setup.call(def,C);
+    def.setup=function(C){CT[id]=C;hook(C);if(C._skip||(C._av&&C._av.t==='m'&&ty===2&&!salon(C)))return setup.call(def,C);
       /* C._rgo : départ d'un concours de salon (le mode solo est lancé par arcade.js) : pas d'écran de menu par-dessus */
-      strip(C,false);C._av=null;if(C.mode==='online'||C._rgo){shut(C);view(C).classList.remove('av-solo');return setup.call(def,C)}
+      strip(C,false);C._av=null;if(salon(C)||C._rgo){shut(C);view(C).classList.remove('av-solo');return setup.call(def,C)}
       C._first=1;try{setup.call(def,C)}finally{C._first=0}C.hide();view(C).classList.add('av-solo');menu(C)};
-    if(step)def.step=function(C,dt){var R=C._av,sp=R&&R.t==='n'&&C.mode!=='online'?R.L.sp:1;step.call(def,C,dt*sp)};
+    if(step)def.step=function(C,dt){var R=C._av,sp=R&&R.t==='n'&&!salon(C)?R.L.sp:1;step.call(def,C,dt*sp)};
     def.close=function(C){if(C){strip(C,false);C._av=null}if(close)return close.apply(def,arguments)}}
   function mode(C){var r=C._av;if(r.t==='m')return r.m;var l=C.L.modes.map(function(m){return m[0]});if(isWin(C.id)&&r.t==='n')return r.L.k===0&&l.indexOf('facile')>=0?'facile':l[0];if(C.id==='mjsudoku'||C.id==='mille')return ['facile','solo','dur','dur'][r.L?r.L.k:Math.min(2,r.i||0)];return l.indexOf('solo')>=0?'solo':l[0]}
   function act(C,a,b){var p=a.split(':'),id=C.id,o=data(id);if(p[0]!=='i')K.sfx('ui');
@@ -155,6 +155,7 @@
     else if(p[0]==='m')play(C,{t:'m',m:p[1]});else if(p[0]==='i')buy(C,p[1],p.slice(2).join(':'))}
 
   /* ---------- pendant la partie : objectif, étoiles, temps, robot ---------- */
+  function salon(C){return C.mode==='online'||(C.mode==='v1'&&PP.net&&PP.net.inRoom())}
   function strip(C,on){var st=C.cv.parentNode,e=st.querySelector('.av-hud');if(!on){if(e)e.remove();return null}if(!e){e=document.createElement('div');e.className='av-hud';st.insertBefore(e,st.querySelector('.overlay'))}return e}
   function draw(C,S,R){var h,L=R.L;if(R.t==='n'){if(T[C.id][3]&&T[C.id][3].g)h='<b>Niveau '+(L.n+1)+' · '+(L.win?'gagne la partie':(L.low?'≤ ':'')+fr(L.g[0])+' '+L.u)+'</b>'+(L.win?'':'<b class="g">★★ '+fr(L.g[1])+' · ★★★ '+fr(L.g[2])+'</b>');else if(L.win)h='<b>Niveau '+(L.n+1)+' · gagne le match</b>';else if(L.low)h='<b>Niveau '+(L.n+1)+' · ≤ '+fr(L.g[0])+' '+L.u+'</b>';
       else{var m=L.g[2],v=Math.max(0,S.score);h='<b>Niveau '+(L.n+1)+' · '+fr(Math.floor(v))+' / '+fr(v<L.g[0]?L.g[0]:v<L.g[1]?L.g[1]:m)+'</b>'+(L.lim?'<b class="'+(L.lim-R.s<6?'red':'')+'">'+Math.max(0,Math.ceil(L.lim-R.s))+' s</b>':'')+'<span class="av-pr"><i style="width:'+Math.min(100,v/m*100).toFixed(1)+'%"></i>'+L.g.map(function(g){return '<u class="'+(v>=g?'on':'')+'" style="left:'+(g/m*100).toFixed(1)+'%">★</u>'}).join('')+'</span>';if(L.rv)h+='<span class="av-pr rv"><i style="width:'+(Math.min(1,R.rv/L.g[0])*L.g[0]/m*100).toFixed(1)+'%"></i><em>Robot</em></span>'}}

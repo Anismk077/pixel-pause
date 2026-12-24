@@ -80,7 +80,7 @@
   function lobby(id,v){
     var ov=v.querySelector('.stage>.overlay');if(!ov||OUT[id])return;
     var st=ov.parentNode,L=LOBBY[id]={v:v,ov:ov,st:st,on:false,done:false},p=document.createElement('div');
-    p.className='pl-p';p.hidden=true;st.insertAdjacentElement('afterend',p);L.p=p;
+    p.className='pl-p';p.hidden=true;var sb=st.nextElementSibling;(sb&&sb.classList.contains('stage-bar')?sb:st).insertAdjacentElement('afterend',p);L.p=p;
     var im=document.createElement('span');im.className='pl-i';im.setAttribute('aria-hidden','true');ov.insertBefore(im,ov.firstChild);L.im=im;
     new MutationObserver(function(){wait(id)}).observe(ov,{attributes:true,attributeFilter:['hidden']});
     if(CHOIX[id]){v.querySelectorAll('.ag-modes .mode').forEach(function(b){if(CHOIX[id].indexOf(b.dataset.m)>=0)b.classList.add('pl-ok')});
@@ -104,10 +104,12 @@
     L.p.innerHTML='<h3>Dans le salon</h3><ul>'+l.map(function(p,i){return '<li>'+pic(p)+'<span><b>'+esc(p.name)+'</b><small>'+(i?'':'chef du salon, ')+(p.id===net.me.id?'toi':i?'prêt':'').replace(/^$/,'lance la partie')+'</small></span>'+(pts[p.name]?'<i>'+pts[p.name]+' pt'+(pts[p.name]>1?'s':'')+'</i>':'')+'</li>'}).join('')+
       '<li class="pl-add"><button type="button" data-pb="inv"><span aria-hidden="true">+</span>Inviter un pote</button></li></ul>';
   }
+  /* un joueur arrive : il ouvre le jeu dans la même façon de jouer que le chef */
+  net.on(function(m){if(m&&m.t==='players'&&net.isHost)setTimeout(function(){var v=PP.cur(),b=CHOIX[v]&&net.inRoom()&&LOBBY[v]&&LOBBY[v].v.querySelector('.ag-modes .mode.on');if(b)net.broadcast({t:'pl-m',g:v,m:b.dataset.m})},1500)});
   function reset(){var v=PP.cur();for(var i in LOBBY){if(i===v)LOBBY[i].done=false;wait(i)}}
   net.on(function(m){
     if(!m||net.isHost||!LOBBY[m.g]||PP.cur()!==m.g)return;var L=LOBBY[m.g];
-    if(m.t==='pl-m'){var b=L.v.querySelector('.ag-modes .mode.pl-ok[data-m="'+String(m.m).replace(/\W/g,'')+'"]');if(b){L.done=false;b.click();wait(m.g)}}
+    if(m.t==='pl-m'){var b=L.v.querySelector('.ag-modes .mode.pl-ok[data-m="'+String(m.m).replace(/\W/g,'')+'"]');if(b&&!b.classList.contains('on')){L.done=false;b.click();wait(m.g)}}
     if(m.t==='pl-go'&&SUIT[m.g])setTimeout(function(){var s=L.ov.querySelector('button.primary');if(PP.cur()===m.g&&L.on&&s&&!s.hidden&&!s.disabled)s.click()},250);
   });
 
