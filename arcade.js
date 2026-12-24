@@ -24,7 +24,7 @@
       C.best=function(k,v,low){var key='ag-'+L.id+'-'+k,b=PP.store(key);if(v==null)return b;if(PP.score)PP.score(key,v);if(!b||(low?v<b:v>b)){PP.store(key,v);return true}return false};
       C.win=function(){PP.stat(L.id,'win')};
       /* grosse annonce animée au centre (STRIKE !, +10, etc.) et tremblement d'écran */
-      C.pop=function(t,col,size){var st=cv.parentNode,e=document.createElement('div');e.className='ag-pop';e.textContent=t;if(col)e.style.color=col;if(size)e.style.fontSize=size;st.appendChild(e);setTimeout(function(){e.remove()},1300)};
+      C.pop=function(t,col,size){var st=cv.parentNode,e=document.createElement('div');if(size==='110px'){var av=st.querySelector('.ag-cd');if(av)av.remove()}/* un seul chiffre du compte à rebours à la fois */e.className='ag-pop'+(size==='110px'?' ag-cd':'');e.textContent=t;if(col)e.style.color=col;if(size)e.style.fontSize=size;st.appendChild(e);setTimeout(function(){e.remove()},1300)};
       C.shake=function(k){cv.classList.remove('ag-shake');void cv.offsetWidth;cv.style.setProperty('--sh',(k||6)+'px');cv.classList.add('ag-shake')};
       C.listen=function(fn){C.subs.push(net.on(function(m,from){if(PP.cur()===L.id)fn(m,from)}))};
       /* v36 : 3, 2, 1, GO avant les jeux d'action, et un badge « Tu es … » quand on joue en salon */
@@ -73,7 +73,7 @@
       function release(){var k=C.keys;C.keys={};Object.keys(k).forEach(function(code){if(k[code]&&d.key)try{d.key(C,code,false,{code:code,key:'',repeat:false,preventDefault:function(){},stopPropagation:function(){}})}catch(e){}})}
       window.addEventListener('blur',release);document.addEventListener('visibilitychange',function(){if(document.hidden)release()});
       if(RACE[L.id])raceNet(C);
-      PP.games[L.id]={open:function(){var on=net.inRoom()&&L.modes.some(function(m){return m[0]==='online'});if(on){C.mode='online';view.querySelectorAll('.ag-modes .mode').forEach(function(x){x.classList.toggle('on',x.dataset.m==='online')})}d.setup(C);C.loop()},
+      PP.games[L.id]={open:function(){var on=net.inRoom()&&L.modes.some(function(m){return m[0]==='online'});if(on){C.mode=L.id==='memory'&&net.players.length===2?'v1':'online';/* à deux : le vrai duel sur le même plateau */view.querySelectorAll('.ag-modes .mode').forEach(function(x){x.classList.toggle('on',x.dataset.m===C.mode)})}d.setup(C);C.loop()},
         close:function(){cdTok++;var wb=cv.parentNode.querySelector('.ag-who');if(wb)wb.hidden=true;unlock();hint.hidden=true;C.running=false;cancelAnimationFrame(C.raf);C.subs.forEach(function(u){u()});C.subs=[];C.keys={};if(d.close)d.close(C)}};
     });
   };

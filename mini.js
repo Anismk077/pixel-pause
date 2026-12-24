@@ -49,7 +49,7 @@
     if(all&&!S.wonChecked){S.wonChecked=true;if(win&&!tie&&win.id===net.me.id&&r.length>1){C.win();K.sfx('win')}if(net.isHost&&PP.soiree&&r.length>1){var ok=r.filter(function(x){return !(d.low&&x.f)});PP.soiree.add(ok.map(function(x){return x.n}),ok.map(function(x){return x.s}))}}
     C.over(all?(tie?'Égalité !':win?(win.id===net.me.id?'Tu gagnes !':PP.esc(win.n)+' gagne !'):'Personne ne gagne'):'Fin de partie',html,net.isHost?'Rejouer pour tout le salon':'Demander une revanche',net.isHost?function(){launchAll(d)}:function(){askHost(d,C)});
     if(!all&&PP.regarde)PP.regarde(d.id,function(){return S.over?rank(S,d).filter(function(x){return !x.o}).map(function(x){return x.id}):[]})}
-  function onMsg(m,from,S,d,C){if(m.t==='rel'&&m.d&&m.d.t==='mj-sc'&&m.d.id===d.id){var b=S.salonB=S.salonB||{};b[m.from]={n:nameOf(m.from),s:m.d.s,o:m.d.o,f:m.d.f};if(S.over)onOver(S,d,C)}
+  function onMsg(m,from,S,d,C){if(m.t==='rel'&&m.d&&m.d.t==='mj-sc'&&m.d.id===d.id){var b=S.salonB=S.salonB||{};var av=b[m.from];if(av&&!d.low&&m.d.s>av.s&&PP.souris)PP.souris.plus(m.from,m.d.s-av.s);b[m.from]={n:nameOf(m.from),s:m.d.s,o:m.d.o,f:m.d.f};if(S.over)onOver(S,d,C)}
     /* un joueur qui quitte le salon ne bloque pas le classement */
     if(m.t==='players'&&S.over&&S.endMsg!=null&&net.inRoom())onOver(S,d,C)}
   /* quand la moitié du salon a fini, les autres ont encore 60 s : personne n'attend un quart d'heure */
@@ -112,7 +112,7 @@
       S.add=function(n){S.score+=n};
       if(d.init)seeded(S,function(){d.init(S,C)})}
     PP.arcade({id:d.id,three:!!d.three,
-      setup:function(C){fresh(C);C.keysText(typeof d.keys==='function'?d.keys(C.mode):(d.keys||''));C.hud('');CT[d.id]={C:C,go:function(m){onStart(C,m)},again:function(){if(V)V.launch();else if(!d.ownOnline||S.over||!S.live)launchAll(d)}};
+      setup:function(C){fresh(C);C.keysText(typeof d.keys==='function'?d.keys(C.mode):(d.keys||''));C.hud('');CT[d.id]={C:C,places:function(){return S.duel?S.duel.seats.map(function(x){return x.id}):null},go:function(m){onStart(C,m)},again:function(){if(V)V.launch();else if(!d.ownOnline||S.over||!S.live)launchAll(d)}};
         if(C.mode==='online'&&V){V.ended=false;C.listen(function(m,from){V.msg(m,from,S,C)});V.intro(C);return}
         if(C.mode==='online'){if(!d.ownOnline)C.listen(function(m,from){onMsg(m,from,S,d,C)});var host=net.isHost;C.over(d.title||C.L.n,(typeof d.intro==='function'?d.intro(d.ownOnline?'online':'solo'):(d.intro||''))+(d.ownOnline?'':'<br><br><b>Entre potes</b> : tout le salon joue la même partie en même temps, '+(d.low?'le plus rapide':'le meilleur score')+' gagne.')+(host?'':'<br><i>Le chef du salon lance la partie.</i>'),host?'Lancer pour tout le salon':'Demander le départ',host?function(){launchAll(d)}:function(){askHost(d,C)});if(PEND[d.id]){var pm=PEND[d.id];delete PEND[d.id];setTimeout(function(){onStart(C,pm)},300)}return}
         var r=d.rec===false?'':'<br>Record : <b>'+(C.best(d.recKey?d.recKey(S):C.mode)||'—')+'</b>';
@@ -124,5 +124,7 @@
       mouse:function(C,t,x,y,e){if(S.duel){if(C.running&&!S.over)V.input(S,{m:t,x:x,y:y});return}if(d.mouse&&C.running&&!S.over)seeded(S,function(){d.mouse(S,t,x,y,C,e)})},
       close:function(C){if(d.close)d.close(S,C)}});
   };
+  /* joueurs assis à la table d'un duel (null : tout le salon joue) */
+  PP.mini.places=function(id){return CT[id]?CT[id].places():null};
   PP.mini.room={send:onSend,over:onOver,msg:onMsg,hud:onHud};
 })();
