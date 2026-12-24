@@ -13,7 +13,7 @@
     hud:function(S){return '<span>Pièces <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,60-S.t).toFixed(0)+'</b></span><span>Vies <b>'+'♥'.repeat(Math.max(0,S.life))+'</b></span>'},
     step:function(S,C,dt){if(S.t>=60){S.end('<b>'+S.score+'</b> pièces ramassées.');return}var p=S.p,d=M3.dir(C);if(d[0]||d[1])S.tgt=null;else if(S.tgt){var dx=S.tgt.x-p.g.position.x,dz=S.tgt.z-p.g.position.z,l=Math.hypot(dx,dz);if(l>.2)d=[dx/l,dz/l];else S.tgt=null}
       p.g.position.x=K.clamp(p.g.position.x+d[0]*6*dt,-8.3,8.3);p.g.position.z=K.clamp(p.g.position.z+d[1]*6*dt,-8.3,8.3);M3.face(p,d[0],d[1]);M3.anim(p,dt,{walk:!!(d[0]||d[1]),speed:1.4});if(S.inv>0){S.inv-=dt;p.g.visible=Math.floor(S.inv*10)%2===0}else p.g.visible=true;
-      var px=p.g.position.x,pz=p.g.position.z;S.c=S.c.filter(function(c){c.rotation.z+=dt*3;if(Math.hypot(c.position.x-px,c.position.z-pz)<.8){S.add(1);K.sfx('pickup');S.scene.remove(c);pcoin(S);if(S.score%8===0)pball(S);return false}return true});
+      var px=p.g.position.x,pz=p.g.position.z,got=0;S.c=S.c.filter(function(c){c.rotation.z+=dt*3;if(Math.hypot(c.position.x-px,c.position.z-pz)<.8){S.add(1);K.sfx('pickup');S.scene.remove(c);got++;if(S.score%8===0)pball(S);return false}return true});while(got--)pcoin(S);
       S.b.forEach(function(b){b.position.x+=b.userData.vx*dt;b.position.z+=b.userData.vz*dt;if(Math.abs(b.position.x)>8)b.userData.vx*=-1;if(Math.abs(b.position.z)>8)b.userData.vz*=-1;b.rotation.x+=dt*3;b.rotation.z+=dt*2;
         if(S.inv<=0&&Math.hypot(b.position.x-px,b.position.z-pz)<1.1){S.life--;S.inv=2;K.sfx('hurt');C.shake(8);if(S.life<=0)S.end('<b>'+S.score+'</b> pièces ramassées.')}});
       M3.cam(C,px*.5,13,pz*.5+11,px*.6,0,pz*.6,Math.min(1,dt*4))},
