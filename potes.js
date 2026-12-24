@@ -28,9 +28,9 @@
     PP.room.create(function(err){
       if(btn)btn.disabled=false;
       if(bars[id])bars[id].dataset.s='';
-      if(err){paint(id);PP.toast(err,'warn');return}
+      if(err){if(bars[id])paint(id);PP.toast(err,'warn');return}
       if(PP.cur()===id)PP.go(id);          /* le jeu se rouvre directement en mode entre potes */
-      paint(id);invite();
+      if(bars[id])paint(id);invite();
     });
   }
   document.addEventListener('click',function(e){
@@ -73,7 +73,7 @@
   var ids={};document.querySelectorAll('#tiles .row-game').forEach(function(r){ids[r.dataset.go]=1});
   (window.ARCADE_LIST||[]).forEach(function(g){ids[g.id]=1});
   Object.keys(ids).forEach(function(id){
-    var v=$('v-'+id);if(!v)return;
+    var v=$('v-'+id);if(!v||id==='tours')return; /* Guerre des Tours a son propre bouton dans son accueil */
     var b=document.createElement('div');b.className='potes-bar';bars[id]=b;
     var h=v.querySelector('h2');if(h)h.insertAdjacentElement('afterend',b);else v.insertBefore(b,v.firstChild);
     paint(id);

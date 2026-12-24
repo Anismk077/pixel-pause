@@ -3,7 +3,7 @@
    une carte monte de niveau (+5 % de vie et de dégâts par niveau, contre l'ordi seulement) ; au niveau 5 elle devient dorée.
    Entre amis les niveaux ne comptent pas, seule l'apparence dorée se voit.
    Les coffres se paient en zgegcoins (gagnés en jouant) ; un coffre en bois est offert chaque jour.
-   Sauvegarde : PP.text('ag-tours-col') = {c:{carte:exemplaires}, l:{carte:niveau}, f:jour du dernier coffre offert, n:coffres ouverts}. */
+   Sauvegarde : PP.text('ag-tours-col') = {c:{carte:exemplaires}, l:{carte:niveau}, f:jour du dernier coffre offert, n:coffres ouverts, r:paliers réclamés, w:victoires}. */
 (function(){
   'use strict';
   var MAX=5,BONUS=.05,CARDS={},ALL=[];
@@ -25,6 +25,19 @@
   function state(id,o){o=o||load();var l=level(id,o),n=need(id,l),c=copies(id,o);return {lv:l,c:c,need:n,max:l>=MAX,ready:l<MAX&&c>=n}}
   function up(id){var o=load(),s=state(id,o);if(!s.ready)return false;o.c[id]=s.c-s.need;o.l[id]=s.lv+1;save(o);return s.lv+1}
   function coins(){return Math.max(0,Math.round(+(PP.zg?PP.zg.coins():PP.store('zg'))||0))}
+  /* route des trophées : on réclame chaque palier une fois, sur le record de trophées (z zgegcoins, k coffre) */
+  var ROAD=[{t:40,z:20},{t:90,k:0},{t:180,z:30},{t:300,k:1},{t:450,z:40},{t:580,k:0},{t:700,k:1},{t:900,z:60},{t:1050,k:0},{t:1200,k:2},{t:1450,z:80},{t:1700,k:1},{t:2000,k:2},{t:2400,z:120},{t:3000,k:2}];
+  function best(){return Math.max(PP.store('ag-tours-best')||0,PP.store('ag-tours-tro')||0)}
+  function road(){var o=load(),g=Array.isArray(o.r)?o.r:[],b=best();return ROAD.map(function(p){return {t:p.t,z:p.z,k:p.k,got:g.indexOf(p.t)>=0,can:b>=p.t&&g.indexOf(p.t)<0}})}
+  /* rend le nombre de zgegcoins gagnés, ou la liste des cartes du coffre */
+  function claim(t){var p=road().filter(function(x){return x.t===t})[0];if(!p||!p.can)return null;var o=load();o.r=(Array.isArray(o.r)?o.r:[]).concat(t);
+    if(p.z||done()){var n=p.z||[40,110,260][p.k];save(o);PP.store('zg',coins()+n);if(PP.zg)PP.zg.refresh();return {z:n}}
+    var l=draw(p.k,o);o.n++;save(o);return {k:p.k,l:l}}
+  /* coffre de victoire : 3 victoires contre l'ordi remplissent la jauge */
+  var WINS=3;
+  function wins(){return Math.min(WINS,load().w|0)}
+  function win(){var o=load();o.w=Math.min(WINS,(o.w|0)+1);save(o);return o.w}
+  function winChest(){var o=load();if((o.w|0)<WINS||done())return null;o.w=0;var l=draw(0,o);o.n++;save(o);return l}
   function day(){var d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
   function free(){return load().f!==day()}
   function done(){var o=load();return ALL.every(function(k){return full(k,o)})}
@@ -41,6 +54,7 @@
     var l=draw(k,o);o.n++;save(o);return l}
   window.TWC={init:function(c,a){CARDS=c;ALL=a},CH:CH,OR:OR,MAX:MAX,load:load,state:state,up:up,coins:coins,free:free,done:done,open:open,
     gold:function(id){return level(id)>=MAX},bonus:function(l){return 1+BONUS*(l-1)},
+    ROAD:ROAD,road:road,claim:claim,best:best,WINS:WINS,wins:wins,win:win,winChest:winChest,
     levels:function(){var o=load(),r={};ALL.forEach(function(k){r[k]=level(k,o)});return r},golds:function(){var o=load();return ALL.filter(function(k){return level(k,o)>=MAX})},
     ready:function(){var o=load();return ALL.some(function(k){return state(k,o).ready})}};
 })();
