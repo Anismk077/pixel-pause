@@ -11,11 +11,11 @@
   PP.mini({id:'mjjongle',intro:'Garde le ballon en l\'air ! Clique sous le ballon pour le frapper : plus tu tapes sur le côté, plus il part de travers. Le vent se lève au fil des touches.',keys:'Clic ou toucher sur le ballon',
     init:function(S){S.b={x:W/2,y:200,vx:0,vy:0,a:0};S.wind=0},
     hud:function(S){return '<span>Jongles <b>'+S.score+'</b></span>'+(S.wind?'<span>Vent <b>'+(S.wind>0?'→':'←')+'</b></span>':'')},
-    step:function(S,C,dt){var b=S.b;if(S.t<1)return;b.vy+=900*dt;b.vx+=S.wind*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt*.02;if(b.x<40){b.x=40;b.vx=Math.abs(b.vx)*.8}if(b.x>W-40){b.x=W-40;b.vx=-Math.abs(b.vx)*.8}if(b.y<40){b.y=40;b.vy=Math.abs(b.vy)*.5}
+    step:function(S,C,dt){var b=S.b;if(S.t<1&&!S.cdn)return;b.vy+=900*dt;b.vx+=S.wind*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt*.02;if(b.x<40){b.x=40;b.vx=Math.abs(b.vx)*.8}if(b.x>W-40){b.x=W-40;b.vx=-Math.abs(b.vx)*.8}if(b.y<40){b.y=40;b.vy=Math.abs(b.vy)*.5}
       if(b.y>H+40){K.sfx('lose');S.end('Le ballon est tombé après <b>'+S.score+'</b> jongles.')}},
     mouse:function(S,t,x,y){if(t!=='down')return;var b=S.b;if(K.dist(x,y,b.x,b.y)<62){b.vy=-640-Math.min(200,S.score*6);b.vx=(b.x-x)*9+K.rnd(-40,40);S.add(1);K.sfx('hit');K.burst(S,x,y,YEL,8);if(S.score>=10&&S.score%5===0)S.wind=K.rnd(-1,1)*Math.min(260,S.score*6)}},
     draw:function(S,g){K.bg(g,'#a9d6ef');K.box(g,0,470,W,70,'#6c9a4a');var b=S.b;g.save();g.translate(b.x,b.y);g.rotate(b.a);K.circ(g,0,0,40,'#fff',INK,3);for(var i=0;i<5;i++){var a=i*1.2566;g.beginPath();for(var j=0;j<5;j++){var q=j*1.2566;g.lineTo(Math.cos(a)*24+Math.cos(q)*9,Math.sin(a)*24+Math.sin(q)*9)}g.fillStyle=INK;g.fill()}g.restore();
-      if(S.t<1)K.txt(g,'Prêt ?',W/2,120,60,INK);g.beginPath();g.ellipse(b.x,470,40*Math.max(.2,1-(470-b.y)/600),8,0,0,6.283);g.fillStyle='rgba(0,0,0,.2)';g.fill()}});
+      if(S.t<1&&!S.cdn)K.txt(g,'Prêt ?',W/2,120,60,INK);g.beginPath();g.ellipse(b.x,470,40*Math.max(.2,1-(470-b.y)/600),8,0,0,6.283);g.fillStyle='rgba(0,0,0,.2)';g.fill()}});
 
   /* ===== 47. SQUASH ===== */
   PP.mini({id:'mjsquash',intro:'Renvoie la balle contre le mur avec ta raquette. Chaque renvoi rapporte 1 point, la cible jaune sur le mur du fond en rapporte 3. La balle accélère.',keys:'Souris ou <kbd>←</kbd> <kbd>→</kbd>',
@@ -112,13 +112,13 @@
   PP.mini({id:'mjtuiles',intro:'Les tuiles défilent : tape toujours la tuile noire la plus basse. Une tuile oubliée ou une mauvaise colonne et c\'est fini. Ça accélère !',keys:'<kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> ou clic sur la colonne',
     init:function(S){S.rows=[];for(var i=0;i<6;i++)S.rows.push({c:K.ri(0,3),y:-i*135,hit:false});S.off=0},
     hud:function(S){return '<span>Tuiles <b>'+S.score+'</b></span><span>Vitesse <b>'+(1+S.score/40).toFixed(1)+'x</b></span>'},
-    step:function(S,C,dt){if(S.t<1)return;var sp=230+S.score*6;S.rows.forEach(function(r){r.y+=sp*dt});var low=S.rows.filter(function(r){return !r.hit})[0];if(low&&low.y>H){K.sfx('lose');S.lost=low;S.end('Tuile oubliée ! Score <b>'+S.score+'</b>');return}
+    step:function(S,C,dt){if(S.t<1&&!S.cdn)return;var sp=230+S.score*6;S.rows.forEach(function(r){r.y+=sp*dt});var low=S.rows.filter(function(r){return !r.hit})[0];if(low&&low.y>H){K.sfx('lose');S.lost=low;S.end('Tuile oubliée ! Score <b>'+S.score+'</b>');return}
       S.rows=S.rows.filter(function(r){return r.y<H+140});while(S.rows.length<7){var last=S.rows[S.rows.length-1];S.rows.push({c:K.ri(0,3),y:last.y-135,hit:false})}},
     key:function(S,k,down){if(!down)return;var c={KeyD:0,KeyF:1,KeyJ:2,KeyK:3}[k];if(c!=null)ttap(S,c)},
     mouse:function(S,t,x){if(t==='down')ttap(S,Math.floor((x-240)/120))},
     draw:function(S,g){K.bg(g,'#f1ece2');K.box(g,240,0,480,H,'#fff');for(var i=0;i<=4;i++)K.line(g,240+i*120,0,240+i*120,H,'#d8d0c0',2);
-      S.rows.forEach(function(r){K.box(g,240+r.c*120+2,r.y-133,116,131,r.hit?'#d8d0c0':S.lost===r?RED:INK)});if(S.bad)K.box(g,240+S.bad*120,0,120,H,'rgba(226,54,27,.3)');['D','F','J','K'].forEach(function(l,i){K.mono(g,l,300+i*120,H-20,18,GRY)});if(S.t<1)K.txt(g,'Prêt ?',W/2,H/2,60,RED)}});
-  function ttap(S,c){if(c<0||c>3||S.t<1)return;var low=S.rows.filter(function(r){return !r.hit})[0];if(!low)return;if(low.c===c){low.hit=true;S.add(1);K.sfx('tick')}else{S.bad=c;K.sfx('lose');S.end('Mauvaise colonne ! Score <b>'+S.score+'</b>')}}
+      S.rows.forEach(function(r){K.box(g,240+r.c*120+2,r.y-133,116,131,r.hit?'#d8d0c0':S.lost===r?RED:INK)});if(S.bad)K.box(g,240+S.bad*120,0,120,H,'rgba(226,54,27,.3)');['D','F','J','K'].forEach(function(l,i){K.mono(g,l,300+i*120,H-20,18,GRY)});if(S.t<1&&!S.cdn)K.txt(g,'Prêt ?',W/2,H/2,60,RED)}});
+  function ttap(S,c){if(c<0||c>3||S.t<1&&!S.cdn)return;var low=S.rows.filter(function(r){return !r.hit})[0];if(!low)return;if(low.c===c){low.hit=true;S.add(1);K.sfx('tick')}else{S.bad=c;K.sfx('lose');S.end('Mauvaise colonne ! Score <b>'+S.score+'</b>')}}
 
   /* ===== 58. ZIGZAG ===== */
   function zext(S){while(S.path.length<2||S.path[S.path.length-1][1]>S.cam-200){var p=S.path[S.path.length-1],dir=p[2]*-1,len=K.rnd(60,220),nx=p[0]+dir*len;if(nx<180){nx=180}if(nx>W-180){nx=W-180}var dl=Math.abs(nx-p[0]);if(dl<30){dir=-dir;nx=p[0]+dir*len;nx=K.clamp(nx,180,W-180);dl=Math.abs(nx-p[0])}S.path.push([nx,p[1]-dl,dir]);if(Math.random()<.4)S.gem.push([(p[0]+nx)/2,p[1]-dl/2])}}

@@ -26,7 +26,7 @@
     g('mjcanon','Canon','Adresse · angle, puissance et vent'),
     g('mjbarrage','Barrage','Arcade · défends ta base des vaisseaux'),
     g('mjfil','Fil de fer','Adresse · suis le chemin sans toucher'),
-    g('mjequilibre','Équilibre','Adresse · garde le bâton debout'),
+    g('mjequilibre','Équilibre','3D · funambule entre les toits'),
     g('mjbuche','Bûche','Adresse · plante les couteaux dans la bûche'),
     g('mjsudoku','Sudoku','Réflexion · grilles générées à l\'infini',[['facile','Facile','Beaucoup de chiffres donnés'],['solo','Moyen','Le classique'],['dur','Difficile','Très peu d\'indices']]),
     g('mjmot','Mot mystère','Mots · 5 lettres, 6 essais'),

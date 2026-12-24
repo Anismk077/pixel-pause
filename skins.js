@@ -42,7 +42,7 @@
     m3boxe:col('Salle de boxe','Sac rouge','#e2361b',[it('bleu','Sac bleu',50,'#2f6fd0'),it('vert','Sac vert',110,'#2f9a5c'),it('noir','Sac noir pro',220,'#2b2826'),it('rose','Sac rose',300,'#f0609a'),it('or','Sac de champion',650,'#d9a520')]),
     m3ricochets:col('Sac de galets','Galet gris','#4a4640',[it('blanc','Galet blanc',40,'#e8e2d6'),it('brique','Tuile cassée',90,'#b5533c'),it('jade','Jade',170,'#2fae7c'),it('ame','Améthyste',280,'#8a55d8'),it('or','Pépite',650,'#e0ac20',{m:.6})]),
     m3trampoline:SPORT,m3dalles:AVENTURE,
-    m3prisonniers:SPORT,m3petanque:SPORT,m3volley:SPORT,m3sprint:SPORT,m3jongles:SPORT,m3plongeon:SPORT,m3flechettes:SPORT,m3marteau:FETE,m3danse:FETE,m3pinata:FETE,
+    m3prisonniers:SPORT,m3petanque:SPORT,m3volley:SPORT,m3sprint:SPORT,m3jongles:SPORT,m3plongeon:SPORT,m3flechettes:SPORT,m3marteau:FETE,m3danse:FETE,m3pinata:FETE,mjequilibre:FETE,
     m3slalom:NEIGE,m3patinoire:NEIGE,m3curling:NEIGE,m3poules:METIER,m3tondeuse:METIER,m3livreur:METIER,m3pieces:AVENTURE,m3soleil:AVENTURE,m3sol:AVENTURE,m3tour:AVENTURE,m3cambriole:AVENTURE,m3parachute:AVENTURE};
   PP.avSkins=function(id){return S[id]||null};
 })();

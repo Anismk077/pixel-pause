@@ -35,8 +35,9 @@
         b.innerHTML=pic+'<span>Tu es <b>'+PP.esc(net.me.name||'?')+'</b> · joueur '+(i+1)+'/'+net.players.length+'</span>';b.hidden=false}
       function begin(){C.running=true;grab();C.last=0;cancelAnimationFrame(C.raf);C.raf=requestAnimationFrame(loop)}
       C.go=function(){C.hide();var tk=++cdTok;badge();if(!CDG&&!C.cd){begin();return}
-        C.running=false;C.loop();['3','2','1'].forEach(function(n,i){setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;C.pop(n,null,'110px');sfx.play('tick')},i*550)});
-        setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;C.pop('GO !','#e2361b','110px');sfx.play('go');begin()},1650)};
+        /* pop d'origine : en duel, C.pop est aussi rejoué chez l'invité, qui a déjà son propre chrono */
+        var pop=C._o?C._o[1]:C.pop;C.running=false;C.loop();['3','2','1'].forEach(function(n,i){setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;pop(n,null,'110px');sfx.play('tick')},i*550)});
+        setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;pop('GO !','#e2361b','110px');sfx.play('go');begin()},1650)};
       function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step){if(C.duo)C.duo.step(dt);else d.step(C,dt)}if(d.draw){if(C.fit)C.fit();d.draw(C,dt)}C.raf=requestAnimationFrame(loop)}
       C.loop=function(){cancelAnimationFrame(C.raf);C.last=0;C.raf=requestAnimationFrame(loop)};
       $(L.id+'-start').addEventListener('click',function(){if(C.onBtn)C.onBtn();else if(C.duo)C.duo.btn();else{d.start(C);C.go()}});

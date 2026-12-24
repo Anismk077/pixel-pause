@@ -103,7 +103,7 @@
     return V}
   PP.mini=function(d){
     var S={score:0,t:0,mode:''},V=d.vs?VS(d,function(){return S}):null;d._own=!!d.ownOnline;
-    function fresh(C,live){if(live&&d.ownOnline){C.subs.forEach(function(u){try{u()}catch(e){}});C.subs=[]}if(d.three&&PP.M3)PP.M3.reset(S,C);S={score:0,t:0,mode:C.mode,fx:[],C:C,over:false,salonB:{},live:!!live};if(live&&C._vs){S.duel=C._vs;V.arm(S,C)}C._vs=null;if(live&&C._seed&&!d.ownOnline&&!S.duel)S.rg=rng(C._seed);if(d.three&&PP.M3)PP.M3.setup(S,C,d);
+    function fresh(C,live){if(live&&d.ownOnline){C.subs.forEach(function(u){try{u()}catch(e){}});C.subs=[]}if(d.three&&PP.M3)PP.M3.reset(S,C);S={score:0,t:0,mode:C.mode,fx:[],C:C,cdn:!!(live&&C.cd),over:false,salonB:{},live:!!live};if(live&&C._vs){S.duel=C._vs;V.arm(S,C)}C._vs=null;if(live&&C._seed&&!d.ownOnline&&!S.duel)S.rg=rng(C._seed);if(d.three&&PP.M3)PP.M3.setup(S,C,d);
       S.end=function(msg,noRec){if(S.over)return;if(S.duel)return;S.over=true;S.fail=!!(d.low&&noRec);C.stop();var rec='';
         if(!noRec&&d.rec!==false){var k=d.recKey?d.recKey(S):S.mode,v=d.recVal?d.recVal(S):S.score,nw=C.best(k,v,d.low);rec=nw?'<br><b>Nouveau record !</b>':'<br>Record : <b>'+C.best(k)+'</b>';if(nw)K.sfx('win');else K.sfx('lose')}
         if(ON(S,d)){S.endMsg=(msg||('Score : <b>'+S.score+'</b>'));onSend(S,d,true);onOver(S,d,C);return}

@@ -116,7 +116,7 @@
       duo:{j1:{U:['KeyW','KeyZ'],D:['KeyS'],L:['KeyA','KeyQ'],R:['KeyD']},j2:{U:['ArrowUp'],D:['ArrowDown'],L:['ArrowLeft'],R:['ArrowRight']},get:function(){return S},set:function(s){S=s}},
       setup:function(C){S={sc:[0,0],mouse:null,fx:[]};reset(0);C.keysText(bot(C)?'Ton palet suit la souris (ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd>) · premier à '+WIN:'J1 <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> · J2 <kbd>↑</kbd><kbd>←</kbd><kbd>↓</kbd><kbd>→</kbd> · premier à '+WIN);
         C.over('Air Hockey','Marque dans le but d\'en face. Frappe fort en arrivant vite sur le palet. Premier à '+WIN+' buts.','Engagement')},
-      start:function(C){S.sc=[0,0];reset(0)},
+      start:function(C){S.sc=[0,0];reset(0);S.wait=0},
       mouse:function(C,t,x,y){if(bot(C))S.mouse=[x,y]},
       step:function(C,dt){
         var k=C.keys;function ctl(m,i,up,lf,dn,rt){var sp=640,ax=(k[rt]?1:0)-(k[lf]?1:0),ay=(k[dn]?1:0)-(k[up]?1:0);if(ax||ay){var l=Math.hypot(ax,ay);m.x+=ax/l*sp*dt;m.y+=ay/l*sp*dt}}
@@ -154,7 +154,7 @@
         g.fillStyle='rgba(0,0,0,.18)';g.beginPath();g.ellipse(P.x+5,P.y+6,R_P,R_P*.8,0,0,7);g.fill();g.fillStyle=INK;g.beginPath();g.arc(P.x,P.y,R_P,0,7);g.fill();g.strokeStyle='#444';g.lineWidth=3;g.beginPath();g.arc(P.x,P.y,R_P-6,0,7);g.stroke();
         S.m.forEach(function(m,i){var c=i?BLU:RED;g.fillStyle='rgba(0,0,0,.2)';g.beginPath();g.arc(m.x+6,m.y+8,R_M,0,7);g.fill();var gr=g.createRadialGradient(m.x-10,m.y-12,4,m.x,m.y,R_M);gr.addColorStop(0,i?'#9fd4ff':'#ff8a6a');gr.addColorStop(1,c);g.fillStyle=gr;g.beginPath();g.arc(m.x,m.y,R_M,0,7);g.fill();g.fillStyle='rgba(255,255,255,.85)';g.beginPath();g.arc(m.x,m.y,13,0,7);g.fill();g.fillStyle=c;g.beginPath();g.arc(m.x,m.y,8,0,7);g.fill()});
         S.fx.forEach(function(f){g.globalAlpha=f.t;g.fillStyle=YEL;g.fillRect(f.x,f.y,5,5)});g.globalAlpha=1;
-        if(S.wait>0&&C.running)ag.txt(g,'PRÊTS',W/2,H/2,64,'rgba(20,18,16,.25)')}
+        if(S.wait>0&&C.running&&S.sc[0]+S.sc[1])ag.txt(g,'PRÊTS',W/2,H/2,64,'rgba(20,18,16,.25)')}
     });
   })();
 
