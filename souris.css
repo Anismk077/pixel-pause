@@ -1,0 +1,16 @@
+/* souris des potes, voir souris.js */
+.sr-c{position:absolute;overflow:hidden;pointer-events:none;z-index:5}
+.sr{position:absolute;left:0;top:0;will-change:transform;transition:opacity .25s;color:var(--sr)}
+.sr svg{display:block;margin:-3px 0 0 -4px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.sr path{fill:var(--sr);stroke:#fff;stroke-width:1.8;stroke-linejoin:round}
+.sr b{position:absolute;left:16px;top:19px;background:var(--sr);color:#fff;font:600 12px/1 var(--font,sans-serif);padding:4px 7px 5px;border-radius:3px 9px 9px 9px;white-space:nowrap;max-width:120px;overflow:hidden;text-overflow:ellipsis}
+.sr.doigt svg{visibility:hidden}.sr.doigt::before{content:'';position:absolute;left:-15px;top:-15px;width:26px;height:26px;border-radius:50%;background:var(--sr);opacity:.55;border:2px solid #fff}
+.sr-o{position:absolute;left:-20px;top:-20px;width:40px;height:40px;border-radius:50%;border:3px solid var(--sr);animation:srO .5s ease-out forwards}
+.sr-p{position:absolute;left:16px;top:-6px;font:700 20px/1 var(--font,sans-serif);color:#fff;-webkit-text-stroke:4px var(--sr);paint-order:stroke fill;animation:srP .9s ease-out forwards;white-space:nowrap}
+@keyframes srO{from{transform:scale(.2);opacity:1}to{transform:scale(1.25);opacity:0}}
+@keyframes srP{0%{transform:translateY(6px);opacity:0}20%{opacity:1}100%{transform:translateY(-30px);opacity:0}}
+.sr-b{position:relative;z-index:8}
+.sr-b .ag-emo-btn{all:revert;position:static;display:flex;align-items:center;gap:6px;cursor:pointer;height:100%;padding:7px 14px;background:var(--bg);color:var(--text);border:2px solid var(--text);border-radius:var(--r,0);font:700 12px var(--mono,monospace)}
+.sr-b .ag-emo-btn[hidden]{display:none}.sr-b .ag-emo-btn:hover{transform:none;box-shadow:none;background:var(--text);color:var(--bg)}
+.sr-b .ag-emo-grid{right:0;bottom:calc(100% + 8px)}
+@media (prefers-reduced-motion:reduce){.sr-o,.sr-p{animation-duration:.01s}}

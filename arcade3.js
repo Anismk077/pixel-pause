@@ -40,6 +40,12 @@
     function newRace(txt,bots){S.txt=txt;S.i=0;S.err=0;S.t0=0;S.done=false;S.cd=3.4;S.lastCd=5;S.goT=0;S.bad=0;S.shake=0;S.lay=null;S.ended=false;S.endT=0;S.fin=[];S.prog={};S.myW=0;S.combo=0;S.bestCombo=0;S.fx=[];S.scroll=0;S.left=0;S.rec=[];
       S.racers=[{n:S.meName||'Toi',p:0,me:true,c:CARS[0],w:0}];
       if(bots)BOTS[DIF].forEach(function(w,k){S.racers.push({n:BOTN[k],p:0,wpm:w*(.92+Math.random()*.16),c:CARS[k+1],w:0,f:1,ft:0})})}
+    /* salon : une voiture par joueur, toujours la même couleur et la même ligne pour tout le monde. On garde le même objet
+       d'une image à l'autre pour que la voiture glisse au lieu de sauter. */
+    function onlineCars(C){var me=S.racers[0],myId=C.net.me.id,L=S.lanes=S.lanes||{};
+      C.net.players.forEach(function(p,i){if(p.id===myId){me.c=CARS[i%8];L[myId]=me;me.o=i;return}var r=L[p.id]=L[p.id]||{id:p.id,n:p.name,p:0,w:0,dp:0};r.c=CARS[i%8];r.o=i});
+      Object.keys(S.prog).forEach(function(id){var r=L[id],q=S.prog[id];if(!r||id===myId)return;r.n=q.n;r.p=Math.max(r.p,q.p||0);r.w=q.w||0});
+      S.racers=[me].concat(Object.keys(L).filter(function(id){return id!==myId&&C.net.players.some(function(p){return p.id===id})}).map(function(id){return L[id]}).sort(function(a,b){return a.o-b.o}))}
     function el(){return S.t0?(performance.now()-S.t0)/1000:0}
     function wpm(){var t=el()/60;return t>0.005?Math.round(S.i/5/t):0}
     function acc(){return Math.round(100*S.i/Math.max(1,S.i+S.err))}
@@ -132,7 +138,9 @@
           if(H&&m.t==='ty-p'){var pl=C.net.players.filter(function(p){return p.id===from})[0];if(pl&&!S.ended){S.prog[from]={n:pl.name,p:m.p,w:m.w||0};C.net.broadcast({t:'ty-all',prog:S.prog,fin:S.fin})}}
           if(H&&m.t==='ty-done'){var pl2=C.net.players.filter(function(p){return p.id===from})[0];if(pl2&&!S.ended&&!S.fin.some(function(f){return f.id===from})){S.fin.push({id:from,n:pl2.name,w:m.w,a:m.a});S.prog[from]={n:pl2.name,p:1,w:m.w};if(!S.endT)S.endT=performance.now();C.net.broadcast({t:'ty-all',prog:S.prog,fin:S.fin})}}
           if(H&&m.t==='ty-again'&&(S.ended||S.wait))launch(C);
-          if(m.t==='ty-go'){var rd=m.rd;newRace(m.txt,false);S.rd=rd;S.wait=false;C.hide();C.running=true}
+          if(m.t==='ty-go'){var rd=m.rd;newRace(m.txt,false);S.rd=rd;S.wait=false;S.lanes={};
+            /* toutes les voitures sont sur la ligne dès le départ, même celles qui n'ont encore rien tapé */
+            C.net.players.forEach(function(p){S.prog[p.id]={n:p.name,p:0,w:0}});S.racers[0].n=C.net.me.name||'Toi';onlineCars(C);C.hide();C.running=true;C.loop()}
           if(m.t==='ty-all'&&!H){S.prog=m.prog||{};S.fin=m.fin||[];if(S.fin.length&&!S.endT)S.endT=performance.now()}
           if(m.t==='ty-end'){S.ended=true;S.wait=true;C.stop();var meN=C.net.me.name,first=m.fin[0]&&m.fin[0].w!=null?m.fin[0]:null;
             if(first&&first.n===meN){C.win();sfx.play('win')}if(S.myW)C.best('wpm',S.myW);
@@ -175,11 +183,11 @@
         if(C.mode==='solo'&&S.t0){S.racers.forEach(function(r){if(r.me||r.p>=1)return;r.ft-=dt;if(r.ft<=0){var z=Math.random();r.f=z<.08?.15:.65+Math.random()*.7;r.ft=z<.08?.35:.5+Math.random()*1.1}
           var was=r.p;r.p=Math.min(1,r.p+r.wpm*5/60*r.f*dt/S.txt.length);r.w=Math.round(r.wpm*r.f);if(was<1&&r.p>=1){confetti(16,880,40);sfx.play('pickup')}})}
         S.racers.forEach(function(r){if(r.gh&&S.t0){var t=el(),G=r.ghost,j=0;while(j<G.length-1&&G[j+1][0]<=t)j++;r.p=G.length?(t>=G[G.length-1][0]?1:G[j][1]):0}});
-        if(C.mode==='online'){var myId=C.net.me.id;S.racers=[me];S.dpm=S.dpm||{};var k=1;Object.keys(S.prog).forEach(function(id){if(id===myId)return;var q=S.prog[id];S.racers.push({id:id,n:q.n,p:q.p,w:q.w,c:CARS[k++%8],dp:S.dpm[id]})});
+        if(C.mode==='online'){onlineCars(C);
           if(C.net.isHost&&!S.ended&&!S.wait){var pl=C.net.players,all=pl.length&&pl.every(function(p){return S.fin.some(function(f){return f.id===p.id})});
             if(all||(S.endT&&performance.now()-S.endT>20000))endOnline(C)}}
         S.racers.forEach(function(r){r.dp=r.dp==null?r.p:r.dp+(r.p-r.dp)*Math.min(1,dt*8)});
-        if(C.mode==='online')S.racers.forEach(function(r){if(r.id)S.dpm[r.id]=r.dp});
+        
         S.cam=(S.cam||0)+(S.t0&&!S.done?40+me.w*5:0)*dt;
         C.hud(S.ph==='chrono'?'<span>Temps <b>'+Math.ceil(S.left||60)+'</b> s</span><span>Vitesse <b>'+me.w+'</b> mots/min</span><span>Mots <b>'+(S.words||0)+'</b></span><span>Précision <b>'+acc()+'</b> %</span>'
           :(C.mode==='duel'&&S.du?'<span><b>J1 '+S.du.sc[0]+' – '+S.du.sc[1]+' J2</b></span><span>Manche <b>'+S.du.rd+'</b></span>':'')+'<span>Vitesse <b>'+me.w+'</b> mots/min</span><span>Précision <b>'+acc()+'</b> %</span><span>Combo <b>'+S.combo+'</b></span>')},
