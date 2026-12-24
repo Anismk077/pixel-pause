@@ -46,6 +46,11 @@
 .gridv .row-game:active{transform:translate(0,0)!important;box-shadow:1px 1px 0 var(--acc)}
 .gridv .row-game:hover .rg-n{color:var(--bg)!important;background:var(--acc)}
 
+/* mini vidéo du jeu au passage de la souris (survol.js), posée pile sur la miniature */
+.gridv .rg-vid{position:absolute;top:0;left:0;z-index:1;display:block;object-fit:cover;pointer-events:none;opacity:0;transition:opacity .15s}
+.gridv .rg-vid.on{opacity:1}
+.gridv .row-game.filme .rg-img{transform:none!important}
+
 /* avec les animations du site (anim.css) */
 .pp-anim .gridv .row-game{background:linear-gradient(var(--text),var(--text)) no-repeat 0 100%/100% 0 var(--panel);transform:translateY(10px) scale(.98)}
 /* v2 : l'image arrive en fondu une fois chargée, au lieu d'apparaître d'un coup */
