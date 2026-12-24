@@ -116,15 +116,6 @@
       var e=S.pts[S.pts.length-1];K.line(g,e[0],e[1],e[0],e[1]-46,INK,4);g.fillStyle=YEL;g.beginPath();g.moveTo(e[0],e[1]-46);g.lineTo(e[0]+30,e[1]-36+Math.sin(S.t*5)*2);g.lineTo(e[0],e[1]-26);g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();
       if(!S.on){g.globalAlpha=.5+.4*Math.sin(S.t*6);K.circ(g,S.b.x,S.b.y,24+Math.sin(S.t*6)*4,null,GRN,4);g.globalAlpha=1}if(!(S.inv>0&&Math.floor(S.inv*12)%2))K.circ(g,S.b.x,S.b.y,Math.max(9,Math.min(13,S.w*.32)),GRN,INK,3)}});
 
-  /* ===== 23. ÉQUILIBRE : garde le bâton debout ===== */
-  PP.mini({id:'mjequilibre',intro:'Un bâton tient en équilibre sur ta main. Déplace la main pour qu\'il ne tombe pas. Le vent se lève avec le temps !',keys:'<kbd>←</kbd><kbd>→</kbd> ou la souris',
-    init:function(S){S.x=W/2;S.v=0;S.a=.05;S.va=0;S.mx=null},
-    step:function(S,C,dt){var acc;var v=lr(C);if(v)S.mx=null;if(S.mx!=null)acc=K.clamp((S.mx-S.x)*30-S.v*8,-3000,3000);else acc=v*1800-S.v*3;S.v+=acc*dt;S.x+=S.v*dt;if(S.x<40||S.x>W-40){S.x=K.clamp(S.x,40,W-40);S.v=0}
-      var wind=Math.sin(S.t*.7)*Math.min(2,S.t/20)*.8;S.va+=(5*Math.sin(S.a)-acc/200*Math.cos(S.a)+wind)*dt;S.va*=.995;S.a+=S.va*dt;S.score=Math.floor(S.t*10);
-      if(Math.abs(S.a)>1.3){K.sfx('crash');S.end('Tenu <b>'+S.t.toFixed(1)+' s</b>')}},
-    mouse:function(S,t,x){if(t==='move')S.mx=x},
-    draw:function(S,g){K.bg(g,'#f1ece2');K.box(g,0,470,W,70,'#c8b89a');var L=260,tx=S.x+Math.sin(S.a)*L,ty=440-Math.cos(S.a)*L;K.line(g,S.x,440,tx,ty,'#8a5a3a',12);K.circ(g,tx,ty,14,RED,INK,3);K.box(g,S.x-30,440,60,20,'#d9a47a',INK,3,8);K.line(g,S.x,460,S.x,530,'#d9a47a',16)}});
-
   /* ===== 25. BÛCHE : lance les couteaux ===== */
   function blv(S){S.ang=0;S.k=[];S.left=5+Math.min(5,S.lv);S.vs=1.5+S.lv*.3;S.dir=1;var n=Math.min(4,Math.floor(S.lv/2));for(var i=0;i<n;i++)S.k.push(i*6.283/n+K.rnd(.3))}
   PP.mini({id:'mjbuche',intro:'La bûche tourne. Plante tous tes couteaux dedans sans toucher ceux déjà plantés.',keys:'<kbd>Espace</kbd> ou clic : lancer',

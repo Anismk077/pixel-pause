@@ -14,7 +14,7 @@
   var T={
     mjpluie:[380,38,'pts'],mjpanier:[300,60,'pts'],mjcible:[380,30,'pts'],mjfusion:[2600,240,'pts',{n:1}],mjtaupe:[190,45,'pts'],mjecho:[8,80,'couleurs',{n:1}],mjinter:[4,180,'grilles',{n:1}],
     mjtaquin:[170,170,'s',{low:1,n:1}],mjpfc:[4,40,'manches',{n:1,max:7}],mjpigeon:[210,75,'pts',{max:420}],mjrebond:[420,55,'m'],mjcaillasse:[1400,70,'pts'],mjhaies:[560,45,'m'],mjchrono:[150,60,'centièmes',{low:1,n:1}],
-    mjcouleur:[24,45,'bonnes'],mjcanon:[380,90,'pts',{n:1,max:950}],mjbarrage:[380,60,'pts'],mjfil:[60,80,'pts',{n:1}],mjequilibre:[240,24,'pts'],mjbuche:[42,60,'pts'],mjsudoku:[600,600,'s',{low:1,n:1}],
+    mjcouleur:[24,45,'bonnes'],mjcanon:[380,90,'pts',{n:1,max:950}],mjbarrage:[380,60,'pts'],mjfil:[60,80,'pts',{n:1}],mjequilibre:[1000,60,'pts'],mjbuche:[42,60,'pts'],mjsudoku:[600,600,'s',{low:1,n:1}],
     mjmot:[2,200,'mots',{n:1}],mjglouton:[560,60,'pts'],mjlaser:[480,34,'pts'],mjpasserelle:[15,60,'pts'],mjcorde:[32,40,'sauts'],mjcrepes:[16,60,'crêpes'],mjtri:[28,45,'déchets'],mjbouclier:[750,70,'pts'],
     mjtraversee:[300,60,'pts'],mjwestern:[4,40,'bandits',{n:1}],mjinondation:[2,100,'grilles',{n:1}],mjballons:[200,45,'pts'],mjrythme:[900,60,'pts'],mjalunissage:[420,80,'pts'],mjjongle:[18,28,'touches'],mjsquash:[28,45,'pts'],
     mjparking:[420,90,'pts'],mjaiguillage:[16,60,'trains'],mjburger:[230,90,'pts'],mjfusee:[420,45,'m'],mjluge:[26,45,'portes'],mjmouches:[34,45,'pts'],mjtuiles:[60,30,'tuiles'],mjzigzag:[320,40,'pts'],mjorbite:[320,45,'pts'],

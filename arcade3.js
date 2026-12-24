@@ -654,7 +654,7 @@
       duo:{j1:{U:['KeyW','KeyZ'],D:['KeyS']},j2:{U:['ArrowUp'],D:['ArrowDown']},get:function(){return S},set:function(s){S=s}},
       setup:function(C){S={p:[H/2,H/2],sc:[0,0],fx:[],mouse:null};serve(1);C.keysText(bot(C)?'Souris ou <kbd>Z</kbd>/<kbd>S</kbd> (ou <kbd>W</kbd>/<kbd>S</kbd>) · premier à '+WIN:'J1 <kbd>Z</kbd>/<kbd>S</kbd> · J2 <kbd>↑</kbd>/<kbd>↓</kbd> · premier à '+WIN);
         C.over('Pong néon','La balle accélère à chaque renvoi. Tape-la avec le bord de la raquette pour l\'angler. Premier à '+WIN+'.','Jouer')},
-      start:function(C){S.sc=[0,0];serve(1)},
+      start:function(C){S.sc=[0,0];serve(1);S.wait=0},
       mouse:function(C,t,x,y){if(bot(C))S.mouse=y},
       step:function(C,dt){var k=C.keys,sp=520*dt;if(k.KeyW||k.KeyZ)S.p[0]-=sp;if(k.KeyS)S.p[0]+=sp;if(bot(C)&&S.mouse!=null&&!(k.KeyW||k.KeyZ||k.KeyS))S.p[0]+=(S.mouse-S.p[0])*Math.min(1,dt*16);
         if(C.mode==='duel'){if(k.ArrowUp)S.p[1]-=sp;if(k.ArrowDown)S.p[1]+=sp}else{/* ordi : vitesse, lecture de la trajectoire, erreur de placement */var LV=C.mode==='facile'?[.42,.7,75]:C.mode==='dur'?[.8,1,61]:[.58,.85,66],tgt=S.b.vx>0?S.b.y+(S.b.vy*((W-60-S.b.x)/Math.max(1,S.b.vx)))*(LV[1]):H/2;if(S.dir!==(S.b.vx>0)){S.dir=S.b.vx>0;S.err=(Math.random()*2-1)*LV[2]}if(S.b.vx>0)tgt+=S.err||0;tgt=Math.max(0,Math.min(H,Math.abs(((tgt%(2*H))+2*H)%(2*H)>H?2*H-(((tgt%(2*H))+2*H)%(2*H)):(((tgt%(2*H))+2*H)%(2*H)))));S.p[1]+=Math.max(-sp*LV[0],Math.min(sp*LV[0],tgt-S.p[1]))}
