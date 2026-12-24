@@ -165,7 +165,7 @@
     paint();
     if(PP.cloud&&PP.cloud.on)PP.cloud.on(function(c){if(c.ratings&&!cloudRT)c.ratings(function(d){cloudRT=d;paint()});else paint()});
   }
-  PP.ratings={paint:paint,stats:stats,rate:rate,mine:function(id){return stats(id).mine}};
+  PP.ratings={paint:paint,stats:stats};
 })();
 
 /* Bandeau « nouvelle version » : le site vérifie s'il a été mis à jour et propose de recharger (évite de rester sur l'ancienne version en cache) */
