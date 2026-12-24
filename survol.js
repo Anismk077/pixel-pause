@@ -12,7 +12,7 @@
     v.style.width=im.clientWidth+'px';v.style.height=im.clientHeight+'px';
     v.addEventListener('playing',function(){v.classList.add('on');c.classList.add('filme')},{once:true});
     v.addEventListener('error',function(){if(film===v){absents[id]=1;arret()}});
-    v.src='mini/v/'+id+'.mp4?v=10';c.appendChild(v);var p=v.play();if(p)p.catch(function(){});
+    v.src='mini/v/'+id+'.mp4?v=11';c.appendChild(v);var p=v.play();if(p)p.catch(function(){});
   }
   tiles.addEventListener('pointerover',function(e){
     if(e.pointerType==='touch')return;
