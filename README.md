@@ -90,7 +90,7 @@ L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que
 ## Fonctionnalités
 
 **Jouer**
-- Recherche et filtres (Solo, En ligne, Même écran, 3D, Favoris), jeux classés par la note des joueurs.
+- Recherche et filtres (Solo, Même écran, 3D, Favoris), jeux classés par la note des joueurs.
 - Pause, plein écran et reprise sur tous les jeux ; records et statistiques sauvegardés.
 - Contrôles tactiles automatiques sur téléphone (joystick, boutons), clavier AZERTY et QWERTY pris en charge.
 - Paramètres : langue FR / EN, touches personnalisables.
@@ -98,7 +98,7 @@ L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que
 **Jouer ensemble**
 - Salon avec code à 3 chiffres ou lien direct, visibilité privée / amis / public.
 - Chat avec emojis, expulsion, passage de l'hôte, propositions de jeu votées par le salon.
-- Modes en ligne dans de nombreux jeux (Zone Morte en coopération, Kart, Quatre en ligne, Quiz…).
+- Tous les jeux jouables entre potes en salon : duels, coop ou concours (Zone Morte en coopération, Kart, Quatre en ligne, Quiz…).
 
 **Communauté**
 - Comptes : e-mail + mot de passe ou Google, vérification de l'adresse e-mail, contrôle des nouveaux appareils.

@@ -107,7 +107,12 @@
   function mwin(b){for(var i=0;i<8;i++){var l=LINES[i];if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]]}return b.indexOf(0)<0?3:0}
   function mmx(b,p){var w=mwin(b);if(w===2)return [10];if(w===1)return [-10];if(w===3)return [0];var best=p===2?[-99]:[99];for(var i=0;i<9;i++)if(!b[i]){b[i]=p;var s=mmx(b,3-p)[0]*.9;b[i]=0;if(p===2?s>best[0]:s<best[0])best=[s,i]}return best}
   function mround(S){S.b=[0,0,0,0,0,0,0,0,0];S.turn=S.first;S.first=3-S.first;S.msg='';S.wait=0}
-  PP.mini({id:'mjmorpion',rec:false,intro:function(m){return m==='duel'?'Joueur X contre joueur O sur le même écran. Le premier à 3 manches gagne.':'Aligne 3 symboles avant l\'ordi. Le premier à 3 manches gagne.'},keys:'Clic ou toucher · touches <kbd>1</kbd> à <kbd>9</kbd>',
+  PP.mini({id:'mjmorpion',rec:false,
+    vs:{n:2,regle:'Aligne 3 symboles. Le premier à 3 manches gagne.',get:function(S){return {b:S.b,pts:S.pts,turn:S.turn,wait:S.wait>0?1:0,msg:S.msg,first:S.first}},set:function(S,o){if(o.b.join()!==S.b.join())K.sfx(o.wait?'pickup':'ui');Object.assign(S,o)},
+      act:function(S,i,a){if(S.wait>0||S.turn!==i+1||!(a>=0&&a<9))return;mplay(S,a);if(S.wait>0){var w=mwin(S.b);S.msg=w<3?K.vsName(S,w-1)+' gagne la manche':'Égalité'}},
+      input:function(S,e){if(e.m==='down'){var c=Math.floor((e.x-W/2+240)/160),r=Math.floor((e.y-30)/160);return c>=0&&c<3&&r>=0&&r<3?r*3+c:null}var m=e.down&&/^(Digit|Numpad)([1-9])$/.exec(e.k||'');return m?+m[2]-1:null},
+      step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){if(S.pts[1]>=3||S.pts[2]>=3)S.vsEnd(S.pts[1]>=3?0:1,'<b>'+Math.max(S.pts[1],S.pts[2])+' – '+Math.min(S.pts[1],S.pts[2])+'</b>');else mround(S)}}},
+      hud:function(S){return '<span>✕ '+PP.esc(K.vsName(S,0))+' <b>'+S.pts[1]+'</b> – <b>'+S.pts[2]+'</b> '+PP.esc(K.vsName(S,1))+' ◯</span><span><b>'+PP.esc(S.msg||(S.duel.me===S.turn-1?'À toi':'Au tour de '+K.vsName(S,S.turn-1)))+'</b></span>'}},intro:function(m){return m==='duel'?'Joueur X contre joueur O sur le même écran. Le premier à 3 manches gagne.':'Aligne 3 symboles avant l\'ordi. Le premier à 3 manches gagne.'},keys:'Clic ou toucher · touches <kbd>1</kbd> à <kbd>9</kbd>',
     init:function(S){S.pts=[0,0,0];S.first=1;mround(S)},
     hud:function(S){return '<span>X <b>'+S.pts[1]+'</b> – <b>'+S.pts[2]+'</b> O</span><span>'+(S.msg||(S.turn===1?'Au tour de X':'Au tour de O'))+'</span>'},
     step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){if(S.pts[1]>=3||S.pts[2]>=3){var x=S.pts[1]>=3;if(S.mode!=='duel'&&x)S.win('Tu gagnes <b>'+S.pts[1]+' – '+S.pts[2]+'</b> !');else S.end(S.mode==='duel'?'<b>'+(x?'X':'O')+'</b> gagne '+Math.max(S.pts[1],S.pts[2])+' – '+Math.min(S.pts[1],S.pts[2])+' !':'L\'ordi gagne '+S.pts[2]+' – '+S.pts[1]+'.')}else mround(S)}return}
@@ -126,14 +131,24 @@
   /* ===== 11. PIERRE FEUILLE CISEAUX ===== */
   var PF=['Pierre','Feuille','Ciseaux'];
   function pfdraw(g,k,x,y,s){if(k===0){K.circ(g,x,y,40*s,'#8a8378',INK,4)}else if(k===1){K.box(g,x-34*s,y-44*s,68*s,88*s,CR,INK,4,6);for(var i=1;i<4;i++)K.line(g,x-22*s,y-44*s+i*22*s,x+22*s,y-44*s+i*22*s,'#bbb',2)}else{K.circ(g,x-18*s,y+28*s,14*s,null,RED,6);K.circ(g,x+18*s,y+28*s,14*s,null,RED,6);K.line(g,x-10*s,y+16*s,x+22*s,y-44*s,'#bbb',8);K.line(g,x+10*s,y+16*s,x-22*s,y-44*s,'#bbb',8)}}
-  PP.mini({id:'mjpfc',intro:'La pierre casse les ciseaux, les ciseaux coupent la feuille, la feuille couvre la pierre. L\'ordi apprend tes habitudes ! Partie en 10 manches : le record compte tes victoires.',keys:'<kbd>1</kbd> Pierre · <kbd>2</kbd> Feuille · <kbd>3</kbd> Ciseaux, ou clic',
-    init:function(S){S.r=0;S.me=-1;S.ai=-1;S.hist=[];S.wait=0;S.res='';S.l=0;S.d=0},
+  PP.mini({id:'mjpfc',
+    vs:{n:2,regle:'Chacun choisit en secret, 8 secondes par manche. Le premier à 5 gagne.',get:function(S){return {pp:S.pp,sh:S.sh,rdy:S.ch.map(function(c){return c>=0}),res:S.vr,wait:S.wait>0?1:0,tl:Math.ceil(S.tl)}},set:function(S,o){if(o.wait&&!S.wait)K.sfx(o.res===S.duel.me?'pickup':o.res<0?'ui':'hurt');Object.assign(S,{pp:o.pp,sh:o.sh,rdy:o.rdy,vr:o.res,wait:o.wait,tl:o.tl});if(!o.wait&&!o.rdy[S.duel.me])S.mine=-1},
+      act:function(S,i,a){if(S.wait>0||S.ch[i]>=0||!(a>=0&&a<3))return;S.ch[i]=a;if(S.ch[0]>=0&&S.ch[1]>=0)pfshow(S)},
+      input:function(S,e){var k=-1,m=e.down&&/^(Digit|Numpad)([1-3])$/.exec(e.k||'');if(m)k=+m[2]-1;if(e.m==='down'&&e.y>380)for(var i=0;i<3;i++)if(Math.abs(e.x-(W/2+(i-1)*200))<80)k=i;if(k<0||S.wait>0||S.mine>=0)return null;S.mine=k;K.sfx('ui');return k},
+      step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){if(Math.max(S.pp[0],S.pp[1])>=5){S.vsEnd(S.pp[0]>=5?0:1,'<b>'+Math.max.apply(null,S.pp)+' – '+Math.min.apply(null,S.pp)+'</b>');return}S.ch=[-1,-1];S.sh=[-1,-1];S.vr=-1;S.mine=-1;S.tl=8}return}
+        S.tl-=dt;if(S.tl<=0){S.ch=S.ch.map(function(c){return c<0?K.ri(0,2):c});pfshow(S)}},
+      hud:function(S){var l=S.duel.me===1?1:0;return '<span>'+PP.esc(K.vsName(S,l))+' <b>'+S.pp[l]+'</b> – <b>'+S.pp[1-l]+'</b> '+PP.esc(K.vsName(S,1-l))+'</span><span>Premier à <b>5</b></span>'+(S.wait>0?'':'<span>Choisis : <b>'+Math.max(0,Math.ceil(S.tl))+' s</b></span>')}},intro:'La pierre casse les ciseaux, les ciseaux coupent la feuille, la feuille couvre la pierre. L\'ordi apprend tes habitudes ! Partie en 10 manches : le record compte tes victoires.',keys:'<kbd>1</kbd> Pierre · <kbd>2</kbd> Feuille · <kbd>3</kbd> Ciseaux, ou clic',
+    init:function(S){S.pp=[0,0];S.ch=[-1,-1];S.sh=[-1,-1];S.vr=-1;S.mine=-1;S.tl=10;S.r=0;S.me=-1;S.ai=-1;S.hist=[];S.wait=0;S.res='';S.l=0;S.d=0},
     hud:function(S){return '<span>Manche <b>'+Math.min(10,S.r+1)+' / 10</b></span><span>Gagnées <b>'+S.score+'</b> · nulles <b>'+S.d+'</b> · perdues <b>'+S.l+'</b></span>'},
     step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){S.r++;S.me=S.ai=-1;S.res='';if(S.r>=10)(S.score>S.l?S.win:S.end)('<b>'+S.score+'</b> victoires, '+S.d+' nulles, '+S.l+' défaites.')}}},
     key:function(S,k,down){var m=/^(Digit|Numpad)([1-3])$/.exec(k);if(down&&m)pfplay(S,+m[2]-1)},
     mouse:function(S,t,x,y){if(t==='down'&&y>380)for(var i=0;i<3;i++)if(Math.abs(x-(W/2+(i-1)*200))<80)pfplay(S,i)},
-    draw:function(S,g){K.bg(g,'#2b2622');K.mono(g,'TOI',W/2-200,60,20,CR);K.mono(g,'ORDI',W/2+200,60,20,CR);if(S.me>=0)pfdraw(g,S.me,W/2-200,200,1.6);if(S.ai>=0)pfdraw(g,S.ai,W/2+200,200,1.6);if(S.res)K.txt(g,S.res,W/2,330,40,S.res==='Gagné !'?GRN:S.res==='Perdu'?RED:YEL);
+    draw:function(S,g){K.bg(g,'#2b2622');if(S.duel){pfvs(S,g);return}K.mono(g,'TOI',W/2-200,60,20,CR);K.mono(g,'ORDI',W/2+200,60,20,CR);if(S.me>=0)pfdraw(g,S.me,W/2-200,200,1.6);if(S.ai>=0)pfdraw(g,S.ai,W/2+200,200,1.6);if(S.res)K.txt(g,S.res,W/2,330,40,S.res==='Gagné !'?GRN:S.res==='Perdu'?RED:YEL);
       for(var i=0;i<3;i++){var x=W/2+(i-1)*200;K.box(g,x-80,390,160,130,CR,INK,3,12);pfdraw(g,i,x,445,.7);K.mono(g,(i+1)+'. '+PF[i],x,505,14,INK)}}});
+  function pfshow(S){S.sh=S.ch.slice();var r=(S.ch[0]-S.ch[1]+3)%3;S.vr=r===1?0:r===2?1:-1;if(S.vr>=0)S.pp[S.vr]++;S.wait=1.8;K.sfx(S.vr<0?'ui':S.vr===S.duel.me?'pickup':'hurt')}
+  function pfvs(S,g){var l=S.duel.me===1?1:0,L=[l,1-l],rd=S.duel.host?S.ch.map(function(c){return c>=0}):S.rdy||[];L.forEach(function(p,i){var x=W/2+(i?200:-200);K.mono(g,K.vsName(S,p).toUpperCase(),x,60,20,CR);var k=S.sh[p];if(k<0&&p===S.duel.me)k=S.mine;if(k>=0)pfdraw(g,k,x,200,1.6);else K.txt(g,rd[p]?'PRÊT':'…',x,200,44,rd[p]?GRN:'rgba(241,236,226,.4)')});
+    if(S.wait>0){var t=S.vr<0?'Égalité':S.duel.me<0?K.vsName(S,S.vr)+' marque':S.vr===S.duel.me?'Gagné !':'Perdu';K.txt(g,t,W/2,330,40,S.vr<0?YEL:S.duel.me>=0&&S.vr!==S.duel.me?RED:GRN)}else K.txt(g,'VS',W/2,200,50,RED);
+    if(S.duel.me>=0)for(var i=0;i<3;i++){var x=W/2+(i-1)*200;K.box(g,x-80,390,160,130,S.mine===i?YEL:CR,INK,3,12);pfdraw(g,i,x,445,.7);K.mono(g,(i+1)+'. '+PF[i],x,505,14,INK)}}
   function pfplay(S,k){if(S.wait>0||S.r>=10)return;var c=[0,0,0];for(var i=1;i<S.hist.length;i++)if(S.hist[i-1]===S.hist[S.hist.length-1])c[S.hist[i]]++;var guess=S.hist.length>2&&Math.random()<.7?c.indexOf(Math.max.apply(null,c)):K.ri(0,2);
     S.ai=(guess+1)%3;S.me=k;S.hist.push(k);var r=(k-S.ai+3)%3;if(r===1){S.add(1);S.res='Gagné !';K.sfx('pickup')}else if(r===2){S.l++;S.res='Perdu';K.sfx('hurt')}else{S.d++;S.res='Égalité'}S.wait=1.1}
 
@@ -150,7 +165,7 @@
     step:function(S,C,dt){if(S.flash>0)S.flash-=dt;if(!S.d.length){S.wait-=dt;if(S.wait<=0){if(S.v>=15){S.end('<b>'+S.hits+'</b> disques sur 30 · score <b>'+S.score+'</b>');return}S.v++;S.ammo=3;for(var i=0;i<2;i++){var L=Math.random()<.5;S.d.push({x:L?-20:W+20,y:K.rnd(380,480),vx:(L?1:-1)*K.rnd(260,420)+(S.v*8)*(L?1:-1),vy:-K.rnd(330,420),a:0})}}}
       S.d=S.d.filter(function(d){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=200*dt;d.a+=dt*10;return d.y<H+40&&d.x>-60&&d.x<W+60&&!d.dead});if(!S.d.length&&S.wait<=0)S.wait=1},
     mouse:function(S,t,x,y){if(t!=='down'||S.ammo<=0||!S.d.length)return;S.ammo--;S.flash=.08;K.sfx('shoot');S.d.forEach(function(d){if(!d.dead&&K.dist(x,y,d.x,d.y)<34){d.dead=true;S.hits++;S.add(Math.round(10+Math.abs(d.vx)/40));K.burst(S,d.x,d.y,'#ff8a3d',20,260)}})},
-    draw:function(S,g){var gr=g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'#7cc4f0');gr.addColorStop(1,'#cfe8f5');g.fillStyle=gr;g.fillRect(0,0,W,H);K.box(g,0,H-60,W,60,'#4f7a3a');
+    draw:function(S,g){K.bg(g,'#7cc4f0');K.box(g,0,H-60,W,60,'#4f7a3a');
       S.d.forEach(function(d){g.save();g.translate(d.x,d.y);g.scale(1,.45+.15*Math.sin(d.a));K.circ(g,0,0,22,'#ff8a3d',INK,3);g.restore()});if(S.flash>0){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,0,W,H)}}});
 
   /* ===== 14. REBOND : monte de plateforme en plateforme ===== */
