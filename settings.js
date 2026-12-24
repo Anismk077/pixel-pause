@@ -7,6 +7,9 @@
   /* ================= Langue ================= */
   var LANG=(function(){try{return localStorage.getItem('pp-lang')||'fr'}catch(e){return 'fr'}})();
   var EN={
+    'Records de tous les temps':'All-time records','Les records':'The records','Le podium':'The podium','Cette semaine':'This week','Classement de la semaine':'This week\'s leaderboard','Les 3 meilleurs de chaque jeu, avec ou sans compte':'Top 3 for every game, with or without an account',
+    'invité':'guest','Ton pseudo dans le classement':'Your name on the leaderboard','Changer':'Change','Sans compte, ton record reste lié à ce navigateur.':'Without an account, your record stays tied to this browser.','Crée un compte':'Create an account','pour le garder partout.':'to keep it everywhere.','pour toucher les zgegcoins du podium.':'to earn the podium zgegcoins.',
+    'Pas encore de record. À toi de jouer !':'No record yet. Your turn!','Chercher un jeu':'Search for a game','Aucun jeu avec ce nom.':'No game with that name.','Le plus cité':'Most picked','Arrêts':'Saves','Jetons':'Chips',
     'Jeux':'Games','Salon':'Room','Compte':'Account','Paramètres':'Settings','compte':'account',
     'Neuf petits jeux à lancer dans le navigateur. Seul, sur un même clavier, ou chacun sur son téléphone avec un code.':'Little games to play right in your browser. Solo, on one keyboard, or everyone on their own phone with a code.',
     'Créer un salon →':'Create a room →','J’ai un code':'I have a code','Filtrer :':'Filter:','tout':'all','même PC':'same PC','en ligne':'online','solo':'solo','joueurs':'players','joueur':'player',

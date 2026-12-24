@@ -1,7 +1,9 @@
 /* Pixel Pause — onglet doré « Classement » : top 3 de la semaine pour chaque jeu (remis à zéro chaque
-   lundi à 0 h, heure de Paris) + la monnaie du site, les zgegcoins.
+   lundi à 0 h, heure de Paris), les records de tous les temps de tous les jeux + la monnaie du site, les zgegcoins.
    Scores de la semaine : profiles/{uid}.w{année}_{semaine}.{record} (un champ par semaine, donc la remise
    à zéro est automatique). On garde la semaine d'avant pour distribuer les zgegcoins du podium.
+   Joueurs sans compte : records/{semaine}.{record}/invites (voir scores.js) ; ils sont dans le tableau, mais les zgegcoins
+   du podium restent pour les comptes.
    Zgegcoins : PP.store('zg') sur le profil (synchronisé avec le compte comme le reste). */
 (function(){
   'use strict';
@@ -33,8 +35,11 @@
   /* ---------- Meilleurs scores de la semaine (sur cet appareil, puis en ligne) ---------- */
   function wkLocal(){var o=null;try{o=JSON.parse(PP.text('wk-best'))}catch(e){}if(!o||o.w!==weekKey())o={w:weekKey(),r:{}};return o}
   var pend={},pendT=null;
-  function flush(){pendT=null;var C=cloud();if(!C)return;var wk=weekKey(),o={name:C.name||PP.myName()};o[wk]=pend;pend={};
+  function flush(){pendT=null;var C=cloud();if(!C){guestWeek();return}var wk=weekKey(),o={name:C.name||PP.myName()};o[wk]=pend;pend={};
     C.db.collection('profiles').doc(C.user.uid).set(o,{merge:true}).then(function(){cache={};if(PP.cur()==='classement')render()}).catch(function(){})}
+  /* sans compte : les scores de la semaine partent dans le classement des invités */
+  function guestWeek(){if(!PP.lb.isGuest())return;pend={};var o=wkLocal(),low={};Object.keys(IDX).forEach(function(k){low[IDX[k].id]=IDX[k].low});Object.keys(o.r).forEach(function(id){PP.lb.guest(o.w+'.'+id,o.r[id],low[id])})}
+  document.addEventListener('pp-invite',guestWeek);
   /* appelé à chaque partie finie (ou record) : garde le meilleur score de la semaine */
   function score(k,v){var b=IDX[k];v=+v;if(!b||!(v>0))return;var o=wkLocal(),c=o.r[b.id];
     if(c!=null&&(b.low?v>=c:v<=c))return;o.r[b.id]=v;PP.text('wk-best',JSON.stringify(o));pend[b.id]=v;clearTimeout(pendT);pendT=setTimeout(flush,1500)}
@@ -85,34 +90,47 @@
 
   /* ---------- La page ---------- */
   var view=document.createElement('section');view.className='view';view.id='v-classement';
-  view.innerHTML='<div class="cl-wrap"><div class="cl-head"><div><p class="cl-kick">Classement de la semaine</p><h2 class="cl-title">Le podium<span>.</span></h2><p class="cl-week" id="cl-week"></p></div>'+
+  view.innerHTML='<div class="cl-wrap"><div class="cl-head"><div><p class="cl-kick" id="cl-kick"></p><h2 class="cl-title"><b id="cl-t"></b><span>.</span></h2><p class="cl-week" id="cl-week"></p></div>'+
     '<div class="cl-wallet"><div class="cl-bal">'+COIN+'<b id="cl-coins">0</b><span>zgegcoins</span></div><p class="cl-shop"><a href="#boutique" data-go="boutique">Ouvrir la boutique →</a></p><button type="button" class="ghost mini cl-sout" data-go="soutien">Soutenir le site · proposer un jeu →</button></div></div>'+
     '<details class="cl-how"><summary>Comment gagner des zgegcoins ?</summary><ul>'+
     '<li><b>+10</b> bonus du jour, à ta première visite</li><li><b>+1</b> par partie lancée</li><li><b>+5</b> par victoire</li><li><b>+10</b> quand tu bats ton record</li>'+
-    '<li>Au casino (Blackjack, Poker, La Roue, Roulette russe), tu peux miser tes zgegcoins pour en gagner plus… ou les perdre</li><li><b>+50 / +25 / +10</b> pour chaque podium (1er, 2e, 3e) à la fin de la semaine</li><li class="cl-cap">Parties, victoires et records : 150 zgegcoins max par jour. Le podium demande un compte.</li></ul></details>'+
-    '<p class="cl-note" id="cl-note"></p><div class="cl-grid" id="cl-grid"></div></div>';
+    '<li>Au casino (Blackjack, Poker, La Roue, Roulette russe), tu peux miser tes zgegcoins pour en gagner plus… ou les perdre</li><li><b>+50 / +25 / +10</b> pour chaque podium (1er, 2e, 3e) à la fin de la semaine</li><li class="cl-cap">Parties, victoires et records : 150 zgegcoins max par jour. Les zgegcoins du podium demandent un compte.</li></ul></details>'+
+    '<div class="cl-bar"><div class="cl-modes" role="group" aria-label="Période"><button type="button" data-clm="w">Cette semaine</button><button type="button" data-clm="r">Records de tous les temps</button></div><input type="search" id="cl-q" placeholder="Chercher un jeu" aria-label="Chercher un jeu"></div>'+
+    '<p class="cl-note" id="cl-note"></p><div class="cl-grid" id="cl-grid"></div><p class="cl-none" id="cl-none" hidden>Aucun jeu avec ce nom.</p></div>';
   (document.querySelector('main')||document.body).appendChild(view);
 
-  var cache={},tabs={},io=null;
+  var cache={},tabs={},io=null,mode='w',q='';
   function load(b){var wk=weekKey(),ck=wk+b.id;if(cache[ck]&&Date.now()-cache[ck].t<60000)return Promise.resolve(cache[ck].rows);var C=PP.cloud;if(!C||!C.db)return Promise.reject('off');
-    return C.db.collection('profiles').orderBy(new firebase.firestore.FieldPath(wk,b.id),b.low?'asc':'desc').limit(3).get().then(function(s){var rows=[];s.forEach(function(d){var x=d.data(),v=x[wk]&&x[wk][b.id];if(v>0)rows.push({uid:d.id,n:x.name||'?',av:x.av,v:v})});cache[ck]={t:Date.now(),rows:rows};return rows})}
+    return Promise.all([C.db.collection('profiles').orderBy(new firebase.firestore.FieldPath(wk,b.id),b.low?'asc':'desc').limit(3).get(),PP.lb.guests(wk+'.'+b.id,b.low,3)]).then(function(R){var rows=[];R[0].forEach(function(d){var x=d.data(),v=x[wk]&&x[wk][b.id];if(v>0)rows.push({uid:d.id,n:x.name||'?',av:x.av,v:v})});rows=PP.lb.mix(rows,R[1],b.low,3);cache[ck]={t:Date.now(),rows:rows};return rows})}
+  /* semaine : les jeux à score ; records : tous les jeux du site, victoires comprises, dans l'ordre de l'accueil */
+  function boards(g){return mode==='r'?PP.lb.boards[g]||[]:B[g].filter(function(x){return !/^st-/.test(x[0])})}
+  function games(){if(mode!=='r')return GAMES;var l=[];document.querySelectorAll('.row-game[data-go]').forEach(function(e){var g=e.dataset.go;if(boards(g).length&&l.indexOf(g)<0)l.push(g)});return l}
+  function info(k){return mode==='r'?PP.lb.idx[k]:IDX[k]}
   function pic(r){try{if(r.av&&PP.perso&&PP.perso.img)return PP.perso.img(r.av,34,'cl-pic')}catch(e){}return '<span class="cl-pic cl-nopic"></span>'}
-  function card(g){var l=B[g].filter(function(x){return !/^st-/.test(x[0])}),cur=Math.min(tabs[g]||0,l.length-1),b=IDX[l[cur][0]],im=gimg(g);
+  function card(g){var l=boards(g),cur=Math.min(tabs[mode+g]||0,l.length-1),b=info(l[cur][0]),im=gimg(g);
     return '<article class="cl-card" data-g="'+g+'"><header>'+(im?'<img src="'+esc(im)+'" alt="" loading="lazy">':'')+'<h3><a href="#'+g+'" data-go="'+g+'">'+esc(gname(g))+'</a></h3>'+
       (l.length>1?'<select data-clt="'+g+'" aria-label="Mode">'+l.map(function(x,i){return '<option value="'+i+'"'+(i===cur?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>':'<span class="cl-mode">'+esc(b.n)+'</span>')+
       '</header><ol class="cl-top" data-k="'+b.k+'"><li class="cl-wait">…</li></ol></article>'}
-  function fill(card){var ol=card.querySelector('.cl-top');if(!ol||ol.dataset.done)return;ol.dataset.done=1;var b=IDX[ol.dataset.k],me=cloud()&&cloud().user.uid;
-    load(b).then(function(rows){if(!rows.length){ol.innerHTML='<li class="cl-empty">Personne cette semaine. La place est libre !</li>';return}
-      ol.innerHTML=rows.map(function(r,i){return '<li class="p'+(i+1)+(r.uid===me?' me':'')+'"><span class="cl-r">'+(i+1)+'</span>'+pic(r)+'<span class="cl-n">'+esc(r.n)+'</span><b>'+fmt(b,r.v)+'</b></li>'}).join('')})
+  function fill(card){var ol=card.querySelector('.cl-top');if(!ol||ol.dataset.done)return;ol.dataset.done=1;var all=mode==='r',b=info(ol.dataset.k),me=PP.lb.myId();
+    (all?PP.lb.load(b):load(b)).then(function(rows){rows=rows.slice(0,3);if(!rows.length){ol.innerHTML='<li class="cl-empty">'+(all?'Pas encore de record. À toi de jouer !':'Personne cette semaine. La place est libre !')+'</li>';return}
+      ol.innerHTML=rows.map(function(r,i){return '<li class="p'+(i+1)+(r.uid===me?' me':'')+'"><span class="cl-r">'+(i+1)+'</span>'+pic(r)+'<span class="cl-n">'+esc(r.n)+(r.inv?'<i class="lb-inv">invité</i>':'')+'</span><b>'+PP.lb.fmt(b,r.v)+'</b></li>'}).join('')})
       .catch(function(){ol.innerHTML='<li class="cl-empty">Classement indisponible pour l\'instant.</li>'})}
-  function renderTop(){var w=weekInfo();$('cl-week').textContent='Du lundi '+dfmt(w.mon)+' au dimanche '+dfmt(w.sun)+' · remise à zéro dans '+leftTxt(w.left);$('cl-coins').textContent=coins().toLocaleString('fr-FR');updChip()}
+  function renderTop(){var w=weekInfo(),all=mode==='r';$('cl-kick').textContent=all?'Records de tous les temps':'Classement de la semaine';$('cl-t').textContent=all?'Les records':'Le podium';
+    $('cl-week').textContent=all?'Les 3 meilleurs de chaque jeu, avec ou sans compte':'Du lundi '+dfmt(w.mon)+' au dimanche '+dfmt(w.sun)+' · remise à zéro dans '+leftTxt(w.left);$('cl-coins').textContent=coins().toLocaleString('fr-FR');updChip()}
+  function norm(t){return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+  function find(){var n=0;$('cl-grid').querySelectorAll('.cl-card').forEach(function(c){var ok=!q||norm(gname(c.dataset.g)).indexOf(norm(q))>=0;c.hidden=!ok;if(ok)n++});$('cl-none').hidden=!!n}
   function render(){renderTop();var C=cloud();
-    $('cl-note').innerHTML=C?'':'Tu joues en invité : tes scores ne montent pas au classement. <a href="#account" data-go="account">Connecte-toi</a> pour y apparaître et toucher les zgegcoins du podium.';
-    var grid=$('cl-grid');grid.innerHTML=GAMES.map(card).join('');
+    view.querySelectorAll('[data-clm]').forEach(function(x){var on=x.dataset.clm===mode;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    $('cl-note').innerHTML=C?'':PP.lb.isGuest()?'Tu joues sans compte : tes scores sont dans le classement sous le nom « '+esc(PP.lb.guestName())+' ». <a href="#account" data-go="account">Crée un compte</a> pour toucher les zgegcoins du podium.':'Tu joues en invité : tes scores ne montent pas au classement. <a href="#account" data-go="account">Connecte-toi</a> pour y apparaître et toucher les zgegcoins du podium.';
+    var grid=$('cl-grid');grid.innerHTML=games().map(card).join('');find();
     if(io)io.disconnect();
     if('IntersectionObserver' in window){io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){fill(e.target);io.unobserve(e.target)}})},{rootMargin:'200px'});grid.querySelectorAll('.cl-card').forEach(function(c){io.observe(c)})}
     else grid.querySelectorAll('.cl-card').forEach(fill);
-    grid.querySelectorAll('[data-clt]').forEach(function(s){s.onchange=function(){tabs[s.dataset.clt]=+s.value;var c=s.closest('.cl-card'),n=document.createElement('div');n.innerHTML=card(s.dataset.clt);var nc=n.firstChild;c.replaceWith(nc);fill(nc);nc.querySelector('[data-clt]').onchange=s.onchange}})}
+    grid.querySelectorAll('[data-clt]').forEach(function(s){s.onchange=function(){tabs[mode+s.dataset.clt]=+s.value;var c=s.closest('.cl-card'),n=document.createElement('div');n.innerHTML=card(s.dataset.clt);var nc=n.firstChild;c.replaceWith(nc);fill(nc);nc.querySelector('[data-clt]').onchange=s.onchange}})}
+  view.querySelectorAll('[data-clm]').forEach(function(x){x.onclick=function(){if(mode===x.dataset.clm)return;mode=x.dataset.clm;render()}});
+  $('cl-q').addEventListener('input',function(){q=this.value.trim();find()});
+  document.addEventListener('pp-records',function(){cache={}});
+  document.addEventListener('pp-invite',function(){if(PP.cur()==='classement')render()});
   var tick=null;
   PP.games.classement={open:function(){render();clearInterval(tick);tick=setInterval(renderTop,60000)},close:function(){clearInterval(tick);if(io)io.disconnect()}};
   PP.zg={coins:coins,earn:earn,week:weekKey,refresh:function(){updChip();if(PP.cur()==='classement')renderTop()}};
