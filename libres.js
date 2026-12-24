@@ -82,7 +82,18 @@ window.LIBRES=[
     ovSet(g,g.n+' · entre potes',g.salon+'.<br>Tout le salon joue en même temps, chacun sur son écran.<br>'+(n>1?'<b>'+n+' joueurs</b> dans le salon.':'<b>Il faut un pote</b> : envoie-lui le lien du salon.')+(h?'':'<br><i>Le chef du salon lance la partie.</i>'),n<2?'Inviter un pote':h?'Lancer pour tout le salon':'Demander le départ',function(){ask(g)})}
   function ask(g){if(PP.net.players.length<2){PP.potes&&PP.potes.invite();return}
     if(PP.net.isHost)PP.net.all({t:'lb-go',g:g.id});else{PP.net.send({t:'lb-ask',g:g.id});PP.toast('Demande envoyée au chef du salon','ok')}}
-  function begin(g){stop(g);var b={};PP.net.players.forEach(function(p){b[p.id]={n:p.name,v:null,o:false}});T={id:g.id,on:true,b:b,n:0,left:g.id==='edelweiss'?EDEL:null};start(g)}
+  function begin(g){stop(g);var b={};PP.net.players.forEach(function(p){b[p.id]={n:p.name,v:null,o:false}});T={id:g.id,on:true,b:b,n:0,left:g.id==='edelweiss'?EDEL:null};start(g);pousser(g)}
+  /* en concours, le bouton « Lancer » du salon suffit : on passe tout seul le menu du jeu dans son cadre */
+  var MENU={
+    briques:function(w,d){var a=d.getElementById('accueil');if(!a||a.classList.contains('hide'))return;d.getElementById('start').click();return true},
+    hextris:function(w){if(w.gameState!==0||!w.$||!w.$('#startBtn').is(':visible'))return;w.$('#startBtn').trigger(w.settings&&w.settings.platform==='mobile'?'touchstart':'mousedown');return true},
+    radius:function(w){if(!w.$||w.$.state!=='menu')return;w.$.reset();w.$.setState('play');return true},
+    hexgl:function(w,d){var a=d.getElementById('step-1'),b=d.getElementById('step-2');if(!a||!d.getElementById('start').onclick||!b.onclick)return;
+      if(a.style.display!=='none'){d.getElementById('start').onclick();setTimeout(function(){if(b.style.display==='block')b.click()},2500)}return true}};
+  function pousser(g){var f=MENU[g.id],t0=T,n=0;if(!f)return;
+    var iv=setInterval(function(){if(T!==t0||!T.on||++n>120){clearInterval(iv);return}var fr=frame(g),ok=false;
+      try{if(fr.contentDocument&&fr.contentDocument.readyState==='complete'&&/libres/.test(fr.contentWindow.location.pathname))ok=f(fr.contentWindow,fr.contentDocument)}catch(e){console.warn(e)}
+      if(ok)clearInterval(iv)},250)}
   function mine(){return T.b[PP.net.me.id]=T.b[PP.net.me.id]||{n:PP.net.me.name}}
   function send(){var m=mine();if(T.id==='edelweiss')m.v=T.n;PP.net.relay({t:'lb-s',g:T.id,v:m.v,o:!!m.o});live()}
   function finish(v){var id=T.id,m=mine(),g=G(id);m.v=v>0?v:REC[id].low?null:0;m.o=true;T.on=false;send();var t0=T;setTimeout(function(){if(T===t0&&PP.cur()===id){var f=frame(g);f.src='about:blank';f.removeAttribute('src');show()}},1400)}

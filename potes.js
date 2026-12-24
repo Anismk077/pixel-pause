@@ -19,7 +19,7 @@
     if(b.dataset.s===s)return;b.dataset.s=s;
     b.innerHTML='<span class="pb-av">'+l.slice(0,6).map(pic).join('')+'</span><span class="pb-t"><b>Salon '+esc(net.code)+'</b> · '+(l.length>1?l.length+' joueurs, vous jouez ensemble':'Tu es seul pour l\'instant, invite quelqu\'un')+'</span><button type="button" class="pb-inv" data-pb="inv">Inviter</button>';
   }
-  function all(){var v=game();if(v)paint(v);if(box)count()}
+  function all(){var v=game();if(v){paint(v);wait(v)}if(box)count()}
 
   function create(id,btn){
     if(net.inRoom()){invite();return}
@@ -69,6 +69,62 @@
   /* jouer(id) : crée le salon et relance le jeu entre potes ; un bouton data-pb="go" n'importe où dans un jeu fait pareil */
   PP.potes={invite:invite,jouer:function(id){create(id||game())}};
 
+  /* ---------- Avant la partie, dans un salon : le même grand écran que le jeu solo (voir aventure.css, .av-go) ----------
+     On garde l'écran d'origine du jeu (ses réglages et son bouton), on change seulement sa présentation tant que personne n'a lancé.
+     Dès que la partie part, le jeu reprend sa place ; les résultats s'affichent sur le jeu, comme en solo. */
+  var LOBBY={},OUT={fps:1,surv:1,party:1,tours:1},
+    /* jeux où chacun entre de son côté : quand le chef part, les autres partent avec lui */
+    SUIT={bitume:1,bj:1,c4:1,poker:1,rr:1,navale:1,escalade:1},
+    /* choix du chef parmi plusieurs façons de jouer à plusieurs */
+    CHOIX={memory:['online','v1'],debouche:['online','duo','v1'],draw:['online','secret']};
+  function lobby(id,v){
+    var ov=v.querySelector('.stage>.overlay');if(!ov||OUT[id])return;
+    var st=ov.parentNode,L=LOBBY[id]={v:v,ov:ov,st:st,on:false,done:false},p=document.createElement('div');
+    p.className='pl-p';p.hidden=true;st.insertAdjacentElement('afterend',p);L.p=p;
+    var im=document.createElement('span');im.className='pl-i';im.setAttribute('aria-hidden','true');ov.insertBefore(im,ov.firstChild);L.im=im;
+    new MutationObserver(function(){wait(id)}).observe(ov,{attributes:true,attributeFilter:['hidden']});
+    if(CHOIX[id]){v.querySelectorAll('.ag-modes .mode').forEach(function(b){if(CHOIX[id].indexOf(b.dataset.m)>=0)b.classList.add('pl-ok')});
+      v.addEventListener('click',function(e){var b=e.target.closest('.ag-modes .mode.pl-ok');if(!b||!net.inRoom()||!net.isHost)return;L.done=false;wait(id);net.broadcast({t:'pl-m',g:id,m:b.dataset.m})})}
+  }
+  function wait(id){
+    var L=LOBBY[id];if(!L)return;
+    var room=net.inRoom(),open=!L.ov.hidden,on=room&&open&&!L.done;
+    L.v.classList.toggle('pl-room',room);L.v.classList.toggle('pl-chef',room&&net.isHost&&open);
+    if(room&&!open&&!L.done&&PP.cur()===id){L.done=true;
+      if(net.isHost)net.broadcast({t:'pl-go',g:id})}
+    if(on)players(L);
+    if(on===L.on)return;L.on=on;L.v.classList.toggle('pl-on',on);L.p.hidden=!on;
+    if(on&&!L.im.style.backgroundImage)L.im.style.backgroundImage='url("'+(window.PP_MINIATURE?PP_MINIATURE(id):'thumb-'+id+'.jpg?v=8.3')+'")';
+    if(!on){try{window.dispatchEvent(new Event('resize'))}catch(e){}
+      if(room&&!open){var r=L.st.getBoundingClientRect();if(r.bottom>innerHeight||r.top<0)L.st.scrollIntoView({block:r.height>innerHeight?'start':'center'})}}
+  }
+  function players(L){
+    var l=net.players||[],pts=PP.soiree&&PP.soiree.pts?PP.soiree.pts():{},k=net.code+JSON.stringify(pts)+l.map(function(p){return p.id+p.name}).join();
+    if(L.k===k)return;L.k=k;
+    L.p.innerHTML='<h3>Dans le salon</h3><ul>'+l.map(function(p,i){return '<li>'+pic(p)+'<span><b>'+esc(p.name)+'</b><small>'+(i?'':'chef du salon, ')+(p.id===net.me.id?'toi':i?'prêt':'').replace(/^$/,'lance la partie')+'</small></span>'+(pts[p.name]?'<i>'+pts[p.name]+' pt'+(pts[p.name]>1?'s':'')+'</i>':'')+'</li>'}).join('')+
+      '<li class="pl-add"><button type="button" data-pb="inv"><span aria-hidden="true">+</span>Inviter un pote</button></li></ul>';
+  }
+  function reset(){var v=PP.cur();for(var i in LOBBY){if(i===v)LOBBY[i].done=false;wait(i)}}
+  net.on(function(m){
+    if(!m||net.isHost||!LOBBY[m.g]||PP.cur()!==m.g)return;var L=LOBBY[m.g];
+    if(m.t==='pl-m'){var b=L.v.querySelector('.ag-modes .mode.pl-ok[data-m="'+String(m.m).replace(/\W/g,'')+'"]');if(b){L.done=false;b.click();wait(m.g)}}
+    if(m.t==='pl-go'&&SUIT[m.g])setTimeout(function(){var s=L.ov.querySelector('button.primary');if(PP.cur()===m.g&&L.on&&s&&!s.hidden&&!s.disabled)s.click()},250);
+  });
+
+  /* ---------- Le chef change d'onglet : le navigateur arrête l'affichage, donc la partie de tout le monde ----------
+     En salon, un petit minuteur à part prend le relais tant que la page est cachée. */
+  (function(){
+    if(!window.Worker||!window.Blob)return;var W=null,q=new Map(),n=0,nat=0,real=window.requestAnimationFrame.bind(window);
+    function flush(t){var l=Array.from(q.keys());l.forEach(function(i){var f=q.get(i);if(!f)return;q.delete(i);try{f(t)}catch(e){setTimeout(function(){throw e},0)}})}
+    function arm(){if(!nat)nat=real(function(t){nat=0;flush(t)})}
+    window.requestAnimationFrame=function(f){q.set(++n,f);arm();return n};
+    window.cancelAnimationFrame=function(i){q.delete(i)};
+    function relay(){var on=document.hidden&&net.inRoom();
+      if(on&&!W){try{W=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},33)'],{type:'text/javascript'})));W.onmessage=function(){if(document.hidden)flush(performance.now())}}catch(e){W=null}}
+      else if(!on&&W){W.terminate();W=null}}
+    document.addEventListener('visibilitychange',relay);
+  })();
+
   /* une barre par jeu de l'accueil (et pour les épreuves de Dernier Debout) */
   var ids={};document.querySelectorAll('#tiles .row-game').forEach(function(r){ids[r.dataset.go]=1});
   (window.ARCADE_LIST||[]).forEach(function(g){ids[g.id]=1});
@@ -76,9 +132,9 @@
     var v=$('v-'+id);if(!v||id==='tours')return; /* Guerre des Tours a son propre bouton dans son accueil */
     var b=document.createElement('div');b.className='potes-bar';bars[id]=b;
     var h=v.querySelector('h2');if(h)h.insertAdjacentElement('afterend',b);else v.insertBefore(b,v.firstChild);
-    paint(id);
+    paint(id);lobby(id,v);
   });
-  document.addEventListener('pp-go',function(){close();all()});
+  document.addEventListener('pp-go',function(){close();all();reset();setTimeout(reset,0)});
   net.on(function(m){if(m&&/^(players|closed|kicked|migrated|migrating)$/.test(m.t))setTimeout(all,0)});
   setInterval(all,2000);
 })();

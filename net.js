@@ -195,9 +195,10 @@ PP.net=(function(){
   function relay(d){if(isHost)broadcast({t:'rel',from:'host',d:d});else if(hostConn)try{hostConn.send({t:'rel',d:d})}catch(e){}}
   function slot(id){for(var i=0;i<players.length;i++)if(players[i].id===id)return i;return -1}
   function leave(quiet){
-    if(peer){try{peer.destroy()}catch(e){}}
+    /* on oublie la connexion avant de la couper : sinon sa fermeture passait pour une panne et on était remis dans le salon qu'on quittait */
+    var old=peer;peer=null;if(old){try{old.destroy()}catch(e){}}
     if(isHost)stopRelayHost();
-    peer=null;conns={};hostConn=null;isHost=false;code=null;players=[];me={id:null,name:''};inRoomMark();
+    conns={};hostConn=null;isHost=false;code=null;players=[];me={id:null,name:''};inRoomMark();
     if(!quiet)emit({t:'players',players:[]},'host');
   }
   function inRoom(){return !!code}

@@ -251,7 +251,8 @@
     S.ring=new T.Mesh(new T.TorusGeometry(.19,.022,8,28),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false}));S.ring.renderOrder=8;S.ring.visible=false;S.scene.add(S.ring);
     var gl=gear();S.gl=[glove(S,GCOL[gl.g]),glove(S,GCOL[gl.g])];S.rope=new T.Line(new T.BufferGeometry().setFromPoints([V(),V()]),new T.LineBasicMaterial({color:RED}));S.rope.visible=false;S.scene.add(S.rope);
     S.amb=[];MT.slice(0,3).forEach(function(m,i){S.amb.push(mkBot(S,m,null,1,(i-1)*3,true))});
-    S.pos=V(0,EYE,9);S.yaw=0;S.pitch=.08;C.cam.rotation.order='YXZ';C.cam.position.copy(S.pos);C.cam.rotation.set(.12,0,0);C.cam.fov=70;C.cam.updateProjectionMatrix();S.built=true}
+    /* en salon, chacun arrive à côté des autres et pas dans leur tête */
+    var pl=net&&net.inRoom()?net.players.length:1;S.pos=V(pl>1?(net.slot(net.me.id)-(pl-1)/2)*1.7:0,EYE,9);S.yaw=0;S.pitch=.08;C.cam.rotation.order='YXZ';C.cam.position.copy(S.pos);C.cam.rotation.set(.12,0,0);C.cam.fov=70;C.cam.updateProjectionMatrix();S.built=true}
   function fresh(C,live){if(A.S&&A.S.scene)M3.reset(A.S);setMap(Math.max(0,MAPS.findIndex(function(M){return M.k===PP.text('esc-map')})));var S={C:C,mode:C.mode,t:0,live:!!live};A.S=S;M3.setup(S,C,{fov:70});build(S,C);
     S.u=ui(C);S.st='walk';S.vel=V();S.hands=[null,null];S.stam=1;S.gear=gear();S.catches=0;S.chrono=null;S.race=null;S.gh={};S.panel=null;S.nextHand=0;S.fallY=null;S.stun=0;S.bob=0;S.lastHold=null;
     S.room=S.mode==='online'&&net&&net.inRoom();return S}
