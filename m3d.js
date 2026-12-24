@@ -57,20 +57,6 @@
     mouse:function(S,t){if(t==='down')jkick(S)}});
   function jkick(S){if(S.kick>0)return;S.kick=.2;var b=S.b,dx=b.x-S.p.g.position.x;if(b.y<1&&b.y>.15&&Math.abs(dx)<.6&&b.vy<0){S.add(1);K.sfx('hit');b.vy=K.rnd(5.5,7);b.vx=dx*2+K.rnd(-1.2,1.2)*(1+S.score*.05)}}
 
-  /* ===== 3D 35. PUNCHING-BALL ===== */
-  var PB=[['ArrowUp',0,2.2],['ArrowLeft',-1.1,1.5],['ArrowRight',1.1,1.5],['ArrowDown',0,.8]];
-  PP.mini({id:'m3boxe',three:true,intro:'45 secondes. Un coussin s\'allume : frappe-le avec la bonne flèche le plus vite possible. Une erreur te fait perdre ton combo.',keys:'<kbd>↑</kbd> <kbd>←</kbd> <kbd>→</kbd> <kbd>↓</kbd> (ou ZQSD), ou clic sur le coussin',
-    init:function(S,C){M3.world(S,{sky:0x2b2622,ground:0x3a2a1e,near:15,far:40});S.scene.add(new T.AmbientLight(0xffe0c0,.5));M3.box(S,null,4,3.6,.3,0x4a4540,0,1.8,-1.6);S.pads=PB.map(function(b){var m=M3.cyl(S,null,.4,.4,.25,0x8a8378,b[1],b[2],-1.35,{seg:20});m.rotation.x=Math.PI/2;return m});
-      S.p=M3.perso(S,{z:.4});S.p.yaw=0;S.cur=-1;S.wt=.6;S.combo=0;S.pt=0;S.punch=0},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Combo <b>x'+S.combo+'</b></span><span>Temps <b>'+Math.max(0,45-S.t).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){if(S.t>=45){S.end();return}M3.anim(S.p,dt,{});S.pads.forEach(function(m,i){m.material=M3.mat(S,i===S.cur?RED:0x8a8378,.5);m.scale.setScalar(i===S.cur?1+Math.sin(S.t*20)*.05:1)});
-      if(S.cur<0){S.wt-=dt;if(S.wt<=0){S.cur=K.ri(0,3);S.pt=0}}else{S.pt+=dt;if(S.pt>Math.max(.6,1.6-S.t*.02)){S.cur=-1;S.wt=.3;S.combo=0;K.sfx('hurt')}}
-      if(S.punch>0){S.punch-=dt;var k=Math.sin((1-S.punch/.18)*Math.PI);M3.arms(S.p,S.ph?-1.6*k-.3:-.3,null,S.ph?-.3:-1.6*k-.3,null)}else M3.arms(S.p,-.9,null,-.9,null);
-      M3.cam(C,0,2,3.6,0,1.5,-1.4,1)},
-    key:function(S,k,down){if(!down)return;var m={ArrowUp:0,KeyW:0,KeyZ:0,ArrowLeft:1,KeyA:1,KeyQ:1,ArrowRight:2,KeyD:2,ArrowDown:3,KeyS:3}[k];if(m!=null)bpunch(S,m)},
-    mouse:function(S,t,x,y,C){if(t!=='down')return;var h=M3.pick(C,x,y,S.pads);if(h)bpunch(S,S.pads.indexOf(h.object))}});
-  function bpunch(S,i){S.punch=.18;S.ph=i===1?1:i===2?0:S.ph?0:1;if(S.cur<0)return;if(i===S.cur){S.combo++;var pts=Math.round(10*Math.min(4,1+S.combo/8)+Math.max(0,10-S.pt*10));S.add(pts);K.sfx('hit');S.C.shake(3);S.cur=-1;S.wt=K.rnd(.1,.4)}else{S.combo=0;K.sfx('hurt')}}
-
   /* ===== 3D 36. DANSE ===== */
   var DA=['←','↑','↓','→'],DK={ArrowLeft:0,KeyA:0,KeyQ:0,ArrowUp:1,KeyW:1,KeyZ:1,ArrowDown:2,KeyS:2,ArrowRight:3,KeyD:3},DP=[[-2.6,.3,-.3,-.3],[-2.9,-.2,-2.9,.2],[.5,0,.5,0],[.3,.3,-2.6,-.3]];
   PP.mini({id:'m3danse',three:true,intro:'Ton perso danse ! Tape les flèches qui arrivent quand elles passent dans le cadre. Plus tu enchaînes, plus le combo monte. 12 erreurs et c\'est fini.',keys:'<kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd>, ou clic sur la colonne',

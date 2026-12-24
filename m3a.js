@@ -6,19 +6,6 @@
   function act(C){return C.keys.Space||C.keys.ArrowUp||C.keys.KeyW||C.keys.KeyZ}
   function bar(v,n){n=n||20;var k=Math.round(K.clamp(v,0,1)*n);return '<b style="font-family:monospace;letter-spacing:-1px">'+'█'.repeat(k)+'<span style="opacity:.25">'+'█'.repeat(n-k)+'</span></b>'}
 
-  /* ===== 3D 1. SAUT DE NUAGE ===== */
-  function cloud(S,z,r){var g=M3.group(S,null,0,0,z);for(var i=0;i<5;i++){var s=M3.sph(S,g,r*K.rnd(.45,.6),0xffffff,K.rnd(-r*.5,r*.5),-.35+K.rnd(-.1,.1),K.rnd(-r*.4,r*.4),{r:1,seg:12});s.scale.y=.5}M3.cyl(S,g,r,r*.9,.3,0xf4f8ff,0,-.15,0,{r:1});g.userData.r=r;return g}
-  PP.mini({id:'m3nuages',three:true,intro:'Ton perso saute de nuage en nuage. Maintiens pour prendre de l\'élan, relâche pour sauter. Trop court ou trop long : tu tombes !',keys:'Maintiens <kbd>Espace</kbd> ou le clic, puis relâche',
-    init:function(S,C){M3.world(S,{sky:0x8fc6ef,ground:false,near:20,far:70});S.cl=[cloud(S,0,1.6)];for(var i=0;i<3;i++)nc(S);S.p=M3.perso(S,{y:0});S.st='idle';S.ch=0;S.hold=false;S.z=0;S.camz=0},
-    hud:function(S){return '<span>Nuages <b>'+S.score+'</b></span><span>Élan '+bar(S.ch)+'</span>'},
-    step:function(S,C,dt){var h=act(C)||S.hold,p=S.p;
-      if(S.st==='idle'&&h){S.st='charge';S.ch=0}if(S.st==='charge'){S.ch=Math.min(1,S.ch+dt*.8);p.m.position.y=-S.ch*.12;if(!h){S.st='jump';S.jt=0;S.z0=S.z;S.dz=S.ch*9;p.st.jump=1;p.m.position.y=0;K.sfx('ui')}}
-      if(S.st==='jump'){S.jt+=dt/.75;var u=Math.min(1,S.jt);S.z=S.z0-S.dz*u;p.g.position.y=Math.sin(u*Math.PI)*(1+S.dz*.25);if(u>=1){var nx=S.cl[1],d=Math.abs(S.z-nx.position.z);if(d<=nx.userData.r){S.add(1);S.st='idle';K.sfx(d<.35?'pickup':'hit');if(d<.35){S.add(1);C.pop('Pile ! +2')}S.cl.shift();nc(S)}else{S.st='fall';S.vy=0;K.sfx('die')}}}
-      if(S.st==='fall'){S.vy-=20*dt;p.g.position.y+=S.vy*dt;if(p.g.position.y<-12)S.end('<b>'+S.score+'</b> nuages')}
-      p.g.position.z=S.z;S.cl.forEach(function(c,i){c.position.y=Math.sin(S.t*1.5+i)*.08});M3.anim(p,dt,{});S.camz+=(S.z-S.camz)*Math.min(1,dt*3);M3.cam(C,9,4,S.camz-3,0,0,S.camz-4);M3.follow(S,0,S.camz)},
-    mouse:function(S,t){if(t==='down')S.hold=true;if(t==='up')S.hold=false}});
-  function nc(S){var last=S.cl[S.cl.length-1],r=Math.max(.6,1.5-S.score*.04);S.cl.push(cloud(S,last.position.z-K.rnd(3,8),r))}
-
   /* ===== 3D 2. CHASSE AUX PIÈCES ===== */
   PP.mini({id:'m3pieces',three:true,intro:'60 secondes dans l\'arène. Ramasse un maximum de pièces et évite les boules à pics qui rebondissent. 3 vies.',keys:'Flèches / ZQSD, ou clic sur le sol pour y aller',
     init:function(S,C){M3.world(S,{sky:0xbfe3f5,ground:0x9bc46a,shadow:14});var A=9;[[0,-A,2*A,.6],[0,A,2*A,.6]].forEach(function(w){M3.box(S,null,w[2]+.6,.8,.6,WOOD,w[0],.4,w[1])});[[-A,0],[A,0]].forEach(function(w){M3.box(S,null,.6,.8,2*A,WOOD,w[0],.4,w[1])});
@@ -78,23 +65,6 @@
         if(Math.abs(m.position.x)>11||Math.abs(m.position.z)>11){S.scene.remove(m);return false}return true});S.score=Math.floor(S.t*10);
       var px2=S.p.g.position.x,pz2=S.p.g.position.z;M3.cam(C,px2*.4,10,pz2*.4+8.5,px2*.5,0,pz2*.5,Math.min(1,dt*4))},
     mouse:function(S,t,x,y,C){if(t==='down'){var g=M3.ground(C,x,y,0);if(g)S.tgt={x:K.clamp(g.x,-6.5,6.5),z:K.clamp(g.z,-6.5,6.5)}}}});
-
-  /* ===== 3D 7. CHAMBOULE-TOUT ===== */
-  function cstand(S){(S.cans||[]).forEach(function(c){S.scene.remove(c)});S.cans=[];var lay=[[-.6,0],[0,0],[.6,0],[-.3,1],[.3,1],[0,2]];lay.forEach(function(l){var c=M3.cyl(S,null,.25,.25,.6,K.pick([RED,BLU,GRN,YEL]),l[0],1.3+l[1]*.6,-8,{r:.3,m:.6});c.userData={vx:0,vy:0,vz:0,down:false,moving:false};S.cans.push(c)});S.balls=3;S.ball=null}
-  PP.mini({id:'m3chamboule',three:true,intro:'Fête foraine ! Vise la pyramide de boîtes et lance la balle. 5 stands, 3 balles par stand. Tout faire tomber rapporte un bonus.',keys:'Vise à la souris, clic pour lancer',
-    init:function(S,C){M3.world(S,{sky:0x2a1e3a,ground:0x5b3b22,near:20,far:50});S.scene.add(new T.AmbientLight(0xffd9a0,.5));M3.box(S,null,4,1,1.2,0xa8723a,0,.5,-8);M3.box(S,null,6,4,.3,RED,0,2,-9.5);M3.box(S,null,6,.3,1,YEL,0,4.1,-9.2);for(var i=0;i<8;i++){var l=new T.PointLight([0xff5050,0xffd050,0x50a0ff][i%3],2,8);l.position.set(-4+i*1.2,4,-7);S.scene.add(l)}
-      S.p=M3.perso(S,{z:0});S.p.yaw=0;S.stand=1;cstand(S);S.aim=new T.Vector3(0,1.8,-8);S.wait=0},
-    hud:function(S){return '<span>Stand <b>'+S.stand+' / 5</b></span><span>Balles <b>'+'●'.repeat(S.balls)+'</b></span><span>Score <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){var p=S.p;M3.anim(p,dt,{});
-      if(S.ball){var b=S.ball,u=b.userData;u.vy-=9.8*dt;b.position.x+=u.vx*dt;b.position.y+=u.vy*dt;b.position.z+=u.vz*dt;S.cans.forEach(function(c){if(!c.userData.hit&&b.position.distanceTo(c.position)<.45){c.userData.hit=true;c.userData.moving=true;c.userData.vx=u.vx*.3+K.rnd(-1,1);c.userData.vz=u.vz*.3;c.userData.vy=2+K.rnd(1);K.sfx('hit');u.vx*=.6;u.vz*=.6}});if(b.position.y<0||b.position.z<-10){S.scene.remove(b);S.ball=null;if(S.balls<=0)S.wait=1.4}}
-      S.cans.forEach(function(c){var u=c.userData;if(!u.moving){var under=S.cans.some(function(o){return o!==c&&!o.userData.moving&&Math.abs(o.position.x-c.position.x)<.55&&Math.abs(o.position.y-(c.position.y-.6))<.1});if(c.position.y>1.4&&!under){u.moving=true;u.vy=0}return}
-        u.vy-=9.8*dt;c.position.x+=u.vx*dt;c.position.y+=u.vy*dt;c.position.z+=u.vz*dt;c.rotation.x+=dt*5;S.cans.forEach(function(o){if(o!==c&&!o.userData.moving&&o.position.distanceTo(c.position)<.5){o.userData.moving=true;o.userData.vx=u.vx*.6+K.rnd(-.5,.5);o.userData.vz=u.vz*.5-.5;o.userData.vy=1}});
-        if(!u.down&&(c.position.y<.9||Math.abs(c.position.x)>2.1||c.position.z<-8.65)){u.down=true;S.add(10);K.sfx('ui')}if(c.position.y<.3){c.position.y=.3;u.vy=0;u.vx*=.5;u.vz*=.5}});
-      if(S.wait>0){S.wait-=dt;if(S.wait<=0||S.cans.every(function(c){return c.userData.down})){if(S.cans.every(function(c){return c.userData.down})){S.add(50);C.pop('Tout est tombé ! +50','#e2361b');K.sfx('win')}S.wait=0;S.stand++;if(S.stand>5){S.end();return}cstand(S)}}
-      else if(!S.ball&&S.cans.every(function(c){return c.userData.down})&&S.balls<3)S.wait=1;
-      M3.cam(C,0,2.6,3.2,0,1.6,-8,1)},
-    mouse:function(S,t,x,y,C){if(t==='move'||t==='down'){var v2=new T.Vector3(x/480-1,1-y/270,.5).unproject(C.cam).sub(C.cam.position).normalize(),k=(-8-C.cam.position.z)/v2.z;S.aim=C.cam.position.clone().add(v2.multiplyScalar(k))}
-      if(t==='down'&&!S.ball&&S.balls>0&&S.wait<=0){S.balls--;var b=M3.sph(S,null,.18,0xf1ece2,.4,1.6,-.5),tt=.75,a=S.aim;b.userData={vx:(a.x-.4)/tt,vz:(a.z+.5)/tt,vy:(a.y-1.6)/tt+.5*9.8*tt};S.ball=b;S.p.st.jump=.4;K.sfx('shoot')}}});
 
   /* ===== 3D 8. SOL QUI TOMBE ===== */
   var N8=9,TS=1.8;

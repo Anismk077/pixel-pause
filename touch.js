@@ -32,6 +32,18 @@
     /* Tir à l'arc 3D : marcher, sauter, sprint, boutique (on vise et on tire en glissant le doigt sur le jeu) */
     /* Mini-golf 3D : marcher, jouer, tirer (maintenir), boutique ; on vise en glissant le doigt */
     golf:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','KeyE','JOUER'],['x','Space','TIRER<br>SAUT'],['x','KeyV','VUE'],['x','KeyB','CLUBS'],['x','KeyX','QUITTER']],
+    /* mini-jeux refaits en 3D (23/12/2026) */
+    mjpompiers:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶']],
+    mjserveur:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','KeyV','VIDER']],
+    mjbille:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶']],
+    mjbarbouille:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','BOULE']],
+    mjgrenouille:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶']],
+    mjsurf:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','GRAB']],
+    m3boxe:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶']],
+    m3trampoline:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','REBOND']],
+    m3dalles:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','INDICE']],
+    m3nuages:[['x','Space','SAUTER']],
+    m3ricochets:[['l','ArrowLeft','◀'],['r','ArrowRight','▶'],['x','Space','LANCER']],
     arch:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','Space','SAUT'],['x','ShiftLeft','SPRINT'],['x','KeyB','ARCS']]
   };
   var CAS={bj:1,poker:1,roue:1,rr:1};

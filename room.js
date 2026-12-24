@@ -54,11 +54,21 @@
     {id:'marz',name:'Marzoukeur',desc:'Le plus lourd gagne',min:2},
     {id:'debouche',name:'Débouche moi',desc:'Duo entraide, 1v1 ou tout le salon',min:2}
   ];
+  /* tous les autres jeux du site qui ont un mode entre potes : ajoutés tout seuls, avec le nom et l'image de leur carte d'accueil */
+  var CORE=ONLINE.length;
+  (function(){var have={};ONLINE.forEach(function(g){have[g.id]=1});
+    var L={};(window.ARCADE_LIST||[]).forEach(function(g){(g.modes||[]).forEach(function(m){if(m[0]==='online')L[g.id]=m[2]})});(window.LIBRES||[]).forEach(function(g){L[g.id]=g.salon});
+    document.querySelectorAll('#tiles .row-game').forEach(function(r){var id=r.dataset.go;if(have[id]||!L[id])return;ONLINE.push({id:id,name:r.querySelector('.rg-name').textContent,desc:L[id],min:2,max:/^1.2$/.test(r.querySelector('.rg-pl').firstChild.textContent)?2:0})})})();
   var GN={};ONLINE.forEach(function(g){GN[g.id]=g.name});
+  function thumb(id){var i=document.querySelector('#tiles .row-game[data-go="'+id+'"] .rg-img');return i?i.getAttribute('src'):'thumb-'+id+'.jpg?v=3.3'}
+  function flat(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+  function found(q){q=flat(q).trim();return ONLINE.filter(function(g){return !document.querySelector('#tiles .row-game.blocked[data-go="'+g.id+'"]')&&(!q||flat(g.name+' '+g.desc).indexOf(q)>=0)})}
+  function lucky(){var n=net.players.length,l=ONLINE.filter(function(g){return n>=g.min&&(!g.max||n<=g.max)&&g.id!==curGame});return l.length?PP.pick(l).id:null}
+  var rq='',rall=false,dq='';
   var curGame=null;
 
   /* ---------- État du salon (tenu par le chef, envoyé à tout le monde) ---------- */
-  function fresh(){return {name:'',vis:'invite',acc:false,mode:'chef',props:{}}}
+  function fresh(){return {name:'',vis:'invite',acc:false,mode:'chef',props:{},pts:{}}}
   var rs=fresh(),chat=[];
   function defName(){return (T('Salon de ')+(net.me.name||'')).trim()}
   function myUid(){return C&&C.user&&C.verified?C.user.uid:null}
@@ -138,10 +148,15 @@
     return '<ul class="rp-list inv-list">'+l.slice(0,10).map(function(f){var nm=(f.prof&&f.prof.name)||f.name;return '<li>'+pic({av:f.prof&&f.prof.av},28)+'<span class="rp-n">'+esc(nm)+PP.statusHtml(f.prof)+'</span><button type="button" class="mini primary" data-invf="'+f.uid+'">'+T('Inviter')+'</button></li>'}).join('')+'</ul>'}
   function seg(k,opts){return '<div class="seg" data-seg="'+k+'">'+opts.map(function(o){var dis=o[2]&&!cloudOk();return '<button type="button" data-v="'+o[0]+'" class="'+(rs[k]===o[0]?'on':'')+'"'+(dis?' disabled title="'+T('Connecte-toi à ton compte pour ça')+'"':'')+'>'+T(o[1])+'</button>'}).join('')+'</div>'}
   var VIS={invite:'Privé : seulement avec le lien ou le code',friends:'Amis : tes amis le voient et peuvent entrer',public:'Public : tout le monde le voit dans la liste'};
-  function gamesHtml(){var n=net.players.length;return '<div class="rg-list">'+ONLINE.map(function(g){
-      var ok=n>=g.min,why=ok?(g.max&&n>g.max?T('Les ')+g.max+T(' premiers jouent'):g.desc):T('Il faut ')+g.min+' '+T('joueurs'),votes=(rs.props[g.id]||[]).length,mine=(rs.props[g.id]||[]).indexOf(net.me.id)>=0;
-      return '<div class="rg-it'+(ok?'':' locked')+(votes?' voted':'')+'"><img src="thumb-'+g.id+'.jpg?v=3.3" alt="" loading="lazy"><span class="rg-t"><b>'+esc(g.name)+'</b><small>'+esc(why)+'</small></span>'+(votes?'<span class="rt-votes">'+votes+'</span>':'')+
-        '<span class="rg-b">'+(net.isHost?'<button type="button" class="mini primary" data-launch="'+g.id+'"'+(ok?'':' disabled')+'>'+T('Lancer')+'</button>':'')+'<button type="button" class="mini ghost'+(mine?' on':'')+'" data-prop="'+g.id+'">'+T(mine?'Proposé ✓':'Proposer')+'</button></span></div>'}).join('')+'</div>'}
+  function gamesHtml(){var n=net.players.length,l=found(rq),cut=!rq&&!rall?CORE:l.length;return (l.length?'':'<p class="muted rg-none">'+T('Aucun jeu ne correspond.')+'</p>')+'<div class="rg-list">'+l.slice(0,cut).map(function(g){
+      var ok=n>=g.min,why=ok?(g.max&&n>g.max?(g.max===2?T('Deux jouent, les autres regardent'):T('Les ')+g.max+T(' premiers jouent')):g.desc):T('Il faut ')+g.min+' '+T('joueurs'),votes=(rs.props[g.id]||[]).length,mine=(rs.props[g.id]||[]).indexOf(net.me.id)>=0;
+      return '<div class="rg-it'+(ok?'':' locked')+(votes?' voted':'')+'"><img src="'+esc(thumb(g.id))+'" alt="" loading="lazy" decoding="async"><span class="rg-t"><b>'+esc(g.name)+'</b><small>'+esc(why)+'</small></span>'+(votes?'<span class="rt-votes">'+votes+'</span>':'')+
+        '<span class="rg-b">'+(net.isHost?'<button type="button" class="mini primary" data-launch="'+g.id+'"'+(ok?'':' disabled')+'>'+T('Lancer')+'</button>':'')+'<button type="button" class="mini ghost'+(mine?' on':'')+'" data-prop="'+g.id+'">'+T(mine?'Proposé ✓':'Proposer')+'</button></span></div>'}).join('')+'</div>'+(cut<l.length?'<button type="button" class="ghost rg-more" data-rall>'+T('Voir les ')+(l.length-cut)+T(' autres jeux')+'</button>':'')}
+  /* score de la soirée : 3, 2 et 1 points aux trois premiers de chaque concours ou duel, gardés par le chef */
+  function soireeHtml(){var p=rs.pts||{},k=Object.keys(p).sort(function(a,b){return p[b]-p[a]});
+    return '<div class="panel"><label class="lbl">'+T('Score de la soirée')+'</label>'+(k.length?'<ol class="so-l">'+k.slice(0,8).map(function(n,i){return '<li><i>'+(i+1)+'</i>'+esc(n)+'<b>'+p[n]+'</b></li>'}).join('')+'</ol>'+(net.isHost?'<button type="button" class="mini ghost" data-so0>'+T('Remettre à zéro')+'</button>':''):'<p class="muted">'+T('Chaque concours et chaque duel rapporte des points : 3 au premier, 2 au deuxième, 1 au troisième.')+'</p>')+'</div>'}
+  /* names : du premier au dernier ; scores (facultatif) : à score égal, même place et mêmes points */
+  PP.soiree={add:function(names,scores){if(!net.isHost||!net.inRoom())return;rs.pts=rs.pts||{};names.forEach(function(n,i){var pt=3-(scores?scores.indexOf(scores[i]):i);if(pt>0)rs.pts[n]=(rs.pts[n]||0)+pt});pushRs()}};
   function render(){
     bar();
     if(!net.inRoom())return setup();
@@ -155,22 +170,31 @@
       '<label class="rm-tog"><input type="checkbox" id="rm-acc"'+(rs.acc?' checked':'')+'> '+T('Seulement les joueurs avec un compte (pas d\'invités)')+'</label>'+
       '<label class="lbl" style="margin-top:12px">'+T('Choix du jeu')+'</label>'+seg('mode',[['chef','Le chef décide'],['vote','Vote du salon']])+'</div>';
     else h+='<div class="panel"><p class="muted">'+T(rs.mode==='vote'?'Propose un jeu : dès que plus de la moitié du salon vote pour lui, il se lance.':'Propose un jeu dans le chat, les autres votent, le chef lance.')+'</p></div>';
-    h+='<div class="panel"><label class="lbl">'+T('Inviter des amis')+'</label>'+invHtml()+'</div></div></div>';
-    h+='<label class="lbl rm-gl">'+T(host?'Lance un jeu, ou regarde ce que le salon propose':'Propose un jeu au salon')+'</label>'+gamesHtml()+'</div>';
-    box.innerHTML=h;bindRoom(box);var lg=$('rc-log');if(lg)lg.scrollTop=lg.scrollHeight;
+    h+='<div class="panel"><label class="lbl">'+T('Inviter des amis')+'</label>'+invHtml()+'</div>'+soireeHtml()+'</div></div>';
+    h+='<label class="lbl rm-gl">'+T(host?'Lance un jeu, ou regarde ce que le salon propose':'Propose un jeu au salon')+'</label><div class="rg-tools"><input id="rg-q" type="search" placeholder="'+T('Chercher parmi ')+ONLINE.length+T(' jeux…')+'" aria-label="'+T('Chercher un jeu')+'" value="'+esc(rq).replace(/"/g,'&quot;')+'"><button type="button" class="ink" data-rnd>'+T('Jeu au hasard')+'</button></div><div id="rg-zone">'+gamesHtml()+'</div></div>';
+    var a0=document.activeElement,qf=a0&&a0.id==='rg-q'?a0.selectionStart:null;
+    box.innerHTML=h;bindRoom(box);if(qf!=null){var qi=$('rg-q');qi.focus({preventScroll:true});try{qi.setSelectionRange(qf,qf)}catch(e){}}var lg=$('rc-log');if(lg)lg.scrollTop=lg.scrollHeight;
+  }
+  function bindGames(root){
+    root.querySelectorAll('[data-launch]').forEach(function(b){b.onclick=function(){launch(b.dataset.launch)}});
+    root.querySelectorAll('[data-prop]').forEach(function(b){b.onclick=function(){propose(b.dataset.prop)}});
+    var m=root.querySelector('[data-rall]');if(m)m.onclick=function(){rall=true;$('rg-zone').innerHTML=gamesHtml();bindGames($('rg-zone'))};
   }
   function bindRoom(root){
+    root.querySelectorAll('[data-rnd]').forEach(function(b){b.onclick=function(){var g=lucky();if(!g)return;if(net.isHost)launch(g);else propose(g)}});
+    var qi=root.querySelector('#rg-q');if(qi){qi.oninput=function(){rq=qi.value;$('rg-zone').innerHTML=gamesHtml();bindGames($('rg-zone'))};qi.onkeydown=function(e){e.stopPropagation()}}
+    var so=root.querySelector('[data-so0]');if(so)so.onclick=function(){rs.pts={};pushRs()};
+    bindInv(root);
     var cp=root.querySelector('#room-copy');if(cp)cp.onclick=function(){var v=net.inviteLink();try{navigator.clipboard.writeText(v)}catch(e){}if(navigator.share&&innerWidth<700)navigator.share({title:'Pixel Pause',text:T('Rejoins mon salon'),url:v}).catch(function(){});cp.textContent=T('Copié !')};
     var lv=root.querySelector('#room-leave');if(lv)lv.onclick=function(){leaveRoom();setTimeout(render,350)};
     var nm=root.querySelector('#rm-name');if(nm)nm.onchange=function(){rs.name=nm.value.trim().slice(0,28)||defName();pushRs();sysMsg(T('Le salon s\'appelle maintenant')+' « '+rs.name+' »')};
     var ac=root.querySelector('#rm-acc');if(ac)ac.onchange=function(){rs.acc=ac.checked;pushRs();sysMsg(T(rs.acc?'Seuls les joueurs avec un compte peuvent entrer':'Les invités peuvent entrer'))};
     root.querySelectorAll('[data-seg]').forEach(function(sg){sg.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){rs[sg.dataset.seg]=b.dataset.v;pushRs();render()}})});
     root.querySelectorAll('.rp-card,[data-pid]').forEach(function(b){b.onclick=function(){openCard(b.dataset.pid,b.dataset.name)}});
-    root.querySelectorAll('[data-invf]').forEach(function(b){b.onclick=function(){b.disabled=true;C.sendDM(b.dataset.invf,T('Viens dans mon salon')+(rs.name?' « '+rs.name+' »':'')+' !',{room:{code:net.code,name:rs.name||''}}).then(function(){b.textContent=T('Invité ✓')}).catch(function(e){b.disabled=false;PP.toast(C.msg(e),'warn')})}});
-    root.querySelectorAll('[data-launch]').forEach(function(b){b.onclick=function(){launch(b.dataset.launch)}});
-    root.querySelectorAll('[data-prop]').forEach(function(b){b.onclick=function(){propose(b.dataset.prop)}});
+    bindGames(root);
     root.querySelectorAll('.rc-form').forEach(function(f){var i=f.querySelector('input');if(PP.emojiFor&&!f.querySelector('.emo-btn'))PP.emojiFor(i);i.addEventListener('keydown',function(e){e.stopPropagation()});f.onsubmit=function(e){e.preventDefault();say(i.value);i.value=''}});
   }
+  function bindInv(root){root.querySelectorAll('[data-invf]').forEach(function(b){b.onclick=function(){b.disabled=true;C.sendDM(b.dataset.invf,T('Viens dans mon salon')+(rs.name?' « '+rs.name+' »':'')+' !',{room:{code:net.code,name:rs.name||''}}).then(function(){b.textContent=T('Invité ✓')}).catch(function(e){b.disabled=false;PP.toast(C.msg(e),'warn')})}})}
   var paintT=0;function paint(){clearTimeout(paintT);paintT=setTimeout(function(){
     if(PP.cur()==='room'&&net.inRoom()){var lg=$('rc-log'),a=document.activeElement;if(lg&&a&&a.closest&&a.closest('.rc-form')){lg.innerHTML=chatHtml();lg.scrollTop=lg.scrollHeight;bindChat(lg)}else render()}
     if(dockOpen)renderDock()},30)}
@@ -222,12 +246,12 @@
       $('room-create').disabled=true;$('room-err').textContent='';
       net.host(n,function(err,code){
         if(err){$('room-err').textContent=err;$('room-create').disabled=false;return}
-        curGame=null;chat=[];rs={name:ttl||defName(),vis:vis,acc:acc,mode:'chef',props:{}};setTimeout(publish,300);
-        sfx.play('win');PP.toast('Salon '+code+' créé','ok');sysMsg(T('Salon créé. Invite tes amis ou envoie le lien !'));render();
+        born(code,ttl,vis,acc);render();
       });
     };
     lists();watchDir();if(PP.site&&PP.site.refresh)PP.site.refresh();
   }
+  function born(code,ttl,v,a){curGame=null;chat=[];rs=fresh();rs.name=ttl||defName();rs.vis=v||'invite';rs.acc=!!a;setTimeout(publish,300);sfx.play('win');PP.toast('Salon '+code+' créé','ok');sysMsg(T('Salon créé. Invite tes amis ou envoie le lien !'))}
   if(PP.site&&PP.site.on)PP.site.on(function(){var e=$('rl-online');if(e)e.innerHTML=onlineTxt()});
 
   /* ---------- Rejoindre (page code) ---------- */
@@ -262,11 +286,13 @@
   /* fin de partie : le panneau s'ouvre pour proposer la suite et parler */
   document.addEventListener('pp-gameover',function(){if(!net.inRoom())return;dock();dockOpen=true;var pn=$('rd-panel');if(pn){pn.hidden=false;unread=0;dockBadge();renderDock();var d=pn.querySelector('.rd-more');if(d)d.open=true}});
   function dockBadge(){var b=$('rd-badge');if(b){b.hidden=!unread||dockOpen;b.textContent=unread}}
-  function renderDock(){var p=$('rd-panel');if(!p)return;var a=document.activeElement,keep=a&&p.contains(a)&&a.tagName==='INPUT'?a.value:null;
+  function dockGames(){return found(dq).map(function(g){var v=(rs.props[g.id]||[]).length;return '<button type="button" class="mini'+((rs.props[g.id]||[]).indexOf(net.me.id)>=0?' on':'')+'" data-prop="'+g.id+'">'+esc(g.name)+(v?' · '+v:'')+'</button>'}).join('')}
+  function renderDock(){var p=$('rd-panel');if(!p)return;var a=document.activeElement,keep=a&&p.contains(a)&&a.closest('.rc-form')?a.value:null,inQ=a&&p.contains(a)&&a.classList.contains('rd-q'),od=p.querySelector('.rd-more'),op=od&&od.open;
     p.innerHTML='<div class="rd-head"><b>'+esc(rs.name||('Salon '+net.code))+'</b><button type="button" class="mini ghost" id="rd-close">×</button></div>'+playersHtml(true)+
       '<div class="ch-log" id="rd-log">'+chatHtml()+'</div>'+chatForm()+
-      '<details class="rd-more"'+(document.body.classList.contains('room-side')?' open':'')+'><summary>'+T('Proposer un jeu')+'</summary><div class="rd-games">'+ONLINE.map(function(g){var v=(rs.props[g.id]||[]).length;return '<button type="button" class="mini'+((rs.props[g.id]||[]).indexOf(net.me.id)>=0?' on':'')+'" data-prop="'+g.id+'">'+esc(g.name)+(v?' · '+v:'')+'</button>'}).join('')+'</div></details>';
+      '<details class="rd-more"'+(op||document.body.classList.contains('room-side')?' open':'')+'><summary>'+T('Proposer un jeu')+'</summary><input class="rd-q" type="search" placeholder="'+T('Chercher un jeu…')+'" aria-label="'+T('Chercher un jeu')+'" value="'+esc(dq).replace(/"/g,'&quot;')+'"><button type="button" class="mini rd-rnd" data-rnd>'+T('Jeu au hasard')+'</button><div class="rd-games">'+dockGames()+'</div></details>';
     bindRoom(p);$('rd-close').onclick=function(){dockOpen=false;p.hidden=true;sideOff=true;document.body.classList.remove('room-side')};var lg=$('rd-log');if(lg)lg.scrollTop=lg.scrollHeight;
+    var dqi=p.querySelector('.rd-q');dqi.oninput=function(){dq=dqi.value;var z=p.querySelector('.rd-games');z.innerHTML=dockGames();bindGames(z)};dqi.onkeydown=function(e){e.stopPropagation()};if(inQ){dqi.focus({preventScroll:true});dqi.setSelectionRange(dq.length,dq.length)}
     if(keep!==null){var i=p.querySelector('.rc-form input');i.value=keep;i.focus()}
   }
 
@@ -305,7 +331,11 @@
 
   PP.games.room={open:render,close:unwatchDir};
   PP.games.join={open:function(){$('join-name').value=(C&&C.name)||PP.myName();var m=/[?&]salon=(\d{3})/.exec(location.search);if(m)$('join-code').value=m[1];($('join-code').value?$('join-name'):$('join-code')).focus()}};
-  PP.room={say:say,propose:propose,join:function(c){joinCode(String(c))},info:function(){return {code:net.code,name:rs.name||defName(),vis:rs.vis}},
+  PP.room={
+    /* salon privé créé en un clic depuis un jeu (potes.js) */
+    create:function(cb){var n=(C&&C.name)||PP.myName()||'Hôte';PP.setName(n);net.host(n,function(err,code){if(!err){born(code);bar();dock()}cb(err,code)})},
+    friends:invHtml,bindFriends:bindInv,
+    say:say,propose:propose,join:function(c){joinCode(String(c))},info:function(){return {code:net.code,name:rs.name||defName(),vis:rs.vis}},
     kick:function(id){var p=pl(id);if(!p||!net.isHost||!confirm(T('Exclure ')+p.name+' ?'))return;net.kick(p.id);sysMsg(p.name+' '+T('a été exclu'))},
     chef:function(id){var p=pl(id);if(!p||!net.isHost)return;curGame=null;net.handover(p.id,false);PP.toast(p.name+' '+T('devient le chef'),'ok')}};
   if(C&&C.on){var fsig='';C.on(function(){var s=(C.verified?1:0)+'|'+(C.friends||[]).map(function(f){return f.uid+f.status+(f.prof&&f.prof.room?f.prof.room.code:'')}).join(',');if(s===fsig)return;fsig=s;if(PP.cur()!=='room')return;if(!net.inRoom())lists();else if(!(document.activeElement&&/INPUT/.test(document.activeElement.tagName)))render()})}
