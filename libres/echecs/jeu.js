@@ -18,6 +18,8 @@
      duel = { w: {id, n}, b: {id, n}, pgn, fin: texte ou '', gagnant: id ou null, v: {nom: victoires} } */
   var PONT = null, duel = null, file = [], moi = null, chef = false;
   try { if (window.parent !== window && window.parent.PP_libres && window.parent.PP_libres.salon) PONT = window.parent.PP_libres.salon; } catch (e) {}
+  /* victoire comptée dans le classement du site (scores.js) */
+  function victoire() { try { window.parent.PP.stat('chess', 'win'); } catch (e) {} }
   function gens() { var i = PONT && JSON.parse(PONT.info()); if (!i) { moi = null; return []; } moi = i.me; chef = i.host; return i.l; }
   function envoyer(m) { PONT.envoyer(JSON.stringify(m)); }
   function couleur() { return !duel ? 'w' : duel.w.id === moi ? 'w' : duel.b.id === moi ? 'b' : null; }
@@ -131,6 +133,7 @@
     dernier = m;
     sauver();
     dessiner();
+    if (game.in_checkmate()) victoire();
     if (!game.game_over()) {
       pense = true; statut();
       setTimeout(ordi, 280);
@@ -302,6 +305,7 @@
     game.reset(); dernier = null; charger(); dessiner();
   }
   function montrer(d) {
+    if (!chef && d.fin && d.gagnant === moi && duel && !duel.fin) victoire();
     var avant = game.history().length;
     duel = d;
     if (d.pgn) game.load_pgn(d.pgn); else game.reset();
@@ -325,7 +329,7 @@
   function terminer(gagnant, texte) {
     if (duel.fin) return;
     duel.fin = texte; duel.gagnant = gagnant ? gagnant.id : null;
-    if (gagnant) { duel.v[gagnant.n] = (duel.v[gagnant.n] || 0) + 1; PONT.points(gagnant.n); }
+    if (gagnant) { duel.v[gagnant.n] = (duel.v[gagnant.n] || 0) + 1; PONT.points(gagnant.n); if (gagnant.id === moi) victoire(); }
     var perdants = [duel.w.id, duel.b.id].filter(function (i) { return !gagnant || i !== gagnant.id; });
     file = file.filter(function (i) { return perdants.indexOf(i) < 0; }).concat(perdants);
     diffuser();

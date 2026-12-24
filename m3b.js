@@ -39,7 +39,7 @@
       if(S.mode==='online'){if(S.live&&net.inRoom())pkOnline(S,C);else{pkActors(S,null,null,false,true);pkReset(S)}return}
       var me=S.mode==='gardien'?'gk':'sh';pkActors(S,null,null,me!=='sh',me!=='gk');S.me=me;pkReset(S);S.st='aim';S.tm=me==='gk'?3:0;S.hint=K.pick([-1,1]);
       S.onRes=function(R){if(me==='sh'?R.goal:!R.goal)S.score++};
-      S.onNext=function(){S.n++;if(S.n>=10){var w=S.score>=6;(w?S.win:S.end)(me==='sh'?'<b>'+S.score+'</b> buts sur 10.':'<b>'+S.score+'</b> arrêts sur 10.',true);return}pkReset(S);S.st='aim';S.tm=me==='gk'?Math.max(1.6,3-S.n*.12):0;S.hint=K.pick([-1,1])}},
+      S.onNext=function(){S.n++;if(S.n>=10){var w=S.score>=6;if(S.score>0)C.best(me==='sh'?'but':'arret',S.score);(w?S.win:S.end)(me==='sh'?'<b>'+S.score+'</b> buts sur 10.':'<b>'+S.score+'</b> arrêts sur 10.',true);return}pkReset(S);S.st='aim';S.tm=me==='gk'?Math.max(1.6,3-S.n*.12):0;S.hint=K.pick([-1,1])}},
     hud:function(S){if(S.mode==='online'&&S.on)return S.on.hud();return '<span>Tir <b>'+Math.min(10,S.n+1)+' / 10</b></span><span>'+(S.me==='gk'?'Arrêts':'Buts')+' <b>'+S.score+'</b></span>'+(S.me==='gk'&&S.st==='aim'?'<span>Plonge dans <b>'+Math.max(0,S.tm).toFixed(1)+' s</b></span>':'')},
     step:function(S,C,dt){if(S.on){S.on.step(dt);pkAnim(S,C,dt);M3.cam(C,0,2.2,4,0,1.2,-10,1);return}
       if(S.st==='aim'){if(S.me==='sh'){S.ret.visible=true;S.ret.position.set(S.aim.x,S.aim.y,-10.9);var d=(C.keys.ArrowRight?1:0)-(C.keys.ArrowLeft?1:0),e=(C.keys.ArrowUp?1:0)-(C.keys.ArrowDown?1:0);S.aim.x=K.clamp(S.aim.x+d*4*dt,-4.4,4.4);S.aim.y=K.clamp(S.aim.y+e*3*dt,.15,3);S.gk.g.position.x=Math.sin(S.t*2)*.4}

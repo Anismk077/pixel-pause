@@ -47,13 +47,15 @@
     $('prob-force').onclick=results;
   }
   function check(){if(Object.keys(host.votes).length>=net.players.length)results();else renderQ()}
+  /* classement « Le plus cité » : une fois de plus à chaque question où tu arrives en tête */
+  function cited(rows){var max=rows[0]?rows[0].n:0;if(max>0&&net.me&&rows.some(function(r){return r.id===net.me.id&&r.n===max}))PP.stat('prob','cite')}
   function results(){
     sfx.play('win');
     var count={};Object.keys(host.votes).forEach(function(k){count[host.votes[k]]=(count[host.votes[k]]||0)+1});
     var rows=net.players.map(function(p){return {name:p.name,id:p.id,n:count[p.id]||0}}).sort(function(a,b){return b.n-a.n});
     var max=rows[0]?rows[0].n:0;
     rows.forEach(function(r){if(r.n===max&&max>0)host.scores[r.name]=(host.scores[r.name]||0)+1});
-    net.broadcast({t:'prob-res',q:host.q,rows:rows,round:host.round});
+    cited(rows);net.broadcast({t:'prob-res',q:host.q,rows:rows,round:host.round});
     box.innerHTML='<div class="panel"><div class="question" style="border-color:var(--edge)">'+esc(host.q)+'</div><div class="result">'+rows.map(function(r){return '<div class="bar"><span>'+esc(r.name)+'</span><i style="width:'+(r.n*40)+'px;background:'+(r.n===max&&max>0?'var(--r)':'var(--p)')+'"></i><span>'+r.n+'</span></div>'}).join('')+'</div><button type="button" id="prob-next">'+(host.round>=8?'Voir le classement':'Question suivante')+'</button></div>';
     $('prob-next').onclick=nextQ;
   }
@@ -80,7 +82,7 @@
           box.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){net.send({t:'prob-v',target:b.dataset.v});box.querySelectorAll('[data-v]').forEach(function(x){x.disabled=true;x.classList.toggle('sel',x===b)});$('prob-wait').hidden=false}});
         }
         if(m.t==='prob-res'){
-          var max=m.rows[0]?m.rows[0].n:0;
+          var max=m.rows[0]?m.rows[0].n:0;cited(m.rows);
           box.innerHTML='<div class="panel"><div class="question" style="border-color:var(--edge)">'+esc(m.q)+'</div><div class="result">'+m.rows.map(function(r){return '<div class="bar"><span>'+esc(r.name)+'</span><i style="width:'+(r.n*40)+'px;background:'+(r.n===max&&max>0?'var(--r)':'var(--p)')+'"></i><span>'+r.n+'</span></div>'}).join('')+'</div><p class="wait">Question suivante</p></div>';
         }
         if(m.t==='prob-end')box.innerHTML=endHtml(m.rows)+'<p class="wait">L\'hôte peut relancer</p></div>';

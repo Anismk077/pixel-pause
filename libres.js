@@ -122,7 +122,7 @@ window.LIBRES=[
   function start(g){
     var f=frame(g),ov=document.getElementById(g.id+'-ov');
     ov.hidden=true;
-    f.src='libres/'+g.dir+'/index.html?v=8';
+    f.src='libres/'+g.dir+'/index.html?v=9';
     f.onload=function(){try{f.focus({preventScroll:true})}catch(e){}};
   }
   function stop(g){

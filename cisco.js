@@ -11,9 +11,11 @@
     dev:[['router','R1',.3,.12],['router','R2',.7,.12],['switch','SW1',.3,.5],['switch','SW2',.7,.5],['pc','PC1',.12,.88],['pc','PC2',.4,.88],['pc','PC3',.6,.88],['pc','PC4',.88,.88]],
     links:[['R1','g0/1','R2','g0/1'],['R1','g0/0','SW1','g0/1'],['R2','g0/0','SW2','g0/1'],['PC1','eth0','SW1','fa0/1'],['PC2','eth0','SW1','fa0/2'],['PC3','eth0','SW2','fa0/1'],['PC4','eth0','SW2','fa0/2']],obj:[]};
   function prog(){try{return JSON.parse(PP.text('cisco-prog')||'{}')}catch(e){return {}}}
-  function setProg(id,s,t){var o=prog(),p=o[id];if(!p||s>p.s||(s===p.s&&t<p.t))o[id]={s:s,t:t};PP.text('cisco-prog',JSON.stringify(o))}
+  function setProg(id,s,t){var o=prog(),p=o[id];if(!p||s>p.s||(s===p.s&&t<p.t))o[id]={s:s,t:t};PP.text('cisco-prog',JSON.stringify(o));PP.store('ag-cisco-et',stars())}
   function stars(){var o=prog(),n=0;Object.keys(o).forEach(function(k){n+=o[k].s});return n}
   function rank(){var n=stars(),r=RANKS[0];RANKS.forEach(function(x){if(n>=x[1])r=x});return r}
+  /* étoiles gagnées avant l'arrivée du classement */
+  if(stars()>PP.store('ag-cisco-et'))PP.text('ag-cisco-et',stars());
   PP.ciscoRank=rank;PP.ciscoProg=prog;PP.ciscoSetProg=setProg;
   /* ---------------- chargement d'une mission ---------------- */
   function port(t,p){return t==='pc'?'eth0':X.ifn(p)}
