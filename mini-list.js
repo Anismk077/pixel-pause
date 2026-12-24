@@ -3,7 +3,7 @@
   var S=[['solo','Solo','Bats ton record']],SALON=['online','Entre potes','Tout le salon joue, le meilleur gagne'],
     /* vrais duels entre joueurs (d.vs dans le jeu) */
     VS={mjmorpion:1,mjwestern:1,mjpfc:1,mjothello:1,mjpoints:1,m3petanque:1,m3volley:1},DUEL=['online','Entre potes','Un contre un, le gagnant reste'];
-  function g(id,n,sub,modes,pl,cat){var m=(modes||S).concat([VS[id]?DUEL:SALON]);return {id:id,n:n,sub:sub,pl:VS[id]?'1–2':'1–8',cat:'mini solo tel'+(cat?' '+cat:''),modes:m,img:'mini/t/'+id+'.jpg?v=2'}}
+  function g(id,n,sub,modes,pl,cat){var m=(modes||S).concat([VS[id]?DUEL:SALON]);return {id:id,n:n,sub:sub,pl:VS[id]?'1–2':'1–8',cat:'mini solo tel'+(cat?' '+cat:''),modes:m}}
   var IA=[['solo','Contre l\'ordi','Un adversaire coriace'],['facile','Ordi facile','Il fait des erreurs'],['duel','2 joueurs','Même écran, chacun son tour']];
   function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat=o.cat.replace('mini solo','mini solo 3d perso');return o}
   window.MINI_LIST=[

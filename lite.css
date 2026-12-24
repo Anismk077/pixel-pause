@@ -6,7 +6,7 @@
 .pp-lite .row-game,.pp-lite .row-game *,.pp-lite .chip,.pp-lite .mode{transition:none!important;animation:none!important}
 .pp-lite .row-game{opacity:1!important;transform:none!important}
 .pp-lite .gridv .row-game:hover .rg-img,.pp-lite .gridv .row-game:focus-visible .rg-img{transform:none!important}
-.pp-lite #cursor-img,.pp-lite .pp-ball{display:none!important}
+.pp-lite #cursor-img{display:none!important}
 .pp-lite #tiles{contain:layout style}
 .pp-lite .rg-img{will-change:auto!important}
 /* v1.1 : en défilant vite, les cartes apparaissaient vides : on les dessine toutes d'avance (pas de content-visibility) */
