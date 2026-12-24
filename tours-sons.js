@@ -63,9 +63,11 @@
   function voice(id,g,t){var v=VO[id];if(!v)return;for(var i=0;i<v[2];i++){var f=v[0]*r(.94,1.06)*(1+i*.16),d=v[1],t0=t+i*(d+.05),o=A.createOscillator(),e=A.createGain(),q=[[r(500,850),r(700,1000)],[r(1100,1500),r(1500,2300)]];o.type='sawtooth';o.frequency.setValueAtTime(f*1.12,t0);o.frequency.linearRampToValueAtTime(f*(id==='bel'?.9:.8),t0+d);env(e,t0,.02,.42,d);
       if(id==='bel'){var lf=A.createOscillator(),lg=A.createGain();lf.frequency.value=13;lg.gain.value=28;lf.connect(lg);lg.connect(o.frequency);lf.start(t0);lf.stop(t0+d+.1)}
       q.forEach(function(z,k){var b=A.createBiquadFilter();b.type='bandpass';b.Q.value=5;b.frequency.setValueAtTime(z[0],t0);b.frequency.linearRampToValueAtTime(z[1],t0+d);o.connect(b);b.connect(e)});e.connect(g);o.start(t0);o.stop(t0+d+.08)}}
+  /* volume de chaque son, réglé pour qu'ils s'entendent tous au même niveau (les explosions un peu plus) */
+  var NV={slash:4,punch:1.2,heavy:2,bow:8,gun:1.8,cannon:3.6,magic:3,leaf:3.2,heal:3.4,zap:3,bolt:1.6,fire:2.7,boom:2.2,ice:3.4,snow:6,spring:2.4,clock:2.3,bite:9,horn:1.9,land:2.7,legend:4.5,summon:1.3,die:4,tower:2,cheer:3,pick:8,place:5.3,no:2.7,x2:3.4,chest:1.5,open:1.6,card:4,epic:2.7,coin:4,level:1.8,win:3.6,lose:1.6,'v:pix':2.4,'v:cos':8,'v:tir':2.2,'v:mag':2.2,'v:bel':6,'v:col':6,'v:lan':2.7,'v:gue':8,'v:soi':2.7,'v:bom':2.4,'v:dra':6,'v:spe':6,'v:rei':1.7,'v:nec':2.4,'v:frm':2.7,'v:res':1.7,'v:yet':6,'v:hor':2.7};
   /* n : bruitage (ou « v:carte » pour une voix), pan -1 à 1, delay en secondes, v volume */
   function p(n,pan,delay,v){if(!on()||!ac()||A.state!=='running')return;var t=A.currentTime,due=t+(delay||0);if(last[n]&&Math.abs(due-last[n])<.06||live>26)return;last[n]=due;live++;setTimeout(function(){live--},500+(delay||0)*1000);
-    var g=A.createGain();g.gain.value=(v==null?1:v)*.5;var o=g;if(pan&&A.createStereoPanner){o=A.createStereoPanner();o.pan.value=Math.max(-.8,Math.min(.8,pan));g.connect(o)}o.connect(fxg);try{if(n.charAt(1)===':')voice(n.slice(2),g,due);else if(S[n])S[n](g,due)}catch(e){console.error(e)}setTimeout(function(){try{o.disconnect()}catch(e){}},4500+(delay||0)*1000)}
+    var g=A.createGain();g.gain.value=(v==null?1:v)*.5*(NV[n]||1);var o=g;if(pan&&A.createStereoPanner){o=A.createStereoPanner();o.pan.value=Math.max(-.8,Math.min(.8,pan));g.connect(o)}o.connect(fxg);try{if(n.charAt(1)===':')voice(n.slice(2),g,due);else if(S[n])S[n](g,due)}catch(e){console.error(e)}setTimeout(function(){try{o.disconnect()}catch(e){}},4500+(delay||0)*1000)}
 
   /* ---------- musique : 8 mesures de 16 pas ; lv 0 accueil, 1 combat, 2 énergie ×2, 3 mort subite ---------- */
   function hz(n){return 440*Math.pow(2,(n-69)/12)}
@@ -88,7 +90,7 @@
     if(lv>1&&s%2===0){var a=c[ARP[s>>1]%3]+(ARP[s>>1]===3?36:24);tone(mus,t,'square',hz(a),hz(a),.003,.1,.026,2600)}
     var m=NOT[MEL[bar].charAt(s)];if(m&&(st>>7)%2===0||m&&lv>1){if(lv>2&&bar%2)m+=0;tone(mus,t,'sawtooth',hz(m)*1.003,hz(m),.012,q*3,.075,2400);tone(mus,t,'square',hz(m-12),hz(m-12),.012,q*3,.045,1500)}}
   /* appelée à chaque image ; key change = le morceau repart du début ; key vide = silence */
-  function music(key,lv){if(!A&&(MOFF||!on()||!key))return;if(!ac()||A.state!=='running')return;var t=A.currentTime,want=key&&!MOFF&&on()?(lv?.34:.42):0;out.gain.setTargetAtTime(on()?vol()*.9:0,t,.05);mus.gain.setTargetAtTime(want,t,want?.15:.25);
+  function music(key,lv){if(!A&&(MOFF||!on()||!key))return;if(!ac()||A.state!=='running')return;var t=A.currentTime,want=key&&!MOFF&&on()?(lv?.5:.62):0;out.gain.setTargetAtTime(on()?vol()*.9:0,t,.05);mus.gain.setTargetAtTime(want,t,want?.15:.25);
     if(song.k!==key||!key){song.k=key;song.step=0;song.at=t+.08}if(!want){song.at=t+.05;return}if(song.lv!==lv){song.lv=lv}if(song.at<t-.3)song.at=t+.03;
     while(song.at<t+.16){seq(song.step,song.at,lv);song.step++;song.at+=60/BPM[lv]/4}}
   document.addEventListener('pointerdown',function(){if(PP.cur&&PP.cur()==='tours')ac()},{passive:true});
