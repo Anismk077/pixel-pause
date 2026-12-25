@@ -26,7 +26,7 @@
     navState();
   }
   function navState(){var v=PP.cur();document.querySelectorAll('header nav [data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===v||(v==='join'&&b.dataset.go==='room'))});document.body.classList.toggle('pp-ingame',!PAGES[v])}
-  document.addEventListener('pp-go',function(){setTimeout(navState,0)});
+  document.addEventListener('pp-go',navState);
   navSetup();
 
   /* ---------- Fenêtre de compte ---------- */
@@ -152,6 +152,22 @@
   }
   filters();
 
+  /* ---------- « Au hasard » : les vignettes défilent, puis s'arrêtent sur un jeu ---------- */
+  (function(){
+    var cta=document.querySelector('.mast-cta');if(!cta)return;
+    var b=document.createElement('button');b.type='button';b.className='line hasard';b.innerHTML='<span class="hz" aria-hidden="true"></span><span>Au hasard</span>';cta.appendChild(b);
+    var hz=b.firstChild,tourne=false,der='';
+    function jeux(){return [].filter.call(document.querySelectorAll('#tiles .row-game[data-go]'),function(r){return !r.classList.contains('blocked')})}
+    function tire(){var l=jeux(),r;do{r=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&r.dataset.go===der);der=r.dataset.go;return r}
+    function montre(r,ms){var im=new Image();im.alt='';im.src=r.querySelector('.rg-img').src;im.style.animationDuration=ms+'ms';hz.appendChild(im);while(hz.children.length>2)hz.removeChild(hz.firstChild)}
+    var calme=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function debut(){var l=jeux();if(!l.length)return setTimeout(debut,500);montre(l[3]||l[0],1)}setTimeout(debut,0);
+    if(!calme)setInterval(function(){if(!tourne&&!document.hidden&&PP.cur()==='menu'&&scrollY<400)montre(jeux()[Math.floor(Math.random()*24)]||tire(),420)},2600);
+    b.onclick=function(){if(tourne)return;var fin=tire(),n=0,max=calme?0:9;tourne=true;var pre=new Image();pre.src=fin.querySelector('.rg-img').src;
+      (function pas(){if(n<max){var ms=55+n*n*2.2;montre(jeux()[Math.floor(Math.random()*24)]||fin,ms);if(PP.sfx&&PP.sfx.play&&n%2===0)PP.sfx.play('ui');n++;setTimeout(pas,ms)}
+        else{montre(fin,160);setTimeout(function(){tourne=false;if(PP.cur()!=='menu')return;if(window.PP_passe)PP_passe(fin.dataset.go,b,PP.go);else PP.go(fin.dataset.go)},calme?0:330)}})()};
+  })();
+
   /* ---------- Ton perso sur l'accueil ---------- */
   var home=null,bubT=0;
   var LINES=['Salut {n} !','On fait une partie ?','Clique-moi !','Prêt pour Zone Morte ?','Tes potes t\'attendent','Joli look aujourd\'hui'];
@@ -159,6 +175,7 @@
     var mast=document.querySelector('#v-menu .mast');if(!mast||!window.THREE||mast.querySelector('.mast-perso'))return;
     var d=document.createElement('div');d.className='mast-perso';d.innerHTML='<div class="mp-bub" id="mp-bub"></div><canvas id="mp-cv" aria-label="Ton perso"></canvas><button type="button" class="mini ghost mp-edit" data-go="perso">Modifier mon perso</button>';
     mast.insertBefore(d,mast.querySelector('.mast-side'));mast.classList.add('has-perso');
+    window.addEventListener('pointermove',function(e){if(home&&e.pointerType==='mouse'&&PP.cur()==='menu'&&scrollY<500){var r=PP.$('mp-cv').getBoundingClientRect();home.look(Math.max(-.75,Math.min(.75,(r.left+r.width/2-e.clientX)/700)))}},{passive:true});
     home=PP.perso.stage(PP.$('mp-cv'),{hello:true,autoWave:true,yaw:Math.PI+.2,onClick:function(){home.jump();home.wave();say(true)}});
     say();setInterval(function(){if(PP.cur()==='menu')say()},6500);
   }

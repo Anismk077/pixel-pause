@@ -185,6 +185,87 @@ body .sr-b .ag-emo-btn,body .sr-b .ag-emo-btn:hover{border:1px solid var(--line2
 .st2-b .st-row{border-bottom-style:solid}
 footer{border-top:1px solid var(--line);font:400 13px var(--font);margin-top:48px}
 
+/* ---------- « Au hasard » ---------- */
+.mast-cta{align-items:center}
+.hasard{display:inline-flex;align-items:center;gap:10px;padding:8px 16px 8px 8px!important}
+.hz{position:relative;display:block;width:54px;height:33px;border-radius:3px;overflow:hidden;background:var(--bg2);flex:none}
+.hz img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (max-width:600px){.mast-cta .hasard{flex:1 1 100%;justify-content:center}}
+
+/* ---------- Mouvement ----------
+   Tout est sous .pp-anim (absent si le visiteur a demandé moins d'animations, et dans l'appli légère). */
+html{scrollbar-gutter:stable}
+html:has(:fullscreen){scrollbar-gutter:auto}
+.pp-anim .hz img{animation:hzMonte .4s cubic-bezier(.3,.7,.2,1) both}
+@keyframes hzMonte{from{transform:translateY(100%)}to{transform:none}}
+@keyframes monte{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.pp-anim .view.entre{animation:monte .3s cubic-bezier(.2,.8,.2,1)}
+
+/* passage d'un écran à l'autre (anim.js) */
+::view-transition{background:var(--bg);pointer-events:none}
+::view-transition-image-pair(root){isolation:auto}
+::view-transition-old(root),::view-transition-new(root){mix-blend-mode:normal}
+::view-transition-old(root){animation:vtSort .15s ease-in both}
+::view-transition-new(root){animation:vtEntre .36s .07s cubic-bezier(.16,.84,.3,1) both}
+@keyframes vtSort{to{opacity:0;transform:translateY(-10px)}}
+@keyframes vtEntre{from{opacity:0;transform:translateY(22px)}}
+[data-sens=retour]::view-transition-old(root){animation-name:vtSortB}
+[data-sens=retour]::view-transition-new(root){animation-name:vtEntreB}
+@keyframes vtSortB{to{opacity:0;transform:translateY(14px)}}
+@keyframes vtEntreB{from{opacity:0;transform:translateY(-14px)}}
+.vt body>header{view-transition-name:barre}
+::view-transition-group(barre),::view-transition-group(bas){animation:none}
+::view-transition-old(barre),::view-transition-old(bas){display:none}
+::view-transition-new(barre),::view-transition-new(bas){animation:none}
+::view-transition-group(jeu){animation-duration:.42s;animation-timing-function:cubic-bezier(.3,.75,.15,1);z-index:2}
+::view-transition-image-pair(jeu){overflow:hidden;border-radius:6px}
+::view-transition-old(jeu),::view-transition-new(jeu){height:100%;width:100%;object-fit:cover;animation-duration:.3s}
+@media (min-width:721px){
+  .vt body>header nav button.on{view-transition-name:onglet}
+  ::view-transition-group(onglet){animation-duration:.34s;animation-timing-function:cubic-bezier(.3,.9,.25,1.12);z-index:3}
+  ::view-transition-image-pair(onglet){overflow:hidden;border-radius:4px}
+  ::view-transition-old(onglet),::view-transition-new(onglet){height:100%;width:100%;object-fit:none;animation-duration:.2s}
+}
+@media (max-width:720px){.vt body>header nav{view-transition-name:bas}}
+
+/* arrivée sur le site : une seule fois, jamais au défilement */
+.pp-anim.premiere .mast-side,.pp-anim.premiere .filters2{animation:monte .5s .35s cubic-bezier(.2,.8,.2,1) backwards}
+.pp-anim.premiere .gridv .row-game:nth-child(-n+10){animation:monte .5s cubic-bezier(.2,.8,.2,1) backwards}
+.pp-anim.premiere .gridv .row-game:nth-child(5n+1){animation-delay:.45s}.pp-anim.premiere .gridv .row-game:nth-child(5n+2){animation-delay:.5s}.pp-anim.premiere .gridv .row-game:nth-child(5n+3){animation-delay:.55s}.pp-anim.premiere .gridv .row-game:nth-child(5n+4){animation-delay:.6s}.pp-anim.premiere .gridv .row-game:nth-child(5n){animation-delay:.65s}
+
+/* réactions : boutons, cartes, étoile, icônes */
+.pp-anim button:active{transform:scale(.97)}
+.pp-anim :is(button.primary,button.ink,.pb-go){background-image:linear-gradient(rgba(255,255,255,.14),rgba(255,255,255,.14));background-size:100% 0;background-position:0 100%;background-repeat:no-repeat;transition:background-size .22s cubic-bezier(.2,.8,.2,1),background-color .18s,border-color .18s,color .12s,transform .12s}
+.pp-anim :is(button.primary,button.ink,.pb-go):hover{background-size:100% 100%}
+.pp-anim .gridv .row-game,.pp-anim .gridv .row-game.in{transition:transform .22s cubic-bezier(.2,.8,.2,1),border-color .12s}
+.pp-anim .gridv .row-game::after{content:'';position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--acc);transform:scaleX(0);transform-origin:0 0;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+@media (hover:hover){
+  .pp-anim .gridv .row-game:hover{transform:translateY(-4px)}
+  .pp-anim .gridv .row-game:hover::after{transform:none}
+  .pp-anim .pp-nav2 header nav button .ni,.pp-anim header nav button .ni{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
+  .pp-anim header nav button:hover .ni{transform:translateY(-2px) rotate(-6deg)}
+  .pp-anim .av .av-ga{transition:padding .2s}.pp-anim .av .av-go:hover .av-ga{padding-left:10px}
+  .pp-anim .av-gi{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.pp-anim .av .av-go:hover .av-gi{transform:scale(1.05)}
+}
+.pp-anim .gridv .row-game:active{transform:scale(.985)!important}
+.pp-anim .rg-fav.on{animation:etoile .35s cubic-bezier(.3,1.7,.5,1)}
+@keyframes etoile{0%{transform:scale(.4) rotate(-40deg)}100%{transform:none}}
+.pp-anim .mode{transition:background-color .18s,color .18s,border-color .18s,transform .12s}
+.pp-anim .st2-b .st-row input[type=checkbox]::after{transition:left .18s cubic-bezier(.3,1.3,.5,1),transform .18s,background-color .18s}
+.pp-anim img.pp-la,.pp-anim .bq-ic>*{animation:fondu .25s ease both}
+@keyframes fondu{from{opacity:0}}
+
+/* admin : les barres poussent et les blocs arrivent quand on change d'onglet */
+.pp-anim .ad-body.neuf>*{animation:monte .32s cubic-bezier(.2,.8,.2,1) backwards}
+.pp-anim .ad-body.neuf>:nth-child(2){animation-delay:.04s}.pp-anim .ad-body.neuf>:nth-child(3){animation-delay:.08s}
+.pp-anim .ad-body.neuf .ad-bars2 i{transform-origin:50% 100%;animation:pousse .55s .1s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes pousse{from{transform:scaleY(0)}}
+.pp-anim .ad-body.neuf .ad-bt i{transform-origin:0 0;animation:file .5s .12s cubic-bezier(.2,.8,.2,1) backwards}
+@keyframes file{from{transform:scaleX(0)}}
+.ad-live p b::before{content:'';display:inline-block;width:9px;height:9px;margin-right:8px;border-radius:50%;background:#3ecb74}
+.pp-anim .ad-live p b::before{animation:direct 2s ease-out infinite}
+@keyframes direct{0%{box-shadow:0 0 0 0 rgba(62,203,116,.6)}70%,100%{box-shadow:0 0 0 9px rgba(62,203,116,0)}}
+
 /* ---------- Admin ---------- */
 #v-admin>h2{display:none}
 .ad{display:grid;grid-template-columns:200px minmax(0,1fr);gap:32px;padding-top:24px;align-items:start}

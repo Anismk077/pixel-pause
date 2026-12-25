@@ -64,6 +64,8 @@
   function syncAdm(){if(!me.owner||!C.user)return;C.db.collection('admins').get().then(function(s){var l=[C.user.uid];s.forEach(function(d){l.push(d.id)});return C.db.collection('config').doc('site').set({adm:l},{merge:true})}).catch(function(){})}
 
   /* ---------- squelette : onglets ---------- */
+  /* petite entrée en scène quand on change d'onglet, pas à chaque mise à jour des chiffres */
+  function neuf(){var b=box.querySelector('.ad-body');if(!b)return;b.classList.add('neuf');clearTimeout(b._n);b._n=setTimeout(function(){b.classList.remove('neuf')},900)}
   function render(){
     if(!isAdmin){box.innerHTML='<div class="panel"><p class="muted">Page réservée aux admins.</p></div>';return}
     var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['done','Jeux finis',''],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
@@ -74,7 +76,7 @@
     if(!box.querySelector('.ad')||box.dataset.tabs!==ids){box.dataset.tabs=ids;
       box.innerHTML='<div class="ad"><aside class="ad-side"><span class="ad-who"><b>'+esc(C.name||'Admin')+'</b><span>'+esc(me.role||'Admin')+'</span></span><nav class="ad-tabs" aria-label="Admin">'+T.map(function(t){return '<button type="button" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</nav></aside><div class="ad-body"><p class="wait">Chargement…</p></div></div>';
       new MutationObserver(function(){box.querySelector('.ad-body').classList.remove('busy')}).observe(box.querySelector('.ad-body'),{childList:true});
-      box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;render();if(window.scrollY>box.offsetTop)window.scrollTo(0,0)}})}
+      box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;neuf();render();if(window.scrollY>box.offsetTop)window.scrollTo(0,0)}})}
     box.querySelectorAll('[data-tab]').forEach(function(b){var on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
     var kept=!fiche&&((tab==='home'&&cache.home)||(tab==='players'&&cache.pl));if(!kept)box.querySelector('.ad-body').classList.add('busy');
     ({home:home,players:players,rooms:rooms,done:done,news:news,msgs:msgs,admins:admins})[tab]();
@@ -85,9 +87,12 @@
   var met='v',span=14,allG=false;
   var METS=[['v','Visites','visites'],['u','Visiteurs','visiteurs uniques'],['g','Parties','parties'],['rc','Salons','salons créés']];
   function val(d,k){return k==='g'?tot(d.g):+d[k]||0}
-  function home(){
+  function home(force){
     var db=C.db,now=Date.now(),cP=can('players');
-    if(cache.home)drawHome(cache.home);
+    /* déjà à l'écran : on ne redessine rien ; données de moins de 45 s : on ne les redemande pas */
+    var bd=box.querySelector('.ad-body');if(cache.home&&!(bd._h===cache.home&&bd.querySelector('.ad-live')))drawHome(cache.home);
+    if(cache.home&&!force&&now-cache.home.t<45000)return;
+    if(PP.cur()==='admin'&&!cache.home&&!force){setTimeout(function(){if(tab==='home')home(1)},380);return}
     Promise.all([
       db.collection('stats').get(),
       db.collection('presence').where('t','>',now-130000).get(),
@@ -98,7 +103,8 @@
     ]).then(function(r){
       var H={all:{},pres:[],dir:[],blocked:(r[3].exists&&r[3].data().blocked)||[],nAcc:r[2].size,nGuest:r[5]?r[5].size:null};
       r[0].forEach(function(d){H.all[d.id]=d.data()});r[1].forEach(function(d){var x=d.data();x.sid=d.id;H.pres.push(x)});r[4].forEach(function(d){H.dir.push(d.data())});
-      cache.home=H;if(tab==='home')drawHome(H);
+      H.t=now;H.sig=JSON.stringify([H.all,H.pres.map(function(p){return [p.u,p.p,p.r,p.id]}),H.dir.map(function(x){return [x.code,x.name,x.n,x.game,x.vis]}),H.blocked,H.nAcc,H.nGuest]);
+      var av=cache.home,bd=box.querySelector('.ad-body');cache.home=H;if(tab!=='home')return;if(av&&av.sig===H.sig&&bd._h===av){bd._h=H;return}drawHome(H);
     }).catch(function(e){if(tab==='home'&&!cache.home)fail(e)});
   }
   var REF={direct:'Tapé directement ou lien d\'une appli',google:'Recherche Google',bing:'Recherche Bing',duckduckgo:'DuckDuckGo',instagram:'Instagram',tiktok:'TikTok',snapchat:'Snapchat',youtube:'YouTube',discord:'Discord',whatsapp:'WhatsApp',facebook:'Facebook',twitter:'X / Twitter',github:'GitHub'};
@@ -119,7 +125,7 @@
     if(nO)h+='<div class="panel ad-wide"><div class="acc-h"><b>Salons ouverts</b></div>'+openRooms(dir,pres)+'</div>';
     var gp=sum(last7,'g'),gAll=sum(allDays,'g'),n7={},nA={};gp.forEach(function(x){n7[x[0]]=x[1]});gAll.forEach(function(x){nA[x[0]]=x[1]});var mxg=gp.length?gp[0][1]:1;
     var gl=Object.keys(G).sort(function(a,b){return (n7[b]||0)-(n7[a]||0)||(nA[b]||0)-(nA[a]||0)});
-    h+='<div class="panel ad-wide"><div class="acc-h"><b>Jeux les plus lancés</b><span class="muted">7 jours (total depuis le début)</span></div><div class="ad-games">'+gl.map(function(id,k){var n=n7[id]||0,bl=blocked.indexOf(id)>=0;return '<div class="ad-g'+(bl?' bl':'')+(cB?'':' nb')+'"'+(k>9&&!bl&&!allG?' hidden':'')+'><span class="ad-bl">'+esc(G[id])+'</span><span class="ad-bt"><i style="width:'+(n/Math.max(1,mxg)*100)+'%"></i></span><b>'+nb(n)+' <small>('+nb(nA[id]||0)+')</small></b>'+(cB?'<button type="button" class="mini '+(bl?'primary':'ghost')+'" data-block="'+esc(id)+'">'+(bl?'Débloquer':'Bloquer')+'</button>':'')+'</div>'}).join('')+'</div>'+(allG?'':'<button type="button" class="ghost ad-more" id="ad-allg">Voir les '+gl.length+' jeux</button>')+(cB?'<p class="muted">Un jeu bloqué est caché pour tout le monde.</p>':'')+'</div>';
+    h+='<div class="panel ad-wide"><div class="acc-h"><b>Jeux les plus lancés</b><span class="muted">7 jours (total depuis le début)</span></div><div class="ad-games">'+gl.map(function(id,k){var n=n7[id]||0,bl=blocked.indexOf(id)>=0;if(k>9&&!bl&&!allG)return '';return '<div class="ad-g'+(bl?' bl':'')+(cB?'':' nb')+'"><span class="ad-bl">'+esc(G[id])+'</span><span class="ad-bt"><i style="width:'+(n/Math.max(1,mxg)*100)+'%"></i></span><b>'+nb(n)+' <small>('+nb(nA[id]||0)+')</small></b>'+(cB?'<button type="button" class="mini '+(bl?'primary':'ghost')+'" data-block="'+esc(id)+'">'+(bl?'Débloquer':'Bloquer')+'</button>':'')+'</div>'}).join('')+'</div>'+(allG?'':'<button type="button" class="ghost ad-more" id="ad-allg">Voir les '+gl.length+' jeux</button>')+(cB?'<p class="muted">Un jeu bloqué est caché pour tout le monde.</p>':'')+'</div>';
     var hrs={};last7.forEach(function(d){Object.keys(d.h||{}).forEach(function(k){hrs[k]=(hrs[k]||0)+d.h[k]})});
     var hp=[];for(i=0;i<24;i++)hp.push([i+' h',hrs[i]||0,'à '+i+' h']);
     h+='<div class="panel ad-wide"><div class="acc-h"><b>À quelle heure on joue</b><span class="muted">7 derniers jours</span></div>'+chart(hp,'visites',4,'sm')+'</div>';
@@ -131,7 +137,7 @@
     h+=part('Villes','7 jours, approximatif',cts.slice(0,10));
     h+='</div><div class="ad-sec" style="margin-top:28px"><b>Depuis le début</b><span class="muted">salons et invités comptés depuis le 29/11/2026</span></div>'+
       kpi([[nb(H.nAcc),'Joueurs inscrits'],[H.nGuest==null?'—':nb(H.nGuest),'Joueurs invités','Navigateurs qui ont joué sans compte'],[nb(sumK(allDays,'g')),'Parties jouées'],[nb(sumK(allDays,'v')),'Visites']]);
-    var y=window.scrollY;body.innerHTML=h;window.scrollTo(0,y);body.classList.remove('busy');
+    var y=window.scrollY;body.innerHTML=h;body._h=H;if(window.scrollY!==y)window.scrollTo(0,y);body.classList.remove('busy');
     var l2=body.querySelector('.ad-now');if(l2)l2.scrollTop=y0;
     function graph(){var m=METS.filter(function(x){return x[0]===met})[0],p=[];for(var k=span-1;k>=0;k--){var d=new Date();d.setDate(d.getDate()-k);p.push([span>14?d.toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'}):label(k),val(st[29-k],met),d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})])}
       $('ad-chart').innerHTML=chart(p,m[2],span>14?5:innerWidth<700&&span>7?3:1,'',met==='u'?'<b>'+nb(Math.round(p.reduce(function(a,x){return a+x[1]},0)/span))+'</b> visiteurs par jour en moyenne':'');wireCharts($('ad-chart'));
@@ -139,8 +145,8 @@
     body.querySelectorAll('[data-met]').forEach(function(b){b.onclick=function(){met=b.dataset.met;graph()}});
     body.querySelectorAll('[data-span]').forEach(function(b){b.onclick=function(){span=+b.dataset.span;graph()}});
     wireCharts(body);graph();
-    var ag=$('ad-allg');if(ag)ag.onclick=function(){allG=true;ag.remove();body.querySelectorAll('.ad-g[hidden]').forEach(function(x){x.hidden=false})};
-    body.querySelectorAll('[data-block]').forEach(function(b){b.onclick=function(){var id=b.dataset.block,bl=blocked.indexOf(id)>=0;b.disabled=true;db.collection('config').doc('site').set({blocked:bl?C.FV.arrayRemove(id):C.FV.arrayUnion(id)},{merge:true}).then(function(){PP.toast((bl?'Débloqué : ':'Bloqué : ')+G[id],'ok');home()}).catch(function(e){b.disabled=false;PP.toast(C.msg(e),'warn')})}});
+    var ag=$('ad-allg');if(ag)ag.onclick=function(){allG=true;drawHome(H)};
+    body.querySelectorAll('[data-block]').forEach(function(b){b.onclick=function(){var id=b.dataset.block,bl=blocked.indexOf(id)>=0;b.disabled=true;db.collection('config').doc('site').set({blocked:bl?C.FV.arrayRemove(id):C.FV.arrayUnion(id)},{merge:true}).then(function(){PP.toast((bl?'Débloqué : ':'Bloqué : ')+G[id],'ok');home(1)}).catch(function(e){b.disabled=false;PP.toast(C.msg(e),'warn')})}});
     wirePids(body);wireJoin(body);
   }
   function jb(c){return c?'<button type="button" class="mini ghost" data-jr="'+esc(c)+'">Rejoindre</button>':''}
