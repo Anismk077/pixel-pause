@@ -14,7 +14,7 @@
 <link rel="stylesheet" href="style.css?v=210">
 <link rel="stylesheet" href="mobile.css?v=9.5">
 <link rel="stylesheet" href="anim.css?v=211">
-<link rel="stylesheet" href="fps-ui.css?v=34.8">
+<link rel="stylesheet" href="fps-ui.css?v=34.8.1">
 <link rel="stylesheet" href="settings.css?v=210">
 <link rel="stylesheet" href="social.css?v=210">
 <link rel="stylesheet" href="hub.css?v=210">
@@ -32,7 +32,7 @@
 <link rel="stylesheet" href="aventure.css?v=210">
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
 <link rel="stylesheet" href="lite.css?v=1.2m1">
-<link rel="stylesheet" href="propre.css?v=2">
+<link rel="stylesheet" href="propre.css?v=3">
 </head>
 <body>
 <header><div class="wrap">
@@ -315,16 +315,17 @@
 <script src="mp.js?v=7.0"></script>
 <script src="perso.js?v=211"></script>
 <script src="cloud.js?v=11.0"></script>
-<script src="stats.js?v=1.2"></script>
+<script src="stats.js?v=1.3"></script>
 <script src="scores.js?v=106"></script>
 <script src="classement.js?v=2.0"></script>
 <script src="duel.js?v=1.1"></script>
+<script src="pouvoirs.js?v=1"></script>
 <script src="room.js?v=107.23"></script>
 <script src="account.js?v=10.4m1"></script>
 <script src="friends.js?v=2.0"></script>
 <script src="hub.js?v=211"></script>
 <script src="track.js?v=2.0"></script>
-<script src="admin.js?v=211"></script>
+<script src="admin.js?v=212"></script>
 <script src="soutien.js?v=1.1"></script>
 <script src="touch.js?v=1.17"></script>
 <script src="langs.js?v=1.0"></script>
@@ -332,29 +333,29 @@
 <script src="settings.js?v=3.3r1"></script>
 <script src="imposteur.js?v=7.2"></script>
 <script src="probable.js?v=7.0r1"></script>
-<script src="snake.js?v=7.5"></script>
-<script src="fps.js?v=103.4"></script>
+<script src="snake.js?v=7.6"></script>
+<script src="fps.js?v=104"></script>
 <script src="party.js?v=88.0t1"></script>
 <script src="sumo.js?v=8.5"></script>
 <script src="foot-skins.js?v=1.1"></script>
 <script src="foot.js?v=10.1"></script>
 <script src="kart-skins.js?v=3.0"></script>
-<script src="kart.js?v=27.1"></script>
-<script src="rush.js?v=8.0"></script>
+<script src="kart.js?v=27.2"></script>
+<script src="rush.js?v=8.1"></script>
 <script src="geo-data.js?v=7.0"></script>
 <script src="geo.js?v=88.1"></script>
 <script src="time-data.js?v=7.0"></script>
 <script src="time.js?v=7.1"></script>
-<script src="survie.js?v=93.0"></script>
-<script src="arcade.js?v=93.98"></script>
-<script src="arcade1.js?v=56.2"></script>
+<script src="survie.js?v=94"></script>
+<script src="arcade.js?v=94"></script>
+<script src="arcade1.js?v=56.3"></script>
 <script src="arcade2.js?v=97.14"></script>
 <script src="quiz-data.js?v=1.0"></script>
 <script src="arcade3.js?v=40.4"></script>
 <script src="draw-words.js?v=1.0"></script>
 <script src="arcade4.js?v=9.5"></script>
 <script src="arcade5.js?v=11"></script>
-<script src="arcade6.js?v=45.1"></script>
+<script src="arcade6.js?v=45.2"></script>
 <script src="navale.js?v=2.0"></script>
 <script src="debouche.js?v=2.2"></script>
 <script src="wire.js?v=47.0"></script>
@@ -362,7 +363,7 @@
 <script src="tours-persos.js?v=3"></script>
 <script src="tours3d.js?v=3"></script>
 <script src="tours-sons.js?v=1"></script>
-<script src="tours.js?v=52"></script>
+<script src="tours.js?v=53"></script>
 <script src="term-tutos.js?v=1.0"></script>
 <script src="term.js?v=111.0"></script>
 <script src="cisco-net.js?v=38.3"></script>
@@ -371,16 +372,16 @@
 <script src="cisco-vm.js?v=1.0"></script>
 <script src="cisco.js?v=1.1r1"></script>
 <script src="blocs.js?v=60.1"></script>
-<script src="saut.js?v=70.2"></script>
-<script src="volt.js?v=57.2"></script>
-<script src="arena.js?v=1.1"></script>
-<script src="casino.js?v=1.5"></script>
-<script src="bitume.js?v=2.2"></script>
-<script src="avion.js?v=89.1"></script>
+<script src="saut.js?v=70.3"></script>
+<script src="volt.js?v=57.3"></script>
+<script src="arena.js?v=1.2"></script>
+<script src="casino.js?v=1.6"></script>
+<script src="bitume.js?v=2.3"></script>
+<script src="avion.js?v=89.2"></script>
 <script src="tennis.js?v=91.1"></script>
-<script src="baton.js?v=90.0"></script>
-<script src="garde.js?v=112.0"></script>
-<script src="mini.js?v=5.4"></script>
+<script src="baton.js?v=90.1"></script>
+<script src="garde.js?v=113"></script>
+<script src="mini.js?v=5.5"></script>
 <script src="skins.js?v=2"></script>
 <script src="fonds.js?v=1"></script>
 <script src="aventure.js?v=210"></script>
@@ -405,7 +406,7 @@
 <script src="refaits4.js?v=1"></script>
 <script src="golf3d.js?v=1"></script>
 <script src="arch3d.js?v=3"></script>
-<script src="escalade.js?v=3.1"></script>
+<script src="escalade.js?v=3.2"></script>
 <script src="mille.js?v=1"></script>
 <script src="basket3d.js?v=1.1"></script>
 <script src="shop.js?v=211"></script>

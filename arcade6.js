@@ -17,9 +17,10 @@
   var F;
   function fReset(C){F={y:250,vy:0,t:0,pipes:[],next:1.2,score:0,dead:false,wait:true,ground:0,par:0,flapT:0,best:C.best('pts')||0,gap:C.mode==='hard'?132:168,spd:C.mode==='hard'?235:200,a:me(),parts:[]};F.face=face(F.a,96)}
   function flap(){if(!F||F.dead)return;F.wait=false;F.vy=-430;F.flapT=.25;sfx.play('ui')}
-  function fDie(C){if(F.dead)return;F.dead=true;sfx.play('lose');C.shake(9);C.stop();var nb=C.best('pts',F.score);if(F.score>=25)C.win();
+  function fDie(C){if(F.dead||PP.pouv&&PP.pouv.on('flap','god'))return;F.dead=true;sfx.play('lose');C.shake(9);C.stop();var nb=C.best('pts',F.score);if(F.score>=25)C.win();
     var med=F.score>=50?'Médaille d\'or':F.score>=25?'Médaille d\'argent':F.score>=10?'Médaille de bronze':'Pas de médaille cette fois';
     setTimeout(function(){C.over('Crash !','<b>'+F.score+'</b> cheminée'+(F.score>1?'s':'')+' passée'+(F.score>1?'s':'')+' · '+med+(nb&&F.score?'<br><b>Nouveau record !</b>':'<br>Record : '+(C.best('pts')||0)),'Rejouer')},700)}
+  if(PP.pouv)PP.pouv.act('flap',{pts:function(){if(!F||F.dead||F.wait)return 'Lance d\'abord une partie';F.score+=10}});
   PP._flap=function(){return F};
   PP.arcade({id:'flap',
     setup:function(C){fReset(C);C.keysText('<kbd>Espace</kbd>, clic ou tape l\'écran pour battre des ailes · passe entre les cheminées');C.over('Envol','Ton perso a des ailes. Tape pour monter, lâche pour descendre, et passe entre les cheminées.<br>Bronze à 10, argent à 25, or à 50.','Décoller')},
@@ -290,10 +291,12 @@
   function GOAL(C){return C.mode==='big'?1500:1000}
   /* un nouveau bot apparaît loin du joueur et n'est pas touchable 2 s (avant, il pouvait naître sur un corps et mourir aussitôt) */
   function spawnBot(){var b,k=0;do{b=mkSnake(true,randPerso(),NAMES[Math.floor(Math.random()*NAMES.length)]);k++}while(k<12&&Z.me&&Math.hypot(b.x-Z.me.x,b.y-Z.me.y)<700);b.safe=2;return b}
-  function kill(s,by){if(!s.alive)return;s.alive=false;for(var i=0;i<s.pts.length;i+=2){var p=s.pts[i];food(p.x+(Math.random()-.5)*10,p.y+(Math.random()-.5)*10,Math.max(1,s.m/s.pts.length*1.6),s.pal[i%4<2?0:1])}
+  function pvZ(k){return !!PP.pouv&&PP.pouv.on('snakeio',k)}
+  if(PP.pouv)PP.pouv.act('snakeio',{grand:function(){if(!Z||!Z.me||!Z.me.alive||Z.over||!(Z.t>0))return 'Lance d\'abord une partie';Z.me.m+=200}});
+  function kill(s,by){if(!s.alive)return;if(s===Z.me&&pvZ('god')){/* le bord retient le joueur */var bd=Math.hypot(s.x,s.y),mx=R0-sRad(s)-2;if(bd>mx){s.x*=mx/bd;s.y*=mx/bd}return}s.alive=false;for(var i=0;i<s.pts.length;i+=2){var p=s.pts[i];food(p.x+(Math.random()-.5)*10,p.y+(Math.random()-.5)*10,Math.max(1,s.m/s.pts.length*1.6),s.pal[i%4<2?0:1])}
     if(by&&by.alive){by.m+=s.m*.25;if(by===Z.me){Z.kills++;sfx.play('win')}}}
   function stepSnake(s,dt){var rad=sRad(s),turn=(3.6-Math.min(1.6,s.m/300))*dt,d=s.tgtAng-s.ang;d=Math.atan2(Math.sin(d),Math.cos(d));s.ang+=Math.max(-turn,Math.min(turn,d));
-    var sp=(s.boost&&s.m>12?330:170)*dt;if(s.boost&&s.m>12){s.m-=7*dt;s.drop+=dt;if(s.drop>.12){s.drop=0;var tl=s.pts[s.pts.length-1];food(tl.x,tl.y,.8,s.pal[0])}}
+    var sp=(s.boost&&s.m>12?330:170)*dt;if(s.boost&&s.m>12&&!(s===Z.me&&pvZ('vite'))){s.m-=7*dt;s.drop+=dt;if(s.drop>.12){s.drop=0;var tl=s.pts[s.pts.length-1];food(tl.x,tl.y,.8,s.pal[0])}}
     s.x+=Math.cos(s.ang)*sp;s.y+=Math.sin(s.ang)*sp;
     var h=s.pts[0],dx=s.x-h.x,dy=s.y-h.y,dd=Math.hypot(dx,dy),gap=Math.max(5,rad*.5);
     while(dd>=gap){h={x:h.x+dx/dd*gap,y:h.y+dy/dd*gap};s.pts.unshift(h);dx=s.x-h.x;dy=s.y-h.y;dd=Math.hypot(dx,dy)}

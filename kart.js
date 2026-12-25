@@ -245,10 +245,13 @@
   function dropSlick(x,z,send){var m=new THREE.Mesh(new THREE.CircleGeometry(1.5,20),new THREE.MeshBasicMaterial({color:0x141210,transparent:true,opacity:.85}));m.rotation.x=-Math.PI/2;m.position.set(x,.05,z);scene.add(m);S.slicks.push({m:m,x:x,z:z,t:20});if(send&&mp.on())net.relay({g:'kart',ev:'slick',x:x,z:z})}
   function fwd(k,d){return {x:k.x-Math.sin(k.h)*d,z:k.z-Math.cos(k.h)*d}}
   function back(k,d){return {x:k.x+Math.sin(k.h)*d,z:k.z+Math.cos(k.h)*d}}
-  function spinOut(k){if(k.shield>0){k.shield=0;if(k.me)sfx.play('hit');return}k.spin=1.1;k.v*=.25;k.drift=0;if(k.me){sfx.play('lose')}}
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('kart',k)}
+  function spinOut(k){if(k.me&&pv('god'))return;if(k.shield>0){k.shield=0;if(k.me)sfx.play('hit');return}k.spin=1.1;k.v*=.25;k.drift=0;if(k.me){sfx.play('lose')}}
   function stepKart(k,dt){var c=k.remote?null:(k.me?ctl(k):aiCtl(k));if(k.remote)return;if(S.t<0||k.done)c={L:0,R:0,U:S.t>-1&&c&&c.U,D:0,X:0,I:0};if(k.done&&!k.me)c=aiCtl(k);if(k.done&&k.me)c=aiCtl(k);
     var steer=(c.L?1:0)-(c.R?1:0),off=Math.abs(k.lat)>W/2+.6,maxV=(off?15:31)*(k.me?1:k.ai.skill*(1+Math.max(0,(meProg()-k.prog)/NS)*.25));
     k.shield=Math.max(0,(k.shield||0)-dt);k.mud=Math.max(0,(k.mud||0)-dt);k.ice=Math.max(0,(k.ice||0)-dt);k.padT=Math.max(0,(k.padT||0)-dt);if(k.mud>0)maxV*=.55;
+    if(k.me&&!k.done){if(S.t>=0&&pv('turbo'))k.boost=Math.max(k.boost,.2);if(!k.item&&k.roll<=0&&pv('objet')){k.item='turbo3';ui()}}
     if(k.boost>0){maxV=44;k.boost-=dt}
     if(k.spin>0){k.spin-=dt;k.v*=Math.pow(.3,dt);k.mesh.body.rotation.y+=dt*14;steer=0;c={}}else k.mesh.body.rotation.y*=.8;
     if(S.t>=0||k.boost>0){if(c.U)k.v+=(k.v<maxV?24:-8)*dt;else if(c.D)k.v-=34*dt;else k.v-=7*dt;if(k.v>maxV)k.v-=(k.v-maxV)*Math.min(1,dt*3)}k.v=Math.max(-8,k.v);

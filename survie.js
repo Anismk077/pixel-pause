@@ -597,7 +597,7 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
   function load(){
     var s;try{s=JSON.parse(localStorage.getItem(slotKey(curSlot)))}catch(e){}
     if(!s)return newGame();
-    buildWorld(s.seed);day=s.day;dayT=s.t;inv=Object.assign(freshInv(),s.inv);st=s.st||{bois:0,fer:0,deer:0,kills:0};goalI=s.goal||0;rescueT=s.rescue==null?-1:s.rescue;won=false;
+    buildWorld(s.seed);day=s.day;dayT=s.t;inv=Object.assign(freshInv(),s.inv);st=s.st||{bois:0,fer:0,deer:0,kills:0};if(st.adm&&PP.pouv)PP.pouv.mark('surv');goalI=s.goal||0;rescueT=s.rescue==null?-1:s.rescue;won=false;
     if(s.hot){hot=s.hot.slice(0,5);while(hot.length<5)hot.push(null);hsel=Math.max(0,Math.min(4,s.hs|0));hseen=s.hseen||{}}else{hot=[null,null,null,null,null];hsel=0;hseen={}}syncHot();tool=hot[hsel]||'hand';
     P={x:s.p.x,z:s.p.z,y:height(s.p.x,s.p.z),vy:0,yaw:0,pitch:0,hp:s.p.hp,food:s.p.food,water:s.p.water,stam:100,bob:0,spawn:s.p.spawn};
     if(s.p&&s.p.ur>=0&&rooms[s.p.ur]){P.under=rooms[s.p.ur];P.back=s.p.back;P.y=P.under.y}else if(s.p&&s.p.back)P.back=s.p.back;
@@ -639,8 +639,10 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
     g.traverse(function(o){if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
     return g;
   }
-  function canPay(c){return Object.keys(c).every(function(k){return (inv[k]||0)>=c[k]})}
-  function pay(c){Object.keys(c).forEach(function(k){inv[k]-=c[k]})}
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('surv',k)}
+  function canPay(c){return pv('craft')||Object.keys(c).every(function(k){return (inv[k]||0)>=c[k]})}
+  function pay(c){if(pv('craft'))return;Object.keys(c).forEach(function(k){inv[k]-=c[k]})}
   function costTxt(c){return Object.keys(c).map(function(k){return c[k]+' '+(NAMES[k]||k).toLowerCase()}).join(', ')}
   function build(type,x,z,rot,free){
     if(type==='boat'){if(height(x,z)>-.5){msg('Pose la barque sur l\'eau, au bord du rivage');sfx.play('tick');return null}if(!free){if(!canPay(BUILD.boat.cost)){msg('Il manque : '+costTxt(BUILD.boat.cost));sfx.play('tick');return null}pay(BUILD.boat.cost);sfx.play('win');msg('Barque construite ! Monte dedans avec E');hudInv()}return addBoat(x,z,rot*Math.PI/2,true)}
@@ -1214,8 +1216,8 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
     msg('Rien à manger');
   }
   function heal(){if(inv.bandage>0&&P.hp<100){inv.bandage--;P.hp=Math.min(100,P.hp+35);msg('Bandage : +35 vie');sfx.play('pickup')}else if(inv.eau>0){inv.eau--;P.water=Math.min(100,P.water+40);msg('Tu bois une bouteille');sfx.play('ui');P.actN=(P.actN||0)+1;P.actK='drink'}else msg('Ni bandage ni eau');hudInv()}
-  function hurt(d){d*=[1,.7,.45][inv.armure||0];P.hp-=d;lastHurt=performance.now();var h=$('sv-hurt');h.classList.remove('on');void h.offsetWidth;h.classList.add('on');sfx.play('hurt');if(P.hp<=0)die()}
-  function die(){
+  function hurt(d){if(pv('god'))return;d*=[1,.7,.45][inv.armure||0];P.hp-=d;lastHurt=performance.now();var h=$('sv-hurt');h.classList.remove('on');void h.offsetWidth;h.classList.add('on');sfx.play('hurt');if(P.hp<=0)die()}
+  function die(){if(pv('god')){P.hp=100;return}
     if(P.dying)return;P.dying=true;setTimeout(function(){P.dying=false},500);
     if(P.boat){P.boat.v=0;P.boat=null}P.under=null;P.swim=false;P.vy=0;
     sfx.play('lose');var best=PP.store('sv-best');if(PP.score)PP.score('sv-best',day);if(day>best){PP.store('sv-best',day);PP.refreshHi()}
@@ -1309,7 +1311,7 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
   /* ---------- Boucle ---------- */
   function step(dt){
     if(P&&!P.under&&P.y<-30)fixUnder();
-    var now=performance.now();
+    var now=performance.now();if(PP.pouv&&PP.pouv.triche('surv'))st.adm=1;if(pv('faim')){P.food=P.water=P.stam=100}
     dayT+=dt/DAY;if(dayT>=1){dayT-=1;if(!online||auth){newDay();if(won)return}}
     lightCycle(dt);
     var sprint=keys.SH&&P.stam>5&&(keys.F||keys.B||keys.L||keys.R),sp=(sprint?8.5:4.8)*dt;
@@ -1985,6 +1987,12 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
     var d=e.target.closest('[data-sv-del]');if(d){if(d.dataset.sure){dropSlot(d.dataset.svDel);showSaves();var n=hasSave();$('sv-cont').hidden=!n;$('sv-start').textContent=n?'Nouvelle île':'Commencer'}else{d.dataset.sure=1;d.textContent='Supprimer ?';setTimeout(function(){if(d.isConnected){delete d.dataset.sure;d.textContent='✕'}},2500)}}});
   $('sv-online').addEventListener('click',goOnline);
   PP._sv=function(){return {ev:{spawnAir:spawnAir,startDfi:startDfi,dfiAdd:dfiAdd,airs:function(){return airs},open:openAir,stepAir:stepAir},houses:function(){return houseList},fog:function(){return fog},MV:MV,scene:function(){return scene},R3:function(){return R3},isl:function(){return ISL},boats:function(){return boats},boardBoat:boardBoat,height:height,traps:traps,castles:castles,goDown:goDown,chestPanel:chestPanel,remotes:remotes,online:function(){return online},trees:trees,drops:drops,invPanel:invPanel,P:P,inv:inv,st:st,zombies:zombies,animals:animals,structs:structs,chests:chests,setT:function(t){dayT=t},attack:attack,interact:interact,build:build,setTool:setTool,craft:craft,goal:function(){return goalI},render:render}};
+  function pvS(){return !running||!P?'Lance d\'abord une partie':''}
+  if(PP.pouv)PP.pouv.act('surv',{
+    sac:function(){var r=pvS();if(r)return r;['bois','pierre','fer','cuite','conserve','eau','bandage','munitions','fleches','tissu','cuir'].forEach(function(k){inv[k]+=k==='munitions'||k==='fleches'?100:50});hudInv();save()},
+    outils:function(){var r=pvS();if(r)return r;['pick','sword','bow','pistol','rifle','torch','iaxe'].forEach(function(k){inv[k]=1});inv.armure=2;inv.munitions+=60;inv.fleches+=40;syncHot();hudInv();save()},
+    jour:function(){var r=pvS();if(r)return r;if(online&&!auth)return 'Seul le chef du salon peut changer l\'heure';if(isNight()&&dayT>.5){dayT=.26;newDay()}else dayT=.26},
+    nuit:function(){var r=pvS();if(r)return r;if(online&&!auth)return 'Seul le chef du salon peut changer l\'heure';dayT=.8}});
   PP.games.surv={
     open:function(){$('sv-lockhint').hidden=true;
       if(net.inRoom()){/* on ne reprend une île que si c'est bien celle de ce salon */if(online&&P&&scene&&$('sv-ov').hidden&&(net.isHost||joinedCode===net.code)){running=true;last=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);return}if(!net.isHost&&joinedCode!==net.code){running=false;cancelAnimationFrame(raf)}online=true;auth=net.isHost;$('sv-online').hidden=true;

@@ -95,7 +95,7 @@
     if(oth.length!==1)return -1;B=oth[0];var bo=B.a;lift(T,A);lift(T,B);
     if(fits(T,nb,A.w,A.h)){put(T,A,nb);var k=fits(T,old,B.w,B.h)?old:(spotWH(T,B.w,B.h)[0]);if(k!=null&&k>=0){put(T,B,k);return nb}lift(T,A)}
     put(T,A,old);put(T,B,bo);return -1}
-  function mult(T,id){return (1+.15*T.up[GRP[U[id].r]]+(T.gb||0))*(T.bonus||1)}
+  function mult(T,id){return (G&&T===G.T[0]&&pv('fort')?10:1)*(1+.15*T.up[GRP[U[id].r]]+(T.gb||0))*(T.bonus||1)}
   function auraMap(T){var m=new Array(32).fill(0),gc=0,gp=0,us=units(T);us.forEach(function(c){if(U[c.u].glob){if(c.u==='chi')gc+=c.n;else gp+=c.n}});T.gb=Math.min(.3,gc*.1)+Math.min(.45,gp*.15);T.gs=0;T.kb=0;us.forEach(function(c){if(U[c.u].gs)T.gs=Math.min(.5,T.gs+U[c.u].gs);if(U[c.u].kb)T.kb=Math.min(3,T.kb+c.n)});us.forEach(function(A){if(!U[A.u].aura)return;var ax=A.a%8+A.w/2,ay=(A.a/8|0)+A.h/2;
       us.forEach(function(B){if(B===A)return;var d=Math.hypot(B.a%8+B.w/2-ax,(B.a/8|0)+B.h/2-ay);if(d<=(A.w+B.w)/2+.6)m[B.a]=Math.min(.5,m[B.a]+U[A.u].aura*A.n/3)})});return m}
   /* ---------- le monde : territoire du haut (côté 1, retourné) et du bas (côté 0), chemin du milieu partagé ----------
@@ -166,11 +166,13 @@
   function ser(T){return {g:units(T).map(function(c){return [c.u,c.n,c.a]}),gold:T.gold,gems:T.gems,cost:T.cost,up:T.up,luck:T.luck,e:T.e.map(function(e){return [+e.s.toFixed(2),Math.round(e.hp),Math.round(e.max),e.k,e.boss?1:0]})}}
   function unser(T,o){T.g=new Array(32).fill(null);(o.g||[]).forEach(function(a){if(a&&U[a[0]]){var c=mk(a[0],a[1]);if(fits(T,a[2],c.w,c.h))put(T,c,a[2])}});T.gold=o.gold;T.gems=o.gems;T.cost=o.cost;T.up=o.up;T.luck=o.luck||1;
     T.e=(o.e||[]).map(function(a){var K=EK[a[3]]||EK[0];return {id:EID++,s:a[0],hp:a[1],max:a[2],v:K.v,k:a[3],boss:!!a[4],sl:0,slf:0,st:0,x:0,y:0,hit:0,ph:rnd()*6}});T.aura=null}
-  function save(){try{PP.text('garde-save',JSON.stringify({v:2,mode:G.mode,w:G.w,me:ser(G.T[0]),al:ser(G.T[1])}))}catch(e){}}
+  function save(){try{PP.text('garde-save',JSON.stringify({v:2,adm:PP.pouv&&PP.pouv.triche('garde')?1:0,mode:G.mode,w:G.w,me:ser(G.T[0]),al:ser(G.T[1])}))}catch(e){}}
   function loadSave(){try{var s=JSON.parse(PP.text('garde-save'));if(s&&s.v===2&&s.w>0)return s}catch(e){}return null}
   function clearSave(){PP.text('garde-save','')}
-  function resume(s){newGame(s.mode,'bot',[PP.myName()||'Toi','Allié ordi']);G.w=s.w-1;nextWave();unser(G.T[0],s.me);unser(G.T[1],s.al);G.t=G.boss?60:24}
+  function resume(s){if(s.adm&&PP.pouv)PP.pouv.mark('garde');newGame(s.mode,'bot',[PP.myName()||'Toi','Allié ordi']);G.w=s.w-1;nextWave();unser(G.T[0],s.me);unser(G.T[1],s.al);G.t=G.boss?60:24}
 
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('garde',k)}
   function finish(C,win,why){if(!G||G.over)return;G.over=true;C.stop();var w=G.w;C.best('vague',win?WMAX+1:w);
     if(solo())clearSave();
     if(win){C.win();sfx.play('win');C.pop('VICTOIRE !','#f3c623','80px')}else{sfx.play('lose');C.shake(10)}
@@ -191,11 +193,12 @@
     stepWorld(loc,G.ally==='net'&&P?P.e:null,G.w,dt,G.fx);
     if(G.ally==='bot'){botT-=dt;if(botT<=0){botT=.7+rnd()*.5;bot(G.T[1]);var A1=G.T[1],Me=G.T[0];if(A1.gold>A1.cost*3+60&&Me.gold<Me.cost&&rnd()<.3){A1.gold-=40;Me.gold+=40;say(A1.name+' t\'a donné 40 or',1)}}}
     if(G.ally==='net'){sendT-=dt;if(sendT<=0){sendT=.2;sync()}hitT-=dt;if(hitT<=0){hitT=.1;var ks=Object.keys(HITS);if(ks.length){net.relay({t:'gd-hit',h:ks.map(function(k){var h=HITS[k];return [+k,Math.round(h[0]),h[1],h[2]]})});HITS={}}}}
+    if(pv('or')){G.T[0].gold=Math.max(G.T[0].gold,99999);G.T[0].gems=Math.max(G.T[0].gems,999)}
     var n=G.T[0].e.length+(G.ally==='bot'?G.T[1].e.length:(P?P.n:0));G.count=n;
-    if(n>=LIM){finish(C,false,LIM+' slimes sur le terrain : Montreuil est envahie !');return}
+    if(n>=LIM&&!pv('god')){finish(C,false,LIM+' slimes sur le terrain : Montreuil est envahie !');return}
     if(G.boss){var alive=loc.some(function(T){return T.e.some(function(e){return e.boss})});
       if(!alive&&G.spawnN===0){if(G.w>=WMAX){if(G.ally==='net'&&!G.pdone){if(!G.done){G.done=true;G.wtxt='Boss battu ! On attend ton coéquipier';G.warn=999;net.relay({t:'gd-boss30'})}}else finish(C,true)}else{C.pop('BOSS BATTU !','#f3c623','60px');sfx.play('win');nextWave()}}
-      else if(G.t<=0&&alive){finish(C,false,'Le boss n\'a pas été battu à temps.');return}}
+      else if(G.t<=0&&alive&&!pv('god')){finish(C,false,'Le boss n\'a pas été battu à temps.');return}}
     else if(G.t<=0)nextWave()}
 
   /* ---------- duo en salon ---------- */
@@ -631,6 +634,11 @@
   (function(){var s=document.createElement('style');s.textContent='.pp-touch #v-garde .stage.fs-on>canvas:first-child{width:auto;max-width:100%;max-height:calc(100dvh - 70px - env(safe-area-inset-top,0px));margin:0 auto}';document.head.appendChild(s)})();
 
   var INTRO='Invoque des unités au hasard avec ton or et pose-les sur ton territoire. <b>3 unités identiques</b> sur une case se fusionnent en une unité plus rare : <span style="color:#a3a8ad">commune</span>, <span style="color:#3a8cff">rare</span>, <span style="color:#a04ee0">épique</span>, <span style="color:#f3c623">légendaire</span>. Les <span style="color:#e2361b">mythiques</span> se créent avec les recettes.<br>Les slimes sortent de vos camps et passent par le <b>chemin du milieu</b>, où vous pouvez tous les deux les taper. À '+LIM+' slimes sur le terrain, c\'est perdu. Un boss toutes les 10 vagues et un boss final à la vague 80.';
+  function pvG(){return !G||G.over||!CP||!CP.running?'Lance d\'abord une partie':''}
+  if(PP.pouv)PP.pouv.act('garde',{
+    mythe:function(){var r=pvG();if(r)return r;var T=G.T[0],id=pick(RK);if(!canPlace(T,id))return 'Plus de place pour un mythique : vends des unités';T.last=place(T,id);got(CP,id,'Pouvoir admin : ')},
+    tuer:function(){var r=pvG();if(r)return r;G.T.forEach(function(T){T.e.forEach(function(e){e.hp=0})})},
+    vague:function(){var r=pvG();if(r)return r;if(G.boss)return 'Bats d\'abord le boss (ou tue tous les slimes)';if(G.w>=WMAX)return 'C\'est la dernière vague';nextWave()}});
   PP.arcade({id:'garde',
     setup:function(C){CP=C;G=null;P=null;LY=null;layout(C);
       C.keysText('<kbd>Espace</kbd> invoquer · maintiens une unité et glisse-la pour la déplacer · <kbd>F</kbd> fusion · <kbd>S</kbd> vendre · <kbd>1</kbd> <kbd>2</kbd> paris · <kbd>3</kbd> recettes · <kbd>4</kbd> améliorations · <kbd>D</kbd> donner · <kbd>X</kbd> vitesse ×2');

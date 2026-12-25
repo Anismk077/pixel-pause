@@ -321,7 +321,7 @@
       var sp=3.8*(1+.15*g.s),dv=tg.clone().sub(S.pos),dl=dv.length();if(dl>1e-3)S.pos.addScaledVector(dv,Math.min(1,sp*dt/dl));
       /* v3 : endurance bien plus douce (et on récupère quand on est bien calé à deux mains sur de grosses prises) */
       var cr=hs.some(function(h){return h.k==='crimp'})?(1.3-g.g*.1):1,drain=(hs.length===2?.012:.03)*cr*(1-g.c*.2)*(1+m.df*.08);if(dl>.05&&dv.y>0)drain+=.008;
-      if(hs.length===2&&cr===1&&dl<.05)drain=-.05;S.stam=Math.min(1,S.stam-drain*dt);
+      if(hs.length===2&&cr===1&&dl<.05)drain=-.05;S.stam=Math.min(1,S.stam-drain*dt);if(PP.pouv&&PP.pouv.on('escalade','god'))S.stam=1;
       if(!frozen&&(k.KeyW||k.KeyZ||k.ArrowUp||S.autoT>0)&&dl<.3&&S.t>=(S.autoN||0))autoClimb(S);if(S.autoT>0)S.autoT-=dt;
       if(S.stam<=0){S.stam=0;letGo(S,'stam');return}
       for(var i=0;i<hs.length;i++){var h=hs[i];if(h.mant&&S.pos.y>=h.y-.86&&dl<.25){startMantle(S,h);return}}
@@ -337,7 +337,7 @@
     if(onG&&!frozen&&f>0&&S.t>=(S.autoN||0)){var nm=nearMt(S);if(nm){var ll=toL(nm,S.pos.x,S.pos.z);if(ll[1]<1.1&&Math.abs(ll[0])<nm.W/2-1){var bh=autoPick(S,nm);S.autoN=S.t+.3;if(bh){grab(S,0,bh);return}}}}
     if(onG&&S.st==='walk'){S.pos.y=gnd+EYE;S.vel.y=0;if(l>0)S.bob+=dt*(run?13:9);if(!frozen&&k.Space&&!S.jl){S.vel.y=6.4*(1+g.s*.05);S.st='air';S.fallY=S.pos.y;S.jl=1}}
     else{var py=feet(S);S.vel.y-=GRAV*dt;S.pos.y+=S.vel.y*dt;var ny=feet(S),sup=support(S,S.pos.x,S.pos.z,py);if(S.vel.y<=0&&ny<=sup){S.pos.y=sup+EYE;var drop=(S.fallY||S.pos.y)-S.pos.y;S.st='walk';S.vel.y=0;if(drop>7){S.stun=.8;C.shake(8);C.pop('Aïe !','#e2361b','44px');K.sfx('crash')}else if(drop>2)K.sfx('hit');S.fallY=null}
-      if(S.catchAt&&S.t>=S.catchAt){S.catchAt=0;if(S.catches>0&&S.lastHold&&S.st==='air'){S.catches--;S.pos.copy(hangEye(S.lastHold,true));S.hands=[S.lastHold,null];S.st='climb';S.vel.set(0,0,0);S.stam=.4;C.pop('La corde te rattrape !','#3fe09a','36px');K.sfx('boost')}}}
+      if(S.catchAt&&S.t>=S.catchAt){S.catchAt=0;if(PP.pouv&&PP.pouv.on('escalade','corde'))S.catches=Math.max(S.catches,2);if(S.catches>0&&S.lastHold&&S.st==='air'){S.catches--;S.pos.copy(hangEye(S.lastHold,true));S.hands=[S.lastHold,null];S.st='climb';S.vel.set(0,0,0);S.stam=.4;C.pop('La corde te rattrape !','#3fe09a','36px');K.sfx('boost')}}}
     if(!k.Space)S.jl=0;collide(S,feet(S));
     if(S.st==='walk'&&feet(S)<.3&&S.chrono&&!S.race){S.chrono=null}
     if(S.st==='walk'&&feet(S)<.3)S.catches=g.r}

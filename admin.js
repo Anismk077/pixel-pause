@@ -1,14 +1,14 @@
 /* Pixel Pause — page Admin (v4, 24/12/2026 : nouvelle interface, plus de page qui clignote ; v3 03/12/2026 ; v2 29/11/2026). Visible seulement par les admins : le site ne fait que demander,
    ce sont les règles Firestore qui décident qui peut lire quoi (propriétaire + documents admins/{uid} avec permissions).
    Onglets : Vue d'ensemble (stats générales), Joueurs (comptes ET invités, fiche détaillée avec tout l'historique),
-   Salons (ouverts maintenant + historique), Nouveautés (mini rapport de chaque mise à jour, lu dans nouveautes/journal.json),
+   Salons (ouverts maintenant + historique), Mes pouvoirs (zgegcoins à volonté, pouvoirs dans les jeux, voir pouvoirs.js), Nouveautés (mini rapport de chaque mise à jour, lu dans nouveautes/journal.json),
    Jeux finis (une case par jeu : cochée = fini à 100 %, rangé dans config/site.fini),
    Admins (permissions de chaque admin). */
 (function(){
   'use strict';
   var $=PP.$,esc=PP.esc,C=PP.cloud,box=$('adm-box'),isAdmin=false,timer=0;
   if(!C||!C.on)return;
-  var PERMS=[['stats','Voir les statistiques et les salons'],['players','Voir les joueurs et leur historique'],['ban','Bannir / débannir'],['rename','Renommer un joueur'],['block','Bloquer un jeu'],['msgs','Lire les messages et propositions'],['admins','Gérer les admins']];
+  var PERMS=[['stats','Voir les statistiques et les salons'],['players','Voir les joueurs et leur historique'],['ban','Bannir / débannir'],['rename','Renommer un joueur'],['block','Bloquer un jeu'],['msgs','Lire les messages et propositions'],['pouv','Pouvoirs dans les jeux et zgegcoins à volonté'],['admins','Gérer les admins']];
   var me={owner:false,perms:{},role:''},tab='home',fiche=null,cache={};
   function can(p){return me.owner||!!me.perms[p]}
   /* l'onglet Admin n'apparaît que si Firestore accepte la lecture de admin/ping (règle réservée aux admins).
@@ -19,7 +19,7 @@
     C.db.collection('admin').doc('ping').get().then(function(){isAdmin=true;
       return C.db.collection('admins').doc(k).get().then(function(d){if(d.exists){var x=d.data();me.perms=x.perms||{};me.role=x.role||'Admin'}else{me.owner=true;me.role='Propriétaire';syncAdm()}setNav(true)},function(){me.owner=true;me.role='Propriétaire';setNav(true)})
     },function(){isAdmin=false;setNav(false)})});
-  function setNav(on){var b=$('nav-adm');
+  function setNav(on){if(PP.pouv)PP.pouv.setAdmin(on&&can('pouv'));var b=$('nav-adm');
     if(on&&!b){var nav=document.querySelector('header nav');b=document.createElement('button');b.type='button';b.id='nav-adm';b.dataset.go='admin';b.innerHTML='<svg class="ni" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.3-8 9-4.6-.7-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg><span class="nl">admin</span>';nav.appendChild(b)}
     if(b)b.hidden=!on;if(!on&&PP.cur()==='admin')PP.go('menu');if(on&&PP.cur()==='admin')render()}
 
@@ -68,7 +68,7 @@
   function neuf(){var b=box.querySelector('.ad-body');if(!b)return;b.classList.add('neuf');clearTimeout(b._n);b._n=setTimeout(function(){b.classList.remove('neuf')},900)}
   function render(){
     if(!isAdmin){box.innerHTML='<div class="panel"><p class="muted">Page réservée aux admins.</p></div>';return}
-    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['done','Jeux finis',''],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
+    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['pouv','Mes pouvoirs','pouv'],['done','Jeux finis',''],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
     if(!T.length){box.innerHTML='<div class="panel"><p class="muted">Tu es admin, mais aucune permission ne t\'a encore été donnée.</p></div>';return}
     if(!T.some(function(t){return t[0]===tab}))tab=T[0][0];
     /* le menu reste en place : seul le contenu change, et l'ancien reste visible (grisé) jusqu'à l'arrivée du nouveau */
@@ -79,7 +79,7 @@
       box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;neuf();render();if(window.scrollY>box.offsetTop)window.scrollTo(0,0)}})}
     box.querySelectorAll('[data-tab]').forEach(function(b){var on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
     var kept=!fiche&&((tab==='home'&&cache.home)||(tab==='players'&&cache.pl));if(!kept)box.querySelector('.ad-body').classList.add('busy');
-    ({home:home,players:players,rooms:rooms,done:done,news:news,msgs:msgs,admins:admins})[tab]();
+    ({home:home,players:players,rooms:rooms,pouv:pouv,done:done,news:news,msgs:msgs,admins:admins})[tab]();
   }
 
   /* ---------- Vue d'ensemble ---------- */
@@ -173,16 +173,16 @@
   function players(){
     if(fiche)return showFiche(fiche);
     if(cache.pl&&Date.now()-cache.pl.t<60000)draw(cache.pl);else loadPlayers().then(function(d){if(tab==='players'&&!fiche)draw(d)}).catch(fail);
-    function draw(d){var nA=d.list.filter(function(p){return p.k!=='g'}).length,nG=d.list.length-nA,nO=Object.keys(d.on).length,nB=Object.keys(d.ban).length;
+    function draw(d){var nA=d.list.filter(function(p){return p.k!=='g'}).length,nG=d.list.length-nA,nO=Object.keys(d.on).length,nB=d.list.filter(function(p){return d.ban[p.id]||gbans(p.id).length}).length;
       var F=[['all','Tous',d.list.length],['a','Comptes',nA],['g','Invités',nG],['on','En ligne',nO],['ban','Bannis',nB]];
       box.querySelector('.ad-body').innerHTML='<div class="panel ad-wide"><div class="acc-h"><b>Tous les joueurs</b><span class="muted">'+nA+' comptes · '+nG+' invités · <button type="button" class="mini ghost" id="ad-reload">Actualiser</button></span></div>'+
         '<input id="ad-q" placeholder="Chercher un pseudo, une ville, une IP, un téléphone…" autocomplete="off" value="'+esc(q)+'"><div class="ad-filt">'+F.map(function(f){return '<button type="button" class="mini '+(filt===f[0]?'primary':'ghost')+'" data-f="'+f[0]+'">'+f[1]+' <small>'+f[2]+'</small></button>'}).join('')+'</div><div id="ad-players"></div></div>';
       function list(){var s=q.toLowerCase().trim();var l=d.list.filter(function(p){
-          if(filt==='a'&&p.k==='g')return false;if(filt==='g'&&p.k!=='g')return false;if(filt==='on'&&!d.on[p.id])return false;if(filt==='ban'&&!d.ban[p.id])return false;
+          if(filt==='a'&&p.k==='g')return false;if(filt==='g'&&p.k!=='g')return false;if(filt==='on'&&!d.on[p.id])return false;if(filt==='ban'&&!d.ban[p.id]&&!gbans(p.id).length)return false;
           var g=p.geo||{},dv=p.dv||{};return !s||[p.name,p.id,p.ua,p.accName,p.acc,g.city,g.region,g.country,g.ip,g.org,dv.model,dv.os,p.refUrl].concat(p.ips||[]).some(function(v){return String(v||'').toLowerCase().indexOf(s)>=0})});
         var more=l.length>150;l=l.slice(0,150);
-        $('ad-players').innerHTML='<ul class="ad-list ad-pl">'+l.map(function(p){var b=d.ban[p.id],o=d.on[p.id];
-          return '<li class="ad-click'+(b?' bl':'')+'" data-pid="'+esc(p.id)+'"><span class="av-wrap">'+(p.prof&&p.prof.av?PP.perso.img(p.prof.av,32,'perso-pic'):(p.av&&PP.perso?PP.perso.img(p.av,32,'perso-pic'):'<i class="ad-guest">?</i>'))+'</span><b>'+esc(pname(p))+'</b><em class="ad-chip '+(p.k==='g'?'g':'a')+'">'+(p.k==='g'?'invité':'compte')+'</em>'+(o?'<em class="ad-chip on">en ligne</em>':'')+(b?'<em class="ad-chip ban">banni</em>':'')+
+        $('ad-players').innerHTML='<ul class="ad-list ad-pl">'+l.map(function(p){var b=d.ban[p.id],o=d.on[p.id],gb=gbans(p.id).length;
+          return '<li class="ad-click'+(b?' bl':'')+'" data-pid="'+esc(p.id)+'"><span class="av-wrap">'+(p.prof&&p.prof.av?PP.perso.img(p.prof.av,32,'perso-pic'):(p.av&&PP.perso?PP.perso.img(p.av,32,'perso-pic'):'<i class="ad-guest">?</i>'))+'</span><b>'+esc(pname(p))+'</b><em class="ad-chip '+(p.k==='g'?'g':'a')+'">'+(p.k==='g'?'invité':'compte')+'</em>'+(o?'<em class="ad-chip on">en ligne</em>':'')+(b?'<em class="ad-chip ban">banni</em>':gb?'<em class="ad-chip ban">'+gb+' jeu'+(gb>1?'x':'')+' interdit'+(gb>1?'s':'')+'</em>':'')+
             '<span>'+(p.old?'pas encore revenu depuis le suivi':(p.n||0)+' visite'+((p.n||0)>1?'s':'')+' · '+(p.gp||0)+' parties · '+dur(p.time))+' · '+ago(p.last)+(p.geo&&p.geo.city?' · '+flag(p.geo.cc)+' '+esc(p.geo.city):'')+(p.ua?' · '+esc(p.ua):'')+'</span><i>'+(p.dev?dev(p.dev==='mobile'):'')+'</i></li>'}).join('')+(l.length?'':'<li class="muted">Aucun joueur</li>')+'</ul>'+(more?'<p class="muted">Les 150 premiers sont affichés : précise ta recherche.</p>':'');
         wirePids($('ad-players'))}
       $('ad-q').oninput=function(){q=this.value;list()};
@@ -231,6 +231,7 @@
       if(p.sids)rows.push(['Navigateurs utilisés',p.sids.length]);
       h+='<dl class="ad-dl">'+rows.map(function(x){return '<dt>'+esc(x[0])+'</dt><dd>'+esc(String(x[1]))+'</dd>'}).join('')+'</dl></div>';
       h+=kpi([[p.gp||st.p||0,'parties lancées'],[dur(p.time),'temps en jeu'],[p.rooms||0,'salons rejoints'],[roomsE.filter(function(e){return e.host}).length,'salons créés'],[st.w!=null?st.w:'—','victoires'],[prof&&prof.rec?Object.keys(prof.rec).length:'—','records en ligne']]);
+      if(id!==(C.user&&C.user.uid))h+=gbanHtml();
       var gl=Object.keys(gm).map(function(k){return [gname(k),gm[k],gm[k]+' · '+dur(gt[k])]}).sort(function(a,b){return b[1]-a[1]});
       h+='<div class="ad-grid"><div class="panel"><div class="acc-h"><b>Jeux préférés</b><span class="muted">parties · temps</span></div>'+(gl.length?bars(gl.slice(0,12)):'<p class="muted">Pas encore de partie suivie.</p>')+'</div>';
       var byDay={};evs.forEach(function(e){byDay[new Date(e.t).toDateString()]=1});var nd=Object.keys(byDay).length;
@@ -245,7 +246,7 @@
       wireCharts(body);tl();
       body.querySelectorAll('[data-ft]').forEach(function(b){b.onclick=function(){fTab=b.dataset.ft;body.querySelectorAll('[data-ft]').forEach(function(x){x.className='mini '+(x===b?'primary':'ghost')});tl()}});
       $('ad-back').onclick=function(){fiche=null;render()};
-      wirePids(body);
+      wirePids(body);gbanDraw(id,pname(p));
       var cb=body.querySelector('[data-card]');if(cb)cb.onclick=function(){PP.card({uid:id})};
       var rb=body.querySelector('[data-ren]');if(rb)rb.onclick=function(){rename(id,p.name||'',function(){showFiche(id)})};
       var bb=body.querySelector('[data-ban]');if(bb)bb.onclick=function(){banToggle(id,p.name||'',!!ban,function(){showFiche(id)})};
@@ -270,6 +271,45 @@
       .catch(function(e){PP.toast((e&&e.message)||'Impossible','warn')})}
   function banToggle(uid,n,is,done){var db=C.db;if(is){db.collection('banned').doc(uid).delete().then(function(){cache.pl=null;PP.toast('Débanni','ok');done()}).catch(function(e){PP.toast(C.msg(e),'warn')});return}
     var why=prompt('Bannir '+n+' ? Raison (facultatif) :','');if(why===null)return;db.collection('banned').doc(uid).set({why:why.slice(0,120),t:Date.now(),name:n}).then(function(){cache.pl=null;PP.toast(n+' est banni','ok');done()}).catch(function(e){PP.toast(C.msg(e),'warn')})}
+
+  /* ---------- Jeux interdits à un joueur et zgegcoins donnés (dans sa fiche) ---------- */
+  var DUR=[[0,'Pour toujours'],[3600e3,'1 heure'],[86400e3,'1 jour'],[7*86400e3,'7 jours'],[30*86400e3,'30 jours']];
+  function gbans(id){var o=(PP.site.gban||{})[id]||{},now=Date.now();return Object.keys(o).filter(function(g){return !o[g].until||o[g].until>now}).map(function(g){return {g:g,b:o[g]}})}
+  function site(o){return C.db.collection('config').doc('site').set(o,{merge:true})}
+  function gbanHtml(){return '<div class="panel ad-wide" id="ad-gb"></div>'}
+  function gbanDraw(id,n){var el=$('ad-gb');if(!el)return;var l=gbans(id),G=games(),cB=can('ban')&&can('block'),cC=can('pouv'),given=+(PP.site.cado||{})[id]||0;
+    el.innerHTML=(cB||l.length?'<div class="acc-h"><b>Jeux interdits</b><span class="muted">'+(l.length?l.length+' jeu'+(l.length>1?'x':''):'aucun')+'</span></div>'+
+      (l.length?'<ul class="ad-list">'+l.map(function(x){return '<li><b>'+esc(gname(x.g))+'</b><span>'+(x.b.until?'jusqu\'au '+when(x.b.until):'pour toujours')+(x.b.why?' · '+esc(x.b.why):'')+'</span>'+(cB?'<button type="button" class="mini ghost" data-gb="'+esc(x.g)+'">Autoriser</button>':'')+'</li>'}).join('')+'</ul>':'')+
+      (cB?'<form class="ad-add" id="ad-gbf"><select aria-label="Jeu à interdire"><option value="">Choisir un jeu…</option>'+Object.keys(G).filter(function(g){return !l.some(function(x){return x.g===g})}).sort(function(a,b){return G[a].localeCompare(G[b],'fr')}).map(function(g){return '<option value="'+esc(g)+'">'+esc(G[g])+'</option>'}).join('')+'</select><select aria-label="Durée">'+DUR.map(function(d){return '<option value="'+d[0]+'">'+d[1]+'</option>'}).join('')+'</select><input placeholder="Raison (le joueur la verra)" maxlength="80" aria-label="Raison"><button type="submit" class="red">Interdire ce jeu</button></form>':''):'')+
+      (cC?'<div class="acc-h ad-top"><b>Zgegcoins</b><span class="muted">'+(given?(given>0?'déjà donnés : ':'déjà retirés : ')+nb(Math.abs(given)):'')+'</span></div><form class="ad-add" id="ad-gc"><input type="number" step="1" placeholder="Montant (négatif pour retirer)" aria-label="Montant"><button type="submit" class="primary">Envoyer</button></form>':'');
+    el.hidden=!el.innerHTML;
+    el.querySelectorAll('[data-gb]').forEach(function(b){b.onclick=function(){var o={},g=b.dataset.gb;o[id]={};o[id][g]=C.FV.delete();b.disabled=true;site({gban:o}).then(function(){delete (PP.site.gban[id]||{})[g];PP.toast(n+' peut rejouer à '+gname(g),'ok');gbanDraw(id,n)}).catch(function(e){b.disabled=false;PP.toast(C.msg(e),'warn')})}});
+    var f=$('ad-gbf');if(f)f.onsubmit=function(e){e.preventDefault();var s=f.querySelectorAll('select'),g=s[0].value,d=+s[1].value,o={},b=f.querySelector('button');if(!g){PP.toast('Choisis un jeu','warn');return}
+      o[id]={};o[id][g]={t:Date.now(),until:d?Date.now()+d:0,why:f.querySelector('input').value.trim().slice(0,80)};b.disabled=true;
+      site({gban:o}).then(function(){var B=PP.site.gban=PP.site.gban||{};(B[id]=B[id]||{})[g]=o[id][g];PP.toast(n+' ne peut plus jouer à '+gname(g),'ok');gbanDraw(id,n)}).catch(function(e){b.disabled=false;PP.toast(C.msg(e),'warn')})};
+    var c=$('ad-gc');if(c)c.onsubmit=function(e){e.preventDefault();var i=c.querySelector('input'),v=Math.round(+i.value),o={},b=c.querySelector('button');if(!v||Math.abs(v)>1e7){PP.toast('Tape un montant (10 millions au plus)','warn');return}
+      o[id]=C.FV.increment(v);b.disabled=true;site({cado:o}).then(function(){var K=PP.site.cado=PP.site.cado||{};if((+K[id]||0)===given)K[id]=given+v;PP.toast(nb(Math.abs(v))+' zgegcoins '+(v>0?'envoyés à ':'retirés à ')+n+' (tout de suite s\'il est là, sinon à sa prochaine visite)','ok');gbanDraw(id,n)}).catch(function(e){b.disabled=false;PP.toast(C.msg(e),'warn')})}}
+
+  /* ---------- Mes pouvoirs : zgegcoins à volonté et pouvoirs dans les jeux (pouvoirs.js) ---------- */
+  function pouv(){var b=box.querySelector('.ad-body'),V=PP.pouv,G=games(),all=Object.keys(G),big=all.filter(function(g){return V.list(g).t.length>1||(V.list(g).t.length&&V.list(g).a.length&&!V.list(g).a.some(function(a){return a[0]==='gagner'}))}),
+      oth=all.filter(function(g){return V.has(g)&&big.indexOf(g)<0}).length;
+    b.innerHTML='<div class="panel ad-coins"><div><span class="muted">Tes zgegcoins</span><b class="ad-big" id="ad-zg"></b></div><div class="ad-cb"><div class="ad-filt">'+[100,1000,10000,100000].map(function(n){return '<button type="button" class="mini primary" data-zg="'+n+'">+'+nb(n)+'</button>'}).join('')+'</div>'+
+        '<form class="ad-add" id="ad-zgf"><input type="number" min="0" step="1" placeholder="Ou choisis le montant exact" aria-label="Montant exact de zgegcoins"><button type="submit" class="ghost">Mettre à ce montant</button></form></div></div>'+
+      '<div class="ad-sec ad-top"><b>Pouvoirs dans les jeux</b><button type="button" class="mini ghost" id="ad-off">Tout couper</button></div>'+
+      '<p class="muted ad-pn">Coche ici ou directement en jeu : le bouton éclair à gauche de l\'image, ou la touche F2. Une partie jouée avec un pouvoir ne compte pas dans les classements. Dans un salon, les pouvoirs marchent surtout quand tu es le chef.</p>'+
+      '<div class="pvr-list">'+big.map(function(g){return '<div class="panel pvr-g" data-g="'+esc(g)+'"></div>'}).join('')+'</div>'+
+      '<p class="muted ad-top">Les '+oth+' autres jeux d\'arcade et mini-jeux ont aussi le menu éclair : vitesse du jeu, vies infinies quand il y a des vies, points, et gagner la partie.</p>';
+    b.classList.remove('busy');
+    function zg(){$('ad-zg').textContent=nb(PP.zg.coins())}
+    function put(n){n=Math.max(0,Math.min(1e9,Math.round(n)));PP.store('zg',n);PP.zg.refresh();zg()}
+    zg();b.querySelectorAll('[data-zg]').forEach(function(x){x.onclick=function(){put(PP.zg.coins()+ +x.dataset.zg);PP.toast('+'+nb(x.dataset.zg)+' zgegcoins','ok')}});
+    $('ad-zgf').onsubmit=function(e){e.preventDefault();var i=this.querySelector('input');if(i.value===''||!(+i.value>=0)){PP.toast('Tape un montant','warn');return}put(+i.value);PP.toast('Tu as maintenant '+nb(PP.zg.coins())+' zgegcoins','ok');i.value=''};
+    function card(el){var g=el.dataset.g,l=V.list(g),n=V.count(g);
+      el.innerHTML='<div class="acc-h"><b>'+esc(G[g])+'</b><span class="muted">'+(n?n+' actif'+(n>1?'s':''):'')+'</span></div>'+l.t.map(function(t){return '<label class="pvr-t"><input type="checkbox" data-pt="'+t[0]+'"'+(V.get(g,t[0])?' checked':'')+'><span><b>'+esc(t[1])+'</b>'+(t[2]?'<small>'+esc(t[2])+'</small>':'')+'</span></label>'}).join('')+
+        (l.a.length?'<p class="muted">En jeu aussi : '+l.a.map(function(a){return esc(a[1].charAt(0).toLowerCase()+a[1].slice(1))}).join(', ')+'.</p>':'')+'<button type="button" class="mini ghost" data-go="'+esc(g)+'">Jouer</button>';
+      el.querySelectorAll('[data-pt]').forEach(function(c){c.onchange=function(){V.set(g,c.dataset.pt,c.checked?1:0);var k=V.count(g);el.querySelector('.acc-h .muted').textContent=k?k+' actif'+(k>1?'s':''):''}})}
+    b.querySelectorAll('.pvr-g').forEach(card);
+    $('ad-off').onclick=function(){V.off();b.querySelectorAll('.pvr-g').forEach(card);PP.toast('Tous les pouvoirs sont coupés','ok')}}
 
   /* ---------- Salons ---------- */
   function rooms(){var db=C.db,now=Date.now();

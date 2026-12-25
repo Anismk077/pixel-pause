@@ -264,7 +264,9 @@
     else if(S.mode==='libre'){var nb=C.best('pts',S.score);if(S.score>=1500)C.win();C.over(title,'Score : <b>'+S.score+'</b>'+(nb?' · nouveau record !':''),'Redécoller',function(){startGame(C);C.go()})}
     else if(S.mode==='bot'){if(ok){C.win();sfx.play('win')}else sfx.play('lose');C.over(ok?'Victoire !':'Défaite…','Toi <b>'+S.score+'</b> – <b>'+S.foe+'</b> ordi','Revanche',function(){startGame(C);C.go()})}}
 
-  function die(C,why,by){var me=S.me;if(!me.alive)return;me.alive=false;me.mesh.visible=false;boom(me.x,me.y,me.z,true);sfx.play('crash');C.shake(10);
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('plane',k)}
+  function die(C,why,by){var me=S.me;if(!me.alive)return;if(pv('god')){me.hp=100;var gy=ground(me.x,me.z)+3;if(me.y<gy){me.y=gy;me.pitch=Math.max(me.pitch,.35)}return}me.alive=false;me.mesh.visible=false;boom(me.x,me.y,me.z,true);sfx.play('crash');C.shake(10);
     if(S.mode==='niveaux'){setTimeout(function(){if(S.ended||CC.mode!=='niveaux')return;endLocal(false,why,'La mission « '+LV[S.lv].n+' » a raté. Retente ta chance !')},1200)}
     else if(S.mode==='libre'){setTimeout(function(){if(!S.ended)endLocal(false,why,'')},1000)}
     else if(S.mode==='bot'){S.foe+=1;msg(why);if(S.foe>=3){setTimeout(function(){if(!S.ended)endLocal(false)},1000)}else setTimeout(function(){respawnMe()},2200)}
@@ -288,7 +290,7 @@
       var kl=k.ArrowLeft||k.KeyA,kr=k.ArrowRight||k.KeyD,ku=k.ArrowUp||k.KeyW,kd=k.ArrowDown||k.KeyS;if(kl||kr||ku||kd)S.mOn=false;
       if(kl)tx=1;if(kr)tx=-1;if(ku)ty=1;if(kd)ty=-1;
       var hb=backHome(me);if(hb!=null){tx=hb;msg('Limite de la carte : demi-tour');S.limMsg=1}else if(S.limMsg){S.limMsg=0;msg('')}
-      var bo=(k.ShiftLeft||k.ShiftRight)&&me.boost>.05;me.boost=cl(me.boost+(bo?-dt*.35:dt*.18),0,1);
+      if(pv('boost'))me.boost=1;var bo=(k.ShiftLeft||k.ShiftRight)&&me.boost>.05;me.boost=cl(me.boost+(bo?-dt*.35:dt*.18),0,1);
       var targets=S.bots.concat(S.balls).concat(Object.keys(S.rem).map(function(i){return S.rem[i]}));
       if(me.alive){var px=me.x,py=me.y,pz=me.z;fly(me,tx,ty,bo,dt);me.vx=(me.x-px)/dt;me.vy=(me.y-py)/dt;me.vz=(me.z-pz)/dt;me.cd-=dt;me.inv-=dt;
         if(k.Space||S.mdown)shoot(me,'me',targets);

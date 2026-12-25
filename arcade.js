@@ -21,7 +21,7 @@
       C.hide=function(){ov.hidden=true};
       C.hud=function(h){var e=$(L.id+'-hud');if(e&&e._h!==h){e._h=h;e.innerHTML=h}};
       C.keysText=function(h){$(L.id+'-keys').innerHTML=h};
-      C.best=function(k,v,low){var key='ag-'+L.id+'-'+k,b=PP.store(key);if(v==null)return b;if(PP.score)PP.score(key,v);if(!b||(low?v<b:v>b)){PP.store(key,v);return true}return false};
+      C.best=function(k,v,low){var key='ag-'+L.id+'-'+k,b=PP.store(key);if(v==null)return b;/* partie avec pouvoirs d'admin : pas de record */if(PP.pouv&&PP.pouv.triche(L.id))return false;if(PP.score)PP.score(key,v);if(!b||(low?v<b:v>b)){PP.store(key,v);return true}return false};
       C.win=function(){PP.stat(L.id,'win')};
       /* grosse annonce animée au centre (STRIKE !, +10, etc.) et tremblement d'écran */
       C.pop=function(t,col,size){var st=cv.parentNode,e=document.createElement('div');if(size==='110px'){var av=st.querySelector('.ag-cd');if(av)av.remove()}/* un seul chiffre du compte à rebours à la fois */e.className='ag-pop'+(size==='110px'?' ag-cd':'');e.textContent=t;if(col)e.style.color=col;if(size)e.style.fontSize=size;st.appendChild(e);setTimeout(function(){e.remove()},1300)};
@@ -38,7 +38,7 @@
         /* pop d'origine : en duel, C.pop est aussi rejoué chez l'invité, qui a déjà son propre chrono */
         var pop=C._o?C._o[1]:C.pop;C.running=false;C.loop();['3','2','1'].forEach(function(n,i){setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;pop(n,null,'110px');sfx.play('tick')},i*550)});
         setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;pop('GO !','#e2361b','110px');sfx.play('go');begin()},1650)};
-      function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step){if(C.duo)C.duo.step(dt);else d.step(C,dt)}if(d.draw){if(C.fit)C.fit();d.draw(C,dt)}C.raf=requestAnimationFrame(loop)}
+      function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step){if(C.duo)C.duo.step(dt);else{var vt=PP.pouv?PP.pouv.vit(L.id):1;if(vt<=1)d.step(C,dt*vt);else for(var vi=0;vi<vt&&C.running;vi++)d.step(C,dt)}}if(d.draw){if(C.fit)C.fit();d.draw(C,dt)}C.raf=requestAnimationFrame(loop)}
       C.loop=function(){cancelAnimationFrame(C.raf);C.last=0;C.raf=requestAnimationFrame(loop)};
       $(L.id+'-start').addEventListener('click',function(){if(C.onBtn)C.onBtn();else if(C.duo)C.duo.btn();else{d.start(C);C.go()}});
       view.querySelectorAll('.ag-modes .mode').forEach(function(b){b.addEventListener('click',function(){
