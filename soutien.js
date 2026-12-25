@@ -12,6 +12,7 @@
   var $=PP.$,esc=PP.esc,C=PP.cloud;
   var TYPES=[['jeu','Proposer un jeu'],['idee','Une idée pour le site'],['bug','Signaler un bug'],['autre','Autre chose']];
   var TN={};TYPES.forEach(function(t){TN[t[0]]=t[1]});
+  var DON='https://paypal.me/anismk077';/* lien d'Anis, tant que rien n'est réglé dans l'admin ; vider la case dans l'admin ferme les paiements */
   TN.achat='Soutien à vérifier';
   var site={don:'',hook:'',zge:300};/* zge : zgegcoins pour 1 € */
   function okUrl(u){return /^https:\/\/[^\s"'<>]+$/.test(u||'')}
@@ -24,7 +25,7 @@
   var box=$('sout-box');
 
   function loadSite(){var d=db();if(!d)return Promise.resolve();
-    return d.collection('config').doc('site').get().then(function(s){var x=s.exists?s.data():{};site.don=okUrl(x.don)?x.don:'';site.zge=+x.zge>0?Math.round(+x.zge):300;site.ach=x.ach||{};site.hook=/^https:\/\/(discord(app)?\.com)\/api\/webhooks\//.test(x.hook||'')?x.hook:''}).catch(function(){})}
+    return d.collection('config').doc('site').get().then(function(s){var x=s.exists?s.data():{};site.don=x.don==null?DON:okUrl(x.don)?x.don:'';site.zge=+x.zge>0?Math.round(+x.zge):300;site.ach=x.ach||{};site.hook=/^https:\/\/(discord(app)?\.com)\/api\/webhooks\//.test(x.hook||'')?x.hook:''}).catch(function(){})}
 
   /* ---------- soutenir : montant, PayPal, zgegcoins ---------- */
   var COIN='<svg class="zg-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 8h7l-7 8h7"/></svg>';
