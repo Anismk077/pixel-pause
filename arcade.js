@@ -5,11 +5,18 @@
   PP.arcade=function(d){DEF[d.id]=d};PP.arcade.defs=DEF;
   /* v-tri : jeux 2D nets en plein écran et sur écrans HD. La toile prend la taille affichée × la densité de pixels
      (jusqu'à ×3), les jeux continuent de dessiner en C.W×C.H : on agrandit simplement le repère. */
-  function hiDpi(C){var g=C.g,k=1,st0=g.setTransform.bind(g),gt0=g.getTransform?g.getTransform.bind(g):null;
+  /* téléphone, tablette, console : toile de 1680 px de large au plus (au-delà l'œil ne voit rien et l'écran chauffe), et si le jeu
+     rame quand même la définition baisse par paliers, puis les halos lumineux sont coupés. */
+  var LG=!!window.PP_LEGER;
+  function hiDpi(C){var g=C.g,k=1,pal=1,mes=[0,0,0],
+    net_=function(v){return Math.ceil(Math.max(LG?.75:1,Math.min(LG?1.75:3,v)*pal)*4)/4};
+    if(LG){var sb=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');if(sb)Object.defineProperty(g,'shadowBlur',{configurable:true,get:function(){return sb.get.call(g)},set:function(v){sb.set.call(g,pal<.8?0:v)}});
+      C.mesure=function(t){var e=t-mes[2];mes[2]=t;if(e<=0||e>250)return;mes[0]++;mes[1]+=e;if(mes[0]<90)return;var m=mes[1]/mes[0];mes[0]=mes[1]=0;if(m>21&&pal>.5&&PP.settings.q!=='haute')pal=pal>.8?.75:.5}}
+    var st0=g.setTransform.bind(g),gt0=g.getTransform?g.getTransform.bind(g):null;
     g.setTransform=function(a,b,c,d,e,f){if(a&&typeof a==='object')return st0(a.a*k,a.b*k,a.c*k,a.d*k,a.e*k,a.f*k);return st0(a*k,b*k,c*k,d*k,e*k,f*k)};
     g.resetTransform=function(){st0(k,0,0,k,0,0)};
     if(gt0)g.getTransform=function(){var m=gt0();return k===1?m:new DOMMatrix([m.a/k,m.b/k,m.c/k,m.d/k,m.e/k,m.f/k])};
-    C.fit=function(){var cv=C.cv,w=cv.clientWidth;if(!w)return;var dpr=window.devicePixelRatio||1,nk=Math.ceil(Math.max(1,Math.min(3,w*dpr/C.W))*4)/4,tw=Math.round(C.W*nk),th=Math.round(C.H*nk);
+    C.fit=function(){var cv=C.cv,w=cv.clientWidth;if(!w)return;var dpr=window.devicePixelRatio||1,nk=net_(w*dpr/C.W),tw=Math.round(C.W*nk),th=Math.round(C.H*nk);
       if(cv.width===tw&&cv.height===th&&nk===k)return;k=nk;cv.width=tw;cv.height=th;st0(k,0,0,k,0,0);g.imageSmoothingQuality='high'}}
   PP.arcadeRun=function(){
     (window.ARCADE_LIST||[]).forEach(function(L){var d=DEF[L.id];if(!d)return;
@@ -38,8 +45,8 @@
         /* pop d'origine : en duel, C.pop est aussi rejoué chez l'invité, qui a déjà son propre chrono */
         var pop=C._o?C._o[1]:C.pop;C.running=false;C.loop();['3','2','1'].forEach(function(n,i){setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;pop(n,null,'110px');sfx.play('tick')},i*550)});
         setTimeout(function(){if(tk!==cdTok||PP.cur()!==L.id)return;pop('GO !','#e2361b','110px');sfx.play('go');begin()},1650)};
-      function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step){if(C.duo)C.duo.step(dt);else{var vt=PP.pouv?PP.pouv.vit(L.id):1;if(vt<=1)d.step(C,dt*vt);else for(var vi=0;vi<vt&&C.running;vi++)d.step(C,dt)}}if(d.draw){if(C.fit)C.fit();d.draw(C,dt)}C.raf=requestAnimationFrame(loop)}
-      C.loop=function(){cancelAnimationFrame(C.raf);C.last=0;C.raf=requestAnimationFrame(loop)};
+      function loop(t){var dt=C.last?Math.min(.05,(t-C.last)/1000):0;C.last=t;if(PP.cur()!==L.id)return;curTick();if(C.running&&d.step){if(C.duo)C.duo.step(dt);else{var vt=PP.pouv?PP.pouv.vit(L.id):1;if(vt<=1)d.step(C,dt*vt);else for(var vi=0;vi<vt&&C.running;vi++)d.step(C,dt)}}if(d.draw){if(C.fit){if(C.mesure&&C.running)C.mesure(t);C.fit()}/* menu du jeu ouvert, toile cachée : on dessine 6 fois moins souvent */if(!C.running&&C._ch&&++C._cn%6){C.raf=requestAnimationFrame(loop);if(C._cn%30===0)C._ch=!cv.clientWidth;return}if(!C.running){C._cn=C._cn||0;C._ch=LG&&!cv.clientWidth}else C._ch=false;d.draw(C,dt)}C.raf=requestAnimationFrame(loop)}
+      C.loop=function(){C._ch=false;cancelAnimationFrame(C.raf);C.last=0;C.raf=requestAnimationFrame(loop)};
       $(L.id+'-start').addEventListener('click',function(){if(C.onBtn)C.onBtn();else if(C.duo)C.duo.btn();else{d.start(C);C.go()}});
       view.querySelectorAll('.ag-modes .mode').forEach(function(b){b.addEventListener('click',function(){
         var m=b.dataset.m;if(m==='online'&&!net.inRoom()){PP.toast('Crée ou rejoins d\'abord un salon','warn');PP.go('room');return}
@@ -65,8 +72,10 @@
       function curTick(){if(!C.running){if(!cur.hidden)cur.hidden=true}else if(CUR==='center'&&cur.hidden){cur.hidden=false;cur.style.left='50%';cur.style.top='50%'}}
       cv.addEventListener('pointerdown',function(e){if(C.running&&!locked())grab();if(d.mouse){var p=pt(e);d.mouse(C,'down',p[0],p[1],e)}});
       /* le mouvement est suivi sur toute la fenêtre : sortir du cadre ne bloque plus le jeu */
-      window.addEventListener('pointermove',function(e){if(d.mouse&&PP.cur()===L.id&&(e.target===cv||C.running)){var p=pt(e);d.mouse(C,'move',p[0],p[1],e)}});
-      window.addEventListener('pointerup',function(e){if(d.mouse&&PP.cur()===L.id){var p=pt(e);d.mouse(C,'up',p[0],p[1],e)}});
+      /* au téléphone, le pouce sur le joystick ne doit ni viser, ni tirer, ni tourner la caméra */
+      function surManette(e){return !!(e.target&&e.target.closest&&e.target.closest('.pad'))}
+      window.addEventListener('pointermove',function(e){if(d.mouse&&PP.cur()===L.id&&(e.target===cv||C.running)&&!surManette(e)){var p=pt(e);d.mouse(C,'move',p[0],p[1],e)}});
+      window.addEventListener('pointerup',function(e){if(d.mouse&&PP.cur()===L.id&&!surManette(e)){var p=pt(e);d.mouse(C,'up',p[0],p[1],e)}});
       document.addEventListener('keydown',function(e){if(PP.cur()!==L.id||/INPUT|TEXTAREA/.test(e.target.tagName))return;/* v70 : Entrée ou Espace appuie sur le bouton de l'écran de départ / fin, sans souris */if(!C.running&&!ov.hidden&&/^(Enter|NumpadEnter|Space)$/.test(e.code)&&!e.repeat&&performance.now()-(C.ovT||0)>600&&!(e.target.closest&&e.target.closest('button,a,select'))){var sb=$(L.id+'-start');if(sb&&!sb.hidden&&!sb.disabled){e.preventDefault();sb.click();return}}C.keys[e.code]=true;if(C.running&&/^(Arrow|Space)/.test(e.code))e.preventDefault();if(C.duo){C.duo.key(e);return}if(d.key&&!e.repeat)d.key(C,e.code,true,e)});
       document.addEventListener('keyup',function(e){if(PP.cur()!==L.id)return;C.keys[e.code]=false;if(C.duo){C.duo.key(e);return}if(d.key)d.key(C,e.code,false,e)});
       /* v64 : Alt+Tab ou onglet caché : on relâche toutes les touches tenues (sinon le perso court tout seul au retour) */

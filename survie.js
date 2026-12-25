@@ -419,6 +419,7 @@
   /* v89 : un modèle (coffre, animal, zombie, joueur) : les petites pièces d'une même partie et d'une même matière n'en font plus qu'une.
      Les parties qui bougent (pattes, bras, tête, couvercle…) restent séparées, donc les animations ne changent pas. */
   function slimTree(root){
+    if(root.userData.leger)return root;
     if(!root)return root;var keep=new Set(),seen=new Set();
     function mark(v,d){if(!v||d>3)return;if(v.isObject3D){keep.add(v);return}if(Array.isArray(v)){v.forEach(function(x){mark(x,d+1)});return}if(typeof v==='object'&&!v.isMaterial&&!v.isTexture&&!v.isBufferGeometry&&!seen.has(v)){seen.add(v);Object.keys(v).forEach(function(k){mark(v[k],d+1)})}}
     root.traverse(function(o){var u=o.userData;if(!u)return;var ks=Object.keys(u).filter(function(k){return k!=='st'&&k!=='ent'});ks.forEach(function(k){mark(u[k],0)});if(o.isMesh&&ks.length)keep.add(o)});
@@ -1788,7 +1789,7 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
         'float fd=length(cameraPosition-vW);c=mix(c,uFogC,smoothstep(uFogN,uFogF,fd));'+
         'gl_FragColor=vec4(c,1.);\n#include <tonemapping_fragment>\n#include <colorspace_fragment>\n}'
     });
-    water=new THREE.Mesh(new THREE.PlaneGeometry(900,900,220,220),waterMat);water.rotation.x=-Math.PI/2;water.position.y=-.25;water.frustumCulled=false;water.userData._cr=-1;scene.add(water);
+    water=new THREE.Mesh(new THREE.PlaneGeometry(900,900,window.PP_LEGER?120:220,window.PP_LEGER?120:220),waterMat);water.rotation.x=-Math.PI/2;water.position.y=-.25;water.frustumCulled=false;water.userData._cr=-1;scene.add(water);
     var farMat=waterMat.clone();farMat.uniforms=U;waterFar=new THREE.Mesh(new THREE.PlaneGeometry(9000,9000,1,1),farMat);waterFar.rotation.x=-Math.PI/2;waterFar.position.y=-.9;waterFar.userData._cr=-1;scene.add(waterFar);
   }
   function waterStep(dt,k){
@@ -1840,7 +1841,10 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
     document.addEventListener('mouseup',function(){if(MV.drag){MV.drag=null;c.classList.remove('drag')}});
     c.addEventListener('mouseleave',function(){MV.hx=-1});
   })();
+  var mapN=0;
   function drawMap(){
+    /* téléphone : la petite carte se redessine 15 fois par seconde au lieu de 60 (un cinquième du calcul de chaque image) */
+    if(window.PP_LEGER&&!mapOpen()&&mapN++%4)return;
     if(P.under){var c0=$('sv-map'),g0=c0.getContext('2d');c0.width=c0.height=300;g0.fillStyle='#1a1816';g0.fillRect(0,0,300,300);g0.fillStyle='#d4a32a';g0.font='700 30px IBM Plex Mono, monospace';g0.textAlign='center';g0.fillText('SOUS-SOL',150,140);g0.fillStyle='#f1ece2';g0.font='500 20px IBM Plex Mono, monospace';g0.fillText('l\'échelle te remonte',150,180);return}
     fogT-=1;if(fogT<=0){fogT=10;fogReveal(P.x,P.z,P.boat?80:60)}
     var c=$('sv-map'),big=mapOpen(),want=big?900:300;if(c.width!==want){c.width=c.height=want}

@@ -71,3 +71,46 @@
   .pad.vpad.cas.pad-ov button{width:28vw!important;height:64px!important;border-radius:14px!important;font:800 14px var(--mono)!important}
 }
 @media (orientation:landscape){.pp-touch .vpad.cas,.pp-touch.fs-mode .view.on .pad.vpad.cas.pad-ov{display:none!important}}
+
+/* v2 : boutons d'action toujours bien ronds. Jusqu'à 3 : en colonne ; à partir de 4 : sur deux colonnes (avant, ils s'écrasaient en ovales) */
+.pp-touch.fs-mode .view.on .pad.pad-ov{--b:clamp(56px,16vmin,80px)}
+.pp-touch.fs-mode .view.on .pad.pad-ov .pd-acts{justify-content:flex-start;height:0;align-self:end;overflow:visible}
+.pp-touch.fs-mode .view.on .pad.pad-ov .pd-acts button{flex:none;box-sizing:border-box;width:var(--b);height:var(--b);touch-action:none;font-size:12px;letter-spacing:-.02em}
+.pp-touch.fs-mode .view.on .pad.pad-ov .pd-acts:has(button:nth-child(4)){flex-flow:row-reverse wrap-reverse;align-content:flex-start;align-items:center;width:calc(2*var(--b) + 10px)}
+.pp-touch.fs-mode .view.on .pad.pad-ov .pd-acts:has(button:nth-child(4)) button{font-size:11px}
+/* kart : GAZ sous le pouce */
+.pp-touch.fs-mode #kt-pad .pd-acts button:last-child{order:-1}
+@media (orientation:portrait){.pp-touch.fs-mode .view.on .pad.pad-ov{--b:clamp(68px,20vw,96px)}.pp-touch.fs-mode .view.on .pad.vpad.cas.pad-ov .pd-acts{height:auto}}
+/* téléphone couché : Pause et Quitter l'un sous l'autre dans la marge noire, plus par-dessus la carte ou le score */
+@media (orientation:landscape){.pp-touch .stage.fs-on:not(.ft-full) .fs-tools{position:fixed!important;flex-direction:column}
+  .pp-touch .stage.fs-on:not(.ft-full){--w:min(100vw,177.78dvh);left:calc((100vw - var(--w))/2);top:calc((100dvh - var(--w)*.5625)/2);width:var(--w);transform:none}
+  .pp-touch.fs-mode .kt-lapb{left:50%!important;right:auto!important;top:10px!important;bottom:auto!important;transform:translateX(-50%)}
+  .pp-touch.fs-mode .kt-posb{left:auto!important;right:10px!important;top:auto!important;bottom:auto!important;top:38%!important}}
+/* plein écran au téléphone : le reste de la page n'est plus peint derrière le jeu */
+.pp-touch.fs-mode>header,.pp-touch.fs-mode>footer,.pp-touch.fs-mode .view.on>:not(.fs-on):not(.pad):not(:has(.fs-on)){visibility:hidden!important}
+.pp-touch.fs-mode{overflow:hidden;overscroll-behavior:none}
+/* flous et mouvements en boucle par-dessus un jeu : ils obligent le téléphone à recalculer toute l'image */
+.pp-touch .pause-ov,.pp-touch .overlay{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.pp-touch .stage,.pp-touch .stage canvas,.pp-touch .pad{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.pp-touch .stage input,.pp-touch .stage textarea{-webkit-user-select:text;user-select:text}
+.pp-touch.fs-mode .view.on #kt-pad.pad-ov{grid-template-columns:repeat(3,clamp(46px,13vmin,64px)) 1fr auto}
+
+/* mini-cartes du golf et du tir à l'arc : en haut à droite, plus sous les boutons */
+.pp-touch.fs-mode .mini-carte{top:48px!important;bottom:auto!important;right:10px!important;width:13%!important}
+/* jeux en pleine largeur (Survie) : Pause et Quitter restent côte à côte, au-dessus de la carte */
+@media (orientation:landscape){.pp-touch .stage.fs-on:not(.ft-full):has(.sv-map) .fs-tools{flex-direction:row}}
+/* jeux de tir et escalade : vie, munitions et endurance en haut, plus sous le joystick et les boutons */
+@media (orientation:landscape){
+  .pp-touch.fs-mode .fa-hp{bottom:auto;top:10px;transform:scale(.72);transform-origin:left top}
+  .pp-touch.fs-mode .fa-rank{top:62px}
+  .pp-touch.fs-mode .fa-ammo{bottom:auto;top:10px;transform:scale(.72);transform-origin:right top}
+  .pp-touch.fs-mode .vt-ammo{bottom:auto;top:44px;right:auto;left:12px;text-align:left;transform:scale(.72);transform-origin:left top}
+  .pp-touch.fs-mode .vt-speed{bottom:auto;top:92px;left:12px;transform:scale(.8);transform-origin:left top}
+  .pp-touch.fs-mode .esc-st{bottom:auto;top:12px}
+}
+/* écran 16:9 (console AYN, certains téléphones) : pas de marge noire, donc Pause et Quitter restent en ligne
+   et ce qui est en haut à droite du jeu descend juste en dessous */
+@media (orientation:landscape) and (max-aspect-ratio:195/100){
+  .pp-touch .stage.fs-on:not(.ft-full) .fs-tools{flex-direction:row}
+  .pp-touch.fs-mode .fa-ammo,.pp-touch.fs-mode .vt-map,.pp-touch.fs-mode .mini-carte,.pp-touch.fs-mode .bk-ui canvas,.pp-touch.fs-mode .kt-ui canvas,.pp-touch.fs-mode .maze-mini,.pp-touch.fs-mode canvas.ar-map,.pp-touch.fs-mode .fa-feed,.pp-touch.fs-mode .esc-race,.pp-touch.fs-mode .live-board,.pp-touch.fs-mode .fx-mini,.pp-touch.fs-mode .arch-mini{top:56px!important}
+}
