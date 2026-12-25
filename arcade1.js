@@ -310,7 +310,7 @@
             for(var f=0;f<8;f++)S.fx.push({x:b.x,y:b.y,vx:(Math.random()-.5)*300,vy:(Math.random()-.5)*300,t:1,c:COL[r.max]});
             if(r.hp<=0){S.br.splice(i,1);S.score+=20;S.combo=(S.combo||0)+1;if(S.combo%5===0)C.pop('COMBO x'+S.combo,'#3fe09a','44px');if(r.max>=3)C.shake(4);if(Math.random()<.16)S.pw.push({x:r.x+BW/2,y:r.y,k:['L','M','S'][Math.random()*3|0]})}break}}}});
         S.balls=S.balls.filter(function(b){return b.y<H+20});
-        if(!S.balls.length){S.lives--;sfx.play('lose');C.shake(9);if(S.lives<=0){C.stop();var nb=C.best('pts',S.score);C.over('Partie terminée','Score : <b>'+S.score+'</b> · niveau '+S.lv+(nb?' · nouveau record !':''),'Rejouer');return}resetBall()}
+        if(!S.balls.length){if(!(PP.pouv&&PP.pouv.on('bricks','vies')))S.lives--;sfx.play('lose');C.shake(9);if(S.lives<=0){C.stop();var nb=C.best('pts',S.score);C.over('Partie terminée','Score : <b>'+S.score+'</b> · niveau '+S.lv+(nb?' · nouveau record !':''),'Rejouer');return}resetBall()}
         S.pw=S.pw.filter(function(w){w.y+=170*dt;if(w.y>H-60&&w.y<H-30&&Math.abs(w.x-p.x)<p.w/2+14){sfx.play('win');if(w.k==='L')S.wide=12;if(w.k==='S')S.slow=8;if(w.k==='M'){var b0=S.balls[0];if(b0){S.balls.push({x:b0.x,y:b0.y,vx:-b0.vx||200,vy:b0.vy||-400},{x:b0.x,y:b0.y,vx:b0.vx*.6+150,vy:b0.vy||-400})}}return false}return w.y<H+20});
         S.fx=S.fx.filter(function(f){f.t-=dt*2;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=400*dt;return f.t>0});
         if(!S.br.length){S.lv++;S.score+=200;sfx.play('win');C.pop('NIVEAU '+S.lv,'#3fa9ff');if(S.lv>LV.length){C.stop();C.win();var nb2=C.best('pts',S.score);C.over('Tu as tout cassé !','Score : <b>'+S.score+'</b>'+(nb2?' · nouveau record !':''),'Rejouer');return}load()}

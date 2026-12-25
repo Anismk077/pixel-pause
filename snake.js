@@ -51,12 +51,16 @@
     while(st.ps.some(function(p){return p.body.some(function(b){return b.x===free.x&&b.y===free.y})})||st.food.some(function(f){return f.x===free.x&&f.y===free.y})||(st.rocks||[]).some(function(r){return r.x===free.x&&r.y===free.y}));
     var rnd=Math.random();free.k=st.bonus?(rnd<.12?'gold':rnd<.2?'mini':''):'';st.food.push(free);
   }
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('snake',k)}
+  function pvMe(p){return !p.bot&&(mode==='solo'||mode==='online'&&net.isHost&&net.me&&p.id===net.me.id)&&pv('god')}
   function tick(){
     if(paused||starting||!state||state.over)return;
     var st=state,heads=[];
     st.ps.forEach(function(p){if(p.alive&&p.bot)botTurn(st,p)});
     st.ps.forEach(function(p){if(!p.alive)return;p.dir=p.next;heads.push({p:p,x:p.body[0].x+p.dir.x,y:p.body[0].y+p.dir.y})});
     var dead=[];
+    heads.forEach(function(h){if(pvMe(h.p)){h.x=(h.x+N)%N;h.y=(h.y+N)%N}});
     if(st.wrap)heads.forEach(function(h){h.x=(h.x+N)%N;h.y=(h.y+N)%N});
     heads.forEach(function(h){
       if(st.wrap){h.x=(h.x+N)%N;h.y=(h.y+N)%N}
@@ -70,6 +74,7 @@
       });
       heads.forEach(function(o){if(o!==h&&o.x===h.x&&o.y===h.y)dead.push(h.p)});
     });
+    dead=dead.filter(function(p){return !pvMe(p)});
     heads.forEach(function(h){
       if(dead.indexOf(h.p)>-1)return;
       h.p.body.unshift({x:h.x,y:h.y});
@@ -103,6 +108,7 @@
     if(mode==='online'&&net.isHost)net.broadcast({t:'sn-end',msg:msg,w:state.wid});
     if(mode==='online'&&net.isHost&&state.wid&&net.me&&state.wid===net.me.id)PP.stat('snake','win');
   }
+  if(PP.pouv)PP.pouv.act('snake',{grand:function(){if(!state||state.over||!running||mode==='online')return 'Lance d\'abord une partie en solo';var p=state.ps[0],q=p.body[p.body.length-1];for(var i=0;i<5;i++)p.body.push({x:q.x,y:q.y});p.score+=5;hud()}});
   function restartTimer(){clearInterval(timer);timer=setInterval(tick,speed)}
   function start(){
     speed=mode==='solo'?120:110;

@@ -102,6 +102,12 @@
         C.over(m.w?(m.w===me?'Tu gagnes !':PP.esc(m.n)+' gagne !'):'Match terminé',m.msg+tally(),net.isHost?((net.players||[]).length>d.vs.n?'Match suivant':'Revanche'):'Demander la suite',function(){if(net.isHost)V.launch();else askHost(d,C)})}};
     return V}
   PP.mini=function(d){
+    /* pouvoir d'admin « vies infinies ». S.life est le compteur de vies de tous les mini-jeux qui en ont un ;
+       f : ce que fait le jeu, les vies perdues pendant ce temps sont rendues */
+    function vies(f){var a=typeof S.life==='number'&&!S.duel&&!S.over&&PP.pouv&&PP.pouv.on(d.id,'vies')?Math.max(2,S.life):0;if(a)S.life=a;f();if(a&&S.life<a)S.life=a}
+    if(PP.pouv)PP.pouv.mini(d.id,{pts:!d.low&&!d.recVal,gagner:true},{
+      pts:function(){if(S.over||!S.live||S.duel)return 'Lance d\'abord une partie';S.add(100)},
+      gagner:function(){if(S.over||!S.live)return 'Lance d\'abord une partie';if(S.duel)return 'Pas possible dans un duel';S.win('Gagné grâce à un pouvoir d\'admin.',true)}});
     var S={score:0,t:0,mode:''},V=d.vs?VS(d,function(){return S}):null;d._own=!!d.ownOnline;
     function fresh(C,live){if(live&&d.ownOnline){C.subs.forEach(function(u){try{u()}catch(e){}});C.subs=[]}if(d.three&&PP.M3)PP.M3.reset(S,C);S={score:0,t:0,mode:C.mode,fx:[],C:C,cdn:!!(live&&C.cd),over:false,salonB:{},live:!!live};if(live&&C._vs){S.duel=C._vs;V.arm(S,C)}C._vs=null;if(live&&C._seed&&!d.ownOnline&&!S.duel)S.rg=rng(C._seed);if(d.three&&PP.M3)PP.M3.setup(S,C,d);
       S.end=function(msg,noRec){if(S.over)return;if(S.duel)return;S.over=true;S.fail=!!(d.low&&noRec);C.stop();var rec='';
@@ -110,7 +116,7 @@
         C.over(d.endTitle?d.endTitle(S):'Fin de partie',(msg||('Score : <b>'+S.score+'</b>'))+rec,'Rejouer')};
       S.win=function(msg,noRec){C.win();K.sfx('win');S.end(msg,noRec)};
       S.add=function(n){S.score+=n};
-      if(d.init)seeded(S,function(){d.init(S,C)})}
+      if(d.init)seeded(S,function(){d.init(S,C)});if(typeof S.life==='number'&&PP.pouv)PP.pouv.mini(d.id,{vies:true})}
     PP.arcade({id:d.id,three:!!d.three,
       setup:function(C){fresh(C);C.keysText(typeof d.keys==='function'?d.keys(C.mode):(d.keys||''));C.hud('');CT[d.id]={C:C,places:function(){return S.duel?S.duel.seats.map(function(x){return x.id}):null},go:function(m){onStart(C,m)},again:function(){if(V)V.launch();else if(!d.ownOnline||S.over||!S.live)launchAll(d)}};
         if(C.mode==='online'&&V){V.ended=false;C.listen(function(m,from){V.msg(m,from,S,C)});V.intro(C);return}
@@ -118,10 +124,10 @@
         var r=d.rec===false?'':'<br>Record : <b>'+(C.best(d.recKey?d.recKey(S):C.mode)||'—')+'</b>';
         C.over(d.title||C.L.n,(typeof d.intro==='function'?d.intro(C.mode):(d.intro||''))+r,'Jouer')},
       start:function(C){fresh(C,true)},
-      step:function(C,dt){if(S.over)return;S.t+=dt;if(S.duel){V.step(S,C,dt);if(!S.over)C.hud(d.vs.hud(S)+(S.duel.me<0?'<span><i>Tu regardes</i></span>':''));return}if(d.step)seeded(S,function(){d.step(S,C,dt)});if(ON(S,d)&&!S.over)limit(S,d,dt);if(ON(S,d)&&!S.over){S.sendT=(S.sendT||0)-dt;if(S.sendT<=0){S.sendT=.5;onSend(S,d,false)}}if(!S.over)C.hud((d.hud?d.hud(S):'<span>Score <b>'+S.score+'</b></span>')+(ON(S,d)?onHud(S,d):''))},
+      step:function(C,dt){if(S.over)return;S.t+=dt;if(S.duel){V.step(S,C,dt);if(!S.over)C.hud(d.vs.hud(S)+(S.duel.me<0?'<span><i>Tu regardes</i></span>':''));return}if(d.step)vies(function(){seeded(S,function(){d.step(S,C,dt)})});if(ON(S,d)&&!S.over)limit(S,d,dt);if(ON(S,d)&&!S.over){S.sendT=(S.sendT||0)-dt;if(S.sendT<=0){S.sendT=.5;onSend(S,d,false)}}if(!S.over)C.hud((d.hud?d.hud(S):'<span>Score <b>'+S.score+'</b></span>')+(ON(S,d)?onHud(S,d):''))},
       draw:function(C,dt){if(d.three){if(d.draw)d.draw(S,null,C,C.running?dt:0);if(C.R&&S.scene)C.R.render(S.scene,C.cam);return}if(!C.g)return;C.g.save();if(d.draw)d.draw(S,C.g,C,C.running?dt:0);K.fx(S,C.g,C.running?dt:0);C.g.restore()},
-      key:function(C,k,down,e){if(S.duel){if(C.running&&!S.over)V.input(S,{k:k,down:down});return}if(d.key&&C.running&&!S.over)seeded(S,function(){d.key(S,k,down,C,e)})},
-      mouse:function(C,t,x,y,e){if(S.duel){if(C.running&&!S.over)V.input(S,{m:t,x:x,y:y});return}if(d.mouse&&C.running&&!S.over)seeded(S,function(){d.mouse(S,t,x,y,C,e)})},
+      key:function(C,k,down,e){if(S.duel){if(C.running&&!S.over)V.input(S,{k:k,down:down});return}if(d.key&&C.running&&!S.over)vies(function(){seeded(S,function(){d.key(S,k,down,C,e)})})},
+      mouse:function(C,t,x,y,e){if(S.duel){if(C.running&&!S.over)V.input(S,{m:t,x:x,y:y});return}if(d.mouse&&C.running&&!S.over)vies(function(){seeded(S,function(){d.mouse(S,t,x,y,C,e)})})},
       close:function(C){if(d.close)d.close(S,C)}});
   };
   /* joueurs assis à la table d'un duel (null : tout le salon joue) */

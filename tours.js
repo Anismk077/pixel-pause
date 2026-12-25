@@ -75,13 +75,15 @@
   var RD={},RO={},LOC=null;/* RD et RO : decks et cartes dorées reçus des invités ; LOC : état local de l'invité */
   function inNet(){return !!(PP.net&&PP.net.inRoom&&PP.net.inRoom())}
   function slot(){return inNet()?PP.net.slot(PP.net.me.id):0}
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('tours',k)}
   function me(){if(!LOC||!S)return 0;var i=slot(),p=S.pm&&S.pm[i];return p==null||i>=S.hum?0:p}
   function spect(){return !!(LOC&&S&&slot()>=S.hum)}
   function fresh(C){var net=!!C.duo&&inNet(),md=VAR,n=md==='v2'?4:2,K=n===4?1.3:1,pl=net?PP.net.players:[],hum=net?Math.max(1,Math.min(n,pl.length)):1,pm=n===4&&ENS&&net?[0,2,1,3]:[0,1,2,3],dk=[],nm=[],bot=[],i;
     for(i=0;i<n;i++){dk.push(aiDeck());nm.push(BOTS[i]);bot.push(1)}
     for(i=0;i<hum;i++){var p=pm[i];bot[p]=0;nm[p]=net?pl[i].name:'Toi';dk[p]=i===0?myDeck():(RD[pl[i].id]||aiDeck()).slice()}
     /* les niveaux des cartes ne jouent que contre l'ordi ; entre amis on ne garde que l'apparence dorée */
-    var lv=[],go=[];for(i=0;i<n;i++){lv.push(null);go.push([])}if(hum<2)lv[0]=CO.levels();for(i=0;i<hum;i++)go[pm[i]]=i===0?CO.golds():(RO[pl[i].id]||[]);
+    var lv=[],go=[];for(i=0;i<n;i++){lv.push(null);go.push([])}if(hum<2)lv[0]=CO.levels();/* pouvoir admin : tout au niveau max */if(pv('max')){lv[0]={};Object.keys(CARDS).forEach(function(k){lv[0][k]=CO.MAX})}for(i=0;i<hum;i++)go[pm[i]]=i===0?(pv('max')?Object.keys(CARDS):CO.golds()):(RO[pl[i].id]||[]);
     /* la vedette de chaque deck, montrée à la présentation */
     var av=dk.map(function(d){return d.filter(function(k){return !CARDS[k].spell}).sort(function(a,b){return 'crel'.indexOf(CARDS[b].rar)-'crel'.indexOf(CARDS[a].rar)||CARDS[b].c-CARDS[a].c})[0]});
     dk.forEach(shuffle);
@@ -107,7 +109,7 @@
   function dist(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
   function hidden(o){return o.c&&o.c.ghost&&!(o.rev>0)}
   function canHit(u,o){if(hidden(o))return false;if(o.c&&o.c.fly&&!(u.tw||u.c.rng>40||u.c.fly))return false;return true}
-  function hurt(C,t,d){if(!t.alive)return;t.hp-=d;if(t.tw&&t.king)t.awake=true;
+  function hurt(C,t,d){if(!t.alive)return;if(t.tw&&t.team===PT[me()]&&pv('god'))return;t.hp-=d;if(t.tw&&t.king)t.awake=true;
     if(t.hp<=0){t.alive=false;t.hp=0;
       if(t.tw){S.slow=t.king?1.5:.85;botSay(t.team,[1,8,2],.6);botSay(1-t.team,[0,7,3,4],.5);S.tw.forEach(function(k){if(k.team===t.team&&k.king)k.awake=true});C.pop(t.king?'DONJON DÉTRUIT !':'TOUR DÉTRUITE !',t.team?YEL:RED,'50px');S.foc={x:t.x,y:t.y};
         if(t.king)finish(C,t.team===1?1:-1);else if(S.sd)finish(C,t.team===1?1:-1)}}}
@@ -183,6 +185,7 @@
     var order=front?['hor','tir','gue','mag','soi','rei','nec','frm','pix','bom','lan','spe','dra','bel','res','yet','cos','col']:S.md==='td'?['res','spe','bom','pix','frm','bel','dra','yet','hor','lan','cos','col','rei','nec','tir','mag','gue','soi']:['col','yet','cos','dra','bel','res','rei','nec','hor','lan','nid','spe','bom','pix','frm','tir','gue','mag','soi'];
     for(var q=0;q<order.length;q++){var j=ok(order[q]);if(j>=0){put(j,front?800+Math.random()*60:840+Math.random()*40,LANES[lane]+(Math.random()-.5)*30);return}}}
 
+  if(PP.pouv)PP.pouv.act('tours',{gagner:function(){if(!S||!CT||S.over||PP.cur()!=='tours'||S.duel)return 'Lance d\'abord une partie contre l\'ordi';finish(CT,1)}});
   function finish(C,res){if(S.over)return;S.over=true;S.sel=-1;S.win=res>0?1:res<0?2:0;var c0=crowns(0),c1=crowns(1),M=MODES[S.md],g=S.id0;
     if(res)botSay(res>0?0:1,[7,4,0],.8,700);
     var cr=function(n,col){var h='';for(var i=0;i<3;i++)h+='<i class="tw-cr'+(i<n?' on':'')+'" style="--c:'+col+'"></i>';return h},score='<div class="tw-score">'+cr(c0,BLU)+' <b>'+c0+' – '+c1+'</b> '+cr(c1,RED)+'</div>';
@@ -539,7 +542,7 @@
       if(S.over)return;
       S.last.forEach(function(l){if(l)l.t-=dt});
       var x2=S.md==='x3'?3:(S.t<120||S.ot)?2:1;if(x2>1&&!S.x2&&S.md!=='x3'){S.x2=true;C.pop('ÉNERGIE ×2',PUR,'62px')}
-      var rate=x2/2.4,p;for(p=0;p<S.np;p++)S.e[p]=Math.min(10,S.e[p]+dt*rate);
+      var rate=x2/2.4,p;for(p=0;p<S.np;p++)S.e[p]=Math.min(10,S.e[p]+dt*rate);if(pv('nrj')&&!spect())S.e[me()]=10;
       for(p=0;p<S.np;p++)if(S.bot[p])ai(C,p,dt);
       S.u.slice().forEach(function(u){if(u.alive&&!S.over)stepUnit(C,u,dt)});S.tw.forEach(function(t){stepTower(C,t,dt)});
       var due=[];S.pend=S.pend.filter(function(q){q.t-=dt;if(q.f){q.f.x2=q.T.x;q.f.y2=q.T.y}if(q.t<=0){due.push(q);return false}return true});due.forEach(function(q){if(!S.over)land(C,q)});

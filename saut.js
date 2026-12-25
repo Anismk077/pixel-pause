@@ -117,12 +117,14 @@ for(var a=e0;a<TW;a++)for(var b=0;b<RH;b++)g[b][a]=' ';
   function setPw(p,n){var was=p.pw;p.pw=n;var nh=n?50:34;if(nh!==p.h){p.y+=p.h-nh;p.h=nh}if(n>was){p.inv=Math.max(p.inv,.6);sfx.play('pickup')}}
   function shoot(p){if(p.pw<2||p.dead||p.fcd>0)return;var n=S.fb.filter(function(f){return f.o===p.i}).length;if(n>=2)return;p.fcd=.22;
     S.fb.push({x:p.x+p.w/2+p.face*12-7,y:p.y+14,w:14,h:14,vx:p.face*470,vy:80,t:2.2,o:p.i});sfx.play('ui')}
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('saut',k)}
   function hurt(C,p){if(p.inv>0||p.star>0||p.dead||S.over)return;
     if(p.stick&&(p.pw>0||p.fea)){txt(p.x+12,p.y-8,STK[p.stick.k].n+' perdu');p.stick=null}
     if(p.pw>0){setPw(p,p.pw-1);p.inv=1.6;sfx.play('lose');C.shake(5);return}
     if(p.fea){p.fea=0;p.inv=1.6;sfx.play('lose');C.shake(4);burst(p.x+12,p.y+10,'#ffffff',8,220);return}
     die(C,p)}
-  function die(C,p){if(p.dead||S.over)return;S.lives--;sfx.play('lose');C.shake(9);burst(p.x+p.w/2,p.y+p.h/2,RED,14);
+  function die(C,p){if(p.dead||S.over)return;if(!pv('vies'))S.lives--;sfx.play('lose');C.shake(9);burst(p.x+p.w/2,p.y+p.h/2,RED,14);
     if(S.lives<=0){p.dead=1;finish(C,false);return}
     p.dead=1.1;p.vx=p.vy=0}
   function respawn(p){var mate=S.duo?S.ps[1-p.i]:null;p.dead=0;setPw(p,0);p.stick=null;p.fea=0;p.mag=0;p.slow=0;p.vx=p.vy=0;p.inv=2;p.star=0;
@@ -218,6 +220,9 @@ for(var a=e0;a<TW;a++)for(var b=0;b<RH;b++)g[b][a]=' ';
     if(b.hp<=0){b.dead=1.6;b.vy=-500;addScore(1000,b.x+b.w/2,b.y);C.pop(b.n.toUpperCase()+' VAINCU !',YEL,'40px');sfx.play('win');S.bp=[]}}
 
   PP._saut=function(){return S};
+  if(PP.pouv)PP.pouv.act('saut',{
+    monde:function(){if(!S||S.over||!SC||!SC.running)return 'Lance d\'abord une partie';if(S.lv>=NW-1)return 'Tu es déjà au dernier monde';load(S.lv+1,true);svW(S.mode,S.lv)},
+    feu:function(){if(!S||S.over||!SC||!SC.running)return 'Lance d\'abord une partie';S.ps.forEach(function(p){if(!p.dead)setPw(p,2)})}});
   PP.arcade({id:'saut',
     setup:function(C){fresh(C);GH={};RES={};
       C.keysText(S.duo?'Joueur 1 : <kbd>Q</kbd><kbd>D</kbd> courir · <kbd>Z</kbd> ou <kbd>Espace</kbd> sauter · <kbd>F</kbd> boule de feu · <kbd>E</kbd> bâton &nbsp;—&nbsp; Joueur 2 : <kbd>←</kbd><kbd>→</kbd> courir · <kbd>↑</kbd> sauter · <kbd>Entrée</kbd> boule de feu · <kbd>P</kbd> bâton'
@@ -245,7 +250,7 @@ for(var a=e0;a<TW;a++)for(var b=0;b<RH;b++)g[b][a]=' ';
       /* joueurs */
       S.ps.forEach(function(p){
         if(p.dead){p.dead-=dt;if(p.dead<=0&&!S.over)respawn(p);return}
-        var c=ctl(C,p);p.inv=Math.max(0,p.inv-dt);p.star=Math.max(0,p.star-dt);p.fcd=Math.max(0,p.fcd-dt);p.sq=Math.max(0,p.sq-dt*4);p.sw=Math.max(0,p.sw-dt);p.swc=Math.max(0,p.swc-dt);p.mag=Math.max(0,p.mag-dt);p.slow=Math.max(0,p.slow-dt);
+        var c=ctl(C,p);p.inv=Math.max(0,p.inv-dt);p.star=pv('god')?1:Math.max(0,p.star-dt);p.fcd=Math.max(0,p.fcd-dt);p.sq=Math.max(0,p.sq-dt*4);p.sw=Math.max(0,p.sw-dt);p.swc=Math.max(0,p.swc-dt);p.mag=Math.max(0,p.mag-dt);p.slow=Math.max(0,p.slow-dt);
         if(p.on){p.x+=p.on.dx;p.y+=p.on.dy}
         var fr=p.g?th.fric:1,mx=p.star>0?340:p.slow>0?190:300;
         if(c.dir){p.vx+=c.dir*(p.g?2600*Math.max(.35,fr):1700)*dt;p.face=c.dir}else{var de=(p.g?2400*fr:500)*dt;p.vx=Math.abs(p.vx)<=de?0:p.vx-Math.sign(p.vx)*de}

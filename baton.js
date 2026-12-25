@@ -220,7 +220,10 @@
   function pop(C,t,col,size){C.pop(t,col,size);ev(['pop',t,col,size])}
 
   /* ---------- coups reçus par les joueurs ---------- */
-  function hurtHero(C,h,dmg,kx,knock){if(!h||h.out||h.inv>0||h.down>0||S.ended||S.intro>0)return false;
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('baton',k)}
+  function pvMoi(h){return S.mode!=='online'||h===S.heroes[0]}/* dans un salon, seul le chef calcule la partie : les pouvoirs sont pour lui */
+  function hurtHero(C,h,dmg,kx,knock){if(h&&pvMoi(h)&&pv('god'))return false;if(!h||h.out||h.inv>0||h.down>0||S.ended||S.intro>0)return false;
     if(h.st==='dodge'&&h.ph<DUR.dodge*.8){if(!h.perf){h.perf=1;h.sp=Math.min(1,h.sp+.25);S.fx.push({x:h.x,y:h.y,z:h.z+90,t:0,col:'#3fe09a',txt:'ESQUIVE',plain:1});ev(['fx',Math.round(h.x),Math.round(h.y),90,'#3fe09a','ESQUIVE',1])}return false}
     h.hp-=dmg*S.D.dmg;S.combo=0;h.vx=kx;snd('hurt');shake(C,knock?10:5);fxHit(h.x,h.y,h.z+70,'#ff5a3a');S.hs=Math.max(S.hs,knock?.09:.05);
     h.stag+=1;h.stagT=1.2;if(h.stag>=3){knock=true}
@@ -233,7 +236,7 @@
   function ring(x,y,col,r){S.rings.push({x:x,y:y,r:10,max:r,col:col,t:0,fx:1})}
 
   /* ---------- coups donnés aux voyous ---------- */
-  function hitEnemy(C,e,dmg,kx,knock,h,fromBack){if(e.ko||e.inv>0)return;
+  function hitEnemy(C,e,dmg,kx,knock,h,fromBack){if(e.ko)return;if(pvMoi(h)&&pv('one')){dmg=e.hp+1;e.inv=0;e.gb=1;knock=true}if(e.inv>0)return;
     /* le bouclier pare de face, sauf coup sauté, tourniquet ou dans le dos ; le gros coup final casse la garde */
     if(e.T.shield&&e.gb<=0&&!fromBack&&h.st!=='jatk'&&h.st!=='spin'&&e.st!=='wind'&&e.down<=0){
       if(h.st==='atk3'){e.gb=2.6;e.stun=.8;e.vx=kx*.6;fxHit(e.x,e.y,e.z+80,'#8a9aa8','CRAC !');snd('crash');shake(C,5);S.hs=.08;return}
@@ -260,7 +263,7 @@
   /* ---------- héros ---------- */
   function inp(C,h){if(h.km){var k=C.keys,m=h.km,a=function(l){return l.some(function(c){return k[c]})};return [(a(m.r)?1:0)-(a(m.l)?1:0),(a(m.d)?1:0)-(a(m.u)?1:0)]}
     var b=h.bits|0;return [((b&2)?1:0)-((b&1)?1:0),((b&8)?1:0)-((b&4)?1:0)]}
-  function heroStep(C,h,dt){h.t+=dt;h.inv-=dt;h.dcd-=dt;if(h.stagT>0){h.stagT-=dt;if(h.stagT<=0)h.stag=0}if(h.sq>0)h.sq=Math.max(0,h.sq-dt*5);
+  function heroStep(C,h,dt){if(pvMoi(h)&&pv('jauge'))h.sp=1;h.t+=dt;h.inv-=dt;h.dcd-=dt;if(h.stagT>0){h.stagT-=dt;if(h.stagT<=0)h.stag=0}if(h.sq>0)h.sq=Math.max(0,h.sq-dt*5);
     if(h.out){h.z=Math.max(0,h.z+h.vz*dt);h.vz-=900*dt;return}
     if(h.down>0){h.down-=dt;h.vz-=950*dt;var wz=h.z;h.z=Math.max(0,h.z+h.vz*dt);if(wz>0&&h.z===0){if(h.vz<-200){h.vz=-h.vz*.3;h.z=.1}dust(h.x,h.y,6,1)}h.x+=h.vx*dt;h.vx*=.9;if(h.down<=0&&h.hp>0&&!h.dead){h.st='idle';h.inv=1}return}
     if(h.dead)return;

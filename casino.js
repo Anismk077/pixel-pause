@@ -16,13 +16,14 @@
     set:function(v){if(ZG()){PP.store('zg',Math.max(0,Math.round(v)));if(PP.zg&&PP.zg.refresh)PP.zg.refresh();return}PP.store('cs-chips',Math.max(0,Math.round(v)))},add:function(d){BANK.set(BANK.get()+d)}};
   function refillOk(){return !ZG()&&BANK.get()<10}
   function refill(C){if(ZG())return;BANK.set(1000);sfx.play('pickup');C.pop('+1000 JETONS',YEL,'54px')}
-  function record(C){if(!ZG())C.best('chips',BANK.get())}
+  function record(C){/* les jetons donnés par un pouvoir d'admin ne comptent pas dans le record */var n=BANK.get()-PP.store('cs-adm');if(!ZG()&&n>0)C.best('chips',n)}
   /* le choix de la monnaie, sur l'écran d'accueil de chaque jeu du casino */
   function curBar(id){var ov=document.getElementById(id+'-ov');if(!ov||ov.querySelector('.cs-cur'))return;var d=document.createElement('div');d.className='cs-cur';
     function paint(){var z=ZG();d.innerHTML='<span>Miser avec :</span><button type="button" data-c=""'+(z?'':' class="on"')+'>Jetons gratuits</button><button type="button" data-c="zg"'+(z?' class="on"':'')+'>Zgegcoins ('+Math.round(PP.store('zg'))+')</button>'+(z?'<small>Tes vrais zgegcoins du site : ce que tu gagnes s\'ajoute, ce que tu perds est perdu. Pas de recharge.</small>':'');
       d.querySelectorAll('button').forEach(function(b){b.onclick=function(e){e.stopPropagation();PP.text('cs-cur',b.dataset.c);paint();var m=ov.querySelector('p, [id$="-msg"]');if(m)m.innerHTML=m.innerHTML.replace(/<b>\d+ (jetons|zgegcoins)<\/b>/,'<b>'+BANK.get()+' '+UNIT()+'</b>')}})}
     paint();ov.insertBefore(d,ov.firstChild);document.addEventListener('pp-go',function(e){if(e.detail===id)paint()})}
   setTimeout(function(){['bj','poker','roue','rr'].forEach(curBar)},0);
+  ['bj','poker','roue','rr'].forEach(function(id){if(PP.pouv)PP.pouv.act(id,{jetons:function(){BANK.get();PP.store('cs-chips',PP.store('cs-chips')+10000);PP.store('cs-adm',PP.store('cs-adm')+10000)}})});
 
   /* ---------- boutons dessinés sur le canvas (souris, doigt et clavier) ---------- */
   function UI(){return {btns:[],mx:-1,my:-1}}

@@ -119,7 +119,7 @@
   function ptPos(p){if(p.g)return SPEC[p.g].c;if(p.p)return MS(p.p[0],p.p[1],p.p[2]);return MN(p.n[0],p.n[1])}
 
   /* ---------- sauvegarde ---------- */
-  function save(){if(!S||S.mode==='chaos')return;PP.store('bt-cash',Math.max(0,S.cash|0));PP.store('bt-mis',S.mis);if(S.C)S.C.best('cash',S.cash|0)}
+  function save(){if(!S||S.mode==='chaos')return;PP.store('bt-cash',Math.max(0,S.cash|0));PP.store('bt-mis',S.mis);/* l'argent donné par un pouvoir d'admin ne compte pas dans le record */if(S.C)S.C.best('cash',Math.max(0,(S.cash|0)-PP.store('bt-adm')))}
   var SC=null;document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('[data-bt-r0]');if(!b||!SC)return;e.preventDefault();e.stopPropagation();
     PP.store('bt-mis',0);PP.store('bt-cash',0);var st=document.getElementById('bitume-start');if(st)st.click()},true);
 
@@ -146,7 +146,9 @@
     c.hitW=Math.max(0,c.hitW-dt);
     if(c.hitW>0&&Math.abs(f)<30&&th)c.stuck+=dt;else c.stuck=Math.max(0,c.stuck-dt);
   }
-  function hurtCar(c,v){if(c.wreck)return;c.hp-=v;if(c.hp<=0&&c.burn<=0){c.hp=0;c.burn=3;if(c===S.P.car)S.banner={t:3,s:'La voiture prend feu ! Sors vite ('+(TOUCH?'VOITURE':'E')+') !'}}}
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('bitume',k)}
+  function hurtCar(c,v){if(c.wreck||c===S.P.car&&pv('god'))return;c.hp-=v;if(c.hp<=0&&c.burn<=0){c.hp=0;c.burn=3;if(c===S.P.car)S.banner={t:3,s:'La voiture prend feu ! Sors vite ('+(TOUCH?'VOITURE':'E')+') !'}}}
   function explode(c){c.burn=0;c.wreck=true;c.vx=c.vy=0;sfx.play('crash');sfx.play('die');
     for(var i=0;i<26;i++)S.fx.push({x:c.x,y:c.y,vx:rnd(-160,160),vy:rnd(-160,160),t:rnd(.4,1),t0:1,r:rnd(6,14),col:pick(['#ff7a1a','#f3c623','#e2361b','#444'])});
     if(dist(c,S.P)<240)S.C.shake(12);
@@ -248,7 +250,7 @@
   function stars(){return Math.min(5,Math.floor(S.heat+1e-6))}
   function copNear(r){var P=S.P;for(var i=0;i<S.cars.length;i++){var c=S.cars[i];if(c.type==='pol'&&!c.wreck&&c.drv!=='player'&&dist(c,P)<r)return true}
     for(i=0;i<S.peds.length;i++)if(S.peds[i].cop&&S.peds[i].ko<=0&&dist(S.peds[i],P)<r*.75)return true;return !!(S.heli&&!S.heli.leave&&dist(S.heli,P)<r*.8)}
-  function crime(v,min){if(S.mode==='chaos')return;if(v<2&&S.crimeT>S.t)return;S.crimeT=S.t+1.2;var b=stars();if(copNear(400)&&b<2)v=Math.max(v,1);if(b>=3)v*=.4;else if(b>=2)v*=.65;S.heat=Math.min(5,Math.max(S.heat+v,min||0));S.lostT=0;
+  function crime(v,min){if(S.mode==='chaos'||pv('police'))return;if(v<2&&S.crimeT>S.t)return;S.crimeT=S.t+1.2;var b=stars();if(copNear(400)&&b<2)v=Math.max(v,1);if(b>=3)v*=.4;else if(b>=2)v*=.65;S.heat=Math.min(5,Math.max(S.heat+v,min||0));S.lostT=0;
     if(stars()>b){sfx.play('lose');S.C.pop('★'.repeat(stars()),YEL,'40px')}}
   function calmDown(){S.heat=0;S.lostT=0;S.cars.forEach(function(c){if(c.drv==='cop'){c.drv='ai';c.siren=false;initLane(c)}});S.peds.forEach(function(p){if(p.cop)p.calm=true});if(S.heli)S.heli.leave=1}
 
@@ -273,7 +275,11 @@
     for(var i=0;i<16;i++)spawnTraffic(160,950);
     for(i=0;i<30;i++){var s=spawnSpot(120,900,function(t){return t===WALK||t===PLAZA});if(s)S.peds.push(mkPed(s.x,s.y,false))}
   }
-  function knockout(kind){var C=S.C,P=S.P;
+  if(PP.pouv)PP.pouv.act('bitume',{
+    argent:function(){if(!S||!S.C||!S.C.running||S.over||S.mode==='chaos')return 'Lance d\'abord une partie (Histoire ou Libre)';S.cash+=10000;PP.store('bt-adm',PP.store('bt-adm')+10000);save()},
+    voiture:function(){if(!S||!S.C||!S.C.running||S.over)return 'Lance d\'abord une partie';if(S.P.car)return 'Descends d\'abord de ta voiture';
+      for(var i=0;i<16;i++){var a=i*Math.PI/8,x=S.P.x+Math.cos(a)*48,y=S.P.y+Math.sin(a)*48,c=mkCar('sport',x,y,0);if(!carHit(x,y,0,c.L,c.W)){S.cars.push(c);return}}return 'Pas assez de place ici'}});
+  function knockout(kind){var C=S.C,P=S.P;if(pv('god')){P.hp=100;P.bust=0;return}
     if(S.mode==='chaos'){finish(C,kind);return}
     var why=kind==='bust'?'Tu t\'es fait arrêter.':'Tu es K.O.';if(S.M)misFail(why);
     var loss=Math.min(S.cash,kind==='bust'?Math.max(50,Math.round(S.cash*.1)):100);S.cash-=loss;

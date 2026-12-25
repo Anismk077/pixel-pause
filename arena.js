@@ -48,7 +48,7 @@
     '.fa-hit{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;opacity:0;color:#fff}.fa-hit i{position:absolute;width:2px;height:8px;background:currentColor;left:12px;box-shadow:0 0 0 1px rgba(0,0,0,.4)}.fa-hit i:nth-child(1){top:0;transform:rotate(-45deg) translate(-6px,0)}.fa-hit i:nth-child(2){top:0;transform:rotate(45deg) translate(6px,0)}.fa-hit i:nth-child(3){bottom:0;transform:rotate(45deg) translate(-6px,0)}.fa-hit i:nth-child(4){bottom:0;transform:rotate(-45deg) translate(6px,0)}'+
     '.fa-top{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:flex;gap:6px;align-items:stretch}.fa-top>div{background:rgba(20,18,16,.82);padding:5px 10px;display:flex;align-items:center;gap:8px;white-space:nowrap}.fa-top b{font:400 22px Anton,Impact,sans-serif;letter-spacing:.02em}.fa-top .goal{font-size:11px;opacity:.85}'+
     '.fa-feed{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;align-items:flex-end;gap:4px}.fa-feed div{background:rgba(20,18,16,.8);padding:4px 8px;font-size:11px}.fa-feed div.me{border-left:3px solid #e2361b}.fa-feed em{font-style:normal;color:#f3c623;margin:0 6px}'+
-    '.fa-slots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px}.fa-slot{position:relative;box-sizing:border-box;width:clamp(64px,9vw,88px);height:clamp(48px,6.6vw,62px);background:rgba(20,18,16,.72);border:2px solid rgba(241,236,226,.25);display:flex;align-items:center;justify-content:center;transition:transform .15s,border-color .15s,background .15s;--t:#9b9384}.fa-slot:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--t)}.fa-slot.t1{--t:#5fc95a}.fa-slot.t2{--t:#a46cf0}.fa-slot.t3{--t:#e8b531}.fa-slot.t4{--t:#ff7a1a}.fa-slot svg{width:78%;height:auto;fill:#f1ece2;opacity:.75}.fa-slot kbd{position:absolute;left:3px;top:3px;font:700 9px "IBM Plex Mono",monospace;padding:0 4px;background:#f1ece2;color:#141210}.fa-slot small{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);font-size:9px;white-space:nowrap;opacity:0}.fa-slot.on{border-color:#f1ece2;background:rgba(241,236,226,.16);transform:translateY(-6px)}.fa-slot.on svg{opacity:1}.fa-slot.on small{opacity:.9}.fa-slot.kn{width:clamp(44px,6vw,58px)}'+
+    '.fa-slots{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:flex;gap:6px}.fa-slots:has(.fa-slot:nth-child(9)){width:min(94%,760px);flex-wrap:wrap;justify-content:center;gap:4px}.fa-slots:has(.fa-slot:nth-child(9)) .fa-slot{width:52px!important;height:36px!important}.fa-slot{position:relative;box-sizing:border-box;width:clamp(64px,9vw,88px);height:clamp(48px,6.6vw,62px);background:rgba(20,18,16,.72);border:2px solid rgba(241,236,226,.25);display:flex;align-items:center;justify-content:center;transition:transform .15s,border-color .15s,background .15s;--t:#9b9384}.fa-slot:after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--t)}.fa-slot.t1{--t:#5fc95a}.fa-slot.t2{--t:#a46cf0}.fa-slot.t3{--t:#e8b531}.fa-slot.t4{--t:#ff7a1a}.fa-slot svg{width:78%;height:auto;fill:#f1ece2;opacity:.75}.fa-slot kbd{position:absolute;left:3px;top:3px;font:700 9px "IBM Plex Mono",monospace;padding:0 4px;background:#f1ece2;color:#141210}.fa-slot small{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);font-size:9px;white-space:nowrap;opacity:0}.fa-slot.on{border-color:#f1ece2;background:rgba(241,236,226,.16);transform:translateY(-6px)}.fa-slot.on svg{opacity:1}.fa-slot.on small{opacity:.9}.fa-slot.kn{width:clamp(44px,6vw,58px)}'+
     '.fa-sum{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;font:700 12px "IBM Plex Mono",monospace;max-width:640px}.fa-sum span{opacity:.85}.fa-sum button{font:700 11px "IBM Plex Mono",monospace;padding:5px 10px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer}'+
     '.fa-rank{position:absolute;left:12px;top:12px;background:rgba(20,18,16,.82);padding:6px 10px;font-size:11px;line-height:1.5}.fa-rank b{font:400 20px Anton,Impact,sans-serif;margin-right:6px}'+
     '.fa-hp{position:absolute;left:14px;bottom:14px;background:rgba(20,18,16,.82);padding:8px 10px;min-width:190px}.fa-hp span{font-size:10px;opacity:.75;letter-spacing:.1em}.fa-hp b{font:400 26px Anton,Impact,sans-serif;float:right;line-height:1}.fa-hp .bar{height:6px;background:rgba(241,236,226,.18);margin-top:8px;clear:both}.fa-hp .bar i{display:block;height:100%;background:#f1ece2;width:100%;transition:width .12s}.fa-hp.low .bar i{background:#e2361b}'+
@@ -283,9 +283,9 @@
     var RAD=4.8,w2=wd('launcher');Object.keys(A.F).forEach(function(id){var t=A.F[id];if(!t.al)return;var dd=Math.hypot(t.p.x-pos.x,t.p.y+.9-pos.y,t.p.z-pos.z);if(dd>RAD)return;var c=t.p.clone();c.y+=1;if(!los(pos.clone().add(new THREE.Vector3(0,.2,0)),c))return;var dmg=w2.dmg*(1-dd/RAD*.7)*(id===by?.5:1);
       /* chacun applique les dégâts de ses propres explosions (sinon elles comptent deux fois en salon) */applyHit(t,dmg,false,by,'launcher')})}
   /* dégâts : chacun gère sa vie, le chef gère les bots ; sinon le message part sur le réseau */
-  function applyHit(t,dmg,head,by,wk){if(by===myId()&&t!==A.me)hitMark(false,head);
+  function applyHit(t,dmg,head,by,wk){if(by===myId()&&t!==A.me&&pv('one'))dmg=1000;if(by===myId()&&t!==A.me)hitMark(false,head);
     if(t===A.me)hurtMe(dmg,head,by,wk);else if(t.kind==='bot'&&auth())hurtBot(t,dmg,head,by,wk);else if(A.mp)send({t:'fa-h',to:t.id,d:Math.round(dmg),h:head?1:0,by:by,w:wk})}
-  function hurtMe(dmg,head,by,wk){var me=A.me;if(!me||!me.al||me.prot>0||A.freeze>0||A.over)return;me.hp-=dmg;me.hurtT=0;A.hurtFx=Math.min(1,A.hurtFx+dmg/60);sfx.play('hurt');var src=A.F[by];if(src&&by!==me.id)dmgDir(src.p);
+  function hurtMe(dmg,head,by,wk){var me=A.me;if(pv('god')||!me||!me.al||me.prot>0||A.freeze>0||A.over)return;me.hp-=dmg;me.hurtT=0;A.hurtFx=Math.min(1,A.hurtFx+dmg/60);sfx.play('hurt');var src=A.F[by];if(src&&by!==me.id)dmgDir(src.p);
     if(me.hp<=0){me.hp=0;killed(me.id,by,wk,head)}hud()}
   function hurtBot(b,dmg,head,by,wk){if(!b.al||b.prot>0||A.freeze>0||A.over)return;b.hp-=dmg;b.hurtT=0;var ai=b.ai;if(ai&&by&&by!==b.id&&A.F[by]){ai.att=by;ai.attT=now();if(!ai.tgt||ai.tgt!==by){ai.mem={x:A.F[by].p.x,z:A.F[by].p.z,t:now()}}if(Math.random()<ai.D.dodge){ai.sDir*=-1;ai.sT=.5+Math.random()*.6;if(Math.random()<.5)ai.jumpQ=true}}
     if(b.hp<=0){b.hp=0;killed(b.id,by,wk,head)}}
@@ -511,6 +511,9 @@
   document.addEventListener('keydown',function(e){if(PP.cur()==='arena'&&e.code==='Tab'&&A&&A.C&&A.C.running){e.preventDefault()}},true);
 
   /* ---------- joueur ---------- */
+  /* pouvoirs d'admin (pouvoirs.js) */
+  function pv(k){return !!PP.pouv&&PP.pouv.on('arena',k)}
+  function pvArmes(f){Object.keys(PP.fpsKit.GUNS).forEach(function(k){if(k==='laser'||f.slots.indexOf(k)>=0||!wd(k))return;f.slots.push(k);f.ammo[k]=wd(k).mag;f.res[k]=Infinity})}
   function tryFire(){var me=A.me,w2=wd(me.w);if(!me.al||A.freeze>0||me.fireCd>0||A.swap>0||A.over)return;
     if(w2.melee){me.fireCd=w2.rate;A.knifeT=.3;shoot(me,eyeOf(me),eyeOf(me),0);return}
     if(me.rel>0)return;if((me.ammo[me.w]||0)<=0){reload();return}
@@ -529,6 +532,8 @@
   function meStep(dt){var me=A.me,k=A.C.keys,w2=wd(me.w);
     if(!me.al){if(A.cfg.v!=='br'){me.respT-=dt;var rt=A.q('.rt');if(rt)rt.textContent=Math.max(0,Math.ceil(me.respT));if(me.respT<=0)spawn(me)}return}
     if(me.prot>0)me.prot-=dt;
+    if(A.cfg.v!=='gg'&&me.slots.length<8&&pv('armes')){pvArmes(me);hud(true)}
+    if(!w2.melee&&pv('mun')&&me.ammo[me.w]<w2.mag){me.ammo[me.w]=w2.mag;me.rel=0;hud()}
     var fw=(k.KeyW||k.ArrowUp?1:0)-(k.KeyS||k.ArrowDown?1:0),st=(k.KeyD||k.ArrowRight?1:0)-(k.KeyA||k.ArrowLeft?1:0);
     var cr=k.KeyC||k.ControlLeft;if(!cr&&me.cr>.5&&hit(me.p.x-R,me.p.y+1.2,me.p.z-R,me.p.x+R,me.p.y+1.8,me.p.z+R))cr=true;me.cr=cr?1:0;
     var sprint=(k.ShiftLeft||k.ShiftRight)&&fw>0&&!cr&&A.adsK!==true&&A.sprintLock<=0&&me.rel<=0;A.sprinting=sprint;
@@ -622,7 +627,7 @@
       if(k==='Tab'){if(e&&e.preventDefault)e.preventDefault();var bd=A.q('.fa-board');bd.hidden=!d;if(d)hud(true);return}
       if(!d)return;
       if(k==='KeyR')reload();
-      if(/^Digit[1-3]$/.test(k)&&me.al){var i=+k.slice(5)-1;if(me.slots[i]&&me.slots[i]!==me.w){me.si=i;setWeapon(me.slots[i])}}
+      if(/^Digit[1-9]$/.test(k)&&me.al){var i=+k.slice(5)-1;if(me.slots[i]&&me.slots[i]!==me.w){me.si=i;setWeapon(me.slots[i])}}
       if((k==='KeyV'||k==='KeyF')&&me.al&&A.freeze<=0&&me.w!=='knife'){var keep=me.w;me.w='knife';me.fireCd=0;tryFire();me.w=keep;A.knifeT=.3}
       if(k==='KeyE'&&A.pickIt&&me.al){var it=A.pickIt;giveItem(it,me);takeItem(it,me,true);A.pickIt=null}
       if(k==='KeyK'||k==='KeyL'){var se=Math.round(clamp((+localStorage.getItem(PP.key('fa-sens'))||1)+(k==='KeyL'?.1:-.1),.3,3)*10)/10;try{localStorage.setItem(PP.key('fa-sens'),se)}catch(x){}C.pop('SOURIS '+se.toFixed(1),'#f1ece2','22px')}},

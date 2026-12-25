@@ -789,3 +789,8 @@
 #v-fps .fps-lbp .lbp-map small{display:block;font:700 10px "IBM Plex Mono",monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
 #v-fps .fps-lbp .lbp-map b{display:block;font:400 30px/1.1 Anton,Impact,sans-serif;text-transform:uppercase;margin:2px 0 4px}
 #v-fps .fps-lbp .lbp-map p{margin:0;font:500 12px/1.5 "IBM Plex Mono",monospace;opacity:.85}
+/* pouvoirs admin : les 19 armes tiennent sur deux rangées de petites cases */
+#v-fps .fx-slots:has(.fx-slot:nth-child(9)){width:min(49%,480px);flex-wrap:wrap;justify-content:center;gap:4px}
+#v-fps .fx-slots:has(.fx-slot:nth-child(9)) .fx-slot{width:clamp(30px,4.2vw,42px);height:clamp(24px,3.2vw,32px)}
+#v-fps .fx-slots:has(.fx-slot:nth-child(9)) .fx-slot small{display:none}
+#v-fps .fx-ui:has(.fx-slot:nth-child(11)) .fx-ammo{bottom:92px}
