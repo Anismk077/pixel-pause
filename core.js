@@ -39,12 +39,15 @@ window.PP=(function(){
     depth=st&&st.pp!=null?st.pp:(v==='menu'?0:Math.max(1,depth-1));
     if(v!==current)show(v);
   });
+  /* l'accueil se rouvre là où on l'avait laissé, au lieu de remonter tout en haut */
+  var menuY=0;try{history.scrollRestoration='manual'}catch(e){}
   function show(v){
+    if(current==='menu'&&v!=='menu')menuY=window.scrollY;
     if(typeof PP_pause==='function')PP_pause(false);
     if(PP_fs)PP_fs.exit();
     if(games[current]&&games[current].close)games[current].close();
     document.querySelectorAll('.view').forEach(function(s){s.classList.toggle('on',s.id==='v-'+v)});
-    current=v;window.scrollTo(0,0);
+    current=v;window.scrollTo(0,v==='menu'?menuY:0);
     if(games[v]&&games[v].open)games[v].open();
     try{document.dispatchEvent(new CustomEvent('pp-go',{detail:v}))}catch(e){}
   }
