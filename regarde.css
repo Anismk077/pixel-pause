@@ -2,8 +2,8 @@
 .rg{position:absolute;inset:0;z-index:5;pointer-events:none}
 .stage .rg canvas{display:none;position:absolute;inset:0;width:100%!important;height:100%!important;object-fit:contain;background:#141210}
 .rg-on .rg canvas{display:block}
-.rg-bar{position:absolute;z-index:8;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:stretch;max-width:calc(100% - 24px);background:#141210;color:#f1ece2;border:2px solid #f1ece2;pointer-events:auto;font:600 13px/1.2 "IBM Plex Mono",monospace;white-space:nowrap}
-.rg-nom{padding:9px 14px;overflow:hidden;text-overflow:ellipsis}.rg-nom b{font:400 18px/1 Anton,Impact,sans-serif;margin-left:6px;letter-spacing:.02em}
+.rg-bar{position:absolute;z-index:8;left:50%;top:12px;transform:translateX(-50%);display:flex;align-items:stretch;max-width:calc(100% - 24px);background:#141210;color:#f1ece2;border:2px solid #f1ece2;pointer-events:auto;font:600 13px/1.2 var(--mono);white-space:nowrap;border-radius:var(--r)}
+.rg-nom{padding:9px 14px;overflow:hidden;text-overflow:ellipsis}.rg-nom b{font:400 18px/1 var(--display);margin-left:6px;letter-spacing:.02em}
 .rg-nom i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e2361b;margin-right:8px;animation:rgP 1s ease-in-out infinite alternate}
 @keyframes rgP{to{opacity:.3}}
 .rg-bar button{all:unset;display:none;box-sizing:border-box;width:44px;text-align:center;font-size:24px;cursor:pointer;background:#e2361b;color:#fff}
@@ -15,7 +15,7 @@
 .stage.rg-on .kts-btn,.stage.rg-on .fts-btn{display:none}
 .stage.rg-on>.live-board{z-index:6}
 .stage.rg-on>.ag-who,.stage.rg-on>.ag-cur{visibility:hidden}
-.rg-oeil{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 10px;background:rgba(20,18,16,.8);color:#f1ece2;font:600 12px "IBM Plex Mono",monospace;pointer-events:none;white-space:nowrap}
+.rg-oeil{position:absolute;z-index:4;left:50%;bottom:10px;transform:translateX(-50%);padding:5px 10px;background:rgba(20,18,16,.8);color:#f1ece2;font:600 12px var(--mono);pointer-events:none;white-space:nowrap}
 @media (max-width:700px){.rg-bar{top:6px;font-size:11px}.rg-nom{padding:6px 10px}.rg-nom b{font-size:15px}
   .stage.rg-on>.overlay{inset:auto auto 6px 6px;padding:6px 8px;max-width:60%}.stage.rg-on>.overlay h3,.stage.rg-on>.overlay p{display:none}
   .stage.rg-on>.overlay:not(:has(>button.primary:not([hidden]))){display:none}}

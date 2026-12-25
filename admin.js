@@ -1,4 +1,4 @@
-/* Pixel Pause — page Admin (v3, 03/12/2026 ; v2 29/11/2026). Visible seulement par les admins : le site ne fait que demander,
+/* Pixel Pause — page Admin (v4, 24/12/2026 : nouvelle interface, plus de page qui clignote ; v3 03/12/2026 ; v2 29/11/2026). Visible seulement par les admins : le site ne fait que demander,
    ce sont les règles Firestore qui décident qui peut lire quoi (propriétaire + documents admins/{uid} avec permissions).
    Onglets : Vue d'ensemble (stats générales), Joueurs (comptes ET invités, fiche détaillée avec tout l'historique),
    Salons (ouverts maintenant + historique), Nouveautés (mini rapport de chaque mise à jour, lu dans nouveautes/journal.json),
@@ -35,7 +35,17 @@
   function when(t){if(!t)return '—';var y=new Date(t).getFullYear()!==new Date().getFullYear();return new Date(t).toLocaleString('fr-FR',y?{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}
   function ago(t){if(!t)return 'jamais';var s=(Date.now()-t)/1000;if(s<90)return 'à l\'instant';if(s<3600)return 'il y a '+Math.round(s/60)+' min';if(s<86400)return 'il y a '+Math.round(s/3600)+' h';if(s<86400*30)return 'il y a '+Math.round(s/86400)+' j';return when(t)}
   function dur(s){s=+s||0;if(s<60)return s+' s';if(s<3600)return Math.round(s/60)+' min';var h=Math.floor(s/3600);return h+' h '+('0'+Math.round(s%3600/60)).slice(-2)}
-  function kpi(list){return '<div class="ad-kpi">'+list.map(function(k,i){return '<div class="acc-st" style="--d:'+i*40+'ms"'+(k[2]?' title="'+esc(k[2])+'"':'')+'><b>'+k[0]+'</b><span>'+k[1]+'</span></div>'}).join('')+'</div>'}
+  function kpi(list){return '<div class="ad-kpi">'+list.map(function(k){return '<div class="ad-st"'+(k[2]?' title="'+esc(k[2])+'"':'')+'><span>'+k[1]+'</span><b>'+k[0]+'</b>'+(k[3]?'<small>'+k[3]+'</small>':'')+'</div>'}).join('')+'</div>'}
+  /* appareil : dessin d'un téléphone ou d'un écran */
+  function dev(m){return '<svg class="ad-dv" viewBox="0 0 24 24" role="img" aria-label="'+(m?'Téléphone':'Ordinateur')+'">'+(m?'<rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/>':'<rect x="2.5" y="4" width="19" height="13" rx="2"/><path d="M8.5 20.5h7"/>')+'</svg>'}
+  /* graphique en barres, une seule mesure. pts : [étiquette, valeur, nom complet] ; la valeur se lit au survol, au doigt ou au clavier */
+  function chart(pts,unit,every,cls,rest){var mx=Math.max.apply(null,pts.map(function(p){return p[1]}).concat([1])),tot=pts.reduce(function(a,p){return a+p[1]},0);
+    rest=rest||'<b>'+nb(tot)+'</b> '+unit+' au total';
+    return '<div class="ad-ch" data-rest="'+rest+'"><div class="ad-tip" aria-live="polite">'+rest+'</div><div class="ad-bars2 '+(cls||'')+'">'+pts.map(function(p){return '<button type="button" data-tip="<b>'+nb(p[1])+'</b> '+unit+' · '+esc(p[2])+'" aria-label="'+esc(p[2])+' : '+nb(p[1])+' '+unit+'"><i style="height:'+(p[1]/mx*100)+'%"></i></button>'}).join('')+'</div><div class="ad-ax" aria-hidden="true">'+pts.map(function(p,i){return '<span>'+(i%every===0?esc(p[0]):'')+'</span>'}).join('')+'</div></div>'}
+  function nb(n){return (+n||0).toLocaleString('fr-FR')}
+  function wireCharts(el){el.querySelectorAll('.ad-ch').forEach(function(c){var t=c.querySelector('.ad-tip');
+    function show(e){var b=e.target.closest('[data-tip]');if(b)t.innerHTML=b.dataset.tip}
+    c.addEventListener('pointerover',show);c.addEventListener('focusin',show);c.addEventListener('pointerleave',function(){t.innerHTML=c.dataset.rest})})}
   function fail(e){var b=box.querySelector('.ad-body');if(b)b.innerHTML='<div class="panel"><p class="err">Impossible de charger : '+esc(C.msg?C.msg(e):String(e))+'</p></div>'}
   function pname(p){return p.name||(p.k==='g'?'Invité '+String(p.id).slice(2,6):'?')}
   var VIS={invite:'privé',friends:'amis',public:'public'};
@@ -59,15 +69,25 @@
     var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['done','Jeux finis',''],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
     if(!T.length){box.innerHTML='<div class="panel"><p class="muted">Tu es admin, mais aucune permission ne t\'a encore été donnée.</p></div>';return}
     if(!T.some(function(t){return t[0]===tab}))tab=T[0][0];
-    box.innerHTML='<div class="ad-top"><div class="ad-tabs" role="tablist">'+T.map(function(t){return '<button type="button" role="tab" class="'+(t[0]===tab?'on':'')+'" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</div><span class="ad-me">'+esc(C.name||'')+' · '+esc(me.role||'Admin')+'</span></div><div class="ad-body"><p class="wait">Chargement…</p></div>';
-    box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;render()}});
+    /* le menu reste en place : seul le contenu change, et l'ancien reste visible (grisé) jusqu'à l'arrivée du nouveau */
+    var ids=T.map(function(t){return t[0]}).join();
+    if(!box.querySelector('.ad')||box.dataset.tabs!==ids){box.dataset.tabs=ids;
+      box.innerHTML='<div class="ad"><aside class="ad-side"><span class="ad-who"><b>'+esc(C.name||'Admin')+'</b><span>'+esc(me.role||'Admin')+'</span></span><nav class="ad-tabs" aria-label="Admin">'+T.map(function(t){return '<button type="button" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</nav></aside><div class="ad-body"><p class="wait">Chargement…</p></div></div>';
+      new MutationObserver(function(){box.querySelector('.ad-body').classList.remove('busy')}).observe(box.querySelector('.ad-body'),{childList:true});
+      box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;render();if(window.scrollY>box.offsetTop)window.scrollTo(0,0)}})}
+    box.querySelectorAll('[data-tab]').forEach(function(b){var on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+    var kept=!fiche&&((tab==='home'&&cache.home)||(tab==='players'&&cache.pl));if(!kept)box.querySelector('.ad-body').classList.add('busy');
     ({home:home,players:players,rooms:rooms,done:done,news:news,msgs:msgs,admins:admins})[tab]();
   }
 
   /* ---------- Vue d'ensemble ---------- */
+  /* les données déjà lues s'affichent tout de suite, puis sont remplacées par les nouvelles sans rien faire bouger */
+  var met='v',span=14,allG=false;
+  var METS=[['v','Visites','visites'],['u','Visiteurs','visiteurs uniques'],['g','Parties','parties'],['rc','Salons','salons créés']];
+  function val(d,k){return k==='g'?tot(d.g):+d[k]||0}
   function home(){
-    var db=C.db,now=Date.now(),ids=[];for(var i=13;i>=0;i--)ids.push(day(i));
-    var cP=can('players');
+    var db=C.db,now=Date.now(),cP=can('players');
+    if(cache.home)drawHome(cache.home);
     Promise.all([
       db.collection('stats').get(),
       db.collection('presence').where('t','>',now-130000).get(),
@@ -76,36 +96,52 @@
       db.collection('rooms').where('t','>',now-60000).get(),
       cP?db.collection('players').where('k','==','g').get().catch(function(){return null}):Promise.resolve(null)
     ]).then(function(r){
-      if(tab!=='home')return;
-      var all={};r[0].forEach(function(d){all[d.id]=d.data()});
-      var st=ids.map(function(id){return all[id]||{}}),allDays=Object.keys(all).filter(function(k){return /^d\d{8}$/.test(k)}).map(function(k){return all[k]});
-      var pres=[],blocked=(r[3].exists&&r[3].data().blocked)||[],dir=[];r[1].forEach(function(d){var x=d.data();x.sid=d.id;pres.push(x)});r[4].forEach(function(d){dir.push(d.data())});
-      var nAcc=r[2].size,nGuest=r[5]?r[5].size:null;
-      var open={};dir.forEach(function(x){open[x.code]=1});pres.forEach(function(p){if(p.r)open[p.r]=1});
-      var td=st[13],last7=st.slice(7),sumK=function(list,k){return list.reduce(function(a,d){return a+(+d[k]||0)},0)};
-      var h='<div class="ad-sec"><b>En direct</b></div>'+kpi([[pres.length,'en ligne maintenant'],[Object.keys(open).length,'salons ouverts','Tous les salons, y compris privés (code), où au moins un joueur est connecté'],[pres.filter(function(p){return p.p&&!PAGE_N[p.p]}).length,'joueurs en partie'],[pres.filter(function(p){return p.u}).length,'connectés avec un compte']]);
-      h+='<div class="ad-sec"><b>Depuis le début</b><span class="muted">salons créés et invités comptés depuis le 29/11/2026</span></div>'+kpi([[nAcc,'joueurs inscrits'],[nGuest==null?'—':nGuest,'joueurs invités','Navigateurs qui ont joué sans compte'],[sumK(allDays,'v'),'visites'],[allDays.reduce(function(a,d){return a+tot(d.g)},0),'parties jouées'],[sumK(allDays,'rc'),'salons créés'],[sumK(allDays,'acc'),'comptes créés (suivis)']]);
-      h+='<div class="ad-sec"><b>Aujourd\'hui</b></div>'+kpi([[td.v||0,'visites'],[td.u||0,'visiteurs uniques'],[tot(td.g),'parties lancées'],[td.rc||0,'salons créés'],[td.acc||0,'nouveaux comptes'],[td.gu||0,'nouveaux invités']]);
-      var mx=Math.max.apply(null,st.map(function(d){return d.v||0}).concat([1]));
-      h+='<div class="ad-grid"><div class="panel ad-wide"><div class="acc-h"><b>Visites, 14 derniers jours</b><span class="muted"><i class="ad-k v"></i>visites <i class="ad-k u"></i>visiteurs uniques</span></div><div class="ad-days">'+st.map(function(d,i){return '<div class="ad-day" title="'+(d.v||0)+' visites, '+(d.u||0)+' uniques"><div class="ad-col"><i class="v" style="height:'+((d.v||0)/mx*100)+'%"></i><i class="u" style="height:'+((d.u||0)/mx*100)+'%"></i></div><small>'+esc(label(13-i))+'</small><b>'+(d.v||0)+'</b></div>'}).join('')+'</div></div>';
-      var gm=Math.max.apply(null,st.map(function(d){return Math.max(tot(d.g),d.rc||0)}).concat([1]));
-      h+='<div class="panel ad-wide"><div class="acc-h"><b>Activité, 14 derniers jours</b><span class="muted"><i class="ad-k v"></i>parties <i class="ad-k u"></i>salons créés</span></div><div class="ad-days">'+st.map(function(d,i){var g=tot(d.g);return '<div class="ad-day" title="'+g+' parties, '+(d.rc||0)+' salons"><div class="ad-col"><i class="v" style="height:'+(g/gm*100)+'%"></i><i class="u" style="height:'+((d.rc||0)/gm*100)+'%"></i></div><small>'+esc(label(13-i))+'</small><b>'+g+'</b></div>'}).join('')+'</div></div>';
-      var hrs={};last7.forEach(function(d){Object.keys(d.h||{}).forEach(function(k){hrs[k]=(hrs[k]||0)+d.h[k]})});var hm=Math.max.apply(null,Object.keys(hrs).map(function(k){return hrs[k]}).concat([1]));
-      h+='<div class="panel ad-wide"><div class="acc-h"><b>À quelle heure on joue (7 jours)</b></div><div class="ad-hours">'+Array.apply(null,Array(24)).map(function(_,i){var v=hrs[i]||0;return '<div class="ad-hr" title="'+i+' h : '+v+' visites"><i style="height:'+(v/hm*100)+'%"></i><small>'+(i%3===0?i+'h':'')+'</small></div>'}).join('')+'</div></div>';
-      var REF={direct:'Tapé directement ou lien d\'une appli',google:'Recherche Google',bing:'Recherche Bing',duckduckgo:'DuckDuckGo',instagram:'Instagram',tiktok:'TikTok',snapchat:'Snapchat',youtube:'YouTube',discord:'Discord',whatsapp:'WhatsApp',facebook:'Facebook',twitter:'X / Twitter',github:'GitHub'};
-      h+='<div class="panel"><div class="acc-h"><b>D\'où ils viennent (7 jours)</b></div>'+(sum(last7,'ref').length?bars(sum(last7,'ref').map(function(x){return [REF[x[0]]||x[0].replace(/_/g,'.'),x[1]]})):'<p class="muted">Pas encore de données.</p>')+'</div>';
-      var ccs=sum(last7,'cc'),cts=sum(last7,'city');
-      h+='<div class="panel"><div class="acc-h"><b>Pays (7 jours)</b><span class="muted">d\'après l\'adresse IP</span></div>'+(ccs.length?bars(ccs.slice(0,12).map(function(x){return [flag(x[0])+' '+ccName(x[0]),x[1]]})):'<p class="muted">Pas encore de données (suivi depuis le 03/12/2026).</p>')+'</div>';
-      h+='<div class="panel"><div class="acc-h"><b>Villes (7 jours)</b><span class="muted">approximatif</span></div>'+(cts.length?bars(cts.slice(0,12)):'<p class="muted">Pas encore de données (suivi depuis le 03/12/2026).</p>')+'</div>';
-      h+='<div class="panel"><div class="acc-h"><b>Appareils (7 jours)</b></div>'+(sum(last7,'dev').length?bars(sum(last7,'dev').map(function(x){return [x[0]==='mobile'?'Téléphone / tablette':'Ordinateur',x[1]]})):'<p class="muted">Pas encore de données.</p>')+'</div>';
-      var gp=sum(last7,'g'),gAll=sum(allDays,'g'),G=cache.G=games(),cB=can('block');
-      h+='<div class="panel ad-wide"><div class="acc-h"><b>Jeux les plus lancés (7 jours)</b><span class="muted">'+(cB?'Bloquer cache le jeu pour tout le monde · ':'')+'total depuis le début entre parenthèses</span></div><div class="ad-games">'+Object.keys(G).map(function(id){var n=(gp.filter(function(x){return x[0]===id})[0]||[0,0])[1],a=(gAll.filter(function(x){return x[0]===id})[0]||[0,0])[1];return {id:id,n:n,a:a}}).sort(function(a,b){return b.n-a.n||b.a-a.a}).map(function(o){var bl=blocked.indexOf(o.id)>=0,mxg=gp.length?gp[0][1]:1;return '<div class="ad-g'+(bl?' bl':'')+(cB?'':' nb')+'"><span class="ad-bl">'+esc(G[o.id])+'</span><span class="ad-bt"><i style="width:'+Math.max(1,o.n/Math.max(1,mxg)*100)+'%"></i></span><b>'+o.n+' <small>('+o.a+')</small></b>'+(cB?'<button type="button" class="mini '+(bl?'primary':'ghost')+'" data-block="'+o.id+'">'+(bl?'Débloquer':'Bloquer')+'</button>':'')+'</div>'}).join('')+'</div></div>';
-      h+='<div class="panel"><div class="acc-h"><b>En ligne maintenant</b><span class="muted">'+pres.length+'</span></div><ul class="ad-list">'+(pres.sort(function(a,b){return (b.u?1:0)-(a.u?1:0)}).map(function(p){return '<li'+(p.id&&cP?' class="ad-click" data-pid="'+esc(p.id)+'"':'')+'><b>'+esc(p.u||'Invité')+'</b><span>'+esc(gname(p.p))+(p.r?' · salon '+esc(p.r):'')+'</span><i>'+(p.m?'📱':'💻')+'</i></li>'}).join('')||'<li class="muted">Personne</li>')+'</ul></div>';
-      h+='<div class="panel"><div class="acc-h"><b>Salons ouverts</b><span class="muted">'+Object.keys(open).length+'</span></div>'+openRooms(dir,pres)+'</div></div>';
-      box.querySelector('.ad-body').innerHTML=h;
-      box.querySelectorAll('[data-block]').forEach(function(b){b.onclick=function(){var id=b.dataset.block,bl=blocked.indexOf(id)>=0;db.collection('config').doc('site').set({blocked:bl?C.FV.arrayRemove(id):C.FV.arrayUnion(id)},{merge:true}).then(function(){PP.toast((bl?'Débloqué : ':'Bloqué : ')+G[id],'ok');render()}).catch(function(e){PP.toast(C.msg(e),'warn')})}});
-      wirePids(box);wireJoin(box);
-    }).catch(fail);
+      var H={all:{},pres:[],dir:[],blocked:(r[3].exists&&r[3].data().blocked)||[],nAcc:r[2].size,nGuest:r[5]?r[5].size:null};
+      r[0].forEach(function(d){H.all[d.id]=d.data()});r[1].forEach(function(d){var x=d.data();x.sid=d.id;H.pres.push(x)});r[4].forEach(function(d){H.dir.push(d.data())});
+      cache.home=H;if(tab==='home')drawHome(H);
+    }).catch(function(e){if(tab==='home'&&!cache.home)fail(e)});
+  }
+  var REF={direct:'Tapé directement ou lien d\'une appli',google:'Recherche Google',bing:'Recherche Bing',duckduckgo:'DuckDuckGo',instagram:'Instagram',tiktok:'TikTok',snapchat:'Snapchat',youtube:'YouTube',discord:'Discord',whatsapp:'WhatsApp',facebook:'Facebook',twitter:'X / Twitter',github:'GitHub'};
+  function drawHome(H){
+    var db=C.db,cP=can('players'),cB=can('block'),all=H.all,pres=H.pres,dir=H.dir,blocked=H.blocked,G=cache.G=games(),st=[],i;
+    for(i=29;i>=0;i--)st.push(all[day(i)]||{});
+    var allDays=Object.keys(all).filter(function(k){return /^d\d{8}$/.test(k)}).map(function(k){return all[k]}),td=st[29],yd=st[28],last7=st.slice(23);
+    var sumK=function(list,k){return list.reduce(function(a,d){return a+val(d,k)},0)};
+    var open={};dir.forEach(function(x){open[x.code]=1});pres.forEach(function(p){if(p.r)open[p.r]=1});
+    var nO=Object.keys(open).length,play=pres.filter(function(p){return p.p&&!PAGE_N[p.p]}).length;
+    function pl(n,a,b){return nb(n)+' '+(n>1?b:a)}
+    function hier(k){return 'hier : '+nb(val(yd,k))}
+    var body=box.querySelector('.ad-body'),lst=body.querySelector('.ad-now'),y0=lst?lst.scrollTop:0;
+    var h='<div class="ad-live"><div><b class="ad-big">'+nb(pres.length)+'</b><p><b>en ligne maintenant</b><br>'+pl(play,'en partie','en partie')+', '+pl(nO,'salon ouvert','salons ouverts')+'</p></div><ul class="ad-now">'+
+      (pres.slice().sort(function(a,b){return (b.u?1:0)-(a.u?1:0)}).map(function(p){return '<li'+(p.id&&cP?' class="ad-click" data-pid="'+esc(p.id)+'"':'')+'><b>'+esc(p.u||'Invité')+'</b><span>'+esc(gname(p.p))+(p.r?', salon '+esc(p.r):'')+'</span></li>'}).join('')||'<li>Personne pour l\'instant</li>')+'</ul></div>';
+    h+=kpi([[nb(val(td,'v')),'Visites aujourd\'hui','',hier('v')],[nb(val(td,'u')),'Visiteurs aujourd\'hui','Visiteurs uniques',hier('u')],[nb(val(td,'g')),'Parties aujourd\'hui','',hier('g')],[nb(td.acc||0),'Nouveaux comptes','','et '+pl(td.gu||0,'nouvel invité','nouveaux invités')]]);
+    h+='<div class="ad-grid"><div class="panel ad-wide"><div class="ad-hd"><span class="ad-seg">'+METS.map(function(m){return '<button type="button" data-met="'+m[0]+'" class="'+(m[0]===met?'on':'')+'" aria-pressed="'+(m[0]===met)+'">'+m[1]+'</button>'}).join('')+'</span><span class="ad-seg">'+[7,14,30].map(function(n){return '<button type="button" data-span="'+n+'" class="'+(n===span?'on':'')+'" aria-pressed="'+(n===span)+'">'+n+' jours</button>'}).join('')+'</span></div><div id="ad-chart"></div></div>';
+    if(nO)h+='<div class="panel ad-wide"><div class="acc-h"><b>Salons ouverts</b></div>'+openRooms(dir,pres)+'</div>';
+    var gp=sum(last7,'g'),gAll=sum(allDays,'g'),n7={},nA={};gp.forEach(function(x){n7[x[0]]=x[1]});gAll.forEach(function(x){nA[x[0]]=x[1]});var mxg=gp.length?gp[0][1]:1;
+    var gl=Object.keys(G).sort(function(a,b){return (n7[b]||0)-(n7[a]||0)||(nA[b]||0)-(nA[a]||0)});
+    h+='<div class="panel ad-wide"><div class="acc-h"><b>Jeux les plus lancés</b><span class="muted">7 jours (total depuis le début)</span></div><div class="ad-games">'+gl.map(function(id,k){var n=n7[id]||0,bl=blocked.indexOf(id)>=0;return '<div class="ad-g'+(bl?' bl':'')+(cB?'':' nb')+'"'+(k>9&&!bl&&!allG?' hidden':'')+'><span class="ad-bl">'+esc(G[id])+'</span><span class="ad-bt"><i style="width:'+(n/Math.max(1,mxg)*100)+'%"></i></span><b>'+nb(n)+' <small>('+nb(nA[id]||0)+')</small></b>'+(cB?'<button type="button" class="mini '+(bl?'primary':'ghost')+'" data-block="'+esc(id)+'">'+(bl?'Débloquer':'Bloquer')+'</button>':'')+'</div>'}).join('')+'</div>'+(allG?'':'<button type="button" class="ghost ad-more" id="ad-allg">Voir les '+gl.length+' jeux</button>')+(cB?'<p class="muted">Un jeu bloqué est caché pour tout le monde.</p>':'')+'</div>';
+    var hrs={};last7.forEach(function(d){Object.keys(d.h||{}).forEach(function(k){hrs[k]=(hrs[k]||0)+d.h[k]})});
+    var hp=[];for(i=0;i<24;i++)hp.push([i+' h',hrs[i]||0,'à '+i+' h']);
+    h+='<div class="panel ad-wide"><div class="acc-h"><b>À quelle heure on joue</b><span class="muted">7 derniers jours</span></div>'+chart(hp,'visites',4,'sm')+'</div>';
+    var no='<p class="muted">Pas encore de données.</p>',ref=sum(last7,'ref'),ccs=sum(last7,'cc'),cts=sum(last7,'city'),dv=sum(last7,'dev');
+    function part(t,s,l){return '<div class="panel"><div class="acc-h"><b>'+t+'</b><span class="muted">'+s+'</span></div>'+(l.length?bars(l):no)+'</div>'}
+    h+=part('D\'où ils viennent','7 jours',ref.slice(0,10).map(function(x){return [REF[x[0]]||x[0].replace(/_/g,'.'),x[1]]}));
+    h+=part('Appareils','7 jours',dv.map(function(x){return [x[0]==='mobile'?'Téléphone / tablette':'Ordinateur',x[1]]}));
+    h+=part('Pays','7 jours, d\'après l\'adresse IP',ccs.slice(0,10).map(function(x){return [flag(x[0])+' '+ccName(x[0]),x[1]]}));
+    h+=part('Villes','7 jours, approximatif',cts.slice(0,10));
+    h+='</div><div class="ad-sec" style="margin-top:28px"><b>Depuis le début</b><span class="muted">salons et invités comptés depuis le 29/11/2026</span></div>'+
+      kpi([[nb(H.nAcc),'Joueurs inscrits'],[H.nGuest==null?'—':nb(H.nGuest),'Joueurs invités','Navigateurs qui ont joué sans compte'],[nb(sumK(allDays,'g')),'Parties jouées'],[nb(sumK(allDays,'v')),'Visites']]);
+    var y=window.scrollY;body.innerHTML=h;window.scrollTo(0,y);body.classList.remove('busy');
+    var l2=body.querySelector('.ad-now');if(l2)l2.scrollTop=y0;
+    function graph(){var m=METS.filter(function(x){return x[0]===met})[0],p=[];for(var k=span-1;k>=0;k--){var d=new Date();d.setDate(d.getDate()-k);p.push([span>14?d.toLocaleDateString('fr-FR',{day:'numeric',month:'numeric'}):label(k),val(st[29-k],met),d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'})])}
+      $('ad-chart').innerHTML=chart(p,m[2],span>14?5:innerWidth<700&&span>7?3:1,'',met==='u'?'<b>'+nb(Math.round(p.reduce(function(a,x){return a+x[1]},0)/span))+'</b> visiteurs par jour en moyenne':'');wireCharts($('ad-chart'));
+      body.querySelectorAll('[data-met]').forEach(function(b){var on=b.dataset.met===met;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});body.querySelectorAll('[data-span]').forEach(function(b){var on=+b.dataset.span===span;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
+    body.querySelectorAll('[data-met]').forEach(function(b){b.onclick=function(){met=b.dataset.met;graph()}});
+    body.querySelectorAll('[data-span]').forEach(function(b){b.onclick=function(){span=+b.dataset.span;graph()}});
+    wireCharts(body);graph();
+    var ag=$('ad-allg');if(ag)ag.onclick=function(){allG=true;ag.remove();body.querySelectorAll('.ad-g[hidden]').forEach(function(x){x.hidden=false})};
+    body.querySelectorAll('[data-block]').forEach(function(b){b.onclick=function(){var id=b.dataset.block,bl=blocked.indexOf(id)>=0;b.disabled=true;db.collection('config').doc('site').set({blocked:bl?C.FV.arrayRemove(id):C.FV.arrayUnion(id)},{merge:true}).then(function(){PP.toast((bl?'Débloqué : ':'Bloqué : ')+G[id],'ok');home()}).catch(function(e){b.disabled=false;PP.toast(C.msg(e),'warn')})}});
+    wirePids(body);wireJoin(body);
   }
   function jb(c){return c?'<button type="button" class="mini ghost" data-jr="'+esc(c)+'">Rejoindre</button>':''}
   function openRooms(dir,pres){var by={};pres.forEach(function(p){if(p.r)(by[p.r]=by[p.r]||[]).push(p)});var seen={};
@@ -141,17 +177,17 @@
         var more=l.length>150;l=l.slice(0,150);
         $('ad-players').innerHTML='<ul class="ad-list ad-pl">'+l.map(function(p){var b=d.ban[p.id],o=d.on[p.id];
           return '<li class="ad-click'+(b?' bl':'')+'" data-pid="'+esc(p.id)+'"><span class="av-wrap">'+(p.prof&&p.prof.av?PP.perso.img(p.prof.av,32,'perso-pic'):(p.av&&PP.perso?PP.perso.img(p.av,32,'perso-pic'):'<i class="ad-guest">?</i>'))+'</span><b>'+esc(pname(p))+'</b><em class="ad-chip '+(p.k==='g'?'g':'a')+'">'+(p.k==='g'?'invité':'compte')+'</em>'+(o?'<em class="ad-chip on">en ligne</em>':'')+(b?'<em class="ad-chip ban">banni</em>':'')+
-            '<span>'+(p.old?'pas encore revenu depuis le suivi':(p.n||0)+' visite'+((p.n||0)>1?'s':'')+' · '+(p.gp||0)+' parties · '+dur(p.time))+' · '+ago(p.last)+(p.geo&&p.geo.city?' · '+flag(p.geo.cc)+' '+esc(p.geo.city):'')+(p.ua?' · '+esc(p.ua):'')+'</span><i>'+(p.dev==='mobile'?'📱':p.dev?'💻':'')+'</i></li>'}).join('')+(l.length?'':'<li class="muted">Aucun joueur</li>')+'</ul>'+(more?'<p class="muted">Les 150 premiers sont affichés : précise ta recherche.</p>':'');
+            '<span>'+(p.old?'pas encore revenu depuis le suivi':(p.n||0)+' visite'+((p.n||0)>1?'s':'')+' · '+(p.gp||0)+' parties · '+dur(p.time))+' · '+ago(p.last)+(p.geo&&p.geo.city?' · '+flag(p.geo.cc)+' '+esc(p.geo.city):'')+(p.ua?' · '+esc(p.ua):'')+'</span><i>'+(p.dev?dev(p.dev==='mobile'):'')+'</i></li>'}).join('')+(l.length?'':'<li class="muted">Aucun joueur</li>')+'</ul>'+(more?'<p class="muted">Les 150 premiers sont affichés : précise ta recherche.</p>':'');
         wirePids($('ad-players'))}
       $('ad-q').oninput=function(){q=this.value;list()};
       box.querySelectorAll('[data-f]').forEach(function(b){b.onclick=function(){filt=b.dataset.f;draw(d)}});
-      $('ad-reload').onclick=function(){cache.pl=null;players()};
+      $('ad-reload').onclick=function(){cache.pl=null;box.querySelector('.ad-body').classList.add('busy');players()};
       list();if(q){var i=$('ad-q');i.focus();i.setSelectionRange(q.length,q.length)}}
   }
 
   /* ---------- Fiche détaillée d'un joueur ---------- */
   var fTab='all';
-  function showFiche(id){var db=C.db,body=box.querySelector('.ad-body');body.innerHTML='<p class="wait">Chargement de la fiche…</p>';
+  function showFiche(id){var db=C.db,body=box.querySelector('.ad-body');body.classList.add('busy');
     var isG=id.indexOf('g-')===0;
     Promise.all([
       db.collection('players').doc(id).get(),
@@ -193,14 +229,14 @@
       h+='<div class="ad-grid"><div class="panel"><div class="acc-h"><b>Jeux préférés</b><span class="muted">parties · temps</span></div>'+(gl.length?bars(gl.slice(0,12)):'<p class="muted">Pas encore de partie suivie.</p>')+'</div>';
       var byDay={};evs.forEach(function(e){byDay[new Date(e.t).toDateString()]=1});var nd=Object.keys(byDay).length;
       var hrs={};evs.forEach(function(e){var hh=new Date(e.t).getHours();hrs[hh]=(hrs[hh]||0)+1});var hm=Math.max.apply(null,Object.keys(hrs).map(function(k){return hrs[k]}).concat([1]));
-      h+='<div class="panel"><div class="acc-h"><b>Habitudes</b><span class="muted">'+nd+' jour'+(nd>1?'s':'')+' actif'+(nd>1?'s':'')+'</span></div><div class="ad-hours sm">'+Array.apply(null,Array(24)).map(function(_,i){var v=hrs[i]||0;return '<div class="ad-hr" title="'+i+' h : '+v+'"><i style="height:'+(v/hm*100)+'%"></i><small>'+(i%6===0?i+'h':'')+'</small></div>'}).join('')+'</div></div></div>';
+      h+='<div class="panel"><div class="acc-h"><b>Habitudes</b><span class="muted">'+nd+' jour'+(nd>1?'s':'')+' actif'+(nd>1?'s':'')+'</span></div>'+chart(Array.apply(null,Array(24)).map(function(_,i){return [i+' h',hrs[i]||0,'à '+i+' h']}),'évènements',4,'sm')+'</div></div>';
       var FT=[['all','Tout',evs.length],['visit','Connexions',visits.length],['game','Parties',gamesE.length],['room','Salons',roomsE.length]];
       h+='<div class="panel ad-wide"><div class="acc-h"><b>Historique</b><span class="muted">500 derniers évènements</span></div><div class="ad-filt">'+FT.map(function(f){return '<button type="button" class="mini '+(fTab===f[0]?'primary':'ghost')+'" data-ft="'+f[0]+'">'+f[1]+' <small>'+f[2]+'</small></button>'}).join('')+'</div><ol class="ad-tl" id="ad-tl"></ol></div>';
       body.innerHTML=h;
       function tl(){var l=fTab==='visit'?visits:fTab==='game'?gamesE:fTab==='room'?roomsE:evs;var last='';
         $('ad-tl').innerHTML=l.map(function(e){var dk=new Date(e.t).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'}),sep=dk!==last?'<li class="ad-tld">'+esc(dk)+'</li>':'';last=dk;
           return sep+'<li class="ad-ev '+esc(e.k)+'"><time>'+new Date(e.t).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'</time><span>'+evText(e)+'</span></li>'}).join('')||'<li class="muted">Rien pour l\'instant. L\'historique est enregistré depuis le 29/11/2026.</li>'}
-      tl();
+      wireCharts(body);tl();
       body.querySelectorAll('[data-ft]').forEach(function(b){b.onclick=function(){fTab=b.dataset.ft;body.querySelectorAll('[data-ft]').forEach(function(x){x.className='mini '+(x===b?'primary':'ghost')});tl()}});
       $('ad-back').onclick=function(){fiche=null;render()};
       wirePids(body);
@@ -323,5 +359,5 @@
       b.innerHTML=h+'</div>';
     }).catch(fail)}
 
-  PP.games.admin={open:function(){render();clearInterval(timer);timer=setInterval(function(){if(PP.cur()==='admin'&&tab==='home'&&!document.hidden)render()},60000)},close:function(){clearInterval(timer)}};
+  PP.games.admin={open:function(){render();clearInterval(timer);timer=setInterval(function(){if(PP.cur()==='admin'&&tab==='home'&&!document.hidden)home()},60000)},close:function(){clearInterval(timer)}};
 })();
