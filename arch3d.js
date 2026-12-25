@@ -22,8 +22,11 @@
   var BOWS=[
     {id:'',n:'Arc d\'apprenti',d:'Bois brut, le classique',p:0,kind:'long',wood:0x9a6438,grip:0x3a2a1e,str:0xf4efe6,fl:RED,tr:0xffffff,draw:.85,v:62},
     {id:'chene',n:'Arc en chêne verni',d:'Se bande plus vite',p:150,kind:'long',wood:0xc0843f,grip:0x7a2418,str:0xfff6dc,fl:BLU,tr:0xbfe3ff,draw:.7,v:66,tip:0xe8d8b0},
+    {id:'bambou',n:'Arc de bambou',d:'Léger, avec ses nœuds clairs',p:280,kind:'long',wood:0xb8b04a,grip:0x4a3a1a,str:0xfafafa,fl:0x3f9a4a,tr:0xd8f0a0,draw:.66,v:69,tip:0x6a5a20,bagues:0xe8e0a0},
     {id:'compet',n:'Recurve de compétition',d:'Viseur et stabilisateur, tir plus tendu',p:400,kind:'recurve',wood:0x222226,grip:RED,str:0xfafafa,fl:YEL,tr:0xfff0a0,draw:.62,v:74,stab:true},
+    {id:'neon',n:'Arc néon',d:'Branches lumineuses, traits cyan',p:700,kind:'recurve',wood:0x3fe0ff,grip:0x17120e,str:0xff5ac8,fl:0xff5ac8,tr:0x3fe0ff,draw:.58,v:76,stab:true,em:0x1a90b0},
     {id:'elfe',n:'Arc elfique',d:'Bois blanc et feuilles d\'or',p:1000,kind:'elf',wood:0xf2eee2,grip:0x2e7d4f,str:0xffe9a8,fl:0x3fe09a,tr:0x9effc8,draw:.55,v:78,gold:true},
+    {id:'givre',n:'Arc de givre',d:'Taillé dans la glace, flèches gelées',p:1700,kind:'dragon',wood:0x9fe0ff,grip:0x1c2a5a,str:0xffffff,fl:0xeaf8ff,tr:0xb8f0ff,draw:.52,v:80,em:0x1a5a80,pic:0xeafaff,gem:0x3fe0ff},
     {id:'dragon',n:'Arc du dragon',d:'Écailles rouges et flèches de feu',p:2500,kind:'dragon',wood:0x8a1410,grip:0x1a1a1a,str:0xffb347,fl:ORA,tr:0xff7a1a,draw:.5,v:82,glow:true}];
   var BOW_BY={};BOWS.forEach(function(b){BOW_BY[b.id]=b});
   function bowData(){var o=null;try{o=JSON.parse(PP.text('ar-bows'))}catch(e){}if(!o||typeof o!=='object')o={};if(!Array.isArray(o.o))o.o=[];o.o=o.o.filter(function(id){return BOW_BY[id]&&id});if(o.e&&o.o.indexOf(o.e)<0)o.e='';return o}
@@ -116,7 +119,7 @@
   /* ================= modèles : arc, flèche, carquois ================= */
   function std(c,o){return new T.MeshStandardMaterial(Object.assign({color:c,roughness:.6},o||{}))}
   function bowMesh(def){def=def||BOWS[0];var g=new T.Group(),wood=std(def.wood,{roughness:.45,metalness:def.kind==='recurve'?.3:0}),pts=[],H=.74,br=-.17;
-    if(def.glow)wood.emissive=new T.Color(0x3a0400);
+    if(def.glow||def.em)wood.emissive=new T.Color(def.em||0x3a0400);
     for(var i=0;i<=16;i++){var y=-H+i/16*2*H,u=Math.abs(y)/H,z;
       if(def.kind==='long')z=.17-u*u*.17;else{z=.2-u*u*.24;if(u>.82)z+=(u-.82)*1.1}
       pts.push(new T.Vector3(0,y,z+br))}
@@ -127,9 +130,10 @@
     var tipM=std(def.tip||(def.gold?0xe8c25a:def.wood),{metalness:def.gold?.7:0,roughness:.35});[tipT,tipB].forEach(function(p){var t=new T.Mesh(new T.SphereGeometry(.026,8,6),tipM);t.position.copy(p);g.add(t)});
     if(def.stab){var st=new T.Mesh(new T.CylinderGeometry(.012,.012,.55,8),std(0x111111,{metalness:.6,roughness:.3}));st.rotation.x=Math.PI/2;st.position.set(0,-.08,.27+.03+br+.17);g.add(st);var w=new T.Mesh(new T.CylinderGeometry(.03,.03,.06,10),std(RED,{metalness:.4}));w.rotation.x=Math.PI/2;w.position.set(0,-.08,.56+.03+br+.17);g.add(w);
       var sight=new T.Mesh(new T.BoxGeometry(.012,.012,.14),std(0x111111));sight.position.set(-.03,.14,.1+.03+br+.17);g.add(sight);var pin=new T.Mesh(new T.SphereGeometry(.012,8,6),new T.MeshBasicMaterial({color:0x3fe09a}));pin.position.set(-.03,.14,.17+.03+br+.17);g.add(pin)}
+    if(def.bagues){var bm=std(def.bagues);[-.6,-.42,-.25,.25,.42,.6].forEach(function(y){var u=Math.abs(y)/H,r=new T.Mesh(new T.TorusGeometry(.021,.006,6,12),bm);r.rotation.x=Math.PI/2;r.position.set(0,y,.17-u*u*.17+br);g.add(r)})}
     if(def.kind==='elf'){var lf=std(0xe8c25a,{metalness:.75,roughness:.3});[1,-1].forEach(function(s){for(var j=0;j<3;j++){var l=new T.Mesh(new T.SphereGeometry(.05,8,6),lf);l.scale.set(.25,1,.5);l.position.set(0,s*(.42+j*.1),.09-j*.04+br+.17-.17*(.42+j*.1)/H);l.rotation.x=s*(.6+j*.2);g.add(l)}})}
-    if(def.kind==='dragon'){var sc=std(0x2a0505,{roughness:.4});for(var k=0;k<9;k++){var y2=-.6+k*.15,u2=Math.abs(y2)/H,sp=new T.Mesh(new T.ConeGeometry(.022,.08,5),sc);sp.position.set(0,y2,.2-u2*u2*.24+br+.03);sp.rotation.x=Math.PI/2;g.add(sp)}
-      var gem=new T.Mesh(new T.OctahedronGeometry(.035),new T.MeshBasicMaterial({color:0xffa31a}));gem.position.set(0,.12,.07+br+.17);g.add(gem)}
+    if(def.kind==='dragon'){var sc=std(def.pic||0x2a0505,{roughness:.4});for(var k=0;k<9;k++){var y2=-.6+k*.15,u2=Math.abs(y2)/H,sp=new T.Mesh(new T.ConeGeometry(.022,.08,5),sc);sp.position.set(0,y2,.2-u2*u2*.24+br+.03);sp.rotation.x=Math.PI/2;g.add(sp)}
+      var gem=new T.Mesh(new T.OctahedronGeometry(.035),new T.MeshBasicMaterial({color:def.gem||0xffa31a}));gem.position.set(0,.12,.07+br+.17);g.add(gem)}
     var sg=new T.BufferGeometry().setFromPoints([tipT.clone(),new T.Vector3(0,0,tipT.z),tipB.clone()]),str=new T.Line(sg,new T.LineBasicMaterial({color:def.str}));g.add(str);
     g.userData={str:str,tipT:tipT,tipB:tipB,def:def};g.traverse(function(m){if(m.isMesh)m.castShadow=true});return g}
   function setString(bow,nockLocal){var u=bow.userData,a=u.str.geometry.attributes.position;a.setXYZ(0,u.tipT.x,u.tipT.y,u.tipT.z);a.setXYZ(1,nockLocal?nockLocal.x:0,nockLocal?nockLocal.y:0,nockLocal?nockLocal.z:u.tipT.z);a.setXYZ(2,u.tipB.x,u.tipB.y,u.tipB.z);a.needsUpdate=true;u.str.geometry.computeBoundingSphere()}
@@ -220,7 +224,7 @@
     var ss=new T.Mesh(new T.PlaneGeometry(5,1.25),new T.MeshBasicMaterial({map:TX.sign('BOUTIQUE D\'ARCS','Appuie sur E',0xf3c623)}));ss.position.set(SHOP.x+4.05,4.4,SHOP.z);ss.rotation.y=Math.PI/2;S.scene.add(ss);
     var sm=new T.Sprite(new T.SpriteMaterial({map:TX.marker('$',0xf3c623)}));sm.scale.set(1.6,2,1);sm.position.set(SHOP.x,6.8,SHOP.z);S.scene.add(sm);S.shopMk=sm;
     /* arcs exposés dans la boutique */
-    S.display=[];[2,3,4].forEach(function(bi,i){var b=bowMesh(BOWS[bi]);b.scale.setScalar(1.1);var lp=new T.Vector3(-1.6+i*1.6,2.2,1.85);lp.applyAxisAngle(new T.Vector3(0,1,0),SHOP.a);b.position.set(SHOP.x+lp.x,lp.y,SHOP.z+lp.z);b.rotation.set(0,SHOP.a+Math.PI/2,0);S.scene.add(b);S.display.push(b)})}
+    S.display=[];['compet','elfe','dragon'].forEach(function(bi,i){var b=bowMesh(BOW_BY[bi]);b.scale.setScalar(1.1);var lp=new T.Vector3(-1.6+i*1.6,2.2,1.85);lp.applyAxisAngle(new T.Vector3(0,1,0),SHOP.a);b.position.set(SHOP.x+lp.x,lp.y,SHOP.z+lp.z);b.rotation.set(0,SHOP.a+Math.PI/2,0);S.scene.add(b);S.display.push(b)})}
   function bunting(B,x0,z0,x1,z1,y){B.world();var n=9,cols=[RED,YEL,BLU,0x3fe09a,ORA,0xff7ab8];for(var i=0;i<=n;i++){var u=i/n,x=x0+(x1-x0)*u,z=z0+(z1-z0)*u,sag=Math.sin(u*Math.PI)*.6;if(i<n){var u2=(i+.5)/n;B.cone('cn',cols[i%6],.18,.38,x0+(x1-x0)*u2,y-Math.sin(u2*Math.PI)*.6-.22,z0+(z1-z0)*u2,3,0,Math.atan2(x1-x0,z1-z0)+Math.PI/2,Math.PI)}}
     var L=Math.hypot(x1-x0,z1-z0);B.box('cn',0x3a3630,.03,.03,L,(x0+x1)/2,y-.35,(z0+z1)/2,0,Math.atan2(x1-x0,z1-z0))}
 
@@ -494,7 +498,7 @@
   function changed(){var S=A.cur;if(S&&S.me){S.bowId=bowEq();setBow(S,S.me,S.bowId)}}
   document.addEventListener('pp-go',function(){shopClose()});
   document.addEventListener('change',function(e){if(!e.target||e.target.id!=='ar-pvp')return;if(net&&net.inRoom()&&!net.isHost){e.target.checked=PVP;PP.toast('C\'est le chef du salon qui choisit le mode','warn');return}PVP=e.target.checked});
-  PP.archBows={open:shopOpen,list:BOWS,equipped:bowEq};
+  PP.archBows={open:shopOpen,list:BOWS,equipped:bowEq,mesh:bowMesh,fleche:arrowMesh};
 
   /* ================= en salon : les autres joueurs ================= */
   function remoteGet(S,id){var r=(S.rem||[]).filter(function(q){return q.id===id})[0];if(r)return r;var pi=(net.players||[]).filter(function(q){return q.id===id})[0];if(!pi)return null;

@@ -20,13 +20,24 @@
     {id:'c-turquoise',r:'c',n:'Turquoise',c:0x2ec4c4},
     {id:'c-noir',r:'c',n:'Noir mat',c:0x2a282e},
     {id:'c-blanc',r:'c',n:'Blanc nacré',c:0xf4f1ea},
+    {id:'c-corail',r:'c',n:'Corail',c:0xff6a5a},
+    {id:'c-citron',r:'c',n:'Citron vert',c:0xb8e02a},
+    {id:'c-nuit',r:'c',n:'Bleu nuit',c:0x1c2a5a},
+    {id:'c-choco',r:'c',n:'Chocolat',c:0x6a4228},
     {id:'e-formule',r:'e',n:'Bolide F',d:'Monoplace avec ailerons',m:'formule',c:0xd81e2a,a:0xf4f1ea},
     {id:'e-buggy',r:'e',n:'Buggy des dunes',d:'Grosses roues et arceau',m:'buggy',c:0xff8a1e,a:0x2a282e},
     {id:'e-muscle',r:'e',n:'Muscle Car',d:'Gros moteur et bandes',m:'muscle',c:0x1f4fa8,a:0xf4f1ea},
     {id:'e-rallye',r:'e',n:'Rallye',d:'Phares et gros aileron',m:'rallye',c:0xf4f1ea,a:0x2a5bd7,b:0xf3c623},
+    {id:'e-traineau',r:'e',n:'Traîneau',d:'Patins dorés, hotte pleine de cadeaux',m:'traineau',c:0xb81e24,a:0xe8b923},
+    {id:'e-requin',r:'e',n:'Requin',d:'Aileron, queue et grandes dents',m:'requin',c:0x5a86a8,a:0xf4f1ea},
+    {id:'e-banane',r:'e',n:'Banane',d:'Pelée, prête à glisser',m:'banane',c:0xf6cf2a,a:0x6a4a1e},
+    {id:'e-nuit',r:'e',n:'Bolide de nuit',d:'La monoplace en noir et néon',m:'formule',c:0x1c1c24,a:0x3fe0ff},
     {id:'l-stallone',r:'l',n:'Stallone Rosso',d:'Supercar italienne rouge',m:'stallone',c:0xc8102e,a:0xf3c623},
     {id:'l-toro',r:'l',n:'Toro Verde',d:'Hypercar taillée comme une flèche',m:'toro',c:0x8fd400,a:0x1a1a1c},
     {id:'l-royale',r:'l',n:'Royale Bleue',d:'Hypercar bicolore de luxe',m:'royale',c:0x14284b,a:0x4a8be0},
+    {id:'l-soucoupe',r:'l',n:'Soucoupe',d:'Tombée du ciel, lumières qui tournent',m:'soucoupe',c:0xb8c4d0,a:0x3fe09a},
+    {id:'l-obsidienne',r:'l',n:'Toro Obsidienne',d:'L\'hypercar en noir et orange',m:'toro',c:0x232228,a:0xff7a1a},
+    {id:'l-doree',r:'l',n:'Royale Dorée',d:'Or et ivoire, rien que ça',m:'royale',c:0xd9a520,a:0xf4f1ea},
     /* v2 : une seule voiture mythique, offerte d'office aux admins (liste config/site.adm, voir admin.js) */
     {id:'m-mirage',r:'m',n:'Mirage Céleste',d:'Dégradé animé rose, violet, orange et traînée de lumière',m:'mirage',c:0xff4fb4,trail:true}];
   var BY={};SKINS.forEach(function(s){BY[s.id]=s});
@@ -66,6 +77,38 @@
   function gradBody(){return GRAD||(GRAD=gradMat())}
   /* chaque modèle ajoute sa carrosserie dans « b » et renvoie où mettre les roues, les flammes du turbo, le pilote et la plaque */
   var MODELS={
+    /* traîneau : caisse galbée, patins dorés, hotte et cadeaux */
+    traineau:function(b,s,M){var c=M.c,o=phong(s.a),dk=M.dk,bl=M.lam(0xf4f1ea);
+      add(b,profile([[-2.0,.42],[-2.15,.95],[-1.95,1.18],[-1.7,.98],[-1.2,.74],[.5,.72],[1.0,1.1],[1.75,1.5],[1.95,1.35],[1.9,.42]],1.35,.1),c);
+      add(b,profile([[-2.1,1.0],[-1.95,1.24],[-1.68,1.03],[-1.8,.95]],1.5,.05),o);add(b,profile([[1.0,1.12],[1.75,1.55],[1.98,1.38],[1.8,1.3],[1.1,.98]],1.5,.05),o);
+      both(function(x){var p=new THREE.CatmullRomCurve3([[-2.0,.95],[-2.5,.8],[-2.55,.38],[-2.1,.16],[-.5,.13],[1.9,.13],[2.2,.22]].map(function(q){return new THREE.Vector3(x*.84,q[1],q[0])}));b.add(new THREE.Mesh(new THREE.TubeGeometry(p,28,.055,6),o));
+        [-1.2,0,1.3].forEach(function(z){bar(b,[x*.84,.14,z],[x*.7,.5,z],.04,o)});add(b,new THREE.TorusGeometry(.2,.035,6,16,Math.PI*1.5),o,x*.8,.72,-1.35,0,Math.PI/2,0)});
+      var sac=add(b,new THREE.SphereGeometry(.62,14,10),M.lam(0x3f7a3a),0,1.45,1.55);sac.scale.set(1.05,.95,.75);add(b,new THREE.TorusGeometry(.24,.05,6,14),o,0,2.02,1.55,Math.PI/2);
+      [[-.35,2.0,1.5,.32,0xf3c623],[.3,2.05,1.45,.36,0xe2361b],[0,2.2,1.7,.3,0x3a6ad8]].forEach(function(k,i){box(b,k[3],k[3],k[3],M.lam(k[4]),k[0],k[1],k[2],.2,i*.7,.15);box(b,k[3]+.02,k[3]+.02,.07,bl,k[0],k[1],k[2],.2,i*.7,.15)});
+      both(function(x){add(b,new THREE.SphereGeometry(.12,10,8),glow(0xfff2b0),x*.55,.98,-2.05)});
+      return {wh:[[-1.02,.36,-1.25,0,.8],[1.02,.36,-1.25,0,.8],[-1.04,.4,1.2,1,.9],[1.04,.4,1.2,1,.9]],exh:[[.4,.5,2.15]],drv:[0,.62,.2],plate:null}},
+    requin:function(b,s,M){var c=phong(s.c),w=M.lam(s.a),dk=M.dk;
+      function fin(pts,ep,x,y,z,rx,ry,rz){return add(b,profile(pts,ep,.03),c,x,y,z,rx,ry,rz)}
+      var co=add(b,new THREE.SphereGeometry(1,22,14),c,0,.72,-.1);co.scale.set(.86,.52,2.35);var ve=add(b,new THREE.SphereGeometry(1,20,12),w,0,.6,-.15);ve.scale.set(.83,.45,2.28);
+      fin([[.2,0],[.95,.85],[1.15,.8],[1.05,0]],.1,0,1.12,.55);fin([[0,0],[.75,1.05],[.95,1.0],[.55,.1],[.8,-.35],[.62,-.4]],.1,0,.75,1.95);
+      both(function(x){fin([[0,0],[.75,.12],[.8,0],[.1,-.35]],.5,x*.95,.62,-.35,0,x*.15,-x*.25);add(b,new THREE.SphereGeometry(.12,10,8),w,x*.52,.95,-1.42);add(b,new THREE.SphereGeometry(.075,8,6),dk,x*.58,.97,-1.5);
+        [0,1,2].forEach(function(i){box(b,.03,.24,.05,dk,x*(.83-.02*i),.72,-.55+i*.17,0,0,x*.12)})});
+      var bo=add(b,new THREE.TorusGeometry(.42,.09,8,18,Math.PI),M.lam(0x8a1f2a),0,.52,-1.98,-.5,0,Math.PI);bo.scale.set(1.15,.55,1);for(var i=0;i<7;i++){var a=Math.PI*(i+.5)/7;add(b,new THREE.ConeGeometry(.06,.16,4),w,Math.cos(a)*.44,.56-Math.sin(a)*.2,-2.05,Math.PI*0+.1)}
+      return {wh:[[-1.05,.4,-1.2,0,.95],[1.05,.4,-1.2,0,.95],[-1.08,.45,1.15,1,1.05],[1.08,.45,1.15,1,1.05]],exh:[[0,.7,2.75]],drv:[0,.62,.2],plate:null}},
+    banane:function(b,s,M){var c=phong(s.c,{shininess:40}),br=M.lam(s.a),cr=M.lam(0xfff3c4);
+      var p=new THREE.CatmullRomCurve3([[-2.6,1.45],[-2.0,.85],[-1.0,.52],[.2,.45],[1.3,.62],[2.1,1.1],[2.6,1.75]].map(function(q){return new THREE.Vector3(0,q[1]+.08,q[0])}));
+      var g=new THREE.TubeGeometry(p,40,.62,10),P=g.attributes.position,V=new THREE.Vector3();for(var i=0;i<P.count;i++){var u=Math.floor(i/11)/40,k=Math.min(1,Math.sin(Math.PI*(.04+u*.92))*1.55+.05);p.getPointAt(u,V);P.setXYZ(i,V.x+(P.getX(i)-V.x)*k*1.15,V.y+(P.getY(i)-V.y)*k*.85,V.z+(P.getZ(i)-V.z)*k)}g.computeVertexNormals();add(b,g,c);
+      add(b,new THREE.CylinderGeometry(.1,.14,.4,8),br,0,1.66,-2.68,-.75);add(b,new THREE.SphereGeometry(.12,8,6),br,0,1.92,2.66);
+      both(function(x){var l=add(b,profile([[0,0],[.25,.45],[1.1,.5],[1.5,.05],[1.0,-.1]],.06,.03),c,x*.72,.95,-.5,0,x*.1,-x*.7);l.scale.set(1,1,1.05);var l2=add(b,profile([[.1,.03],[.3,.4],[1.05,.44],[1.35,.08]],.03,.02),cr,x*.7,.99,-.5,0,x*.1,-x*.7);l2.scale.set(1,1,1.02);
+        add(b,new THREE.SphereGeometry(.12,10,8),glow(0xfff6d0),x*.32,1.0,-2.0)});
+      return {wh:[[-1.05,.4,-1.2,0,.95],[1.05,.4,-1.2,0,.95],[-1.08,.45,1.2,1,1.05],[1.08,.45,1.2,1,1.05]],exh:[[0,.9,2.4]],drv:[0,.66,.25],plate:null}},
+    soucoupe:function(b,s,M){var c=phong(s.c,{shininess:130,specular:0xaaaaaa}),dk=M.dk,li=glow(s.a);
+      var pr=[[.3,.2],[1.1,.24],[1.75,.44],[2.05,.62],[1.95,.72],[1.4,.88],[.95,.98],[.8,.9]].map(function(q){return new THREE.Vector2(q[0],q[1])});
+      add(b,new THREE.LatheGeometry(pr,36),c).scale.set(.78,1,1.12);var an=add(b,new THREE.TorusGeometry(1.98,.05,6,40),li,0,.66,0,Math.PI/2);an.scale.set(.78,1.12,1);
+      var cols=[s.a,0xfff2b0,0xff5ac8];for(var i=0;i<14;i++){var a=i/14*Math.PI*2;add(b,new THREE.SphereGeometry(.085,8,6),glow(cols[i%3]),Math.cos(a)*1.62*.78,.84,Math.sin(a)*1.62*1.12)}
+      var d=add(b,new THREE.SphereGeometry(.86,20,10,0,Math.PI*2,0,Math.PI*.36),glass(),0,.78,-.5);d.rotation.x=-.55;
+      both(function(x){bar(b,[x*.45,.9,1.0],[x*.6,1.5,1.35],.03,dk);add(b,new THREE.SphereGeometry(.09,8,6),li,x*.6,1.55,1.38)});add(b,new THREE.CylinderGeometry(.5,.35,.12,20),li,0,.2,0);
+      return {wh:[[-1.0,.34,-1.2,0,.78],[1.0,.34,-1.2,0,.78],[-1.02,.36,1.2,1,.85],[1.02,.36,1.2,1,.85]],exh:[[-.4,.6,2.25],[.4,.6,2.25]],drv:[0,.56,.2],plate:null,rim:'chrome',glow:s.a}},
     formule:function(b,s,M){var c=M.c,a=M.lam(s.a),dk=M.dk;
       add(b,profile([[-2.5,.28],[-2.5,.4],[-1.0,.52],[-.3,.62],[.78,.62],[.88,1.05],[1.25,1.0],[1.8,.62],[1.8,.28]],.62,.06),c);
       both(function(x){add(b,profile([[-.6,.28],[-.6,.52],[-.3,.6],[1.2,.58],[1.6,.4],[1.6,.28]],.42,.05),c,x*.58,0,0);box(b,.44,.05,.9,a,x*.58,.62,.3)});

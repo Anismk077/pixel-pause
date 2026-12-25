@@ -152,8 +152,12 @@ window.LIBRES=[
     {id:'commando',n:'Commando',d:'Vert camouflage',r:'c',c:[.45,.58,.3],eye:[1,.9,.2]},
     {id:'glace',n:'Glace',d:'Bleu givré',r:'c',c:[.62,.86,1],eye:[0,.45,1]},
     {id:'rubis',n:'Rubis',d:'Rouge Pixel Pause',r:'c',c:[.89,.21,.11],eye:[1,1,1]},
+    {id:'jungle',n:'Jungle',d:'Vert sombre, visière orange',r:'c',c:[.2,.42,.26],eye:[1,.55,.1]},
+    {id:'bonbon',n:'Bonbon',d:'Rose vif, visière bleue',r:'c',c:[1,.5,.75],eye:[.2,.6,1]},
     {id:'or',n:'Plaqué or',d:'Brille dans le noir',r:'e',c:[1,.8,.25],eye:[.1,.1,.1],glow:[.18,.12,0]},
     {id:'neon',n:'Néon',d:'Lueur cyan',r:'e',c:[.25,1,.9],eye:[1,0,.8],glow:[0,.22,.2]},
+    {id:'toxique',n:'Toxique',d:'Vert acide qui luit',r:'e',c:[.6,1,.2],eye:[.1,.1,.1],glow:[.08,.2,0]},
+    {id:'ombre',n:'Ombre violette',d:'Violet profond, regard rose',r:'e',c:[.42,.25,.72],eye:[1,.4,.9],glow:[.08,.02,.16]},
     {id:'lave',n:'Lave',d:'Brûle et pulse',r:'l',c:[1,.42,.1],eye:[1,1,0],fx:'lave'},
     {id:'fantome',n:'Fantôme',d:'Translucide, avec une lueur bleue',r:'l',c:[.85,.92,1],eye:[.3,1,1],a:.72,glow:[0,.1,.16]},
     {id:'arcenciel',n:'Arc-en-ciel',d:'Change de couleur sans arrêt',r:'m',c:[1,0,0],eye:[1,1,1],fx:'arc'}

@@ -75,7 +75,7 @@
 /* ================================================================
    Éditeur de perso v4 : 8 onglets sur 2 lignes, couleur libre, zoom
    ================================================================ */
-.ps2 .ps-tabs{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-right:0;border-bottom:0;border-radius:var(--r)}
+.ps2 .ps-tabs{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-right:0;border-bottom:0;border-radius:var(--r)}
 .ps2 .ps-tabs button{border:0;border-right:1px solid var(--line)!important;border-bottom:1px solid var(--line)!important;padding:9px 4px;font-size:11.5px}
 .ps2 .ps-tabs button:last-child{border-right:1px solid var(--line)}
 .ps2 .ps-panel{gap:12px}

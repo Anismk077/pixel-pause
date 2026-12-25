@@ -25,9 +25,19 @@
     {id:'e-damier',r:'e',n:'Damier',d:'Cases noires et blanches',t:'damier',c:0xffffff,a:0xe2361b},
     {id:'e-flamme',r:'e',n:'Flammes',d:'Rouge, orange et jaune',t:'flamme',c:0xff6a1e,a:0x141210},
     {id:'e-camo',r:'e',n:'Camouflage',d:'Taches vertes et kaki',t:'camo',c:0x5a7a3a,a:0xf3c623},
+    {id:'c-corail',r:'c',n:'Corail',c:0xff6a5a},
+    {id:'c-nuit',r:'c',n:'Bleu nuit',c:0x1c2a5a},
+    {id:'e-zebre',r:'e',n:'Zèbre',d:'Rayures noires sur blanc',t:'zebre',c:0xf4f1ea,a:0xe2361b},
+    {id:'e-leopard',r:'e',n:'Léopard',d:'Taches de fauve',t:'leopard',c:0xe0a050,a:0x2a1a10},
+    {id:'e-pixel',r:'e',n:'Pixels',d:'Un damier de bleus rétro',t:'pixel',c:0x2f6bff,a:0xffffff},
+    {id:'e-vague',r:'e',n:'Grande vague',d:'Bleu profond et écume',t:'vague',c:0x1d5fa8,a:0xffffff},
+    {id:'e-noel',r:'e',n:'Flocons',d:'Rouge d\'hiver, flocons blancs',t:'noel',c:0xb81e24,a:0xffffff},
     {id:'l-or',r:'l',n:'Or massif',d:'Crampons dorés qui brillent',t:'or',c:0xe0a91b,a:0xfff0b0,met:1},
     {id:'l-lave',r:'l',n:'Pas de lave',d:'Roche noire, fissures de lave',t:'lave',c:0x1c1614,a:0xff5a10},
     {id:'l-glace',r:'l',n:'Cristal de glace',d:'Glace bleue transparente',t:'glace',c:0x8fe0ff,a:0xffffff},
+    {id:'l-galaxie',r:'l',n:'Galaxie',d:'Nébuleuse violette et étoiles',t:'galaxie',c:0x1b1240,a:0xb58cff},
+    {id:'l-arc',r:'l',n:'Prisme',d:'Toutes les couleurs en reflets',t:'arc',c:0xffffff,a:0xffffff},
+    {id:'l-circuit',r:'l',n:'Circuit',d:'Pistes électroniques vertes',t:'circuit',c:0x0e2a22,a:0x3fe09a},
     {id:'m-comete',r:'m',n:'Comète',d:'Dégradé animé rose, violet, orange et traînée d\'étincelles',t:'grad',c:0xff4fb4,a:0xffffff,trail:true}];
   var BY={};SHOES.forEach(function(s){BY[s.id]=s});
 
@@ -57,7 +67,15 @@
     else if(s.t==='or'){var go=g.createLinearGradient(0,0,128,128);go.addColorStop(0,'#fff0b0');go.addColorStop(.4,'#e0a91b');go.addColorStop(.7,'#a87408');go.addColorStop(1,'#f4cf5a');g.fillStyle=go;g.fillRect(0,0,128,128)}
     else if(s.t==='lave'){g.strokeStyle='#ff5a10';g.lineWidth=3;for(i=0;i<9;i++){g.beginPath();var x=(i*29)%128,y=(i*41)%128;g.moveTo(x,y);for(j=0;j<4;j++){x+=(j%2?14:-8)+i%3*3;y+=12;g.lineTo(x,y)}g.stroke()}}
     else if(s.t==='glace'){g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=2;for(i=0;i<10;i++){g.beginPath();g.moveTo((i*31)%128,0);g.lineTo((i*31+40)%128,128);g.stroke()}}
-    var t=new THREE.CanvasTexture(c);if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;return TEX[s.id]=t}
+    else if(s.t==='zebre'){g.strokeStyle='#17120e';for(i=0;i<9;i++){g.lineWidth=5+i%3*2;g.beginPath();g.moveTo(i*16-4,0);g.bezierCurveTo(i*16+16,40,i*16-18,84,i*16+8,128);g.stroke()}}
+    else if(s.t==='leopard'){for(i=0;i<30;i++){var lx=(i*47)%128,ly=(i*71)%128;g.fillStyle='#a8682a';g.beginPath();g.ellipse(lx,ly,7,5,i,0,7);g.fill();g.strokeStyle='#2a1a10';g.lineWidth=3;g.beginPath();g.ellipse(lx,ly,7,5,i,.3,2.6);g.stroke();g.beginPath();g.ellipse(lx,ly,7,5,i,3.4,5.6);g.stroke()}}
+    else if(s.t==='pixel'){var px=['#1c3fae','#2f6bff','#6fa0ff','#bcd4ff','#2450d8'];for(i=0;i<16;i++)for(j=0;j<16;j++){g.fillStyle=px[(i*7+j*11+i*j)%5];g.fillRect(i*8,j*8,8,8)}}
+    else if(s.t==='vague'){['#2f86d0','#6fc0ea','#ffffff','#174a86'].forEach(function(co,n){g.strokeStyle=co;g.lineWidth=n===2?4:9;for(j=0;j<4;j++){g.beginPath();for(i=0;i<=128;i+=4)g[i?'lineTo':'moveTo'](i,j*34+n*8+Math.sin(i/128*Math.PI*4+n)*7);g.stroke()}})}
+    else if(s.t==='noel'){g.strokeStyle='#fff';g.lineWidth=2;for(i=0;i<9;i++){var nx=(i*43+14)%128,ny=(i*59+18)%128;for(j=0;j<3;j++){var na=j*Math.PI/3;g.beginPath();g.moveTo(nx-Math.cos(na)*9,ny-Math.sin(na)*9);g.lineTo(nx+Math.cos(na)*9,ny+Math.sin(na)*9);g.stroke()}}}
+    else if(s.t==='galaxie'){[[30,40,'#7a3ad0'],[90,80,'#c84aa8'],[60,110,'#2f5fd0'],[110,20,'#5a2aa0']].forEach(function(q){var ga=g.createRadialGradient(q[0],q[1],2,q[0],q[1],46);ga.addColorStop(0,q[2]);ga.addColorStop(1,'rgba(27,18,64,0)');g.fillStyle=ga;g.fillRect(0,0,128,128)});g.fillStyle='#fff';for(i=0;i<60;i++)g.fillRect((i*37)%128,(i*53+i*i)%128,i%7?1.5:3,i%7?1.5:3)}
+    else if(s.t==='arc'){var ar=g.createLinearGradient(0,0,128,60);['#ff5a7a','#ffb43a','#fff27a','#5ae89a','#5ab8ff','#a87aff','#ff7ad8'].forEach(function(co,n){ar.addColorStop(n/6,co)});g.fillStyle=ar;g.fillRect(0,0,128,128);g.strokeStyle='rgba(255,255,255,.6)';g.lineWidth=3;for(i=0;i<6;i++){g.beginPath();g.moveTo(i*26,0);g.lineTo(i*26-30,128);g.stroke()}}
+    else if(s.t==='circuit'){g.strokeStyle='#3fe09a';g.fillStyle='#b8ffd8';g.lineWidth=2.5;for(i=0;i<9;i++){var cx=(i*31+6)%128,cy=(i*47+4)%128;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+22,cy);g.lineTo(cx+34,cy+(i%2?12:-12));g.lineTo(cx+50,cy+(i%2?12:-12));g.stroke();g.beginPath();g.arc(cx,cy,3.5,0,7);g.fill()}}
+    var t=new THREE.CanvasTexture(c);if(THREE.SRGBColorSpace)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;return TEX[s.id]=t}
 
   /* matière « mythique » : même dégradé rose → violet → orange qui défile que la voiture Mirage */
   var uT={value:0},GRAD=null;
@@ -74,20 +92,28 @@
     if(!s){M.up=new THREE.MeshStandardMaterial({color:0x1a1a1e,roughness:.5});M.ac=new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:.5});M.sole=new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:.6})}
     else if(s.r==='c'){M.up=new THREE.MeshStandardMaterial({color:s.c,roughness:.45,emissive:s.c,emissiveIntensity:.18});M.ac=new THREE.MeshStandardMaterial({color:s.c===0xf4f1ea?0x141210:0xffffff,roughness:.5});M.sole=new THREE.MeshStandardMaterial({color:0x141210,roughness:.6})}
     else if(s.t==='grad'){M.up=gradMat();M.ac=new THREE.MeshBasicMaterial({color:0xffffff});M.sole=new THREE.MeshStandardMaterial({color:0x2a1040,roughness:.4,emissive:0x8c40f2,emissiveIntensity:.5})}
-    else if(s.r==='l'){M.up=new THREE.MeshStandardMaterial({map:tex(s),color:0xffffff,roughness:s.met?.3:.4,metalness:s.met?.35:0,emissive:s.t==='or'?0xe0a91b:s.a,emissiveIntensity:s.t==='lave'?.35:s.met?.3:.12,emissiveMap:s.t==='lave'?tex(s):null,transparent:s.t==='glace',opacity:s.t==='glace'?.78:1});
+    else if(s.r==='l'){M.up=new THREE.MeshStandardMaterial({map:tex(s),color:0xffffff,roughness:s.met?.3:.4,metalness:s.met?.35:0,emissive:s.t==='or'?0xe0a91b:s.a,emissiveIntensity:/lave|circuit|galaxie/.test(s.t)?.35:s.met?.3:.12,emissiveMap:/lave|circuit|galaxie|arc/.test(s.t)?tex(s):null,transparent:s.t==='glace',opacity:s.t==='glace'?.78:1});
       M.ac=new THREE.MeshBasicMaterial({color:s.a});M.sole=new THREE.MeshStandardMaterial({color:s.t==='or'?0xa87408:s.t==='lave'?0xff5a10:0xdff6ff,roughness:.3,metalness:s.met?.8:0,emissive:s.t==='lave'?0xff3a00:0x000000,emissiveIntensity:.6})}
     else{M.up=new THREE.MeshStandardMaterial({map:tex(s),color:0xffffff,roughness:.5,emissive:0xffffff,emissiveMap:tex(s),emissiveIntensity:.12});M.ac=new THREE.MeshStandardMaterial({color:s.a,roughness:.5});M.sole=new THREE.MeshStandardMaterial({color:s.a,roughness:.6})}
     M.stud=new THREE.MeshStandardMaterial({color:s&&s.r==='l'&&s.met?0xfff0b0:0xd8d4cc,roughness:.3,metalness:.5});return MATS[id]=M}
   var GEO=null;
-  function geo(){if(GEO)return GEO;GEO={sole:new THREE.BoxGeometry(.3,.06,.56),up:new THREE.BoxGeometry(.27,.16,.4),toe:new THREE.SphereGeometry(.15,14,10),heel:new THREE.BoxGeometry(.24,.12,.06),
-    stripe:new THREE.BoxGeometry(.285,.035,.26),lace:new THREE.BoxGeometry(.14,.02,.2),stud:new THREE.CylinderGeometry(.028,.02,.06,6),coll:new THREE.TorusGeometry(.11,.03,6,14)};return GEO}
-  function shoe(id){id=BY[id]?id:'';var G=geo(),M=mats(id),g=new THREE.Group();
-    function add(gm,mt,x,y,z,sx,sy,sz){var m=new THREE.Mesh(gm,mt);m.position.set(x,y,z);if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m}
-    add(G.sole,M.sole,0,-.09,.02);add(G.up,M.up,0,.02,-.04);add(G.toe,M.up,0,-.02,.18,.95,.6,1.05);add(G.heel,M.ac,0,.06,-.25);
-    add(G.stripe,M.ac,0,.0,.02); /* bande sur les deux côtés (un peu plus large que la tige) */
-    add(G.lace,new THREE.MeshBasicMaterial({color:0xffffff}),0,.105,.04);
-    var c=add(G.coll,M.ac,0,.11,-.12);c.rotation.x=Math.PI/2;
-    [[-.09,.18],[.09,.18],[-.09,-.02],[.09,-.02],[-.08,-.2],[.08,-.2]].forEach(function(p){add(G.stud,M.stud,p[0],-.15,p[1])});
+  /* tige galbée : une suite de coupes du talon à la pointe (z, demi-largeur, bas, haut) */
+  var COUPES=[[-.285,.03,-.05,.06],[-.27,.075,-.07,.13],[-.23,.1,-.075,.165],[-.15,.112,-.075,.155],[-.06,.114,-.075,.135],[.03,.12,-.075,.115],[.12,.134,-.075,.078],[.2,.137,-.075,.045],[.28,.116,-.072,.012],[.33,.075,-.066,-.018],[.352,.02,-.055,-.04]];
+  function tige(){var n=22,P=[],U=[],I=[],k=COUPES.length,i,j;
+    COUPES.forEach(function(c,a){for(j=0;j<=n;j++){var t=j/n*Math.PI*2,x=Math.sin(t),y=-Math.cos(t),m=(c[2]+c[3])/2,h=(c[3]-c[2])/2,e=y<0?.55:.85;P.push(Math.sign(x)*Math.pow(Math.abs(x),e)*c[1],m+Math.sign(y)*Math.pow(Math.abs(y),y<0?.6:1)*h,c[0]);U.push(a/(k-1)*1.5,j/n*1.4)}});
+    for(i=0;i<k-1;i++)for(j=0;j<n;j++){var a=i*(n+1)+j,b=a+n+1;I.push(a,a+1,b,b,a+1,b+1)}
+    var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setIndex(I);g.computeVertexNormals();return g}
+  function semelle(){var s=new THREE.Shape(),g;s.moveTo(0,-.29);s.bezierCurveTo(.12,-.29,.118,-.17,.108,-.06);s.bezierCurveTo(.105,.03,.148,.1,.146,.2);s.bezierCurveTo(.143,.31,.07,.365,0,.365);s.bezierCurveTo(-.07,.365,-.143,.31,-.146,.2);s.bezierCurveTo(-.148,.1,-.105,.03,-.108,-.06);s.bezierCurveTo(-.118,-.17,-.12,-.29,0,-.29);
+    g=new THREE.ExtrudeGeometry(s,{depth:.03,bevelEnabled:true,bevelThickness:.012,bevelSize:.01,bevelSegments:2,curveSegments:10});g.rotateX(Math.PI/2);return g}
+  function virgule(k){return new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[.103,.1,-.22],[.122,.0,-.1],[.136,-.03,.02],[.143,-.005,.13]].map(function(p){return new THREE.Vector3(k*p[0],p[1],p[2])})),18,.013,6)}
+  function geo(){if(GEO)return GEO;GEO={up:tige(),sole:semelle(),v1:virgule(1),v2:virgule(-1),lace:new THREE.CapsuleGeometry(.009,.1,3,6),stud:new THREE.CylinderGeometry(.03,.017,.055,8),coll:new THREE.TorusGeometry(.078,.02,8,20),tongue:new THREE.BoxGeometry(.1,.018,.17),trou:new THREE.CircleGeometry(.072,18),heel:new THREE.BoxGeometry(.05,.11,.022)};return GEO}
+  function shoe(id){id=BY[id]?id:'';var G=geo(),M=mats(id),g=new THREE.Group(),blanc=new THREE.MeshStandardMaterial({color:0xf7f4ec,roughness:.8});
+    function add(gm,mt,x,y,z,rx,sx,sy,sz){var m=new THREE.Mesh(gm,mt);m.position.set(x,y,z);if(rx)m.rotation.x=rx;if(sx)m.scale.set(sx,sy,sz);m.castShadow=true;g.add(m);return m}
+    add(G.up,M.up,0,0,0);add(G.sole,M.sole,0,-.072,0);add(G.v1,M.ac,0,0,0);add(G.v2,M.ac,0,0,0);add(G.heel,M.ac,0,.06,-.274,-.12);
+    add(G.coll,M.ac,0,.156,-.165,Math.PI/2+.1,1,1.12,1);add(G.trou,new THREE.MeshStandardMaterial({color:0x17120e,roughness:1}),0,.16,-.165,-Math.PI/2+.1,1,1.12,1);
+    add(G.tongue,M.ac,0,.14,-.02,.36);
+    for(var i=0;i<4;i++)add(G.lace,blanc,0,.146-i*.022,-.045+i*.044,0).rotation.set(.3,0,Math.PI/2+(i%2?.12:-.12));
+    [[-.09,.2],[.09,.2],[0,.29],[-.085,.06],[.085,.06],[-.07,-.21],[.07,-.21]].forEach(function(p){add(G.stud,M.stud,p[0],-.142,p[1])});
     g.scale.setScalar(1.18);g.userData.shoe=id;return g}
 
   /* ---------- vignettes (rendues une fois avec three.js) ---------- */
@@ -95,8 +121,8 @@
   function thumb(id){if(THUMB[id]!==undefined)return THUMB[id];if(!window.THREE)return '';try{
     if(!TR){TR=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});TR.setPixelRatio(1);TR.setSize(390,240,false);if(THREE.SRGBColorSpace)TR.outputColorSpace=THREE.SRGBColorSpace;
       TS=new THREE.Scene();TS.add(new THREE.HemisphereLight(0xffffff,0x554433,1.3));var d=new THREE.DirectionalLight(0xffffff,1.6);d.position.set(2,4,3);TS.add(d);
-      TC=new THREE.PerspectiveCamera(30,390/240,.1,20);TC.position.set(.88,.6,1.0);TC.lookAt(0,-.02,0)}
-    uT.value=1.3;var a=shoe(id),b=shoe(id);a.position.set(-.2,0,.05);a.rotation.y=.9;b.position.set(.2,0,-.12);b.rotation.y=.7;TS.add(a);TS.add(b);TR.render(TS,TC);THUMB[id]=TR.domElement.toDataURL('image/png');TS.remove(a);TS.remove(b)}catch(e){THUMB[id]=''}return THUMB[id]}
+      TC=new THREE.PerspectiveCamera(30,390/240,.1,20);TC.position.set(1.36,.78,1.17);TC.lookAt(0,.02,.03)}
+    uT.value=1.3;var a=shoe(id),b=shoe(id);a.position.set(-.02,0,.2);a.rotation.y=.12;b.position.set(.02,0,-.2);b.rotation.y=-.12;a.rotation.y+=Math.PI/2-.5;b.rotation.y+=Math.PI/2-.5;TS.add(a);TS.add(b);TR.render(TS,TC);THUMB[id]=TR.domElement.toDataURL('image/png');TS.remove(a);TS.remove(b)}catch(e){THUMB[id]=''}return THUMB[id]}
 
   /* ---------- boutique (mêmes styles que le Garage du kart) ---------- */
   function css(){if(PP.ktSkins&&PP.ktSkins.css)PP.ktSkins.css();if($('fts-css'))return;var st=document.createElement('style');st.id='fts-css';st.textContent=
