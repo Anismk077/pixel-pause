@@ -73,7 +73,7 @@
   function by(l,id){for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return l[0]}
   function shopLists(d){var a=[];if(d.shop)a.push({k:'s-'+d.id,n:d.shop.n,l:d.shop.l});a.push({k:'amb',n:'Ambiances',l:AM},{k:'cadre',n:'Cadres',l:FR},{k:'fete',n:'Fêtes de victoire',l:FE});return a}
   function worn(k,l){return by(l,gl()[k]||l[0].id)}
-  function owns(k,it){return !it.p||!!gl().o[k+':'+it.id]}
+  function owns(k,it){if(!it.p)return true;var o=gl().o;if(o[k+':'+it.id])return true;return k.indexOf('s-')===0&&!!(PP.avSkins&&PP.avSkins.freres)&&PP.avSkins.freres(k.slice(2)).some(function(j){return !!o['s-'+j+':'+it.id]})}
   function frame(C){var f=worn('cadre',FR),st=C.cv.parentNode;st.dataset.cadre=f.id;st.style.setProperty('--cad',f.c);C.cv.style.filter={mjcouleur:1,mjinondation:1,mjtri:1,mjaiguillage:1,mjmot:1}[C.id]?'':worn('amb',AM).f}
   function party(C){var f=worn('fete',FE),st=C.cv.parentNode,b=document.createElement('div');b.className='av-fete';for(var i=0;i<34;i++){var s=document.createElement('i');s.style.cssText='left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*.7).toFixed(2)+'s;--r:'+Math.round(Math.random()*720-360)+'deg;color:'+f.c[i%f.c.length]+';'+(f.t?'':'background:'+f.c[i%f.c.length]);if(f.t)s.textContent=f.t;else s.className='c';b.appendChild(s)}st.appendChild(b);setTimeout(function(){b.remove()},3200)}
 
@@ -210,6 +210,16 @@
   var OFF={golf:1,arch:1,hoops:1,m3penalty:1,m3neige:1};
   function on(id){if(OFF[id])return false;var L=(window.ARCADE_LIST||[]).filter(function(g){return g.id===id})[0];return !!L&&!L.dd}
   Object.keys(T).forEach(function(id){if(T[id][3]&&T[id][3].g)grand(id,1)});SOLO.forEach(function(id){grand(id,2)});
+  /* accès pour la Boutique centrale (shop.js) : ce qui sert partout, puis un rayon par famille de jeux */
+  function nomJeu(id){var g=(window.ARCADE_LIST||[]).filter(function(x){return x.id===id})[0];return g?g.n:id}
+  PP.avShop={
+    rayons:function(){var out=[{id:'partout',n:'Partout',d:'Pour tous les mini-jeux',l:[{k:'amb',n:'Ambiance',l:AM},{k:'cadre',n:'Cadre',l:FR},{k:'fete',n:'Fête de victoire',l:FE}]}],vus=[];
+      (PP.avSkins&&PP.avSkins.jeux?PP.avSkins.jeux():[]).forEach(function(id){var s=PP.avSkins(id),f=PP.avSkins.freres(id);if(vus.indexOf(s)>=0)return;vus.push(s);var j=f.filter(function(x){return INFO[x]||T[x]});
+        out.push({id:id,n:s.f||s.n,d:f.map(nomJeu).join(', '),jeu:nomJeu(id),jeux:j.length?j:f,l:[{k:'s-'+id,n:s.n,l:s.l}]})});return out},
+    owns:owns,worn:function(k,l){return worn(k,l).id},
+    buy:function(k,it){if(owns(k,it))return true;var c=coins();if(c<it.p){PP.toast('Il te manque '+(it.p-c)+' zgegcoins','warn');return false}
+      PP.store('zg',c-it.p);try{PP.zg.refresh()}catch(e){}var g=gl();g.o[k+':'+it.id]=1;PP.text('av-shop',JSON.stringify(g));PP.avShop.equip(k,it);PP.toast(it.n+' : c\'est à toi ! (−'+fr(it.p)+' zgegcoins)','ok');try{PP.sfx&&PP.sfx.play('win')}catch(e){}return true},
+    equip:function(k,it){if(!owns(k,it))return false;var g=gl();(k.indexOf('s-')===0&&PP.avSkins.freres?PP.avSkins.freres(k.slice(2)).map(function(j){return 's-'+j}):[k]).forEach(function(q){g[q]=it.id});PP.text('av-shop',JSON.stringify(g));return true}};
   PP.aventure={level:level,table:T,dif:DIF,games:INFO,ct:CT,play:play,menu:menu};
 
   /* ---------- classements : record et étoiles de chaque mini-jeu ---------- */

@@ -16,14 +16,16 @@
     if(Array.isArray(m))return m.map(copieMatiere);
     var o={color:m.color?couleur(m.color):undefined,transparent:!!m.transparent,opacity:m.opacity==null?1:m.opacity,side:m.side||0};
     var map=copieTexture(m.map);if(map)o.map=map;
+    if(m.vertexColors)o.vertexColors=THREE.VertexColors||true;
     if(m.isMeshBasicMaterial)return new THREE.MeshBasicMaterial(o);
     o.roughness=m.roughness==null?.8:m.roughness;o.metalness=m.metalness||0;
-    if(m.emissive)o.emissive=couleur(m.emissive);
+    if(m.emissive){o.emissive=couleur(m.emissive);o.emissiveIntensity=m.emissiveIntensity==null?1:m.emissiveIntensity;if(m.emissiveMap)o.emissiveMap=m.emissiveMap===m.map&&o.map?o.map:copieTexture(m.emissiveMap)}
     return new THREE.MeshStandardMaterial(o);
   }
   function copieForme(g){
     var n=new THREE.BufferGeometry();
     ['position','normal','uv'].forEach(function(k){var a=g.attributes[k];if(a)n.addAttribute(k,new THREE.BufferAttribute(new Float32Array(a.array),a.itemSize))});
+    var co=g.attributes.color;if(co){var ca=new Float32Array(co.array.length);for(var i=0;i<ca.length;i++){var v=co.itemSize===4&&i%4===3?1:co.array[i];ca[i]=v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055}n.addAttribute('color',new THREE.BufferAttribute(ca,co.itemSize))}  /* couleurs par sommet (cheveux) : passées en sRGB, l'ancienne version ne convertit pas */
     if(g.index){var Ctor=g.index.array.constructor.name==='Uint32Array'?Uint32Array:Uint16Array;n.setIndex(new THREE.BufferAttribute(new Ctor(g.index.array),1))}  /* tableaux recréés ici : ceux du site viennent d'une autre fenêtre */
     (g.groups||[]).forEach(function(gr){n.addGroup(gr.start,gr.count,gr.materialIndex)});
     return n;
