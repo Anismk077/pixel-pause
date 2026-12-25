@@ -37,7 +37,7 @@ window.PP=(function(){
     var v=st&&st.v?st.v:(location.hash.slice(1)||'menu');
     if(!document.getElementById('v-'+v))v='menu';
     depth=st&&st.pp!=null?st.pp:(v==='menu'?0:Math.max(1,depth-1));
-    if(v!==current)show(v);
+    if(v!==current)passe(v,null,show);
   });
   /* l'accueil se rouvre là où on l'avait laissé, au lieu de remonter tout en haut */
   var menuY=0;try{history.scrollRestoration='manual'}catch(e){}
@@ -51,7 +51,9 @@ window.PP=(function(){
     if(games[v]&&games[v].open)games[v].open();
     try{document.dispatchEvent(new CustomEvent('pp-go',{detail:v}))}catch(e){}
   }
-  document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;if(b.tagName==='A'){if(e.ctrlKey||e.metaKey)return;e.preventDefault()}passe(b.dataset.go,b,go)});
+  /* changement d'écran avec une transition (anim.js) ; sans elle, il se fait directement */
+  function passe(v,src,f){if(window.PP_passe)PP_passe(v,src,f);else f(v)}
   document.addEventListener('click',function(e){var b=e.target.closest('button[id$="-start"],#sv-cont');if(!b)return;var v=b.closest('.view');if(v&&v.id!=='v-account')stat(v.id.slice(2),'parties')},true);
   document.addEventListener('keydown',function(e){
     if(e.key==='Enter'&&e.target.classList&&e.target.classList.contains('logo'))return go('menu');

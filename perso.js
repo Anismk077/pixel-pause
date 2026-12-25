@@ -598,17 +598,20 @@ PP.perso=(function(){
     R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.outputColorSpace=T.SRGBColorSpace;
     var scene=new T.Scene(),cam=new T.PerspectiveCamera(opt.fov||28,1,.1,50);lights(T,scene);
     var sh=new T.Mesh(new T.PlaneGeometry(1.5,1.5),new T.MeshBasicMaterial({map:blob(T),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.003;scene.add(sh);
-    var md=null,baseYaw=opt.yaw==null?Math.PI+.35:opt.yaw,yaw=baseYaw,drag=null,st={wave:0,waveT:1.6,jump:0,look:0,walk:false},last=0,raf=0,alive=true,w0=0,h0=0,nextWave=2.5;
+    var md=null,baseYaw=opt.yaw==null?Math.PI+.35:opt.yaw,yaw=baseYaw,drag=null,st={wave:0,waveT:1.6,jump:0,look:0,walk:false},last=0,lookT=0,raf=0,alive=true,w0=0,h0=0,nextWave=2.5;
     function setA(a){if(md){scene.remove(md)}md=build(a||get());scene.add(md);md.rotation.y=yaw}
     setA(opt.perso);
     /* cadrage : en pied, ou zoom sur le visage (focus 'head') avec un glissement doux */
     var focus=opt.bust?'head':'body',cf=null;
     function fitFor(f){var x=f==='head'?{y:2.1,z:3.1,l:1.98}:f==='feet'?{y:.6,z:3.4,l:.55}:{y:1.3,z:6.3,l:1.32};if(cam.aspect<.6)x.z*=1.15;return x}
-    function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;if(w!==w0||h!==h0){w0=w;h0=h;R.setPixelRatio(Math.min(2,window.devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!cf)cf=fitFor(focus)}return true}
+    function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;if(w!==w0||h!==h0){w0=w;h0=h;R.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!cf)cf=fitFor(focus)}return true}
     function frame(dt){var t=fitFor(focus),k=Math.min(1,dt*5);['y','z','l'].forEach(function(n){cf[n]+=(t[n]-cf[n])*k});cam.position.set(0,cf.y+.12,cf.z);cam.lookAt(0,cf.l,0)}
     function loop(t){if(!alive)return;if(!cv.isConnected){dispose();return}raf=requestAnimationFrame(loop);
       /* v2 fluidité : on ne dessine pas quand le perso est hors de l'écran (défilement de l'accueil, autre page) */
-      if(!vis||document.hidden)return;var dt=Math.min(.05,(t-last)/1000||0);last=t;if(!size())return;
+      if(!vis||document.hidden||document.documentElement.classList.contains('vt'))return;
+      /* au repos, une image sur deux suffit : la page garde du temps pour le reste */
+      if(!drag&&!opt.spin&&!(st.wave>0)&&!(st.jump>0)&&Math.abs(lookT-st.look)<.02&&t-last<30)return;
+      var dt=Math.min(.05,(t-last)/1000||0);st.look+=(lookT-st.look)*Math.min(1,dt*7);last=t;if(!size())return;
       if(!drag){if(opt.spin)yaw+=dt*.35;else yaw+=(baseYaw+Math.sin(t/4000)*.25-yaw)*Math.min(1,dt*1.5)}
       if(opt.autoWave){nextWave-=dt;if(nextWave<=0){st.wave=st.waveT;nextWave=7+Math.random()*5}}
       if(st.wave>0)st.wave=Math.max(0,st.wave-dt);if(st.jump>0)st.jump=Math.max(0,st.jump-dt*1.6);
@@ -620,7 +623,7 @@ PP.perso=(function(){
     window.addEventListener('pointermove',function(e){if(!drag||!alive)return;var dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;if(opt.drag!==false)yaw=drag.y+dx*.012});
     window.addEventListener('pointerup',function(){if(!drag)return;var mv=drag.moved;drag=null;if(!mv){if(opt.onClick)opt.onClick();else api.wave()}});
     function dispose(){alive=false;cancelAnimationFrame(raf);try{R.dispose()}catch(e){}}
-    var api={set:setA,wave:function(){st.wave=st.waveT},jump:function(){st.jump=1},focus:function(f){focus=f||'body'},turn:function(y){baseYaw=y},dispose:dispose,opt:opt};
+    var api={set:setA,wave:function(){st.wave=st.waveT},jump:function(){st.jump=1},focus:function(f){focus=f||'body'},turn:function(y){baseYaw=y},look:function(x){lookT=x},dispose:dispose,opt:opt};
     if(opt.hello)setTimeout(function(){api.wave()},500);
     return api;
   }
@@ -644,8 +647,18 @@ PP.perso=(function(){
     g.fillStyle=a.eyes;g.fillRect(26,27,3,3);g.fillRect(35,27,3,3);return c;
   }
   function portrait(a,size){a=fix(a);size=size||64;return portrait3d(a,size)||portrait2d(a,size)}
-  function portraitImg(a,size,cls){a=fix(a);size=size||64;var k=JSON.stringify(a)+size;if(!cache[k]){var c=portrait(a,size);cache[k]=c.toDataURL()}
-    return '<img class="'+(cls||'perso-pic')+'" alt="" src="'+cache[k]+'" width="'+size+'" height="'+size+'">'}
+  /* les portraits se dessinent un par un quand le navigateur a du temps : une liste de 150 joueurs ne bloque plus la page.
+     En attendant, l'image est vide ; elle demande son portrait en se chargeant (PP_portrait). */
+  var VIDE='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',faire={},num=0,file=[],tour=0;
+  function dessine(){tour=0;var t0=performance.now();
+    while(file.length&&performance.now()-t0<7){var im=file.shift(),j=faire[im.dataset.pp];if(!j)continue;if(!cache[j.k]){try{cache[j.k]=portrait(j.a,j.s).toDataURL()}catch(e){continue}}im.src=cache[j.k];im.classList.add('pp-la')}
+    if(file.length)prevoir()}
+  function prevoir(){if(tour)return;tour=1;if(window.requestIdleCallback)requestIdleCallback(dessine,{timeout:250});else setTimeout(dessine,30)}
+  window.PP_portrait=function(im){im.onload=null;file.push(im);prevoir()};
+  var ids={};
+  function portraitImg(a,size,cls){a=fix(a);size=size||64;var k=JSON.stringify(a)+size,ok=cache[k];
+    if(!ok&&!ids[k]){ids[k]=++num;faire[num]={a:a,s:size,k:k}}
+    return '<img class="'+(cls||'perso-pic')+'" alt="" src="'+(ok||VIDE)+'"'+(ok?'':' data-pp="'+ids[k]+'" onload="PP_portrait(this)"')+' width="'+size+'" height="'+size+'">'}
 
 
   /* ---------- Éditeur (page « Mon perso » et création de compte) : chaque choix est sauvegardé tout de suite ---------- */
