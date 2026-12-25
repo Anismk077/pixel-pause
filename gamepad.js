@@ -383,6 +383,11 @@
       try{cv.dispatchEvent(new MouseEvent('mouse'+t,o))}catch(e){}});
   }
 
+  /* la manette tactile (touch.js) s'en sert aussi pour les jeux à la première personne */
+  if(window.PP)PP.souris={btn:lockBtn,
+    bouge:function(mx,my){withLock(function(cv){try{cv.dispatchEvent(new MouseEvent('mousemove',{bubbles:true,cancelable:true,view:window,movementX:mx,movementY:my}))}catch(e){}})},
+    molette:function(){withLock(function(cv){try{cv.dispatchEvent(new WheelEvent('wheel',{deltaY:100,bubbles:true,cancelable:true}))}catch(e){}})}};
+
   /* ---------- Lecture des manettes ---------- */
   var prev={},seen={},rep={},padUi=false,lastT=performance.now(),wasGame=null;
   function btn(g,i){var b=g.buttons[i];return !!b&&(b.pressed||b.value>.5)}

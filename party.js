@@ -76,7 +76,7 @@
   /* allège un perso : toutes les petites pièces d'un même membre et d'une même matière ne font plus qu'un objet */
   var EMPTY=new THREE.BufferGeometry();
   function slim(g){
-    var P=g.userData.parts;if(!P)return g;
+    var P=g.userData.parts;if(!P||g.userData.leger)return g;/* perso téléphone : déjà rangé par perso.js */
     var bones=[g,P.root,P.torso,P.head,P.eyes].concat(P.legs||[],P.knees||[],P.arms||[],P.elbows||[]).filter(Boolean),isB=function(o){return bones.indexOf(o)>=0};
     g.updateMatrixWorld(true);var buck=[],inv=new THREE.Matrix4(),m4=new THREE.Matrix4();
     g.traverse(function(o){if(!o.isMesh||isB(o)||Array.isArray(o.material)||o.material.transparent)return;var b=o.parent;while(b&&!isB(b))b=b.parent;if(!b)return;

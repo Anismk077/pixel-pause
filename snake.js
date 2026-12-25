@@ -130,7 +130,7 @@
   function cell(x,y,c,pad){cx.fillStyle=c;cx.fillRect(x*S+pad,y*S+pad,S-pad*2,S-pad*2)}
   function glow(x,y,c){cx.shadowColor=c;cx.shadowBlur=10}
   /* v-tri : plateau net en plein écran (la toile suit la taille affichée, on dessine toujours en 600×600) */
-  function fitSn(){var w=cv.clientWidth;if(!w)return;var k=Math.ceil(Math.max(1,Math.min(3,w*(window.devicePixelRatio||1)/VW))*4)/4,t=Math.round(VW*k);if(cv.width!==t){cv.width=cv.height=t}cx.setTransform(k,0,0,k,0,0)}
+  function fitSn(){var w=cv.clientWidth;if(!w)return;var k=Math.ceil(Math.max(1,Math.min(window.PP_LEGER?2:3,w*(window.devicePixelRatio||1)/VW))*4)/4,t=Math.round(VW*k);if(cv.width!==t){cv.width=cv.height=t}cx.setTransform(k,0,0,k,0,0)}
   function draw(){fitSn();
     cx.fillStyle='#0a0a0c';cx.fillRect(0,0,VW,VH);
     cx.strokeStyle='rgba(242,239,230,.06)';cx.lineWidth=1;

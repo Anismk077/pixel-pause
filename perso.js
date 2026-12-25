@@ -262,31 +262,48 @@ PP.perso=(function(){
   function soude(geo){/* faces à angles vifs : une seule direction par coin, sinon le contour s'ouvre aux arêtes */
     var p=geo.attributes.position,n=geo.attributes.normal,H={},K=[],out=new Float32Array(p.count*3),i,k;for(i=0;i<p.count;i++){k=Math.round(p.getX(i)*2e3)+','+Math.round(p.getY(i)*2e3)+','+Math.round(p.getZ(i)*2e3);K.push(k);var h=H[k]||(H[k]=[0,0,0]);h[0]+=n.getX(i);h[1]+=n.getY(i);h[2]+=n.getZ(i)}
     for(i=0;i<p.count;i++){var q=H[K[i]],l=Math.hypot(q[0],q[1],q[2])||1;out[i*3]=q[0]/l;out[i*3+1]=q[1]/l;out[i*3+2]=q[2]/l}return out}
-  function range(T,g,os){
+  /* version téléphone (lg) : les matières unies d'une même articulation deviennent UNE matière, la couleur passe dans les sommets,
+     et le contour noir y est cousu à l'envers. Un perso passe de 52 ordres de dessin à une vingtaine. */
+  function uni(m){return m.type==='MeshStandardMaterial'&&!m.map&&m.side!==T2&&!m.vertexColors&&!(m.emissive&&m.emissive.getHex()&&m.emissiveIntensity)&&!m.flatShading&&!m.normalMap&&!m.envMap}
+  var T2=2,NOIR=null;
+  function matUni(T,m){var ro=m.roughness<.45?.35:.7,me=m.metalness>.3?.45:0;return {k:'uni'+ro+me,f:function(){var x=new T.MeshStandardMaterial({roughness:ro,metalness:me,vertexColors:true});return x}}}
+  function range(T,g,os,lg){
+    var mats={};
     if(!OUT)OUT=new T.MeshBasicMaterial({color:0x17120e,side:T.BackSide});
     g.updateMatrixWorld(true);var est=new Set(os),lots=new Map(),garde=[],inv=new T.Matrix4(),m4=new T.Matrix4(),nm=new T.Matrix3();
     function os_(o){while(o&&!est.has(o)&&!(o.userData&&o.userData.os))o=o.parent;return o||g}
     function lot(b,mat,cle,trait){var L=lots.get(b);if(!L)lots.set(b,L={});return L[cle]||(L[cle]={m:mat,l:[],nv:0,ni:0,trait:trait})}
-    function ajoute(L,o,M,trait){var geo=o.geometry,nv=geo.attributes.position.count,ni=geo.index?geo.index.count:nv;L.l.push({g:geo,M:M,trait:trait});L.nv+=nv;L.ni+=ni}
+    function ajoute(L,o,M,trait,col){var geo=o.geometry,nv=geo.attributes.position.count,ni=geo.index?geo.index.count:nv;L.l.push({g:geo,M:M,trait:trait,col:col});L.nv+=nv;L.ni+=ni}
     g.traverse(function(o){if(o===g)return;if(!o.isMesh){if(!o.isGroup)garde.push(o);else if(o.userData.os&&!est.has(o)){est.add(o);os.push(o);var pb=os_(o.parent);if(pb!==o.parent)garde.push(o)}return}
       if(!o.geometry.attributes.normal)o.geometry.computeVertexNormals();
       if(o.material.transparent||o.material.isShaderMaterial||o.userData.seul){garde.push(o);return}
       var b=os_(o.parent);inv.copy(b.matrixWorld).invert();var M=new T.Matrix4().multiplyMatrices(inv,o.matrixWorld);
-      ajoute(lot(b,o.material,cleMat(o.material)),o,M);
+      if(lg&&uni(o.material)){var mu=matUni(T,o.material),mt=mats[mu.k]||(mats[mu.k]=mu.f());ajoute(lot(b,mt,mu.k),o,M,0,o.material.color)}
+      else ajoute(lot(b,o.material,cleMat(o.material)),o,M);
       if(o.userData.noOut||o.material.side===T.DoubleSide)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();
       var e=M.elements,ech=Math.max(Math.hypot(e[0],e[1],e[2]),Math.hypot(e[4],e[5],e[6]),Math.hypot(e[8],e[9],e[10]));if(o.geometry.boundingSphere.radius*ech<.035)return;
-      ajoute(lot(b,OUT,'trait',1),o,M,1)});
+      if(lg){var mn=matUni(T,{roughness:1,metalness:0});ajoute(lot(b,mats[mn.k]||(mats[mn.k]=mn.f()),mn.k),o,M,1,NOIR||(NOIR=new T.Color(0x120e0a)))}
+      else ajoute(lot(b,OUT,'trait',1),o,M,1)});
     garde.forEach(function(o){var b=os_(o.parent);if(o.parent!==b)b.attach(o)});
     os.forEach(function(b){for(var i=b.children.length-1;i>=0;i--){var c=b.children[i];if(!est.has(c)&&!c.userData.os&&garde.indexOf(c)<0)b.remove(c)}});
-    lots.forEach(function(L,b){Object.keys(L).forEach(function(cle){var q=L[cle],P=new Float32Array(q.nv*3),N=q.trait?null:new Float32Array(q.nv*3),U=q.m.map?new Float32Array(q.nv*2):null,C=q.m.vertexColors?new Float32Array(q.nv*3):null,I=q.nv>65535?new Uint32Array(q.ni):new Uint16Array(q.ni),v=0,ii=0;
-      q.l.forEach(function(x){var ge=x.g,p=ge.attributes.position,na=q.trait&&/Box|Cylinder|Cone|Extrude|hedron/.test(ge.type)?soude(ge):null,n=ge.attributes.normal,u=ge.attributes.uv,c=ge.attributes.color,e=x.M.elements;nm.getNormalMatrix(x.M);var k=nm.elements,i;
+    lots.forEach(function(L,b){var gm=null;Object.keys(L).forEach(function(cle){var q=L[cle],P=new Float32Array(q.nv*3),N=q.trait?null:new Float32Array(q.nv*3),U=q.m.map?new Float32Array(q.nv*2):null,C=q.m.vertexColors?new Float32Array(q.nv*3):null,I=q.nv>65535?new Uint32Array(q.ni):new Uint16Array(q.ni),v=0,ii=0;
+      var plein=0;if(!q.trait&&lg){q.l.sort(function(x,y){return (x.trait||0)-(y.trait||0)});q.l.forEach(function(x){if(!x.trait)plein+=x.g.index?x.g.index.count:x.g.attributes.position.count})}
+      q.l.forEach(function(x){var ge=x.g,p=ge.attributes.position,na=x.trait&&/Box|Cylinder|Cone|Extrude|hedron/.test(ge.type)?soude(ge):null,n=ge.attributes.normal,u=ge.attributes.uv,c=ge.attributes.color,e=x.M.elements;nm.getNormalMatrix(x.M);var k=nm.elements,i;
         for(i=0;i<p.count;i++){var px=p.getX(i),py=p.getY(i),pz=p.getZ(i),nx=na?na[i*3]:n.getX(i),ny=na?na[i*3+1]:n.getY(i),nz=na?na[i*3+2]:n.getZ(i),
             X=e[0]*px+e[4]*py+e[8]*pz+e[12],Y=e[1]*px+e[5]*py+e[9]*pz+e[13],Z=e[2]*px+e[6]*py+e[10]*pz+e[14],A=k[0]*nx+k[3]*ny+k[6]*nz,B=k[1]*nx+k[4]*ny+k[7]*nz,D=k[2]*nx+k[5]*ny+k[8]*nz,l=Math.sqrt(A*A+B*B+D*D)||1,j=(v+i)*3;
-          if(q.trait){P[j]=X+A/l*TRAIT;P[j+1]=Y+B/l*TRAIT;P[j+2]=Z+D/l*TRAIT}else{P[j]=X;P[j+1]=Y;P[j+2]=Z;N[j]=A/l;N[j+1]=B/l;N[j+2]=D/l}
-          if(U&&u){U[(v+i)*2]=u.getX(i);U[(v+i)*2+1]=u.getY(i)}if(C){C[j]=c?c.getX(i):1;C[j+1]=c?c.getY(i):1;C[j+2]=c?c.getZ(i):1}}
-        if(ge.index){var a=ge.index.array;for(i=0;i<a.length;i++)I[ii++]=a[i]+v}else for(i=0;i<p.count;i++)I[ii++]=v+i;v+=p.count});
+          if(x.trait){P[j]=X+A/l*TRAIT;P[j+1]=Y+B/l*TRAIT;P[j+2]=Z+D/l*TRAIT}else{P[j]=X;P[j+1]=Y;P[j+2]=Z}if(N){N[j]=A/l;N[j+1]=B/l;N[j+2]=D/l}
+          if(U&&u){U[(v+i)*2]=u.getX(i);U[(v+i)*2+1]=u.getY(i)}if(C&&x.col){C[j]=x.col.r;C[j+1]=x.col.g;C[j+2]=x.col.b}else if(C){C[j]=c?c.getX(i):1;C[j+1]=c?c.getY(i):1;C[j+2]=c?c.getZ(i):1}}
+        var i0=ii;if(ge.index){var a=ge.index.array;for(i=0;i<a.length;i++)I[ii++]=a[i]+v}else for(i=0;i<p.count;i++)I[ii++]=v+i;v+=p.count;
+        /* contour cousu dans la matière : faces retournées */if(x.trait&&!q.trait)for(i=i0;i+2<ii;i+=3){var tm=I[i];I[i]=I[i+1];I[i+1]=tm}});
       var G=new T.BufferGeometry();G.setAttribute('position',new T.BufferAttribute(P,3));if(N)G.setAttribute('normal',new T.BufferAttribute(N,3));else G.setAttribute('normal',new T.BufferAttribute(new Float32Array(q.nv*3),3));if(U)G.setAttribute('uv',new T.BufferAttribute(U,2));if(C)G.setAttribute('color',new T.BufferAttribute(C,3));G.setIndex(new T.BufferAttribute(I,1));
-      var me=new T.Mesh(G,q.m);me.castShadow=!q.trait;me.receiveShadow=!q.trait;if(q.trait){me.userData.noOut=true;me.raycast=function(){}}b.add(me)})})}
+      var me=new T.Mesh(G,q.m);me.castShadow=!q.trait;me.receiveShadow=!q.trait;if(q.trait){me.userData.noOut=true;me.raycast=function(){}}
+      if(lg){G.computeBoundingSphere();/* les yeux et les petits détails ne font pas d'ombre visible */if(!plein||G.boundingSphere.radius<.075){me.userData.petit=G.boundingSphere.radius<.075;/* même si le jeu met castShadow partout */muet(me)}
+        /* le contour n'est jamais dans l'ombre portée (il assombrirait le perso) */if(plein&&plein<q.ni){me.onBeforeShadow=function(){G.setDrawRange(0,plein)};me.onAfterShadow=function(){G.setDrawRange(0,Infinity)}}}
+      b.add(me);
+      /* une seule pièce par articulation fait l'ombre : la plus grande */
+      if(lg&&!me.userData.petit){if(gm&&gm.geometry.boundingSphere.radius>=G.boundingSphere.radius)muet(me);else{if(gm)muet(gm);gm=me}}})});
+    if(lg)garde.forEach(function(o){if(!o.isMesh)return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();if(o.geometry.boundingSphere.radius<.1){o.userData.petit=true;muet(o)}})}
+  function muet(o){Object.defineProperty(o,'castShadow',{configurable:true,enumerable:true,get:function(){return false},set:function(){}})}
   function fix(a){a=Object.assign({},a||{});
     /* anciens persos : les lunettes étaient un accessoire de tête */
     if(a.acc==='lunettes'&&!a.lunettes){a.lunettes='rondes';a.glassCol=a.accCol||DEF.glassCol;a.acc='aucun'}
@@ -301,9 +318,21 @@ PP.perso=(function(){
     if(R()<.7)a.hairCol=OPT.hairCol[Math.floor(R()*8)];return fix(a)}
 
   /* ---------- Modèle 3D ---------- */
+  /* téléphone, tablette et console, pendant les jeux : mêmes formes avec deux à trois fois moins de facettes (55 000 triangles par perso,
+     c'était trop quand dix persos courent en même temps). L'accueil, la boutique et la cabine d'essayage gardent le modèle complet (o.hd). */
+  var TL=null;
+  function leger(T){if(TL)return TL;TL=Object.create(T);
+    function d(n,f){Object.defineProperty(TL,n,{value:function(){var a=[].slice.call(arguments);f(a);var G=T[n];return new (Function.prototype.bind.apply(G,[null].concat(a)))()}})}
+    function r(a,i,def,min,k){var v=a[i]==null?def:a[i];while(a.length<i)a.push(undefined);if(v>min)a[i]=Math.max(min,Math.round(v*(k||.5)))}
+    d('LatheGeometry',function(a){r(a,1,12,10,.45)});d('SphereGeometry',function(a){r(a,1,32,8,.45);r(a,2,16,6,.5)});
+    d('CylinderGeometry',function(a){r(a,3,32,8,.5)});d('ConeGeometry',function(a){r(a,2,32,8,.5)});
+    d('TorusGeometry',function(a){r(a,2,12,5,.5);r(a,3,48,12,.5)});d('TubeGeometry',function(a){r(a,1,64,6,.5);r(a,3,8,5,.6)});
+    d('CapsuleGeometry',function(a){r(a,2,4,3,.6);r(a,3,8,8,.5)});d('CircleGeometry',function(a){r(a,1,32,10,.5)});
+    d('ExtrudeGeometry',function(a){var o=Object.assign({},a[1]);o.curveSegments=Math.max(4,Math.round((o.curveSegments||12)*.5));if(o.bevelEnabled!==false)o.bevelSegments=1;a[1]=o});
+    return TL}
   /* o.hd : textures plus fines et vrais métaux (scènes avec reflets) ; o.ami : avec le compagnon à côté */
   function build(a,o){
-    a=fix(a);if(a.hair==='feu')a.hairCol='#ff5a14';o=o||{};var T=window.THREE,hd=!!o.hd;if(!T)return null;
+    a=fix(a);if(a.hair==='feu')a.hairCol='#ff5a14';o=o||{};var T=window.THREE,hd=!!o.hd,lg=!hd&&!!window.PP_LEGER;if(!T)return null;if(lg)T=leger(T);
     var g=new T.Group(),root=new T.Group();g.add(root);
     function M(c,r,m){return new T.MeshStandardMaterial({color:c,roughness:r==null?.75:r,metalness:m?(hd?Math.min(1,m*1.25):m*.6):0})}
     function shade(c,k){return new T.Color(c).multiplyScalar(k)}
@@ -436,7 +465,7 @@ PP.perso=(function(){
     var JW={carre:.02,large:.05,coeur:.2,ovale:.13,long:.1}[a.headShape]||.09;
     function machoire(geo){var p=geo.attributes.position,i;for(i=0;i<p.count;i++){var x=p.getX(i),y=p.getY(i),z=p.getZ(i),R0=.205,d=Math.max(0,-y/R0-.12),f=1-JW*d*d*1.6,av=z<0?1:0;
         p.setX(i,x*f);p.setZ(i,z*(z>0?1-.1*d:1)-av*.012*Math.exp(-Math.pow((y+.165)/.05,2))*Math.exp(-Math.pow(x/.06,2)))}geo.computeVertexNormals();return geo}
-    var skG=new T.SphereGeometry(.205,48,36);machoire(skG);(function(){/* couture lisse à l'arrière */var n=skG.attributes.normal,W=49;for(var i=0;i<37;i++){var u=i*W,v=u+48,x=n.getX(u)+n.getX(v),y=n.getY(u)+n.getY(v),z=n.getZ(u)+n.getZ(v),l=Math.hypot(x,y,z)||1;n.setXYZ(u,x/l,y/l,z/l);n.setXYZ(v,x/l,y/l,z/l)}})();
+    var skG=new T.SphereGeometry(.205,48,36);machoire(skG);(function(){/* couture lisse à l'arrière */var n=skG.attributes.normal,W=skG.parameters.widthSegments+1,HS=skG.parameters.heightSegments+1;for(var i=0;i<HS;i++){var u=i*W,v=u+W-1,x=n.getX(u)+n.getX(v),y=n.getY(u)+n.getY(v),z=n.getZ(u)+n.getZ(v),l=Math.hypot(x,y,z)||1;n.setXYZ(u,x/l,y/l,z/l);n.setXYZ(v,x/l,y/l,z/l)}})();
     var sk=m(skG,skin,0,0,0,H);sk.scale.set(.96,1.04,1);
     /* surface du visage : profondeur z au point (x,y), et pastille ou trait souple posés dessus */
     function peau(x,y){return -.205*Math.sqrt(Math.max(.02,1-Math.pow(x/.197,2)-Math.pow(y/.213,2)))}
@@ -674,10 +703,10 @@ PP.perso=(function(){
     else if(bk2==='skate'){var skg=new T.Group();skg.position.set(0,.4,.2);skg.rotation.x=.08;torso.add(skg);var dk=m(new T.BoxGeometry(.2,.7,.025),bkM,0,0,0,skg);[-1,1].forEach(function(e){m(new T.CylinderGeometry(.1,.1,.025,14,1,false,0,Math.PI),bkM,0,e*.35,0,skg).rotation.set(Math.PI/2,0,e>0?0:Math.PI);[-1,1].forEach(function(s){var wh=m(new T.CylinderGeometry(.03,.03,.03,12),M(0xf3e27a,.5),s*.07,e*.24,.04,skg);wh.rotation.z=Math.PI/2})})}
     else if(bk2==='jetpack'){[-1,1].forEach(function(s){m(new T.CylinderGeometry(.075,.075,.34,16),silver,s*.085,.42,.2,torso);m(new T.ConeGeometry(.075,.09,16),M(0xe2361b,.4),s*.085,.63,.2,torso);m(new T.CylinderGeometry(.05,.065,.07,14),M(0x2a241e,.5),s*.085,.22,.2,torso)});m(new T.BoxGeometry(.1,.2,.1),bkM,0,.45,.17,torso)}
     else if(bk2==='katana'){var kg=new T.Group();kg.position.set(0,.4,.19);kg.rotation.z=-.7;torso.add(kg);m(new T.CylinderGeometry(.025,.022,.72,10),bkM,0,0,0,kg);m(new T.CylinderGeometry(.022,.022,.22,10),M(0x2a241e,.8),0,.47,0,kg);m(new T.CylinderGeometry(.05,.05,.015,14),gold,0,.36,0,kg)}
-    range(T,g,[root,torso,head,H,eyes].concat(legs,knees,arms,elbows,hands));
+    range(T,g,[root,torso,head,H,eyes].concat(legs,knees,arms,elbows,hands),lg);
     if(a.aura!=='aucune'&&G0.aura)G0.aura(X,a.aura);
     if(o.ami&&a.ami!=='aucun'&&G0.ami){var ag=new T.Group();g.add(ag);X.amiG=ag;G0.ami(X,a.ami,ag);range(T,ag,[]);g.userData.ami=ag}
-    g.userData.anims=X.anims;
+    g.userData.anims=X.anims;if(lg)g.userData.leger=true;
     g.userData.parts={legs:legs,arms:arms,knees:knees,elbows:elbows,hands:hands,torso:torso,head:head,root:root,eyes:eyes,regards:regards};
     return g;
   }
