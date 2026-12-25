@@ -51,7 +51,7 @@
     if(d.st==='open'&&(!old||old.id!==d.id)&&d.by!==me){open=true;try{PP.sfx&&PP.sfx.play('ui')}catch(e){}}
     if(d.st==='open'&&d.by===me&&!ESC&&(!old||old.id!==d.id))accept();
     paint()}
-  function accept(){if(!D||ESC||D.st==='done'||D.st==='cancel')return;if(coins()<D.s){PP.toast('Pas assez de zgegcoins pour cette mise','warn');return}
+  function accept(){if(!D||ESC||D.st==='done'||D.st==='cancel')return;if(PP.zg.libre()<D.s){PP.toast('Pas assez de zgegcoins à miser (ceux que tu as achetés ne se misent pas)','warn');return}
     ESC={id:D.id,s:D.s};keepEsc();setCoins(coins()-D.s);net.send({t:'zd-acc',id:D.id});sendBal();paint()}
   /* une victoire pendant un duel en cours : on la signale au chef (le premier arrivé gagne) */
   var oStat=PP.stat;PP.stat=function(g,f){var r=oStat.apply(this,arguments);if(f==='win'&&D&&D.st==='live'&&ESC&&ESC.id===D.id&&net.inRoom())net.send({t:'zd-win',id:D.id});return r};
@@ -72,18 +72,18 @@
       '<ul class="zd-pl">'+ps.map(function(x){var z=BAL[x.id],inD=D&&(D.st==='open'||D.st==='live')&&D.acc.indexOf(x.id)>=0;return '<li'+(x.id===me?' class="me"':'')+'><span>'+esc(x.name||'?')+(x.id===me?' (toi)':'')+'</span>'+(inD?'<em>mise</em>':'')+'<b>'+(z==null?'…':z.toLocaleString('fr-FR'))+'</b></li>'}).join('')+'</ul>';
     if(D&&(D.st==='open'||D.st==='live')){var mine=ESC&&ESC.id===D.id,g=gname(D.g);
       h+='<div class="zd-cur"><p><b>'+esc(pname(D.by))+'</b> a lancé un duel : <b>'+D.s+' zgegcoins</b> chacun'+(g?' (sur '+esc(g)+')':'')+'.</p><p>Pot : <b class="zd-pot">'+(D.s*D.acc.length)+'</b> · '+D.acc.length+' joueur'+(D.acc.length>1?'s':'')+' dedans'+(D.st==='live'?' · <b>en jeu</b> : la prochaine victoire l\'emporte':' · il faut au moins 2 joueurs')+'</p>'+
-        (mine?'<p class="zd-ok">Ta mise est bloquée. Bonne chance !</p>':'<button type="button" class="zd-go" data-zd="acc"'+(coins()<D.s?' disabled':'')+'>Je relève ('+D.s+')</button>'+(coins()<D.s?'<small>Pas assez de zgegcoins.</small>':''))+
+        (mine?'<p class="zd-ok">Ta mise est bloquée. Bonne chance !</p>':'<button type="button" class="zd-go" data-zd="acc"'+(PP.zg.libre()<D.s?' disabled':'')+'>Je relève ('+D.s+')</button>'+(PP.zg.libre()<D.s?'<small>Pas assez de zgegcoins.</small>':''))+
         ((D.by===me||net.isHost)?'<button type="button" class="zd-cancel" data-zd="cancel">Annuler et rendre les mises</button>':'')+'</div>'}
     else{h+=(D&&D.st==='done'?'<p class="zd-last">Dernier duel : <b>'+esc(pname(D.win))+'</b> a gagné '+D.pot+' zgegcoins.</p>':'')+
-      '<div class="zd-new"><p>Ta mise :</p><div class="zd-st">'+STAKES.map(function(s){return '<button type="button" data-st="'+s+'" class="'+(s===stake?'on':'')+'"'+(coins()<s?' disabled':'')+'>'+s+'</button>'}).join('')+'</div>'+
-      '<button type="button" class="zd-go" data-zd="prop"'+(coins()<stake?' disabled':'')+'>Lancer un duel de zgeg</button><small>Tu as '+coins().toLocaleString('fr-FR')+' zgegcoins.</small></div>'}
+      '<div class="zd-new"><p>Ta mise :</p><div class="zd-st">'+STAKES.map(function(s){return '<button type="button" data-st="'+s+'" class="'+(s===stake?'on':'')+'"'+(PP.zg.libre()<s?' disabled':'')+'>'+s+'</button>'}).join('')+'</div>'+
+      '<button type="button" class="zd-go" data-zd="prop"'+(PP.zg.libre()<stake?' disabled':'')+'>Lancer un duel de zgeg</button><small>Tu peux miser '+PP.zg.libre().toLocaleString('fr-FR')+' zgegcoins.</small></div>'}
     p.innerHTML=h;
     p.querySelectorAll('[data-st]').forEach(function(x){x.onclick=function(){stake=+x.dataset.st;paint()}});
     p.querySelectorAll('[data-zd]').forEach(function(x){x.onclick=function(){var a=x.dataset.zd;
       if(a==='x'){open=false;paint()}
       if(a==='acc')accept();
       if(a==='cancel'&&D)net.send({t:'zd-cancel',id:D.id});
-      if(a==='prop'){if(coins()<stake)return;var g=PP.cur();net.send({t:'zd-prop',s:stake,g:document.getElementById('v-'+g)&&!/^(menu|room|join|perso|friends|account|settings|classement|admin)$/.test(g)?g:''})}}})}
+      if(a==='prop'){if(PP.zg.libre()<stake)return;var g=PP.cur();net.send({t:'zd-prop',s:stake,g:document.getElementById('v-'+g)&&!/^(menu|room|join|perso|friends|account|settings|classement|admin)$/.test(g)?g:''})}}})}
 
   /* pastille dorée avec son solde : sur l'accueil (sous le titre) et au-dessus de la table du casino */
   function pills(cur){var z=coins().toLocaleString('fr-FR');

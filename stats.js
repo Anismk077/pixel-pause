@@ -33,7 +33,7 @@ PP.site=(function(){
       return p.then(function(n){S.online=Math.max(1,n);emit();return S.online}).catch(function(){})}
     S.refresh=count;count();setInterval(function(){if(!document.hidden&&(PP.cur()==='room'||PP.cur()==='menu'||PP.cur()==='admin'))count()},45000);
     /* jeux bloqués par l'admin */
-    db.collection('config').doc('site').onSnapshot(function(d){S.blocked=(d.exists&&d.data().blocked)||[];S.adm=(d.exists&&d.data().adm)||[];S.gban=(d.exists&&d.data().gban)||{};S.cado=(d.exists&&d.data().cado)||{};applyBlock();gifts();emit()},function(){});
+    db.collection('config').doc('site').onSnapshot(function(d){S.blocked=(d.exists&&d.data().blocked)||[];S.adm=(d.exists&&d.data().adm)||[];S.gban=(d.exists&&d.data().gban)||{};S.cado=(d.exists&&d.data().cado)||{};S.paye=(d.exists&&d.data().paye)||{};S.ach=(d.exists&&d.data().ach)||{};applyBlock();gifts();emit()},function(){});
   });
   /* temps de jeu : 10 s comptées toutes les 10 s passées dans un jeu, onglet visible */
   setInterval(function(){var v=PP.cur();if(v&&!PAGES[v]&&!document.hidden)PP.store('play-time',PP.store('play-time')+10)},10000);
@@ -49,10 +49,13 @@ PP.site=(function(){
   function banTiles(){document.querySelectorAll('#tiles [data-go]').forEach(function(r){r.classList.toggle('interdit',!!S.banned(r.dataset.go))})}
   function kick(game){var b=S.banned(game);if(!b)return false;PP.toast(banMsg(game,b),'warn');PP.go('menu');return true}
   /* ---------- zgegcoins donnés ou retirés par un admin ----------
-     config/site.cado = {identifiant : total depuis le début}. Le profil retient ce qu'il a déjà reçu et prend la différence. */
+     config/site.cado = {identifiant : total depuis le début}. Le profil retient ce qu'il a déjà reçu et prend la différence.
+     config/site.paye = la part de ce total qui a été achetée (page Soutenir) : elle va dans zg-ach, voir PP.zg.libre (classement.js). */
   function gifts(){var i=PP.track&&PP.track.pid&&PP.track.pid();if(!i||!S.cado||!PP.zg)return;
     if(i.indexOf('g-')!==0&&(!C.local||PP.profile()!==C.local||C.state!=='sync'))return;/* compte pas encore chargé */
-    var tot=+S.cado[i]||0,d=tot-PP.store('cado-recu');if(!d)return;PP.store('cado-recu',tot);PP.store('zg',Math.max(0,PP.store('zg')+d));PP.zg.refresh();
+    var tot=+S.cado[i]||0,d=tot-PP.store('cado-recu');if(!d)return;PP.store('cado-recu',tot);PP.store('zg',Math.max(0,PP.store('zg')+d));
+    var pt=+S.paye[i]||0,dp=pt-PP.store('paye-recu');if(dp){PP.store('paye-recu',pt);PP.store('zg-ach',Math.max(0,PP.store('zg-ach')+dp))}PP.zg.refresh();
+    if(dp>0){PP.toast('Merci pour ton soutien ! +'+dp.toLocaleString('fr-FR')+' zgegcoins','ok');return}
     PP.toast(d>0?'Un admin t\'a donné '+d.toLocaleString('fr-FR')+' zgegcoins':'Un admin t\'a retiré '+(-d).toLocaleString('fr-FR')+' zgegcoins',d>0?'ok':'warn')}
   if(C&&C.on)C.on(function(){if(S.gban){applyBlock();gifts()}});
   setInterval(function(){if(S.gban)applyBlock()},60000);/* un bannissement qui se termine */

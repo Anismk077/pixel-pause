@@ -133,5 +133,9 @@
   document.addEventListener('pp-invite',function(){if(PP.cur()==='classement')render()});
   var tick=null;
   PP.games.classement={open:function(){render();clearInterval(tick);tick=setInterval(renderTop,60000)},close:function(){clearInterval(tick);if(io)io.disconnect()}};
-  PP.zg={coins:coins,earn:earn,week:weekKey,refresh:function(){updChip();if(PP.cur()==='classement')renderTop()}};
+  /* zgegcoins achetés (page Soutenir) : ils servent aux boutiques mais ne se misent pas (casino, duel). On dépense d'abord les gagnés. */
+  function achetes(){var a=orig('zg-ach'),z=coins();if(a>z){a=Math.max(0,z);orig('zg-ach',a)}return a}
+  function libre(){return Math.max(0,Math.round(coins()-achetes()))}
+  document.addEventListener('pp-zg',achetes);
+  PP.zg={coins:coins,achetes:achetes,libre:libre,earn:earn,week:weekKey,refresh:function(){updChip();if(PP.cur()==='classement')renderTop()}};
 })();

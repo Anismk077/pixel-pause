@@ -323,7 +323,7 @@
     }).catch(fail)}
 
   /* ---------- Messages (page Soutenir) : la liste et les réglages sont dans soutien.js ---------- */
-  function msgs(){var b=box.querySelector('.ad-body');if(PP.soutien)PP.soutien.adminTab(b,{fiche:can('players'),wire:wirePids});else b.innerHTML='<p class="muted">Module indisponible.</p>'}
+  function msgs(){var b=box.querySelector('.ad-body');if(PP.soutien)PP.soutien.adminTab(b,{fiche:can('players'),pay:can('pouv'),wire:wirePids});else b.innerHTML='<p class="muted">Module indisponible.</p>'}
 
   /* ---------- Admins et permissions ---------- */
   function admins(){var db=C.db;

@@ -129,7 +129,7 @@
   var view=document.createElement('section');view.className='view';view.id='v-boutique';
   view.innerHTML='<div class="bq-wrap"><div class="bq-head"><div><h2 class="bq-title">La boutique<span>.</span></h2>'+
     '<p class="bq-lead">Tout ce qu\'on achète dans les jeux, au même endroit. Essaie ce que tu veux, c\'est gratuit : tu ne paies que ce que tu gardes.</p></div>'+
-    '<div class="cl-wallet bq-wallet"><div class="cl-bal">'+COIN+'<b id="bq-coins">0</b><span>zgegcoins</span></div><p class="cl-shop"><a href="#classement" data-go="classement">Comment en gagner →</a></p></div></div>'+
+    '<div class="cl-wallet bq-wallet"><div class="cl-bal">'+COIN+'<b id="bq-coins">0</b><span>zgegcoins</span></div><p class="cl-shop"><a href="#classement" data-go="classement">Comment en gagner →</a><br><a href="#soutien" data-go="soutien">En recevoir en soutenant le jeu →</a></p></div></div>'+
     '<nav class="bq-tabs" id="bq-tabs" aria-label="Rayons"></nav>'+
     '<div class="bq-lay" id="bq-lay"><aside class="bq-cab" aria-label="Cabine d\'essayage"><div class="bq-stage"><canvas id="bq-cv" aria-label="Ton perso"></canvas>'+
       '<div class="bq-vues"><button type="button" data-vue="body" class="on">En pied</button><button type="button" data-vue="head">Visage</button><button type="button" data-vue="back">Dos</button><button type="button" data-anim title="Jouer son animation" aria-label="Jouer son animation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"/></svg></button></div></div>'+

@@ -1,5 +1,5 @@
 /* Pixel Pause — Casino : Blackjack, Poker (Texas Hold'em contre 3 bots), la Roue et la Roulette russe.
-   Jetons virtuels uniquement (aucun argent réel). Les trois jeux partagent la même réserve de jetons. */
+   Jetons virtuels uniquement (aucun argent réel : les zgegcoins achetés sur la page Soutenir ne se misent pas). Les trois jeux partagent la même réserve de jetons. */
 (function(){
   'use strict';
   var sfx=PP.sfx,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',BLU='#3fa9ff',GRN='#3fe09a',FELT='#1f5a3c',FELT2='#17462f',W=960,H=540;
@@ -12,14 +12,14 @@
      En zgegcoins : pas de recharge gratuite, et ce qui est gagné ou perdu va directement sur le solde. */
   function ZG(){return PP.text('cs-cur')==='zg'}
   function UNIT(){return ZG()?'zgegcoins':'jetons'}
-  var BANK={get:function(){if(ZG())return Math.max(0,Math.round(PP.store('zg')));if(!PP.store('cs-init')){PP.store('cs-init',1);PP.store('cs-chips',1000)}return Math.max(0,Math.round(PP.store('cs-chips')))},
-    set:function(v){if(ZG()){PP.store('zg',Math.max(0,Math.round(v)));if(PP.zg&&PP.zg.refresh)PP.zg.refresh();return}PP.store('cs-chips',Math.max(0,Math.round(v)))},add:function(d){BANK.set(BANK.get()+d)}};
+  var BANK={get:function(){if(ZG())return PP.zg.libre();if(!PP.store('cs-init')){PP.store('cs-init',1);PP.store('cs-chips',1000)}return Math.max(0,Math.round(PP.store('cs-chips')))},
+    set:function(v){if(ZG()){PP.store('zg',Math.max(0,Math.round(v))+PP.zg.achetes());PP.zg.refresh();return}PP.store('cs-chips',Math.max(0,Math.round(v)))},add:function(d){BANK.set(BANK.get()+d)}};
   function refillOk(){return !ZG()&&BANK.get()<10}
   function refill(C){if(ZG())return;BANK.set(1000);sfx.play('pickup');C.pop('+1000 JETONS',YEL,'54px')}
   function record(C){/* les jetons donnés par un pouvoir d'admin ne comptent pas dans le record */var n=BANK.get()-PP.store('cs-adm');if(!ZG()&&n>0)C.best('chips',n)}
   /* le choix de la monnaie, sur l'écran d'accueil de chaque jeu du casino */
   function curBar(id){var ov=document.getElementById(id+'-ov');if(!ov||ov.querySelector('.cs-cur'))return;var d=document.createElement('div');d.className='cs-cur';
-    function paint(){var z=ZG();d.innerHTML='<span>Miser avec :</span><button type="button" data-c=""'+(z?'':' class="on"')+'>Jetons gratuits</button><button type="button" data-c="zg"'+(z?' class="on"':'')+'>Zgegcoins ('+Math.round(PP.store('zg'))+')</button>'+(z?'<small>Tes vrais zgegcoins du site : ce que tu gagnes s\'ajoute, ce que tu perds est perdu. Pas de recharge.</small>':'');
+    function paint(){var z=ZG();d.innerHTML='<span>Miser avec :</span><button type="button" data-c=""'+(z?'':' class="on"')+'>Jetons gratuits</button><button type="button" data-c="zg"'+(z?' class="on"':'')+'>Zgegcoins ('+PP.zg.libre()+')</button>'+(z?'<small>Tes vrais zgegcoins du site : ce que tu gagnes s\'ajoute, ce que tu perds est perdu. Pas de recharge. Ceux que tu as achetés ne se misent pas.</small>':'');
       d.querySelectorAll('button').forEach(function(b){b.onclick=function(e){e.stopPropagation();PP.text('cs-cur',b.dataset.c);paint();var m=ov.querySelector('p, [id$="-msg"]');if(m)m.innerHTML=m.innerHTML.replace(/<b>\d+ (jetons|zgegcoins)<\/b>/,'<b>'+BANK.get()+' '+UNIT()+'</b>')}})}
     paint();ov.insertBefore(d,ov.firstChild);document.addEventListener('pp-go',function(e){if(e.detail===id)paint()})}
   setTimeout(function(){['bj','poker','roue','rr'].forEach(curBar)},0);
