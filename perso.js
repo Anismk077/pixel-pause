@@ -127,7 +127,7 @@ PP.perso=(function(){
       g.lineWidth=9;g.lineJoin='round';g.beginPath();g.moveTo(cx-20,cy-12);g.lineTo(cx+20,cy-12);g.lineTo(cx-20,cy+28);g.lineTo(cx+20,cy+28);g.stroke()}
     else if(motif==='bande'){g.fillStyle=sec;g.fillRect(0,cy-14,512,30);g.fillStyle=ink;g.globalAlpha=.25;g.fillRect(0,cy+16,512,4);g.globalAlpha=1}
     if(det)paintDet(T,g,det,col,c2,ink);
-    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;texCache[k]=t;return t}
+    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;texCache[k]=t;return t}
   /* v8 : détails cousus directement sur le tissu (poches, fermetures, boutons, coutures, côtes) : plus de petites boîtes qui flottent.
      Repère de la texture d'un vêtement : x = tour du corps (256 = devant), y = hauteur (det.y0 en bas → det.y1 en haut). */
   function paintDet(T,g,d,col,c2,ink){var W=512,H=256,Y=function(y){return (1-(y-d.y0)/(d.y1-d.y0))*H},cx=256,dk=new T.Color(col).multiplyScalar(.7).getStyle(),lt=new T.Color(col).lerp(new T.Color('#ffffff'),.25).getStyle(),
@@ -182,7 +182,7 @@ PP.perso=(function(){
     [64,192].forEach(function(x){if(bt==='jogging'){g.fillStyle=c2;g.fillRect(x-7,0,14,256);g.fillStyle='rgba(0,0,0,.15)';g.fillRect(x-7,0,2,256);g.fillRect(x+5,0,2,256)}
       else{g.fillStyle='rgba(0,0,0,.18)';g.fillRect(x-1,0,2,256);if(jean){g.save();g.strokeStyle='rgba(214,170,90,.7)';g.lineWidth=1.4;g.setLineDash([4,3]);g.beginPath();g.moveTo(x+4,0);g.lineTo(x+4,256);g.stroke();g.restore()}}
       if(bt==='cargo'){var dk=new T.Color(col).multiplyScalar(.72).getStyle();g.fillStyle=dk;g.fillRect(x-22,96,44,62);g.fillStyle=col;g.fillRect(x-20,104,40,52);g.fillStyle=dk;g.fillRect(x-23,94,46,16);g.fillStyle='rgba(0,0,0,.25)';g.fillRect(x-23,108,46,2)}});
-    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;texCache[k]=t;return t}
+    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;texCache[k]=t;return t}
   /* dessus de chaussure : lacets, languette, bande sur le côté, bout renforcé (u = .75 devant, v = 1 en haut) */
   function shoeTex(T,col,c2,kind){var k='sh'+col+c2+kind;if(texCache[k])return texCache[k];var c=document.createElement('canvas');c.width=256;c.height=128;var g=c.getContext('2d');g.fillStyle=col;g.fillRect(0,0,256,128);
     var dk=new T.Color(col).multiplyScalar(.72).getStyle();
@@ -202,16 +202,16 @@ PP.perso=(function(){
     else if(kind==='mocassins'){g.strokeStyle=dk;g.lineWidth=3;g.beginPath();g.ellipse(fx,40,34,30,0,0,7);g.stroke();g.save();g.strokeStyle='rgba(255,255,255,.35)';g.setLineDash([3,3]);g.lineWidth=1.5;g.beginPath();g.ellipse(fx,40,38,34,0,0,7);g.stroke();g.restore();g.fillStyle=dk;g.fillRect(fx-30,74,60,7)}
     else if(kind==='bottes'){g.fillStyle=dk;g.fillRect(0,96,256,32);g.save();g.strokeStyle='rgba(255,255,255,.3)';g.setLineDash([3,3]);g.lineWidth=1.5;g.beginPath();g.moveTo(0,94);g.lineTo(256,94);g.stroke();g.restore()}
     });
-    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;texCache[k]=t;return t}
+    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;texCache[k]=t;return t}
   function hairTex(T,col){var k='h'+col;if(texCache[k])return texCache[k];var c=document.createElement('canvas');c.width=256;c.height=256;var g=c.getContext('2d'),b=new T.Color(col);g.fillStyle=col;g.fillRect(0,0,256,256);
     for(var i=0;i<260;i++){var x=Math.random()*256,lt=Math.random()<.5,a=.04+Math.random()*.08;g.strokeStyle=lt?'rgba(255,255,255,'+a+')':'rgba(0,0,0,'+(a*1.4)+')';g.lineWidth=1+Math.random()*2;g.beginPath();g.moveTo(x,0);var w=(Math.random()-.5)*14;g.bezierCurveTo(x+w,80,x-w,170,x+w*.5,256);g.stroke()}
     var gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.3,'rgba(255,255,255,.16)');gr.addColorStop(.42,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,256,256);
-    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;texCache[k]=t;return t}
+    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;texCache[k]=t;return t}
   /* tissus : maille (pulls, t-shirts), jean (sergé en diagonale) */
   function fabTex(T,col,kind){var k='f'+kind+col;if(texCache[k])return texCache[k];var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d'),b=new T.Color(col),lum=b.r*.3+b.g*.55+b.b*.15;g.fillStyle=col;g.fillRect(0,0,128,128);
     if(kind==='jean'){for(var i=-128;i<256;i+=4){g.strokeStyle='rgba(255,255,255,'+(.05+Math.random()*.05)+')';g.lineWidth=1.2;g.beginPath();g.moveTo(i,0);g.lineTo(i+128,128);g.stroke()}for(var j=0;j<300;j++){g.fillStyle='rgba(255,255,255,'+(Math.random()*.06)+')';g.fillRect(Math.random()*128,Math.random()*128,2,1)}}
     else{for(var y=0;y<128;y+=3){g.fillStyle='rgba('+(lum>.5?'0,0,0':'255,255,255')+','+(.04+Math.random()*.03)+')';g.fillRect(0,y,128,1)}for(var j2=0;j2<400;j2++){g.fillStyle='rgba('+(lum>.5?'0,0,0':'255,255,255')+','+(Math.random()*.05)+')';g.fillRect(Math.random()*128,Math.random()*128,1,1)}}
-    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,2);texCache[k]=t;return t}
+    var t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;t.anisotropy=8;t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(2,2);texCache[k]=t;return t}
   /* contour noir façon dessin animé : une copie un peu plus grosse, vue de dos */
   var OUT=null;
   function outline(T,root){if(!OUT)OUT=new T.MeshBasicMaterial({color:0x17120e,side:T.BackSide});var list=[];
@@ -598,19 +598,20 @@ PP.perso=(function(){
     R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.12;R.outputColorSpace=T.SRGBColorSpace;
     var scene=new T.Scene(),cam=new T.PerspectiveCamera(opt.fov||28,1,.1,50);lights(T,scene);
     var sh=new T.Mesh(new T.PlaneGeometry(1.5,1.5),new T.MeshBasicMaterial({map:blob(T),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.003;scene.add(sh);
-    var md=null,baseYaw=opt.yaw==null?Math.PI+.35:opt.yaw,yaw=baseYaw,drag=null,st={wave:0,waveT:1.6,jump:0,look:0,walk:false},last=0,lookT=0,raf=0,alive=true,w0=0,h0=0,nextWave=2.5;
+    var md=null,baseYaw=opt.yaw==null?Math.PI+.35:opt.yaw,yaw=baseYaw,drag=null,st={wave:0,waveT:1.6,jump:0,look:0,walk:false},last=0,lookT=0,raf=0,alive=true,w0=0,h0=0,r0=0,fin=9,lent=0,vus=0,nextWave=2.5;
     function setA(a){if(md){scene.remove(md)}md=build(a||get());scene.add(md);md.rotation.y=yaw}
     setA(opt.perso);
     /* cadrage : en pied, ou zoom sur le visage (focus 'head') avec un glissement doux */
     var focus=opt.bust?'head':'body',cf=null;
     function fitFor(f){var x=f==='head'?{y:2.1,z:3.1,l:1.98}:f==='feet'?{y:.6,z:3.4,l:.55}:{y:1.3,z:6.3,l:1.32};if(cam.aspect<.6)x.z*=1.15;return x}
-    function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;if(w!==w0||h!==h0){w0=w;h0=h;R.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!cf)cf=fitFor(focus)}return true}
+    function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;var dp=window.devicePixelRatio||1,q=Math.min(fin,Math.max(2,Math.min(3,dp*1.5)));
+      /* toujours plus fin que l'écran (au moins 2 points par pixel), sinon les contours bavent ; fin baisse seulement si l'appareil ne suit pas */
+      if(w!==w0||h!==h0||q!==r0){w0=w;h0=h;r0=q;R.setPixelRatio(q);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!cf)cf=fitFor(focus)}return true}
     function frame(dt){var t=fitFor(focus),k=Math.min(1,dt*5);['y','z','l'].forEach(function(n){cf[n]+=(t[n]-cf[n])*k});cam.position.set(0,cf.y+.12,cf.z);cam.lookAt(0,cf.l,0)}
     function loop(t){if(!alive)return;if(!cv.isConnected){dispose();return}raf=requestAnimationFrame(loop);
       /* v2 fluidité : on ne dessine pas quand le perso est hors de l'écran (défilement de l'accueil, autre page) */
       if(!vis||document.hidden||document.documentElement.classList.contains('vt'))return;
-      /* au repos, une image sur deux suffit : la page garde du temps pour le reste */
-      if(!drag&&!opt.spin&&!(st.wave>0)&&!(st.jump>0)&&Math.abs(lookT-st.look)<.02&&t-last<30)return;
+      var ecart=t-last;if(ecart>0&&ecart<200){vus++;if(ecart>26)lent++;if(vus>=90){if(lent>45&&r0>1){fin=Math.max(1,Math.min(window.devicePixelRatio||1,2),r0-.5);if(fin>=r0)fin=r0}vus=lent=0}}
       var dt=Math.min(.05,(t-last)/1000||0);st.look+=(lookT-st.look)*Math.min(1,dt*7);last=t;if(!size())return;
       if(!drag){if(opt.spin)yaw+=dt*.35;else yaw+=(baseYaw+Math.sin(t/4000)*.25-yaw)*Math.min(1,dt*1.5)}
       if(opt.autoWave){nextWave-=dt;if(nextWave<=0){st.wave=st.waveT;nextWave=7+Math.random()*5}}
@@ -632,13 +633,16 @@ PP.perso=(function(){
   var pr=null,cache={};
   function portrait3d(a,size){
     var T=window.THREE;if(!T)return null;
-    try{if(!pr){var c=document.createElement('canvas');c.width=c.height=192;var R=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.outputColorSpace=T.SRGBColorSpace;R.setSize(192,192,false);
+    try{if(!pr){var c=document.createElement('canvas');c.width=c.height=512;var R=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.1;R.outputColorSpace=T.SRGBColorSpace;R.setSize(512,512,false);
       var sc=new T.Scene();lights(T,sc);var cm=new T.PerspectiveCamera(24,1,.1,20);cm.position.set(.25,1.98+.12,1.55);cm.lookAt(0,1.9,0);pr={R:R,sc:sc,cm:cm,c:c}}
     }catch(e){pr=false}
     if(!pr)return null;
     var md=build(a);md.rotation.y=Math.PI+.18;pr.sc.add(md);pr.R.setClearColor(0xe8e1d3,1);pr.R.render(pr.sc,pr.cm);pr.sc.remove(md);
     md.traverse(function(o){if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose()});
-    var out=document.createElement('canvas');out.width=out.height=size*2;out.getContext('2d').drawImage(pr.c,0,0,size*2,size*2);return out;
+    var out=document.createElement('canvas');var n=Math.min(512,size*3);out.width=out.height=n;
+    /* réduction par moitiés : plus net qu'un seul grand saut */
+    var src=pr.c,m=512;while(m/2>=n){m/=2;var e=document.createElement('canvas');e.width=e.height=m;e.getContext('2d').drawImage(src,0,0,m,m);src=e}
+    var g=out.getContext('2d');g.imageSmoothingQuality='high';g.drawImage(src,0,0,n,n);return out;
   }
   function portrait2d(a,size){
     var c=document.createElement('canvas');c.width=c.height=size*2;var g=c.getContext('2d'),s=size*2/64;g.scale(s,s);
