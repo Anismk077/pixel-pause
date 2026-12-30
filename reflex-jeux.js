@@ -64,33 +64,44 @@ window.PP_REFLEX=(function(){
     hit:function(o,t,x,y){if(t<o.t0)return 0;var z=this,q=z.pos(o,t,o.p);if(Math.hypot(x-q.x,y-q.y)<=o.R+8+(A.marge||0))return 1;return o.l.some(function(p){var u=z.pos(o,t,p);return Math.hypot(x-u.x,y-u.y)<=o.R})?-1:-2},
     but:function(o,t){var q=this.pos(o,t,o.p);return {x:q.x,y:q.y,r:o.R}}};
 
-  /* 13. Dans le mille (c'était un jeu à part) : une cible de fête foraine se relève, il faut viser son centre.
-     Facile : à côté du centre, on peut recommencer. Plus dur : une seule fléchette, et la cible glisse sur son rail et rétrécit. */
-  J.mille={n:'Dans le mille',c:'#b3261a',r:function(d){return d<.3?'Clique en plein centre de la cible':'En plein centre du premier coup, sinon c\'est raté'},
-    mk:function(r,d){var R=lerp(128,92,d),o={t0:.7+r()*1.4,lim:lerp(3.4,1.7,d),par:Math.round(lerp(720,900,d)),R:R,x:R+50+r()*(W-2*R-100),y:R+118+r()*Math.max(1,H-R*2-190),a:d<.22?0:lerp(50,210,d)*(.75+r()*.4),w:lerp(1,2.5,d),p:r()*TAU,z:d>.5?lerp(0,.3,d):0,q:r()*TAU};return o},
+  /* 13. Dans le mille : un stand de fête foraine. La cible surgit d'en bas, d'en haut ou d'un côté, n'importe où : rien ne l'annonce.
+     Facile : à côté du centre, on peut recommencer. Plus dur : une seule fléchette, et la cible bouge et rétrécit. Sert aussi au 1 contre 1 (reflex-mille.js). */
+  J.mille={n:'Dans le mille',c:'#b3261a',r:function(d){return d<.3?'La cible surgit n\'importe où : clique en plein centre':'En plein centre du premier coup, sinon c\'est raté'},
+    mk:function(r,d){var R=lerp(112,82,d),o={t0:.8+r()*1.9,lim:lerp(3.4,1.8,d),par:Math.round(lerp(800,960,d)),R:R,e:Math.floor(r()*4),x:R+34+r()*(W-2*R-68),y:R+92+r()*(H-R*2-156),w:lerp(1.1,2.5,d),p:r()*TAU,z:d>.5?lerp(0,.3,d):0,a:d<.22?0:lerp(40,200,d)*(.75+r()*.4)*(r()<.5?-1:1),s1:r()*9,s2:r()*9};return o},
+    /* le 1 contre 1 choisit le genre de cible */
+    genre:function(o,k){o.k=k;o.z=0;if(k!=='bouge'&&k!=='or')o.a=0;else o.a=Math.max(90,Math.abs(o.a))*(o.a<0?-1:1);if(k==='petit'){o.R*=.72;o.z=.45}if(k==='piege'){o.lim=Math.min(o.lim,1.7);o.R*=.95}},
     /* où est la cible, sa taille r et celle du centre rouge m */
-    pos:function(o,t){var e=o.zt!=null?o.zt-o.t0:t-o.t0,k,x;if(e<0)e=0;k=1-o.z*(.5-.5*Math.cos(e*2.6));x=o.x+o.a*(Math.sin(o.w*e+o.p)-Math.sin(o.p));return {x:va(x,o.R+30,W-o.R-30),y:o.y,r:o.R*k,m:o.R*k*.27}},
-    flechette:function(g,x,y,k){/* k : 0 = encore loin, 1 = plantée */var z=1+2.6*(1-k);g.save();g.translate(x,y);g.fillStyle='rgba(20,18,16,.28)';g.beginPath();g.moveTo(0,0);g.lineTo(30,34);g.lineTo(40,30);g.closePath();g.fill();g.scale(z,z);g.rotate(-.62);
-      g.strokeStyle='#d9d3c6';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(0,20);g.stroke();box(g,-5,18,10,30,4,K);g.fillStyle=Y;g.fillRect(-5,30,10,5);g.fillStyle=B;g.beginPath();g.moveTo(0,46);g.lineTo(-17,60);g.lineTo(-17,82);g.lineTo(0,70);g.lineTo(17,82);g.lineTo(17,60);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.moveTo(0,46);g.lineTo(-17,60);g.lineTo(-17,82);g.lineTo(0,70);g.closePath();g.fill();g.restore()},
-    disque:function(g,q,t,z){/* la cible elle-même, centrée en 0,0 */var i,c=['#f7f3ea',K,'#f7f3ea',B,'#f7f3ea',R],s=[1,.95,.79,.63,.46,.27];circ(g,0,9,q,'rgba(60,8,4,.28)');for(i=0;i<6;i++)circ(g,0,0,q*s[i],c[i]);ring(g,0,0,q*.27,'#fff',Math.max(2,q*.022));circ(g,0,0,q*.05,'#fff');
-      g.save();g.beginPath();g.arc(0,0,q,0,TAU);g.clip();g.fillStyle='rgba(255,255,255,.1)';g.beginPath();g.moveTo(-q,-q);g.lineTo(q*.35,-q);g.lineTo(-q*.55,q);g.lineTo(-q,q);g.fill();g.restore();if(z)ring(g,0,0,q*(.27+.05*Math.sin(t*9)),'rgba(255,255,255,.55)',3)},
-    draw:function(g,o,t){var i,k=o.zk,p=this.pos(o,t),e=t-o.t0,x,l=eo(e/.05)*bo(e/.24),n=16;
-      /* le stand : des planches rouges et crème, une rampe d'ampoules, le comptoir */
-      g.fillStyle='#d8503f';g.fillRect(0,0,W,H);for(i=0;i<n;i+=2){g.fillStyle='#cf4636';g.fillRect(i*W/n,56,W/n,H)}var h=g.createRadialGradient(480,290,60,480,290,620);h.addColorStop(0,'rgba(255,214,170,.28)');h.addColorStop(1,'rgba(90,10,4,.3)');g.fillStyle=h;g.fillRect(0,56,W,H);
-      box(g,-10,54,W+20,30,0,'#8c1d13');for(i=0;i<20;i++){var a=.5+.5*Math.sin(t*4-i*.9);circ(g,24+i*48,69,11,'rgba(255,226,138,'+(.1+.25*a).toFixed(3)+')');circ(g,24+i*48,69,6,a>.5?'#ffe9a0':'#f3c623')}
-      for(i=0;i<8;i++){g.fillStyle=i%2?'#f7f3ea':'#8c1d13';g.beginPath();g.moveTo(i*120,84);g.lineTo(i*120+120,84);g.arc(i*120+60,84,60,0,Math.PI);g.globalAlpha=.16;g.fill();g.globalAlpha=1}
-      /* le rail et le pied de la cible */
-      box(g,0,H-34,W,34,0,'#8c1d13');g.fillStyle='#a92c1f';g.fillRect(0,H-34,W,6);box(g,30,H-48,W-60,10,5,'#5e130c');x=p.x;
-      box(g,x-34,H-58,68,18,6,'#2c2420');circ(g,x-20,H-41,8,K);circ(g,x+20,H-41,8,K);g.fillStyle='#4a3a30';g.fillRect(x-7,p.y,14,H-56-p.y);
-      if(e<0){/* en attente : la cible est couchée, on ne voit que sa tranche qui tremble */var tr=Math.sin(t*38)*(t%.9<.22?2.5:0);g.save();g.translate(x+tr,p.y);box(g,-o.R,-7,o.R*2,14,7,'#f7f3ea');box(g,-o.R*.27,-7,o.R*.54,14,3,R);g.restore();return}
-      var b=k!=null?Math.sin(k*34)*.09*Math.exp(-k*5):0;g.save();g.translate(p.x,p.y);g.rotate(b);g.scale(1,Math.max(.05,l));this.disque(g,p.r,t,k==null&&o.zf==null);
+    pos:function(o,t){var e=Math.max(0,(o.zt!=null?o.zt:t)-o.t0),k=1-o.z*(.5-.5*Math.cos(e*2.6)),v=1-bo(e/.26),x=o.x,y=o.y,b=o.a*(Math.sin(o.w*e+o.p)-Math.sin(o.p));
+      if(o.e<2)x=va(x+b,o.R+20,W-o.R-20);else y=va(y+b*.6,o.R+92,H-o.R-64);
+      if(o.e===0)y+=v*(H+o.R-y);if(o.e===1)y-=v*(y+o.R-40);if(o.e===2)x-=v*(x+o.R);if(o.e===3)x+=v*(W+o.R-x);return {x:x,y:y,r:o.R*k,m:o.R*k*.27}},
+    flechette:function(g,x,y,k,c){/* k : 0 = encore loin, 1 = plantée */var z=1+2.6*(1-k);c=c||B;g.save();g.translate(x,y);g.fillStyle='rgba(20,18,16,.28)';g.beginPath();g.moveTo(0,0);g.lineTo(30,34);g.lineTo(40,30);g.closePath();g.fill();g.scale(z,z);g.rotate(-.62);
+      g.strokeStyle='#d9d3c6';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(0,20);g.stroke();box(g,-5,18,10,30,4,K);g.fillStyle=Y;g.fillRect(-5,30,10,5);g.fillStyle=c;g.strokeStyle='#fff';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();g.moveTo(0,46);g.lineTo(-17,60);g.lineTo(-17,82);g.lineTo(0,70);g.lineTo(17,82);g.lineTo(17,60);g.closePath();g.stroke();g.fill();g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.moveTo(0,46);g.lineTo(-17,60);g.lineTo(-17,82);g.lineTo(0,70);g.closePath();g.fill();g.restore()},
+    disque:function(g,q,t,z,k){/* la cible elle-même, centrée en 0,0 */var C='#f7f3ea',c=k==='or'?['#fff4c2','#a87400','#fff4c2',Y,'#fff4c2',O]:k==='piege'?['#4a443c',K,'#3a342c',K,'#3a342c',R]:[C,K,C,B,C,R],s=[1,.95,.79,.63,.46,.27],i;circ(g,0,9,q,'rgba(60,8,4,.28)');for(i=0;i<6;i++)circ(g,0,0,q*s[i],c[i]);
+      if(k==='piege'){g.strokeStyle='#fff';g.lineWidth=q*.09;g.lineCap='round';var a=q*.13;g.beginPath();g.moveTo(-a,-a);g.lineTo(a,a);g.moveTo(a,-a);g.lineTo(-a,a);g.stroke()}else{ring(g,0,0,q*.27,'#fff',Math.max(2,q*.022));circ(g,0,0,q*.05,'#fff')}
+      g.save();g.beginPath();g.arc(0,0,q,0,TAU);g.clip();g.fillStyle='rgba(255,255,255,.1)';g.beginPath();g.moveTo(-q,-q);g.lineTo(q*.35,-q);g.lineTo(-q*.55,q);g.lineTo(-q,q);g.fill();
+      if(k==='or'){var u=(t*.7%1.6)*q*2.4-q*1.8;g.fillStyle='rgba(255,255,255,.4)';g.beginPath();g.moveTo(u,-q);g.lineTo(u+q*.3,-q);g.lineTo(u-q*.3,q);g.lineTo(u-q*.6,q);g.fill()}g.restore();if(z&&k!=='piege')ring(g,0,0,q*(.27+.05*Math.sin(t*9)),'rgba(255,255,255,.55)',3)},
+    /* le stand : rideau, projecteurs qui cherchent (ils se trompent exprès), rampe d'ampoules. tt : horloge qui ne s'arrête pas */
+    fond:function(g,o,t,tt){var i,n=16,e=t-o.t0;tt=tt==null?t:tt;g.fillStyle='#c93f2f';g.fillRect(0,0,W,H);for(i=0;i<n;i++){var x=i*W/n,w=Math.sin(tt*1.1+i*.8)*3;g.fillStyle='#b93325';g.fillRect(x+w,56,W/n*.42,H);g.fillStyle='rgba(255,190,150,.13)';g.fillRect(x+W/n*.6+w,56,W/n*.16,H)}
+      g.fillStyle='rgba(60,6,10,.34)';g.fillRect(0,56,W,H);var p=e>0?this.pos(o,o.t0+Math.max(.3,e)):null,k=eo(e/.2);
+      for(i=0;i<2;i++){var a=i?o.s1:o.s2,sx=480+Math.sin(tt*(1.7+i*.6)+a)*360,sy=280+Math.sin(tt*(2.3-i*.5)+a*2)*130,sr=112;if(p){sx+=(p.x-sx)*k;sy+=(p.y-sy)*k;sr+=(p.r*1.35-sr)*k}g.fillStyle='rgba(255,226,170,.05)';g.beginPath();g.moveTo(i?W-90:90,56);g.lineTo(sx-sr*.9,sy);g.lineTo(sx+sr*.9,sy);g.fill();var h=g.createRadialGradient(sx,sy,0,sx,sy,sr);h.addColorStop(0,'rgba(255,220,160,.5)');h.addColorStop(.8,'rgba(255,200,140,.32)');h.addColorStop(1,'rgba(255,200,140,0)');circ(g,sx,sy,sr,h)}
+      for(i=0;i<8;i++){g.fillStyle=i%2?'#f7f3ea':'#8c1d13';g.beginPath();g.arc(i*120+60,84,60,0,Math.PI);g.fill();g.fillStyle='rgba(60,6,10,.12)';g.beginPath();g.arc(i*120+60,84,60,0,Math.PI);g.arc(i*120+60,84,48,Math.PI,0,true);g.fill()}
+      box(g,-10,54,W+20,32,0,'#6d140c');for(i=0;i<20;i++){var b=.5+.5*Math.sin(tt*(e<0?9:4)-i*.9);circ(g,24+i*48,71,11,'rgba(255,226,138,'+(.1+.3*b).toFixed(3)+')');circ(g,24+i*48,71,6,b>.5?'#ffe9a0':'#d79a1c')}},
+    /* la cible et ce qui la tient. al : elle attend encore un clic */
+    montre:function(g,o,t,tt,al,ba){var p=this.pos(o,t),f='#3b2a22';
+      if(o.e===0){box(g,p.x-8,p.y,16,H-p.y,0,f);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(p.x-4,p.y,3,H-p.y)}else if(o.e===1){g.strokeStyle='#e9d9b5';g.lineWidth=5;g.beginPath();[-1,1].forEach(function(z){g.moveTo(p.x+z*p.r*.5,84);g.lineTo(p.x+z*p.r*.5,p.y)});g.stroke()}else{var c=o.e===2?0:W;box(g,Math.min(c,p.x),p.y-8,Math.abs(c-p.x),16,0,f);g.fillStyle='rgba(255,255,255,.12)';g.fillRect(Math.min(c,p.x),p.y-5,Math.abs(c-p.x),3)}
+      g.save();g.translate(p.x,p.y);g.rotate((ba||0)+Math.sin((t-o.t0)*22)*.07*Math.exp(-Math.max(0,t-o.t0-.2)*5));this.disque(g,p.r,tt,al,o.k);g.restore();return p},
+    /* le comptoir et ses canards, devant la cible */
+    devant:function(g,tt){for(var i=-1;i<9;i++){var x=((i*130+tt*26)%1170+1170)%1170-90,y=H-42+Math.sin(tt*3+i)*3;g.fillStyle='#e9b51d';g.beginPath();g.ellipse(x,y,24,14,0,0,TAU);g.fill();tri3(g,x-20,y-4,x-36,y-16,x-14,y-10,'#e9b51d');circ(g,x+16,y-17,11,'#f3c623');circ(g,x+20,y-19,2.2,K);tri3(g,x+25,y-19,x+37,y-14,x+25,y-11,O);g.fillStyle='#d19c12';g.beginPath();g.ellipse(x-4,y-2,12,6,-.2,0,TAU);g.fill()}
+      g.fillStyle='#8c1d13';g.fillRect(0,H-34,W,34);g.fillStyle='#b3392a';g.fillRect(0,H-34,W,6);g.fillStyle='#f7f3ea';for(i=0;i<16;i+=2)g.fillRect(i*60,H-20,60,20)},
+    draw:function(g,o,t){var i,k=o.zk,b=k!=null?Math.sin(k*34)*.09*Math.exp(-k*5):0,p;this.fond(g,o,t);if(t<o.t0){this.devant(g,t);return}p=this.montre(g,o,t,t,k==null&&o.zf==null,b);
       /* la fléchette reste plantée là où on a cliqué */
-      if(o.hx!=null&&(k!=null||o.zf!=null||t-o.ht<.5)){var f=k!=null?k:o.zf!=null?o.zf:t-o.ht;this.flechette(g,o.hx*p.r,o.hy*p.r,eo(f/.11))}else if(k!=null)this.flechette(g,0,0,eo(k/.11));
-      g.restore();
+      if(o.hx!=null&&(k!=null||o.zf!=null||t-o.ht<.5)){var f=k!=null?k:o.zf!=null?o.zf:t-o.ht;this.flechette(g,p.x+o.hx*p.r,p.y+o.hy*p.r,eo(f/.11))}else if(k!=null)this.flechette(g,p.x,p.y,eo(k/.11));
+      this.devant(g,t);
       if(k!=null&&k>.08){var u=cl((k-.08)/.5);ring(g,p.x,p.y,p.r*(.3+u*1.5),'rgba(255,255,255,'+(1-u)+')',14*(1-u)+1);ring(g,p.x,p.y,p.r*(.2+u),'rgba(243,198,35,'+(1-u)+')',10*(1-u)+1);for(i=0;i<12;i++){var an=i*TAU/12,q1=p.r*(1.08+u*.25),q2=q1+34*Math.sin(u*Math.PI);g.strokeStyle='rgba(255,233,160,'+(1-u)+')';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(p.x+Math.cos(an)*q1,p.y+Math.sin(an)*q1);g.lineTo(p.x+Math.cos(an)*q2,p.y+Math.sin(an)*q2);g.stroke()}
-        var ty=p.y-p.r-34;if(ty<118)ty=p.y+p.r+30;at(g,p.x,ty,bo((k-.08)/.22),function(){big(g,'DANS LE MILLE !',2,4,46,'rgba(60,8,4,.45)');big(g,'DANS LE MILLE !',0,0,46,'#fff')})}},
+        var ty=p.y-p.r-34;if(ty<118)ty=p.y+p.r+30;at(g,Math.max(170,Math.min(W-170,p.x)),Math.min(ty,410),bo((k-.08)/.22),function(){big(g,'DANS LE MILLE !',2,4,46,'rgba(60,8,4,.45)');big(g,'DANS LE MILLE !',0,0,46,'#fff')})}},
     hit:function(o,t,x,y){if(t<o.t0)return 0;var p=this.pos(o,t),q=Math.hypot(x-p.x,y-p.y);if(q>p.r+4)return -2;o.hx=(x-p.x)/p.r;o.hy=(y-p.y)/p.r;o.ht=t;return q<=p.m+3+(A.marge||0)*.4?1:o.d<.3?-2:-1},
     but:function(o,t){var p=this.pos(o,t);return {x:p.x,y:p.y,r:p.m}}};
+  function tri3(g,a,b,c,d,e,f,k){g.fillStyle=k;g.beginPath();g.moveTo(a,b);g.lineTo(c,d);g.lineTo(e,f);g.closePath();g.fill()}
 
   /* 3. L'intrus */
   J.intrus={n:'L\'intrus',c:V,r:function(){return 'Trouve celui qui est différent des autres'},

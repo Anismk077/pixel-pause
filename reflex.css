@@ -99,3 +99,6 @@
 .ic-duo g{animation:icSaut calc(.9s*var(--v,1)) cubic-bezier(.3,0,.4,1) infinite;transform-box:fill-box;transform-origin:bottom}.ic-duo g+g{animation-delay:calc(-.45s*var(--v,1))}@keyframes icSaut{0%,50%,100%{transform:scaleY(1)}8%,46%{transform:scale(1.08,.88)}26%{transform:translateY(-5px) scaleY(1.04)}}
 @media (max-width:720px){.rx-rap .av-i{width:58px;height:58px}.rx-rap .av-i svg{width:39px;height:36px}}
 @media (prefers-reduced-motion:reduce){.rx-rap svg *,.rx-bo svg *{animation:none!important}.ic-sur .p{stroke-dasharray:none}}
+/* Dans le mille : l'écran du 1 contre 1 */
+.rx-mh{margin-bottom:18px}.rx-mh h3{margin:0}.rx-m3{grid-template-columns:repeat(3,1fr);margin-top:18px}.rx-ml{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:10px;font:500 16px/1.35 var(--font);color:#f1ece2}.rx-ml li{display:flex;align-items:center;gap:12px}.rx-ml em{flex:none;width:30px;height:30px;border-radius:50%;box-sizing:border-box;border:7px solid #f3c623;background:#f07a1a;box-shadow:0 0 0 2px #fff4c2}.rx-ml em.n{border-color:#3a342c;background:#e2361b;box-shadow:0 0 0 2px #8d857a}
+@media (max-width:720px){.rx-m3{grid-template-columns:1fr}}
