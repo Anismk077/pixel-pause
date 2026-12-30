@@ -14,6 +14,6 @@
 /* pseudo du bon côté près des bords, et plus gros dans Réflexes ; le mien a un liseré blanc */
 .sr.g b{left:auto;right:8px}.sr.h b{top:auto;bottom:calc(100% + 4px)}.sr.moi.h b{bottom:6px}
 .sr.moi{transition:none}
-:is(#v-reflex,#v-potion) .sr b{font-size:15px;padding:5px 9px 6px;max-width:150px;box-shadow:0 1px 4px rgba(0,0,0,.3)}:is(#v-reflex,#v-potion) .sr.moi b{box-shadow:0 0 0 2px #fff,0 1px 5px rgba(0,0,0,.4)}
+:is(#v-reflex,#v-potion,#v-memory) .sr b{font-size:15px;padding:5px 9px 6px;max-width:150px;box-shadow:0 1px 4px rgba(0,0,0,.3)}:is(#v-reflex,#v-potion,#v-memory) .sr.moi b{box-shadow:0 0 0 2px #fff,0 1px 5px rgba(0,0,0,.4)}
 /* pendant la consigne, les souris s'effacent un peu pour laisser lire */
-:is(#v-reflex,#v-potion) .sr-c{transition:opacity .2s}:is(#v-reflex,#v-potion).rx-lit .sr-c{opacity:.45}
+:is(#v-reflex,#v-potion,#v-memory) .sr-c{transition:opacity .2s}:is(#v-reflex,#v-potion,#v-memory).rx-lit .sr-c{opacity:.45}

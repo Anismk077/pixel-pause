@@ -31,7 +31,7 @@
     bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}],snakeio:[260,120,'points',{g:'m',m:['solo','solo','big','big']}],pool:[34,240,'coups',{g:'coups',low:1,n:1,m:['solo']}],mines:[70,120,'s',{g:'*',low:1,n:1,m:['easy','easy','mid','mid']}],
     c4:[1,90,'',{g:'*',win:1,n:1,m:['facile','solo','dur','dur']}],hockey:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}],pong:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}],tanks:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}]};
   /* grands jeux qui ont déjà leurs propres niveaux : même écran d'accueil, avec leurs modes */
-  var SOLO=['quiz','memory','maze','blocs','bj','poker','roue','rr','navale','plane','saut','baton','tennis'];
+  var SOLO=['quiz','maze','blocs','bj','poker','roue','rr','navale','plane','saut','baton','tennis'];
   var DIF=[{n:'Facile',c:'#3fe09a',a:.12,b:.5,s0:.82,s1:.94,z:3},{n:'Moyen',c:'#3fa9ff',a:.3,b:.78,s0:.95,s1:1.06,z:5},{n:'Difficile',c:'#f3c623',a:.5,b:1.05,s0:1.05,s1:1.18,z:8},{n:'Expert',c:'#e2361b',a:.75,b:1.4,s0:1.16,s1:1.32,z:12}];
   var WO=[{n:'Échauffement',d:'Atteins l\'objectif, tranquille',c:'#7fbf5c',i:'★'},{n:'Turbo',d:'Tout va plus vite',c:'#ff8a3d',i:'»'},{n:'Contre la montre',d:'Le temps est limité',c:'#3fa9ff',i:'⏱'},{n:'Marathon',d:'Des objectifs plus hauts',c:'#a46bff',i:'∞'},{n:'Duel final',d:'Atteins l\'objectif avant le robot',c:'#e2361b',i:'VS'}];
   var WOG=['Pour se mettre en jambes','Tout va plus vite','Il faut être régulier','Des objectifs plus hauts','Réservé aux champions'],WOL=['On apprend','On accélère','On se concentre','On enchaîne','Le dernier effort'];
@@ -101,8 +101,8 @@
   function menu(C){var d=INFO[C.id],id=C.id,t=T[id],h='',o=data(id),k=o.k||0,dn=done(id,k),n=Math.min(TOT-1,dn),rec=d.grand?(t&&t[3].g!=='*'?C.best(t[3].g):0):d.rec===false?0:C.best(d.recKey?d.recKey({mode:C.L.modes[0][0]}):C.L.modes[0][0]);
     open(C);C.scr='menu';
     if(t)h+=hero(C,'Aventure · '+DIF[k].n+' · '+wnom(id,Math.floor(n/NL)),'Niveau '+(n+1),'Objectif : '+goalTxt(level(id,k,n)),'<div class="av-pg"><span><u style="width:'+(dn/TOT*100)+'%"></u></span><em>'+dn+' / '+TOT+' niveaux · '+sum(id)+' ★</em></div>',dn?'Continuer':'Commencer','suite','<button type="button" class="av-line" data-a="aventure">Choisir un niveau</button>');
-    var ex=C.L.modes.filter(function(m){return m[0]!=='online'&&m[0]!=='v1'});if(id==='memory'||id==='quiz')ex=[['solo','Jouer',id==='quiz'?'14 thèmes au choix, défi du jour':'Seul, contre l\'ordi ou à deux']];
-    if(!t&&ex.length){var m0=ex[0],seul=ex.length===1;h+=hero(C,id==='memory'||id==='quiz'?'Partie libre':seul?'Contre l\'ordi':esc(m0[1]),esc(C.L.n),esc(m0[2]),'','Jouer','m:'+m0[0],'');ex=ex.slice(1)}
+    var ex=C.L.modes.filter(function(m){return m[0]!=='online'&&m[0]!=='v1'});if(id==='quiz')ex=[['solo','Jouer',id==='quiz'?'14 thèmes au choix, défi du jour':'Seul, contre l\'ordi ou à deux']];
+    if(!t&&ex.length){var m0=ex[0],seul=ex.length===1;h+=hero(C,id==='quiz'?'Partie libre':seul?'Contre l\'ordi':esc(m0[1]),esc(C.L.n),esc(m0[2]),'','Jouer','m:'+m0[0],'');ex=ex.slice(1)}
     var niv=[],pl=[],au=[],l0=ex.filter(function(m){return NIV.test(m[1])}).length;
     if(t&&!(t[3]&&(t[3].low||t[3].win||t[3].end||t[3].g)))au.push(card('ordi',IC.robot,'Contre l\'ordi','4 robots à battre en direct',(o.b.filter(function(x){return x}).length)+' / 4 battus'));
     ex.forEach(function(m){var j=nbj(m),solo=m[0]==='solo'&&!l0&&ex.filter(function(x){return !nbj(x)}).length===1&&m[1]!=='Jouer'&&d.grand!==2;
