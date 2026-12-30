@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-30 11:15", "quoi": "Réflexes : plus de temps pour lire la consigne de chaque mini-jeu (en solo, un clic la passe), et en salon le pseudo de chaque joueur suit sa souris, la tienne aussi.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-reflexes-pseudos.jpg", "commit": ""},
     {"date": "2026-12-30 11:03", "quoi": "Le jeu Réflexes est entièrement refait : 12 mini-jeux, 36 niveaux, un vrai départ 3, 2, 1 et une nouvelle interface animée. En salon, tout le monde joue sur le même écran avec sa souris et le plus rapide gagne la manche.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-reflexes.jpg", "commit": ""},
     {"date": "2026-12-30 10:57", "quoi": "Nouveau : le défi du jour. Un mini-jeu différent chaque jour, la même partie pour tout le monde, un classement remis à zéro à minuit et un lien pour envoyer son score à ses potes.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-defi-du-jour.jpg", "commit": ""},
     {"date": "2026-12-30 10:45", "quoi": "Le classement s'ouvre directement sur « Depuis toujours ». Un clic sur « Cette semaine » montre les scores de la semaine.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-classement.jpg", "commit": ""},
