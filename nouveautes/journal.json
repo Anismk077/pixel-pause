@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-30 14:20", "quoi": "Tri sélectif, Fusée et les deux jeux Jongles sont retirés. Les boutiques ne sont plus dans les jeux : tout s'achète dans l'onglet Boutique, qui a maintenant un rayon Mini-golf.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-boutique-seule.jpg", "commit": ""},
     {"date": "2026-12-30 13:08", "quoi": "Potions refait de zéro, avec la même interface que Réflexes et tout à la souris ou au doigt : 36 niveaux dans 6 décors, 8 épreuves, un robot et un mode 2 joueurs. En salon, tout le monde joue sur la même table avec sa souris et son pseudo.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-potions.jpg", "commit": ""},
     {"date": "2026-12-30 12:22", "quoi": "Course de frappe refaite de zéro, avec la même interface que Réflexes : vraie course de voitures, 36 niveaux dans 6 décors, 4 parties rapides (dont la pluie de mots), 8 épreuves et un mode salon avec podium.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-course-de-frappe.jpg", "commit": ""},
     {"date": "2026-12-30 12:17", "quoi": "Réflexes : après une erreur, la croix rouge disparaît tout de suite. Elle pouvait rester affichée pendant les manches suivantes.", "qui": "Anis", "avec": "Claude", "capture": "reflexes-croix.jpg", "commit": ""},
