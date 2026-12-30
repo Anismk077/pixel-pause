@@ -29,7 +29,7 @@
     {id:'reflex',name:'Réflexes',desc:'Appuie dès que ça devient rouge',min:2},
     {id:'c4',name:'Quatre en ligne',desc:'Aligne 4 jetons, de 2 à 4 joueurs',min:2,max:4},
     {id:'potion',name:'Potions',desc:'Chacun sa table et le plus rapide gagne, ou tous ensemble sur les niveaux',min:2,max:8},
-    {id:'garde',name:'DEFEND MONTREUIL',desc:'Tower defense en duo, en équipe',min:1,max:2},
+    {id:'garde',name:'DEFEND MONTREUIL',desc:'Entraide contre les slimes, ou 1 contre 1',min:1,max:2},
     {id:'navale',name:'Bataille navale',desc:'De 2 à 4 flottes, grille au choix',min:2,max:4},
     {id:'blocs',name:'Blocs (duel)',desc:'Tes lignes montent chez les autres',min:2,max:8},
     {id:'pong',name:'Pong néon',desc:'Un contre un, raquettes et balle qui accélère',min:2,max:2},
