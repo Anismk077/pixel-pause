@@ -27,7 +27,7 @@
   function day(off){var d=new Date();d.setDate(d.getDate()-off);return PP.site.day(d)}
   function label(off){var d=new Date();d.setDate(d.getDate()-off);return d.toLocaleDateString('fr-FR',{weekday:'short',day:'numeric'})}
   function games(){var o={};document.querySelectorAll('#tiles .row-game[data-go]').forEach(function(r){var n=r.querySelector('.rg-name');o[r.dataset.go]=n?n.textContent:r.dataset.go});return o}
-  var PAGE_N={menu:'Accueil',room:'Salon',friends:'Amis',account:'Compte',perso:'Mon perso',settings:'Paramètres',join:'Rejoindre',admin:'Admin',defi:'Défi du jour'};
+  var PAGE_N={menu:'Accueil',room:'Salon',friends:'Amis',account:'Compte',perso:'Mon perso',settings:'Paramètres',join:'Rejoindre',admin:'Admin'};
   function gname(id){var G=cache.G||(cache.G=games());return G[id]||PAGE_N[id]||id||'?'}
   function bars(list,max,cls){max=max||Math.max.apply(null,list.map(function(x){return x[1]}).concat([1]));return '<div class="ad-bars '+(cls||'')+'">'+list.map(function(x){return '<div class="ad-bar"><span class="ad-bl">'+esc(x[0])+'</span><span class="ad-bt"><i style="width:'+Math.max(2,x[1]/max*100)+'%"></i></span><b>'+esc(x[2]||x[1])+'</b></div>'}).join('')+'</div>'}
   function sum(docs,k){var o={};docs.forEach(function(d){var m=d[k]||{};Object.keys(m).forEach(function(s){o[s]=(o[s]||0)+m[s]})});return Object.keys(o).map(function(s){return [s,o[s]]}).sort(function(a,b){return b[1]-a[1]})}
@@ -68,7 +68,7 @@
   function neuf(){var b=box.querySelector('.ad-body');if(!b)return;b.classList.add('neuf');clearTimeout(b._n);b._n=setTimeout(function(){b.classList.remove('neuf')},900)}
   function render(){
     if(!isAdmin){box.innerHTML='<div class="panel"><p class="muted">Page réservée aux admins.</p></div>';return}
-    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['pouv','Mes pouvoirs','pouv'],['defi','Défi du jour',''],['done','Jeux finis',''],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
+    var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['pouv','Mes pouvoirs','pouv'],['done','Jeux finis',''],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
     if(!T.length){box.innerHTML='<div class="panel"><p class="muted">Tu es admin, mais aucune permission ne t\'a encore été donnée.</p></div>';return}
     if(!T.some(function(t){return t[0]===tab}))tab=T[0][0];
     /* le menu reste en place : seul le contenu change, et l'ancien reste visible (grisé) jusqu'à l'arrivée du nouveau */
@@ -79,7 +79,7 @@
       box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;neuf();render();if(window.scrollY>box.offsetTop)window.scrollTo(0,0)}})}
     box.querySelectorAll('[data-tab]').forEach(function(b){var on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
     var kept=!fiche&&((tab==='home'&&cache.home)||(tab==='players'&&cache.pl));if(!kept)box.querySelector('.ad-body').classList.add('busy');
-    ({home:home,players:players,rooms:rooms,pouv:pouv,defi:defi,done:done,news:news,msgs:msgs,admins:admins})[tab]();
+    ({home:home,players:players,rooms:rooms,pouv:pouv,done:done,news:news,msgs:msgs,admins:admins})[tab]();
   }
 
   /* ---------- Vue d'ensemble ---------- */
@@ -310,19 +310,6 @@
       el.querySelectorAll('[data-pt]').forEach(function(c){c.onchange=function(){V.set(g,c.dataset.pt,c.checked?1:0);var k=V.count(g);el.querySelector('.acc-h .muted').textContent=k?k+' actif'+(k>1?'s':''):''}})}
     b.querySelectorAll('.pvr-g').forEach(card);
     $('ad-off').onclick=function(){V.off();b.querySelectorAll('.pvr-g').forEach(card);PP.toast('Tous les pouvoirs sont coupés','ok')}}
-
-  /* ---------- Défi du jour : le classement tel que les joueurs le voient, et un aperçu rempli de comptes de bot ----------
-     Les bots sont fabriqués ici, à l'affichage : rien n'est écrit dans la base, donc aucun joueur ne les voit. */
-  var dfBots=true,BOTS=['Nolan','Kenza77','Zak','Lina','Mxth','Sofiane','Jade.b','TomTom','Rayan','Ines','Hugo93','Maelys','Yanis','Chloe','Ilyes','Lou','Enzo','Sarah','Noah','Amel','Leo','Camille','Bilal','Eva'],dfAv=null;
-  function defi(){var b=box.querySelector('.ad-body'),X=PP.defi;if(!X){b.innerHTML='<p class="muted">Recharge la page pour voir le défi.</p>';return}
-    var J=X.jour(),top={mjtuiles:92,mjcible:560,mjpasserelle:34,mjballons:330,mjcanon:650,mjcouleur:41,mjrebond:780,mjpigeon:360,mjtri:47,mjpluie:610,mjcomptebon:280,mjcouteaux:88,mjaiguillage:29,mjpanier:520}[J.g]||100;
-    if(!dfAv)dfAv=BOTS.map(function(){try{return PP.perso.random()}catch(e){return null}});
-    b.innerHTML='<div class="df-adm"><div class="ad-sec"><b>Défi du jour : '+esc(X.nom(J.g))+'</b><button type="button" class="mini primary" data-go="defi">Ouvrir la page des joueurs</button></div><span class="ad-seg"><button type="button" data-dfb="1" class="'+(dfBots?'on':'')+'" aria-pressed="'+dfBots+'">Aperçu avec des bots</button><button type="button" data-dfb="" class="'+(dfBots?'':'on')+'" aria-pressed="'+!dfBots+'">Vrais scores</button></span>'+
-      (dfBots?'<p class="df-avis">Aperçu : ces '+BOTS.length+' comptes sont des bots. Ils existent seulement sur cette page, les joueurs ne les voient jamais.</p>':'')+'<article class="cl-board"><header><div><h3>Classement du jour</h3></div></header><div class="cl-res"><p class="wait">Chargement…</p></div></article></div>';
-    b.classList.remove('busy');var r=b.querySelector('.cl-res');
-    b.querySelectorAll('[data-dfb]').forEach(function(x){x.onclick=function(){dfBots=!!x.dataset.dfb;defi()}});
-    if(dfBots){r.innerHTML=X.tableau(J,BOTS.map(function(n,i){return {uid:'bot'+i,n:n,av:dfAv[i],v:Math.max(1,Math.round(top*Math.pow(.93,i)))}}),'');return}
-    X.charge(J).then(function(l){if(document.contains(r))r.innerHTML=X.tableau(J,l,C.user?C.user.uid:'')}).catch(function(){r.innerHTML='<p class="muted">Classement indisponible pour l\'instant.</p>'})}
 
   /* ---------- Salons ---------- */
   function rooms(){var db=C.db,now=Date.now();

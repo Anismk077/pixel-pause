@@ -3,7 +3,7 @@
 PP.site=(function(){
   'use strict';
   var C=PP.cloud,S={online:0,blocked:[],listeners:[]};
-  var PAGES={defi:1,menu:1,room:1,join:1,perso:1,friends:1,account:1,settings:1,admin:1};
+  var PAGES={menu:1,room:1,join:1,perso:1,friends:1,account:1,settings:1,admin:1};
   function emit(){S.listeners.forEach(function(f){try{f(S)}catch(e){}})}
   S.on=function(f){S.listeners.push(f)};
   function day(d){d=d||new Date();return 'd'+d.getFullYear()+('0'+(d.getMonth()+1)).slice(-2)+('0'+d.getDate()).slice(-2)}
