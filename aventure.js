@@ -28,7 +28,7 @@
     m3chamboule:[900,90,'pts',{max:1900}],m3boxe:[2400,75,'pts'],m3trampoline:[1700,75,'pts'],m3dalles:[230,90,'pts',{n:1}],
     /* grands jeux : g = nom du record donné à C.best (le score n'est connu qu'à la fin), m = modes joués par difficulté */
     stack:[26,60,'étages',{g:'h',m:['solo']}],bricks:[3200,120,'pts',{g:'pts',m:['solo']}],flap:[24,60,'cheminées',{g:'pts',m:['solo','solo','hard','hard']}],wire:[11,60,'panneaux',{g:'pts',m:['solo'],n:1}],marz:[260,90,'kg',{g:'kg',m:['solo']}],
-    bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}],snakeio:[260,120,'points',{g:'m',m:['solo','solo','big','big']}],reflex:[330,20,'ms',{g:'*',low:1,n:1,m:['facile','solo','dur','extreme']}],pool:[34,240,'coups',{g:'coups',low:1,n:1,m:['solo']}],mines:[70,120,'s',{g:'*',low:1,n:1,m:['easy','easy','mid','mid']}],
+    bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}],snakeio:[260,120,'points',{g:'m',m:['solo','solo','big','big']}],pool:[34,240,'coups',{g:'coups',low:1,n:1,m:['solo']}],mines:[70,120,'s',{g:'*',low:1,n:1,m:['easy','easy','mid','mid']}],
     c4:[1,90,'',{g:'*',win:1,n:1,m:['facile','solo','dur','dur']}],hockey:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}],pong:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}],tanks:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}]};
   /* grands jeux qui ont déjà leurs propres niveaux : même écran d'accueil, avec leurs modes */
   var SOLO=['typing','quiz','memory','maze','potion','blocs','bj','poker','roue','rr','navale','plane','saut','baton','tennis'];
