@@ -7,7 +7,7 @@ PP.track=(function(){
   'use strict';
   var C=PP.cloud,T={};
   if(!C||!C.whenReady)return T;
-  var PAGES={menu:1,room:1,join:1,perso:1,friends:1,account:1,settings:1,admin:1};
+  var PAGES={defi:1,menu:1,room:1,join:1,perso:1,friends:1,account:1,settings:1,admin:1};
   var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<900);
   function sid(){var s=null;try{s=localStorage.getItem('pp-sid');if(!s){s=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('pp-sid',s)}}catch(e){s='x'+Math.random().toString(36).slice(2)}return s}
   var SID=sid().slice(0,30),GID='g-'+SID;
