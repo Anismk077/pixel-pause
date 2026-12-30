@@ -19,14 +19,16 @@ PP.track=(function(){
     if(/Edg\//.test(u))b='Edge';else if(/OPR\/|Opera/.test(u))b='Opera';else if(/SamsungBrowser/.test(u))b='Samsung';else if(/Firefox\//.test(u))b='Firefox';else if(/Chrome\//.test(u))b='Chrome';else if(/Safari\//.test(u))b='Safari';
     if(/iPhone|iPad|iPod/.test(u))o='iOS';else if(/Android/.test(u))o='Android';else if(/Windows/.test(u))o='Windows';else if(/Mac OS X/.test(u))o='macOS';else if(/CrOS/.test(u))o='ChromeOS';else if(/Linux/.test(u))o='Linux';
     return b+' · '+o}
-  function ref(){var r=document.referrer||'';if(!r)return 'direct';try{var h=new URL(r).hostname.replace(/^www\./,'');return h===location.hostname?'':h.slice(0,40)}catch(e){return 'autre'}}
+  /* arrivé par une page de jeu (jeux/, en/) : la vraie provenance, gardée par cette page */
+  function prov(){var r=document.referrer||'';try{if(r&&new URL(r).hostname===location.hostname)r=sessionStorage.getItem('pp-ref')||r}catch(e){}return r}
+  function ref(){var r=prov();if(!r)return 'direct';try{var h=new URL(r).hostname.replace(/^www\./,'');return h===location.hostname?'':h.slice(0,40)}catch(e){return 'autre'}}
   /* v2 (03/12/2026) : plus de détails pour la page Admin.
      - lien complet d'arrivée (sans les paramètres de suivi trop longs), page d'arrivée, paramètres utm_* ;
      - appareil détaillé (navigateur + version, système + version, modèle Android, écran, langue, fuseau horaire) ;
      - localisation approximative à partir de l'adresse IP (pays, région, ville, fournisseur d'accès) via GeoJS,
        sinon ipapi.co. Pas d'adresse postale : la ville d'une IP est souvent celle du fournisseur, pas celle du joueur.
      Tout ça n'est lisible que par les admins (règles Firestore) et est expliqué sur /confidentialite.html. */
-  function refUrl(){var r=document.referrer||'';if(!r)return '';try{var u=new URL(r);if(u.hostname===location.hostname)return '';return (u.hostname.replace(/^www\./,'')+u.pathname).slice(0,120)}catch(e){return ''}}
+  function refUrl(){var r=prov();if(!r)return '';try{var u=new URL(r);if(u.hostname===location.hostname)return '';return (u.hostname.replace(/^www\./,'')+u.pathname).slice(0,120)}catch(e){return ''}}
   function land(){var q={};try{var sp=new URLSearchParams(location.search);['utm_source','utm_medium','utm_campaign','ref','salon','ami'].forEach(function(k){var v=sp.get(k);if(v)q[k.replace('utm_','')]=v.slice(0,40)})}catch(e){}
     return {path:(location.pathname+(location.hash||'')).slice(0,60),q:q}}
   function detail(){var u=navigator.userAgent,m,o={};

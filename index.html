@@ -3,11 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pixel Pause — jeux solo et entre potes</title>
-<meta name="description" content="Pixel Pause : des jeux dans le navigateur. FPS 3 modes, kart en écran partagé, sumo 3D, foot 2v2, snake multijoueur, Mot imposteur, Devine où en 3D… Invite tes potes avec un code à 3 chiffres.">
+<title>Pixel Pause : jeux gratuits en ligne, seul ou entre potes</title>
+<meta name="description" content="Des jeux gratuits à lancer dans le navigateur, sans rien installer. Seul, à deux sur le même écran, ou entre potes en ligne avec un code à 3 chiffres : réflexes, kart, puzzle, FPS, Memory…">
+<link rel="canonical" href="https://pixelpause.fr/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Pixel Pause">
+<meta property="og:title" content="Pixel Pause : jeux gratuits en ligne, seul ou entre potes">
+<meta property="og:description" content="Des jeux gratuits à lancer dans le navigateur, sans rien installer. Seul, à deux sur le même écran, ou entre potes en ligne avec un code à 3 chiffres : réflexes, kart, puzzle, FPS, Memory…">
+<meta property="og:url" content="https://pixelpause.fr/">
+<meta property="og:image" content="https://pixelpause.fr/docs/captures/accueil.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Pixel Pause","url":"https://pixelpause.fr/"}</script>
 <meta name="theme-color" content="#f1ece2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b8cff'/%3E%3Cpath d='M10 9h5a4 4 0 010 8h-2v6h-3z' fill='%23fff'/%3E%3C/svg%3E">
-<script>/* langue : le choix des Paramètres d'abord, sinon celle du navigateur (français, ou anglais pour les autres). La page reste cachée le temps d'être traduite, 2,5 s au plus. */(function(){var d=document.documentElement,l='';try{l=localStorage.getItem('pp-lang')||''}catch(e){}if(!l){var n=navigator.languages&&navigator.languages.length?[].slice.call(navigator.languages):[navigator.language||'fr'];l=/bot|crawl|spider|slurp|facebookexternalhit|preview/i.test(navigator.userAgent)||n.some(function(x){return /^fr\b/i.test(x)})?'fr':'en'}window.PP_LANG=l;if(l!=='fr'){d.lang=l;d.className+=' pp-tr';setTimeout(function(){d.classList.remove('pp-tr')},2500)}})()</script>
+<script>/* langue : le choix des Paramètres d'abord, sinon celle du navigateur (français, ou anglais pour les autres). La page reste cachée le temps d'être traduite, 2,5 s au plus. */(function(){var d=document.documentElement,l='';try{l=localStorage.getItem('pp-lang')||''}catch(e){}/* ?lang=en : lien des pages en anglais (en/), valable pour l'onglet */if(!l){try{var q=/[?&]lang=(fr|en)\b/.exec(location.search);if(q)sessionStorage.setItem('pp-lang-onglet',q[1]);l=q?q[1]:sessionStorage.getItem('pp-lang-onglet')||''}catch(e){}}if(!l){var n=navigator.languages&&navigator.languages.length?[].slice.call(navigator.languages):[navigator.language||'fr'];l=/bot|crawl|spider|slurp|google-inspectiontool|facebookexternalhit|preview/i.test(navigator.userAgent)||n.some(function(x){return /^fr\b/i.test(x)})?'fr':'en'}window.PP_LANG=l;if(l!=='fr'){d.lang=l;d.className+=' pp-tr';setTimeout(function(){d.classList.remove('pp-tr')},2500)}})()</script>
 <style>.pp-tr body{visibility:hidden}html:not([lang=fr]) .azerty{display:none}</style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -307,7 +316,7 @@
 
 </main>
 
-<footer><div class="wrap"><span>Pixel Pause — fait à Arcueil, 2026. <a href="#soutien" data-go="soutien">Soutenir le site · proposer un jeu</a></span><span>Les records restent dans ton navigateur · cartes © OpenStreetMap / OpenFreeMap · vues de rue © contributeurs Panoramax · <a href="confidentialite.html">Confidentialité</a></span></div></footer>
+<footer><div class="wrap"><span>Pixel Pause — fait à Arcueil, 2026. <a href="#soutien" data-go="soutien">Soutenir le site · proposer un jeu</a> · <a href="/jeux/">Les jeux en détail</a> · <a href="/en/" lang="en" hreflang="en">Games in English</a></span><span>Les records restent dans ton navigateur · cartes © OpenStreetMap / OpenFreeMap · vues de rue © contributeurs Panoramax · <a href="confidentialite.html">Confidentialité</a></span></div></footer>
 
 <script src="langs.js?v=1.0"></script>
 <script src="i18n-jeux.js?v=240"></script>
@@ -317,7 +326,7 @@
 <script src="debouche-en.js?v=3"></script>
 <script src="memory-en.js?v=1"></script>
 <script src="garde-en.js?v=1"></script>
-<script src="langue.js?v=230"></script>
+<script src="langue.js?v=253"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
@@ -334,7 +343,7 @@
 <script src="garderobe.js?v=1"></script>
 <script src="perso.js?v=220"></script>
 <script src="cloud.js?v=11.2"></script>
-<script src="stats.js?v=1.6"></script>
+<script src="stats.js?v=253"></script>
 <script src="scores.js?v=251"></script>
 <script src="classement.js?v=223"></script>
 <script src="duel.js?v=1.2"></script>
@@ -343,7 +352,7 @@
 <script src="account.js?v=10.4m1"></script>
 <script src="friends.js?v=2.0"></script>
 <script src="hub.js?v=213"></script>
-<script src="track.js?v=2.2"></script>
+<script src="track.js?v=2.3"></script>
 <script src="admin.js?v=214"></script>
 <script src="soutien.js?v=3.1"></script>
 <script src="touch.js?v=240"></script>

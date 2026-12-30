@@ -1,0 +1,31 @@
+/* Pixel Pause : style des pages de jeux (jeux/ et en/), les mêmes couleurs et polices que le site. */
+:root{--bg:#f1ece2;--bg2:#e8e1d3;--panel:#fbf8f2;--line:#d8cebc;--ink:#141210;--mute:#6b645a;--acc:#c92c13;--f:"Inter Tight","Helvetica Neue",Arial,sans-serif;--d:"Anton",Impact,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.6 var(--f);-webkit-text-size-adjust:100%}
+.w{max-width:1180px;margin:0 auto;padding:0 20px}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--acc);outline-offset:3px}
+header{border-bottom:1px solid var(--line)}
+header .w{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px}
+.logo{font:400 24px/1 var(--d);text-transform:uppercase;text-decoration:none;white-space:nowrap}.logo span{color:var(--acc)}
+nav{display:flex;gap:4px}nav a{font-weight:600;font-size:15px;text-decoration:none;padding:10px;border-radius:4px}nav a:hover{background:var(--bg2)}
+.fil{font-size:14px;color:var(--mute);margin:20px 0 0}
+h1{font:400 clamp(44px,7vw,84px)/1.02 var(--d);text-transform:uppercase;margin:0 0 16px;text-wrap:balance}
+main>h1{font-size:clamp(38px,5.5vw,64px);margin-top:36px}
+h2{font:400 30px/1.1 var(--d);text-transform:uppercase;margin:0 0 14px}
+h3{font-size:18px;line-height:1.35;margin:18px 0 2px}
+p{margin:0 0 12px;max-width:65ch}
+.intro{font-size:19px;line-height:1.5;margin-bottom:22px}
+.haut{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:40px;align-items:center;padding:20px 0 48px}
+img{display:block;width:100%;height:auto;border-radius:6px;background:var(--bg2)}
+.jouer{display:inline-block;background:var(--acc);color:#fff;font-weight:700;font-size:18px;line-height:1.2;text-decoration:none;padding:16px 28px;border-radius:4px}.jouer:hover{background:var(--ink)}
+.sous{font-size:14px;color:var(--mute);margin:12px 0 0}
+section+section{border-top:1px solid var(--line);padding:32px 0}
+.deux{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:40px}
+dl{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px 32px;margin:0}
+dt{font-weight:700}dd{margin:0;color:#4e483f}
+.faq .jouer{margin-top:14px}
+.cartes{list-style:none;margin:0 0 28px;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:24px 20px}
+.cartes a{display:block;text-decoration:none}.cartes b{display:block;font:400 23px/1.2 var(--d);text-transform:uppercase;margin-top:10px}.cartes a:hover b{color:var(--acc)}.cartes span{color:var(--mute);font-size:15px}
+footer{border-top:1px solid var(--line);margin-top:24px;font-size:14px;color:var(--mute)}footer .w{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding-top:20px;padding-bottom:28px}
+@media (max-width:800px){.haut,.deux{grid-template-columns:minmax(0,1fr);gap:26px}.haut{padding:14px 0 34px}.jouer{display:block;text-align:center}}
