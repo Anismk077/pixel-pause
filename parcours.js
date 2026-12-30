@@ -106,7 +106,7 @@ PP.parcours=(function(){
     o=Object.assign({pm:6,etoiles:'',mondes:[]},o);o.nw=o.mondes.length;o.nb=o.nw*o.pm;o.etoiles=o.etoiles.slice(0,o.nb);
     var pm=o.pm,L=large(pm),a=o.etoiles.length,ici=Math.min(o.nb-1,a),sel=o.sel==null?ici:o.sel,moi0=++num,vieux=avant[o.id],pos=sel,peints={},vu=-1,h;avant[o.id]=a;
     h='<div class="av-h prc-h">'+(o.retour?'<button type="button" class="av-back" data-pc="retour">← Menu</button>':'')+'<h3>Parcours</h3><span class="prc-tt">'+ETO+'<b>'+total(o)+'</b> / '+o.nb*3+'</span></div>'+(o.haut||'')+'<div class="prc-f" aria-live="polite"></div>'+
-      '<div class="prc-ws" role="tablist" aria-label="Mondes"'+(o.nw<2?' hidden':'')+'>'+o.mondes.map(function(m,w){var ou=a>=w*pm;return '<button type="button" role="tab" data-pc="w:'+w+'" style="--c:'+m.c+'" class="'+(ou?somme(o,w)===pm*3?'or':'':'off')+'"><b>'+(w+1)+'</b><span>'+esc(m.n)+'</span><small>'+(ou?somme(o,w)+' / '+pm*3+' ★':CAD+'Bloqué')+'</small></button>'}).join('')+'</div>'+
+      '<div class="prc-wb"'+(o.nw<2?' hidden':'')+'><button type="button" class="prc-wf g" data-pc="wg" aria-label="Mondes précédents" hidden>'+JOU+'</button><div class="prc-ws" role="tablist" aria-label="Mondes">'+o.mondes.map(function(m,w){var ou=a>=w*pm;return '<button type="button" role="tab" data-pc="w:'+w+'" style="--c:'+m.c+'" class="'+(ou?somme(o,w)===pm*3?'or':'':'off')+'"><b>'+(w+1)+'</b><span>'+esc(m.n)+'</span><small>'+(ou?somme(o,w)+' / '+pm*3+' ★':CAD+'Bloqué')+'</small></button>'}).join('')+'</div><button type="button" class="prc-wf d" data-pc="wd" aria-label="Mondes suivants" hidden>'+JOU+'</button></div>'+
       '<div class="prc-c"><div class="prc-d" tabindex="-1"><div class="prc-t" style="width:'+L*o.nw+'px;min-width:100%;height:'+H+'px">'+o.mondes.map(function(m,w){var ou=a>=w*pm,s='<div class="prc-m'+(ou?'':' off')+'" data-w="'+w+'" style="left:'+w*L+'px;width:'+L+'px;--c:'+m.c+'"><div class="prc-n0"><b>'+esc(m.n)+'</b><span>'+(ou?esc(m.t||''):'Finis le monde '+w+' pour ouvrir ces niveaux')+'</span></div>';
           for(var i=0;i<pm;i++){var n=w*pm+i,p=point(n,pm),e=+(o.etoiles.charAt(n)||0),V=o.niveau(n),op=n<=a;s+='<button type="button" class="prc-n'+(op?'':' off')+(e?' ok':'')+(n===a?' ici':'')+(V.boss?' boss':'')+'" data-pc="n:'+n+'" style="left:'+f(p[0]-w*L)+'px;top:'+f(p[1])+'px" aria-label="Niveau '+(n+1)+', '+esc(V.n)+(op?e?', '+e+' étoile'+(e>1?'s':''):'':', bloqué')+'"><b>'+(V.boss&&!e?o.ico||COU:n+1)+'</b>'+(e?trois(e):op?'<em>Joue ici</em>':'<s>'+CAD+'</s>')+'</button>'}
           return s+'</div>'}).join('')+'<div class="prc-moi" aria-hidden="true"><span>'+moi(56)+'</span></div></div></div>'+
@@ -119,6 +119,11 @@ PP.parcours=(function(){
     function voir(){var x=D.scrollLeft,l=D.clientWidth;for(var w=Math.max(0,Math.floor((x-l*.6)/L));w<=Math.min(o.nw-1,Math.floor((x+l*1.6)/L));w++)if(!peints[w]){peints[w]=1;R.querySelector('.prc-m[data-w="'+w+'"]').insertAdjacentHTML('afterbegin',sol(o,w))}
       var m=Math.max(0,Math.min(o.nw-1,Math.floor((x+l*.45)/L)));if(m!==vu){vu=m;R.querySelectorAll('.prc-ws button').forEach(function(b,i){b.setAttribute('aria-selected',i===m)});var t=R.querySelector('.prc-ws'),b=t.children[m];if(t.scrollWidth>t.clientWidth)t.scrollTo({left:b.offsetLeft-t.clientWidth/2+b.offsetWidth/2,behavior:'smooth'})}
       R.querySelector('.prc-fl.g').hidden=x<8;R.querySelector('.prc-fl.d').hidden=x>L*o.nw-l-8}
+    /* les flèches de la rangée des mondes : là seulement s'il y a plus de mondes que de place, éteintes au bout */
+    var T=R.querySelector('.prc-ws'),FG=R.querySelector('.prc-wf.g'),FD=R.querySelector('.prc-wf.d');
+    function fleches(){var a=FG.hidden,long=T.scrollWidth>T.clientWidth+4||!a&&T.scrollWidth>T.parentNode.clientWidth+4;FG.hidden=FD.hidden=!long;if(!long)return;FG.disabled=T.scrollLeft<4;FD.disabled=T.scrollLeft>T.scrollWidth-T.clientWidth-4}
+    function rangee(s){var u=T.children[0].offsetWidth+8,n=Math.max(1,Math.floor((T.clientWidth+8)/u));T.scrollTo({left:(Math.round(T.scrollLeft/u)+s*n)*u,behavior:calme()?'auto':'smooth'})}
+    T.addEventListener('scroll',fleches,{passive:true});if(window.ResizeObserver)new ResizeObserver(fleches).observe(T.parentNode);fleches();
     function vers(x,vite){x=Math.max(0,Math.min(L*o.nw-D.clientWidth,x));D.scrollTo({left:x,behavior:vite||calme()?'auto':'smooth'});if(vite)voir()}
     /* si un monde tient dans la fenêtre on le montre en entier, sinon on centre le niveau */
     function centre(n,vite){var l=D.clientWidth;vers(L<=l+30?Math.floor(n/pm)*L-(n<pm?0:(l-L)/2):point(n,pm)[0]-l/2,vite)}
@@ -135,7 +140,7 @@ PP.parcours=(function(){
     function choisir(n,vite){n=Math.max(0,Math.min(o.nb-1,n));sel=n;R.querySelectorAll('.prc-n.sel').forEach(function(b){b.classList.remove('sel')});R.querySelector('[data-pc="n:'+n+'"]').classList.add('sel');fiche(n);centre(n,vite);if(ouvert(n)&&!vite)marche(pos,n)}
     function son(){try{PP.sfx.play('ui')}catch(e){}}
     R.addEventListener('click',function(e){var b=e.target.closest('[data-pc]');if(!b||b.disabled)return;e.stopPropagation();if(glisse&&glisse.fait){glisse=null;return}var p=b.dataset.pc.split(':');son();
-      if(p[0]==='retour')o.retour();else if(p[0]==='jouer'){if(ouvert(sel))o.jouer(sel)}else if(p[0]==='g')vers(D.scrollLeft-D.clientWidth*.7);else if(p[0]==='d')vers(D.scrollLeft+D.clientWidth*.7);
+      if(p[0]==='retour')o.retour();else if(p[0]==='wg')rangee(-1);else if(p[0]==='wd')rangee(1);else if(p[0]==='jouer'){if(ouvert(sel))o.jouer(sel)}else if(p[0]==='g')vers(D.scrollLeft-D.clientWidth*.7);else if(p[0]==='d')vers(D.scrollLeft+D.clientWidth*.7);
       else if(p[0]==='w'){var w=+p[1];if(a>=w*pm&&a<(w+1)*pm)centre(ici);else vers(w*L-20)}
       else if(p[0]==='n'){var n=+p[1];if(n===sel&&ouvert(n))o.jouer(n);else choisir(n)}});
     /* à la souris, on attrape la carte et on la fait glisser */
