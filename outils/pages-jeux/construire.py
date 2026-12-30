@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fabrique les pages que Google peut lire : jeux/, en/ et sitemap.xml, à partir de textes.py.
+"""Fabrique les pages que Google peut lire : jeux/, en/ et sitemap.xml, à partir de textes.py et textes2.py.
 Ajouter un jeu : une entrée dans textes.py, deux images jeux/images/<id>-fr.jpg et <id>-en.jpg (1200x675), puis
   python3 outils/pages-jeux/construire.py
 Ne modifie pas les fichiers fabriqués à la main, ils sont réécrits à chaque fois."""
@@ -8,6 +8,8 @@ from html import escape as h
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from textes import JEUX
+from textes2 import JEUX2
+JEUX = JEUX + JEUX2
 RACINE = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SITE = "https://pixelpause.fr"
 CSS = 1  # à augmenter quand jeux/pages.css change
@@ -27,15 +29,17 @@ T = {
 }
 def adresse(j, l): return ("/jeux/" if l == "fr" else "/en/games/") + j[l]["slug"] + "/"
 def partie(j, l): return ("/#" if l == "fr" else "/?lang=en#") + j["id"]
-def image(j, l): return f"/jeux/images/{j['id']}-{l}.jpg"
+def image(j, l): return j.get("img") or f"/jeux/images/{j['id']}-{l}.jpg"
+def taille(j): return (640, 360) if j.get("img") else (1200, 675)
+def langues(j): return [l for l in ("fr", "en") if l in j]
 
 # garde la provenance (Google, un autre site…) pour les statistiques : track.js la lit quand le joueur lance un jeu
 PROV = "<script>try{var r=document.referrer;if(r&&new URL(r).hostname!==location.hostname)sessionStorage.setItem('pp-ref',r)}catch(e){}</script>"
 ICONE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b8cff'/%3E%3Cpath d='M10 9h5a4 4 0 010 8h-2v6h-3z' fill='%23fff'/%3E%3C/svg%3E"
 
-def page(l, chemins, titre, desc, img, alt, donnees, corps):
+def page(l, chemins, titre, desc, img, alt, donnees, corps, dim=(1200, 675)):
     t = T[l]; o = "en" if l == "fr" else "fr"
-    alts = "\n".join(f'<link rel="alternate" hreflang="{x}" href="{SITE}{chemins[x]}">' for x in ("fr", "en")) + f'\n<link rel="alternate" hreflang="x-default" href="{SITE}{chemins["en"]}">'
+    alts = "\n".join(f'<link rel="alternate" hreflang="{x}" href="{SITE}{chemins[x]}">' for x in chemins) + f'\n<link rel="alternate" hreflang="x-default" href="{SITE}{chemins["en"]}">' if len(chemins) > 1 else ""
     ld = json.dumps({"@context": "https://schema.org", "@graph": donnees}, ensure_ascii=False).replace("<", "\\u003c")
     return f'''<!doctype html>
 <html lang="{l}">
@@ -53,8 +57,8 @@ def page(l, chemins, titre, desc, img, alt, donnees, corps):
 <meta property="og:description" content="{h(desc)}">
 <meta property="og:url" content="{SITE}{chemins[l]}">
 <meta property="og:image" content="{SITE}{img}">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="675">
+<meta property="og:image:width" content="{dim[0]}">
+<meta property="og:image:height" content="{dim[1]}">
 <meta property="og:image:alt" content="{h(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1ece2">
@@ -67,7 +71,7 @@ def page(l, chemins, titre, desc, img, alt, donnees, corps):
 {PROV}
 </head>
 <body>
-<header><div class="w"><a class="logo" href="{h(t['accueil'])}">Pixel Pause<span>.</span></a><nav><a href="{t['hub']}">{t['tous']}</a><a href="{chemins[o]}" lang="{o}" hreflang="{o}">{t['autre']}</a></nav></div></header>
+<header><div class="w"><a class="logo" href="{h(t['accueil'])}">Pixel Pause<span>.</span></a><nav><a href="{t['hub']}">{t['tous']}</a><a href="{chemins.get(o, T[o]['hub'])}" lang="{o}" hreflang="{o}">{t['autre']}</a></nav></div></header>
 <main class="w">
 {corps}
 </main>
@@ -76,16 +80,19 @@ def page(l, chemins, titre, desc, img, alt, donnees, corps):
 </html>
 '''
 def cartes(l, sauf=None):
+    liste = [j for j in JEUX if l in j]
+    if sauf:  # les 4 suivants dans la liste : chaque page reçoit des liens
+        i = liste.index(sauf); liste = (liste[i + 1:] + liste[:i])[:4]
     return '<ul class="cartes">' + "".join(
-        f'<li><a href="{adresse(j, l)}"><img src="{image(j, l)}" width="1200" height="675" loading="lazy" alt=""><b>{h(j[l]["nom"])}</b><span>{h(j[l]["carte"])}</span></a></li>'
-        for j in JEUX if j is not sauf) + "</ul>"
+        f'<li><a href="{adresse(j, l)}"><img src="{image(j, l)}" width="{taille(j)[0]}" height="{taille(j)[1]}" loading="lazy" alt=""><b>{h(j[l]["nom"])}</b><span>{h(j[l]["carte"])}</span></a></li>'
+        for j in liste) + "</ul>"
 def dl(paires): return "<dl>" + "".join(f"<div><dt>{h(a)}</dt><dd>{h(b[0].upper() + b[1:])}</dd></div>" for a, b in paires) + "</dl>"
 
 def page_jeu(j, l):
-    g = j[l]; t = T[l]; ch = {x: adresse(j, x) for x in ("fr", "en")}; url = SITE + ch[l]
+    g = j[l]; t = T[l]; ch = {x: adresse(j, x) for x in langues(j)}; url = SITE + ch[l]
     donnees = [
         {"@type": "VideoGame", "@id": url + "#jeu", "name": g["nom"], "url": url, "description": g["desc"], "image": SITE + image(j, l), "genre": j["genre"], "inLanguage": l,
-         "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "playMode": ["SinglePlayer", "MultiPlayer", "CoOp"] if j["id"] in ("potion", "debouche", "memory") else ["SinglePlayer", "MultiPlayer"],
+         "gamePlatform": "Web browser", "applicationCategory": "Game", "operatingSystem": "Any", "playMode": ["SinglePlayer", "MultiPlayer", "CoOp"] if j.get("coop") else ["SinglePlayer", "MultiPlayer"],
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "EUR"}, "publisher": {"@type": "Organization", "name": "Pixel Pause", "url": SITE + "/"}},
         {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": t["tous"], "item": SITE + t["hub"]}, {"@type": "ListItem", "position": 2, "name": g["nom"], "item": url}]}]
     corps = f'''<p class="fil"><a href="{t['hub']}">{t['tous']}</a> / {h(g['nom'])}</p>
@@ -94,7 +101,7 @@ def page_jeu(j, l):
 <p class="intro">{h(g['intro'])}</p>
 <a class="jouer" href="{h(partie(j, l))}">{t['jouer']}</a>
 <p class="sous">{t['sous']}</p></div>
-<a class="vue" href="{h(partie(j, l))}" tabindex="-1"><img src="{image(j, l)}" width="1200" height="675" fetchpriority="high" alt="{h(g['alt'])}"></a>
+<a class="vue" href="{h(partie(j, l))}" tabindex="-1"><img src="{image(j, l)}" width="{taille(j)[0]}" height="{taille(j)[1]}" fetchpriority="high" alt="{h(g['alt'])}"></a>
 </section>
 <section class="deux">
 <div><h2>{t['regle']}</h2>
@@ -111,32 +118,31 @@ def page_jeu(j, l):
 <a class="jouer" href="{h(partie(j, l))}">{t['jouer']}</a></section>
 <section><h2>{t['suite']}</h2>
 {cartes(l, j)}</section>'''
-    return page(l, ch, g["titre"], g["desc"], image(j, l), g["alt"], donnees, corps)
+    return page(l, ch, g["titre"], g["desc"], image(j, l), g["alt"], donnees, corps, taille(j))
 
 def page_hub(l):
     t = T[l]; ch = {x: T[x]["hub"] for x in ("fr", "en")}
-    donnees = [{"@type": "CollectionPage", "name": t["hub_t"], "url": SITE + ch[l], "inLanguage": l, "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": j[l]["nom"], "url": SITE + adresse(j, l)} for i, j in enumerate(JEUX)]}}]
+    donnees = [{"@type": "CollectionPage", "name": t["hub_t"], "url": SITE + ch[l], "inLanguage": l, "mainEntity": {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": j[l]["nom"], "url": SITE + adresse(j, l)} for i, j in enumerate([j for j in JEUX if l in j])]}}]
     corps = f'''<h1>{h(t['hub_t'])}</h1>
 <p class="intro">{h(t['hub_i'])}</p>
 {cartes(l)}
 <p><a class="jouer" href="{h(t['accueil'])}">{t['hub_l']}</a></p>'''
-    return page(l, ch, t["hub_t"], t["hub_d"], image(JEUX[-1], l), JEUX[-1][l]["alt"], donnees, corps)
+    return page(l, ch, t["hub_t"], t["hub_d"], image(JEUX[4], l), JEUX[4][l]["alt"], donnees, corps)
 
 def ecrire(chemin, texte):
     p = os.path.join(RACINE, chemin.lstrip("/")); os.makedirs(os.path.dirname(p), exist_ok=True)
     open(p, "w", encoding="utf-8").write(texte)
 
-plan = [("/", None)]
 for l in ("fr", "en"): ecrire(T[l]["hub"] + "index.html", page_hub(l))
 paires = [{x: T[x]["hub"] for x in ("fr", "en")}]
 for j in JEUX:
-    for l in ("fr", "en"):
+    for l in langues(j):
         assert os.path.exists(RACINE + image(j, l)), "image manquante : " + image(j, l)
         ecrire(adresse(j, l) + "index.html", page_jeu(j, l))
-    paires.append({x: adresse(j, x) for x in ("fr", "en")})
+    paires.append({x: adresse(j, x) for x in langues(j)})
 x = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">', f"<url><loc>{SITE}/</loc></url>"]
 for p in paires:
-    liens = "".join(f'<xhtml:link rel="alternate" hreflang="{k}" href="{SITE}{v}"/>' for k, v in [*p.items(), ("x-default", p["en"])])
-    x += [f"<url><loc>{SITE}{p[l]}</loc>{liens}</url>" for l in ("fr", "en")]
+    liens = "".join(f'<xhtml:link rel="alternate" hreflang="{k}" href="{SITE}{v}"/>' for k, v in [*p.items(), ("x-default", p["en"])]) if len(p) > 1 else ""
+    x += [f"<url><loc>{SITE}{p[l]}</loc>{liens}</url>" for l in p]
 ecrire("/sitemap.xml", "\n".join(x + ["</urlset>", ""]))
-print(len(paires) * 2, "pages et sitemap.xml")
+print(sum(map(len, paires)), "pages et sitemap.xml")
