@@ -211,7 +211,7 @@
   function ev(a){if(S.host)S.ev.push(a)}
 
   /* ---------- effets ---------- */
-  function fxHit(x,y,z,col,txt){var f={x:x,y:y,z:z,t:0,col:col||'#fff',txt:txt||pick(['POW','BAM','PAF','BONK','CRAC','VLAN'])};S.fx.push(f);sparks(x,y,z,col,8);ev(['fx',Math.round(x),Math.round(y),Math.round(z),f.col,f.txt])}
+  function fxHit(x,y,z,col,txt){var f={x:x,y:y,z:z,t:0,col:col||'#fff',txt:txt||pick(['POW','BAM','PAF','BONK','CRAC',(window.PP&&PP.lang&&PP.lang!=='fr'?'WHAM':'VLAN')])};S.fx.push(f);sparks(x,y,z,col,8);ev(['fx',Math.round(x),Math.round(y),Math.round(z),f.col,f.txt])}
   function sparks(x,y,z,col,n){for(var i=0;i<n;i++){var a=Math.random()*Math.PI*2,v=rnd(120,320);S.pt.push({k:'spark',x:x,y:y,z:z,vx:Math.cos(a)*v,vy:0,vz:Math.sin(a)*v,t:0,l:rnd(.2,.4),c:col||'#f3c623',r:3})}}
   function dust(x,y,n,big){for(var i=0;i<n;i++)S.pt.push({k:'dust',x:x+rnd(-14,14),y:y+rnd(-4,4),z:2,vx:rnd(-80,80)*(big?2:1),vy:rnd(-10,10),vz:rnd(20,70),t:0,l:rnd(.35,.6),c:'rgba(230,222,205,',r:rnd(5,10)*(big?1.4:1)})}
   function debris(x,y,col,n){for(var i=0;i<n;i++)S.pt.push({k:'deb',x:x,y:y,z:30,vx:rnd(-220,220),vy:rnd(-30,30),vz:rnd(200,420),t:0,l:rnd(.6,1),c:col,r:rnd(4,8),rot:Math.random()*6})}

@@ -8,6 +8,8 @@
   try { if (window.parent !== window && window.parent.PP && window.parent.PP.isPaused) P = window.parent; } catch (e) { return; }
   if (!P) return;
   document.documentElement.classList.add('pp-dans-site');
+  /* même langue que le site */
+  try { if (P.PP_LANGUE) P.PP_LANGUE.brancher(window); } catch (e) { console.warn(e); }
 
   /* boucles d'animation : en pause, on garde les rappels de côté et on les relance à la reprise */
   var raf = window.requestAnimationFrame.bind(window), file = [];

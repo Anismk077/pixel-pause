@@ -19,7 +19,7 @@
   PP.ciscoRank=rank;PP.ciscoProg=prog;PP.ciscoSetProg=setProg;
   /* ---------------- chargement d'une mission ---------------- */
   function port(t,p){return t==='pc'?'eth0':X.ifn(p)}
-  function mkCon(id){var c={id:id,mode:'U',ctx:{},buf:[],hist:[],hi:0,inp:'',more:null};c.out=function(t,col){(c.cap||(c.cap=[])).push([t==null?'':String(t),col||null])};return c}
+  function mkCon(id){var c={id:id,mode:'U',ctx:{},buf:[],hist:[],hi:0,inp:'',more:null};c.out=function(t,col){(c.cap||(c.cap=[])).push([t==null?'':PP.t?PP.t(String(t)):String(t),col||null])};return c}
   function flush(c,limit){var L=[];(c.cap||[]).forEach(function(x){x[0].split('\n').forEach(function(l){L.push({t:l,c:x[1]})})});c.cap=[];var rows=[];L.forEach(function(l){var t=l.t;if(!t.length){rows.push({t:'',c:l.c});return}while(t.length>COLS){rows.push({t:t.slice(0,COLS),c:l.c});t=t.slice(COLS)}rows.push({t:t,c:l.c})});
     if(limit&&rows.length>limit){c.buf.push.apply(c.buf,rows.slice(0,limit));c.more=rows.slice(limit)}else c.buf.push.apply(c.buf,rows);if(c.buf.length>600)c.buf.splice(0,c.buf.length-600)}
   function load(M){var N=new X.Net(),tp={};M.dev.forEach(function(d){N.add(d[0],d[1]);tp[d[1]]=d[0]});M.links.forEach(function(l){N.link(l[0],port(tp[l[0]],l[1]),l[2],port(tp[l[2]],l[3]))});
@@ -44,7 +44,7 @@
   function check(){var M=S.M;if(!M||!M.obj)return;var g=G();S.ok=M.obj.map(function(o,i){if(S.ok&&S.ok[i])return true;try{return !!o.ok(g)}catch(e){return false}})}
   function open(i){var M=i==='libre'?SANDBOX:MS[i];S.mi=i;S.M=M;S.N=load(M);S.cons={};S.pings={};S.nh=0;S.t=0;S.over=false;S.scroll=0;S.ok=[];S.hs={};
     M.dev.forEach(function(d){var c=mkCon(d[1]);if(d[0]==='pc')c.mode='pc';S.cons[d[1]]=c;
-      c.out(d[0]==='pc'?'VPCS de '+d[1]+' (simulateur de PC). Tape « ? » pour l\'aide.':'Console de '+S.N.dev[d[1]].host+' ('+(d[0]==='router'?'routeur Cisco 2911, IOS 15.1':'switch Cisco 2960, IOS 15.0')+'). « enable » pour commencer, « ? » pour l\'aide.',DIM);if(d[0]!=='pc')c.out('');flush(c)});
+      var en=PP.lang&&PP.lang!=='fr';c.out(d[0]==='pc'?(en?d[1]+' VPCS (PC simulator). Type “?” for help.':'VPCS de '+d[1]+' (simulateur de PC). Tape « ? » pour l\'aide.'):en?'Console of '+S.N.dev[d[1]].host+' ('+(d[0]==='router'?'Cisco 2911 router, IOS 15.1':'Cisco 2960 switch, IOS 15.0')+'). “enable” to start, “?” for help.':'Console de '+S.N.dev[d[1]].host+' ('+(d[0]==='router'?'routeur Cisco 2911, IOS 15.1':'switch Cisco 2960, IOS 15.0')+'). « enable » pour commencer, « ? » pour l\'aide.',DIM);if(d[0]!=='pc')c.out('');flush(c)});
     S.sel=(M.dev.filter(function(d){return (M.lock||[]).indexOf(d[1])<0})[0]||M.dev[0])[1];if(M.first)S.sel=M.first;check()}
   function con(){return S.cons[S.sel]}
   /* ---------------- saisie ---------------- */
@@ -62,15 +62,15 @@
     var M=S.M,st=S.nh===0?3:S.nh<=2?2:1,sec=Math.round(S.t),prev=prog()[M.id],r0=rank();S.over=true;C.stop();sfx.play('win');setProg(M.id,st,sec);C.win();C.pop('MISSION RÉUSSIE !',GRN,'54px');var r1=rank();
     setTimeout(function(){var nx=typeof S.mi==='number'&&S.mi+1<MS.length;C.over(M.n,'<b>'+'★★★'.slice(0,st)+'☆☆☆'.slice(0,3-st)+'</b> · '+M.obj.length+' objectifs en '+fmt(sec)+', '+S.nh+' indice'+(S.nh>1?'s':'')+'.'+(prev&&prev.s>=st?'':'<br><b>Nouveau record !</b>')+'<br>'+M.fin+'<br>Grade : <b>'+r1[0]+'</b>'+(r1[0]!==r0[0]?' 🎉 <b>Promotion !</b>':'')+' · ★ '+stars(),nx?'Mission suivante':'Missions',function(){S.over=false;if(nx)open(S.mi+1);else S.scr='menu';C.go()})},900)}
   function fmt(s){return s<60?s+' s':Math.floor(s/60)+' min '+(s%60<10?'0':'')+s%60}
-  function hint(){if(S.over||!S.M.obj.length)return;var i=S.ok.indexOf(false);if(i<0)return;if(!S.hs[i]){S.hs[i]=1;S.nh++}var c=con();c.out('💡 Indice ('+(i+1)+') : '+S.M.obj[i].h,YEL);flush(c);sfx.play('ui')}
+  function hint(){if(S.over||!S.M.obj.length)return;var i=S.ok.indexOf(false);if(i<0)return;if(!S.hs[i]){S.hs[i]=1;S.nh++}var c=con();c.out((PP.lang&&PP.lang!=='fr'?'💡 Hint ('+(i+1)+'): ':'💡 Indice ('+(i+1)+') : ')+(PP.t?PP.t(S.M.obj[i].h):S.M.obj[i].h),YEL);flush(c);sfx.play('ui')}
   /* ---------------- dessin ---------------- */
   function btn(g,x,y,w,h,label,fn,on,col,fs){var hv=S.mx>=x&&S.mx<=x+w&&S.my>=y&&S.my<=y+h;g.fillStyle=on?INK:hv?'#fff':'#fbf8f1';ag.rr(g,x,y,w,h,6);g.fill();g.strokeStyle=col||INK;g.lineWidth=2;g.stroke();ag.mono(g,label,x+w/2,y+h/2+1,fs||12,on?CR:INK);S.btns.push([x,y,w,h,fn])}
-  function wrap(g,txt,x,y,w,lh,col,size,font,maxL){g.font=(font||'500 ')+size+'px "IBM Plex Mono", monospace';g.fillStyle=col;g.textAlign='left';g.textBaseline='middle';var L=[],line='';String(txt).split(' ').forEach(function(wd){var t=line?line+' '+wd:wd;if(g.measureText(t).width>w&&line){L.push(line);line=wd}else line=t});if(line)L.push(line);
+  function wrap(g,txt,x,y,w,lh,col,size,font,maxL){g.font=(font||'500 ')+size+'px "IBM Plex Mono", monospace';g.fillStyle=col;g.textAlign='left';g.textBaseline='middle';var L=[],line='';txt=String(txt);if(PP.t)txt=PP.t(txt);txt.split(' ').forEach(function(wd){var t=line?line+' '+wd:wd;if(g.measureText(t).width>w&&line){L.push(line);line=wd}else line=t});if(line)L.push(line);
     if(maxL&&L.length>maxL){L=L.slice(0,maxL);var l=L[maxL-1];while(l.length&&g.measureText(l+'…').width>w)l=l.slice(0,-1);L[maxL-1]=l.replace(/[ ,.;:]+$/,'')+'…'}L.forEach(function(l,i){g.fillText(l,x,y+i*lh)});return y+L.length*lh}
   PP.ciscoWrap=wrap;
   function menu(C){var g=C.g,P=prog(),r=rank(),ns=stars();S.btns=[];g.fillStyle=CR;g.fillRect(0,0,W,H);
     ag.txt(g,'CISCO · MISSIONS RÉSEAU',20,40,34,INK,'left');ag.mono(g,'GRADE : '+r[0].toUpperCase()+' · ★ '+ns,W-20,32,13,RED,'right');
-    var nx=RANKS.filter(function(x){return x[1]>ns})[0];ag.mono(g,nx?'Prochain grade « '+nx[0]+' » à ★ '+nx[1]:'Grade maximum atteint !',W-20,50,10,'rgba(20,18,16,.6)','right');
+    var nx=RANKS.filter(function(x){return x[1]>ns})[0];ag.mono(g,nx?(PP.lang&&PP.lang!=='fr'?'Next rank: “'+PP.t(nx[0])+'” at ★ ':'Prochain grade « '+nx[0]+' » à ★ ')+nx[1]:'Grade maximum atteint !',W-20,50,10,'rgba(20,18,16,.6)','right');
     g.fillStyle=INK;g.fillRect(20,64,W-40,3);var nd=MS.filter(function(m){return P[m.id]}).length;g.fillStyle=RED;g.fillRect(20,64,Math.max(4,(W-40)*nd/MS.length),3);
     var cw=224,ch=88,gap=8,y0=80;MS.forEach(function(M,i){var x=20+(i%4)*(cw+gap),y=y0+Math.floor(i/4)*(ch+gap),p=P[M.id],lock=i>0&&!P[MS[i-1].id]&&!p,hv=!lock&&S.mx>=x&&S.mx<=x+cw&&S.my>=y&&S.my<=y+ch;
       g.fillStyle=lock?'#e6dfd2':hv?'#fff':'#fbf8f1';ag.rr(g,x,y,cw,ch,6);g.fill();g.strokeStyle=lock?'rgba(20,18,16,.35)':INK;g.lineWidth=hv?3:2;g.stroke();g.fillStyle=lock?'rgba(20,18,16,.25)':LVC[M.lv];g.fillRect(x+2,y+2,7,ch-4);

@@ -8,6 +8,9 @@
   var MODEN={U:'utilisateur (>)',P:'privilégié (#)',G:'configuration globale ((config)#)',I:'interface ((config-if)#)',V:'VLAN ((config-vlan)#)',R:'router rip ((config-router)#)',O:'router ospf ((config-router)#)',D:'pool DHCP ((dhcp-config)#)',L:'ligne ((config-line)#)'};
   var HOWTO={U:'tape « enable »',P:'tape « enable »',G:'tape « configure terminal » (ou « conf t »)',I:'entre dans l\'interface : « interface g0/0 » (en config)',V:'tape « vlan 10 » en config',R:'tape « router rip » en config',O:'tape « router ospf 1 » en config',D:'tape « ip dhcp pool NOM » en config',L:'tape « line vty 0 4 » ou « line console 0 » en config'};
   /* ---------- définitions : [modes, motif, action, aide, autorise « no »] ---------- */
+  /* traduction au moment d'afficher : L(fr) ; phrases à trous : FE(fr, en) */
+  function L10(x){return x&&window.PP&&PP.t?PP.t(x):x}
+  function FE(fr,en){return window.PP&&PP.lang&&PP.lang!=='fr'?en:fr}
   var D=[];function def(m,p,f,h,n){D.push({m:m,p:p.split(' '),f:f,h:h||'',n:!!n})}
   function prompt(N,c){var d=N.dev[c.id];if(d.t==='pc')return d.id+'> ';var h=d.host;return h+({U:'>',P:'#',G:'(config)#',I:c.ctx.range?'(config-if-range)#':(c.ctx.ifs&&c.ctx.ifs[0]&&c.ctx.ifs[0].indexOf('.')>0?'(config-subif)#':'(config-if)#'),V:'(config-vlan)#',R:'(config-router)#',O:'(config-router)#',D:'(dhcp-config)#',L:'(config-line)#'}[c.mode])}
   function isR(N,c){return N.dev[c.id].t==='router'}
@@ -179,8 +182,8 @@
   var TOPH={show:'afficher des informations',ip:'réglages IP',switchport:'réglages d\'un port de switch',enable:'mot de passe ou passage en mode privilégié',interface:'configurer une interface',router:'activer un protocole de routage',line:'lignes console / vty',username:'compte local',copy:'copier une configuration',write:'enregistrer la configuration',network:'réseaux concernés',crypto:'clés de chiffrement',service:'services du système',login:'authentification',transport:'protocoles autorisés',encapsulation:'étiquette 802.1Q'};
   function help(N,c,line){var pre=line.replace(/\?$/,''),tk=toks(pre),last=/\s$/.test(pre)||!pre?'':tk.pop()||'',seen={},L=[];var neg=tk[0]&&tk[0].toLowerCase()==='no';if(neg)tk.shift();
     D.forEach(function(d){if(d.m.indexOf(c.mode)<0)return;var ok=true;for(var i=0;i<tk.length;i++){var p=d.p[i];if(!p){ok=false;break}if(p==='A'||p==='*'||p==='+')continue;if(p.indexOf(tk[i].toLowerCase())!==0){ok=false;break}}if(!ok)return;var nx=d.p[tk.length];if(!nx){if(!seen['<cr>']){seen['<cr>']=1;L.push('  <cr>')}return}
-      if(nx==='A'||nx==='*'||nx==='+'){if(!seen.WORD){seen.WORD=1;L.push('  WORD           valeur à taper')}return}if(nx.indexOf(last.toLowerCase())!==0||seen[nx])return;seen[nx]=1;L.push('  '+pad(nx,15)+(tk.length===0?(TOPH[nx]||d.h):d.p.length===tk.length+1?d.h:''))});
-    if(!tk.length&&c.mode!=='U'&&c.mode!=='P'&&!seen.no)L.push('  '+pad('no',15)+'annuler une commande');if(!tk.length&&c.mode!=='U'&&c.mode!=='P')L.push('  '+pad('do',15)+'lancer une commande du mode privilégié');
+      if(nx==='A'||nx==='*'||nx==='+'){if(!seen.WORD){seen.WORD=1;L.push('  WORD           '+L10('valeur à taper'))}return}if(nx.indexOf(last.toLowerCase())!==0||seen[nx])return;seen[nx]=1;L.push('  '+pad(nx,15)+L10(tk.length===0?(TOPH[nx]||d.h):d.p.length===tk.length+1?d.h:''))});
+    if(!tk.length&&c.mode!=='U'&&c.mode!=='P'&&!seen.no)L.push('  '+pad('no',15)+L10('annuler une commande'));if(!tk.length&&c.mode!=='U'&&c.mode!=='P')L.push('  '+pad('do',15)+L10('lancer une commande du mode privilégié'));
     c.out(L.length?L.join('\n'):'% Unrecognized command',L.length?null:ORA)}
   function complete(N,c,inp){var m=/^(.*?)(\S*)$/.exec(inp),pre=m[1],w=m[2],tk=toks(pre),cand={};var mode=c.mode;if(tk[0]&&tk[0].toLowerCase()==='do'){tk.shift();mode='P'}if(tk[0]&&tk[0].toLowerCase()==='no')tk.shift();
     D.forEach(function(d){if(d.m.indexOf(mode)<0)return;for(var i=0;i<tk.length;i++){var p=d.p[i];if(!p)return;if(p==='A'||p==='*'||p==='+')continue;if(p.indexOf(tk[i].toLowerCase())!==0)return}var nx=d.p[tk.length];if(nx&&nx!=='A'&&nx!=='*'&&nx!=='+'&&nx.indexOf(w.toLowerCase())===0)cand[nx]=1});
@@ -202,7 +205,7 @@
     /* conseil pédagogique : la commande existe-t-elle dans un autre mode ? */
     var dv0=N.dev[c.id];if(!c.tip&&dv0.t==='switch'&&/^(router|ip)$/.test((tk[0]||'').toLowerCase())&&/^(rip|ospf|route$|dhcp)/.test((tk[1]||'').toLowerCase()))c.tip='Ça, c\'est une commande de routeur. Un switch de niveau 2 ne route pas.';
     if(!c.tip&&tk.length&&!c.inMode){var hits=[];'UPGIVRODL'.split('').forEach(function(m){if(m===c.mode)return;var r=find(m,tk,neg);if(r.hit)hits.push(m)});
-      var dv=N.dev[c.id];if(hits.length){var m=hits.indexOf('P')>=0&&c.mode==='U'?'P':hits[0];c.tip='Cette commande se tape en mode '+MODEN[m]+'. Tu es en mode '+MODEN[c.mode]+' : '+(m==='P'&&c.mode==='U'?'tape « enable »':m==='P'?'tape « end » (ou mets « do » devant)':m==='G'&&c.mode==='P'?'tape « conf t »':m==='G'?'tape « exit » pour remonter':HOWTO[m])+'.'}
+      var dv=N.dev[c.id];if(hits.length){var m=hits.indexOf('P')>=0&&c.mode==='U'?'P':hits[0];c.tip=FE('Cette commande se tape en mode ','This command is typed in this mode: ')+L10(MODEN[m])+FE('. Tu es en mode ','. You are in: ')+L10(MODEN[c.mode])+FE(' : ','. So, ')+L10(m==='P'&&c.mode==='U'?'tape « enable »':m==='P'?'tape « end » (ou mets « do » devant)':m==='G'&&c.mode==='P'?'tape « conf t »':m==='G'?'tape « exit » pour remonter':HOWTO[m])+'.'}
       else if(dv.t==='switch'&&/^(router|ip)$/.test((tk[0]||'').toLowerCase())&&/^(rip|ospf|route|dhcp)/.test((tk[1]||'').toLowerCase()))c.tip='Ça, c\'est une commande de routeur. Un switch de niveau 2 ne route pas.';
       else if(dv.t==='router'&&/^sw/i.test(tk[0]||''))c.tip='« switchport » est une commande de switch. Sur le routeur : sous-interfaces (interface g0/0.10 puis encapsulation dot1Q 10).'}
     if(c.tip)c.out('💡 '+c.tip,YEL)}
