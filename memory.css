@@ -31,3 +31,4 @@
 @media(min-width:761px){#v-memory .rx-hero{border-bottom-left-radius:0}}
 /* téléphone couché : l'écran de fin tient en entier, bouton compris */
 @media (max-height:430px){#memory-ov:not(:has(.rx-regs)) h3{font-size:30px;margin:0}#memory-ov:not(:has(.rx-regs)) p{margin:4px 0;line-height:1.25}#memory-ov .av-st{font-size:30px;line-height:1;margin:2px 0}#memory-ov .rx-st{margin:4px 0;gap:26px}#memory-ov .rx-st b{font-size:24px;line-height:1.1}#memory-ov .av-lk{margin:4px 0 6px}}
+.me-bande{display:block;margin-top:12px;max-width:330px}.me-bande .prc-b em{display:none}
