@@ -516,7 +516,8 @@
     '[data-gph]{display:none!important}';
   var TXT={'espace':'Space','space':'Space','entrée':'Enter','entree':'Enter','enter':'Enter','maj':'ShiftLeft','shift':'ShiftLeft','tab':'Tab','échap':'Escape','echap':'Escape','esc':'Escape','ctrl':'ControlLeft',
     '←':'ArrowLeft','→':'ArrowRight','↑':'ArrowUp','↓':'ArrowDown','clic':'@lmb','clic gauche':'@lmb','clic droit':'@rmb','molette':'@wheel'};
-  var AZ={z:'KeyW',q:'KeyA',a:'KeyQ',w:'KeyZ'};
+  /* la page affiche les touches AZERTY en français, QWERTY dans les autres langues (langue.js) */
+  var AZ=PP.lang&&PP.lang!=='fr'?{}:{z:'KeyW',q:'KeyA',a:'KeyQ',w:'KeyZ'};
   function codeOfText(t){
     t=(t||'').trim();var l=t.toLowerCase();if(TXT[l])return TXT[l];
     if(/^[a-z]$/.test(l))return AZ[l]||('Key'+l.toUpperCase());
