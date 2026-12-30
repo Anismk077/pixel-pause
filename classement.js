@@ -92,7 +92,7 @@
      À gauche la liste des jeux, à droite le tableau du jeu choisi : un seul classement chargé à la fois. */
   var view=document.createElement('section');view.className='view';view.id='v-classement';
   view.innerHTML='<div class="cl-wrap"><div class="cl-head"><div><h2 class="cl-title">Classement</h2><p class="cl-week" id="cl-week"></p></div>'+
-    '<div class="cl-modes" role="group" aria-label="Période"><button type="button" data-clm="w">Cette semaine</button><button type="button" data-clm="r">Depuis toujours</button></div></div>'+
+    '<div class="cl-modes" role="group" aria-label="Période"><button type="button" data-clm="r">Depuis toujours</button><button type="button" data-clm="w">Cette semaine</button></div></div>'+
     '<div class="cl-2"><div class="cl-side"><input type="search" id="cl-q" placeholder="Chercher un jeu" aria-label="Chercher un jeu"><div class="cl-list" id="cl-list"></div><p class="cl-none" id="cl-none" hidden>Aucun jeu avec ce nom.</p></div>'+
     '<div class="cl-main"><article class="cl-board" id="cl-board" aria-live="polite"></article><p class="cl-note" id="cl-note"></p></div></div>'+
     '<div class="cl-wallet"><div class="cl-bal">'+COIN+'<b id="cl-coins">0</b><span>zgegcoins</span></div><details class="cl-how"><summary>Comment en gagner ?</summary><ul>'+
@@ -102,7 +102,7 @@
     '<div class="cl-links"><button type="button" class="ghost" data-go="boutique">Ouvrir la boutique</button><button type="button" class="ghost" data-go="soutien">Soutenir le site · proposer un jeu</button></div></div></div>';
   (document.querySelector('main')||document.body).appendChild(view);
 
-  var cache={},tabs={},mode='w',q='',sel=null,vu='',NB=10;
+  var cache={},tabs={},mode='r',q='',sel=null,vu='',NB=10;
   function load(b){var wk=weekKey(),ck=wk+b.id;if(cache[ck]&&Date.now()-cache[ck].t<60000)return Promise.resolve(cache[ck].rows);var C=PP.cloud;if(!C||!C.db)return Promise.reject('off');
     return Promise.all([C.db.collection('profiles').orderBy(new firebase.firestore.FieldPath(wk,b.id),b.low?'asc':'desc').limit(NB).get(),PP.lb.guests(wk+'.'+b.id,b.low,NB)]).then(function(R){var rows=[];R[0].forEach(function(d){var x=d.data(),v=x[wk]&&x[wk][b.id];if(v>0)rows.push({uid:d.id,n:x.name||'?',av:x.av,v:v})});rows=PP.lb.mix(rows,R[1],b.low,NB);cache[ck]={t:Date.now(),rows:rows};return rows})}
   /* semaine : les jeux à score ; records : tous les jeux du site, victoires comprises, dans l'ordre de l'accueil */
@@ -146,7 +146,8 @@
   /* on arrive sur le dernier jeu joué */
   document.addEventListener('pp-go',function(e){if(B[e.detail])sel=e.detail});
   var tick=null;
-  PP.games.classement={open:function(){render();var on=view.querySelector('.cl-it.on'),li=$('cl-list');if(on){li.scrollTop=on.offsetTop-li.clientHeight/2+30;li.scrollLeft=on.offsetLeft-li.clientWidth/2+60}clearInterval(tick);tick=setInterval(renderTop,60000)},close:function(){clearInterval(tick)}};
+  /* la page s'ouvre toujours sur « Depuis toujours » ; la semaine est à un clic */
+  PP.games.classement={open:function(){mode='r';render();var on=view.querySelector('.cl-it.on'),li=$('cl-list');if(on){li.scrollTop=on.offsetTop-li.clientHeight/2+30;li.scrollLeft=on.offsetLeft-li.clientWidth/2+60}clearInterval(tick);tick=setInterval(renderTop,60000)},close:function(){clearInterval(tick)}};
   /* zgegcoins achetés (page Soutenir) : ils servent aux boutiques mais ne se misent pas (casino, duel). On dépense d'abord les gagnés. */
   function achetes(){var a=orig('zg-ach'),z=coins();if(a>z){a=Math.max(0,z);orig('zg-ach',a)}return a}
   function libre(){return Math.max(0,Math.round(coins()-achetes()))}

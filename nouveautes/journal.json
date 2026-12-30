@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-30 10:45", "quoi": "Le classement s'ouvre directement sur « Depuis toujours ». Un clic sur « Cette semaine » montre les scores de la semaine.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-classement.jpg", "commit": ""},
     {"date": "2026-12-30 10:39", "quoi": "Le Terminal et ses 23 projets, le jeu Cisco et les 7 jeux libres (Échecs, HexGL, Tour de briques…) sont maintenant en anglais pour les joueurs étrangers.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-terminal-anglais.jpg", "commit": ""},
     {"date": "2026-12-30 10:24", "quoi": "Le site s'ouvre en anglais pour les joueurs étrangers, et la langue se change dans les Paramètres. Plus de 1 500 phrases traduites, de vrais mots anglais dans les jeux de lettres et les bonnes touches pour un clavier anglais.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-site-en-anglais.jpg", "commit": ""},
     {"date": "2026-12-30 10:17", "quoi": "La page de chaque jeu, le classement et les paramètres sont refaits : plus grands, plus clairs et plus rapides. Le bouton pour inviter ses potes est retiré des jeux, tout passe par l'onglet Salon.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-pages-de-jeu.jpg", "commit": ""},
