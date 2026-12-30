@@ -72,11 +72,13 @@
     if(!pose(v))return;var c=R[m.from];if(d.o){if(c)c.hors=true;return}
     if(!c){c=R[m.from]=cree(m.from);couche.appendChild(c.e)}
     c.tx=d.x/1000;c.ty=d.y/1000;if(c.neuf||c.hors||c.doigt&&performance.now()-c.t>900){c.x=c.tx;c.y=c.ty;c.neuf=false}c.hors=false;c.doigt=!!d.d;c.t=performance.now();c.e.classList.toggle('doigt',c.doigt);
-    if(d.c){c.x=c.tx;c.y=c.ty;bulle(c,'sr-o')}
+    if(d.c){c.cl=performance.now();c.x=c.tx;c.y=c.ty;bulle(c,'sr-o')}
     if(!raf){av=performance.now();raf=requestAnimationFrame(tour)}});
 
   document.addEventListener('pp-go',function(){mis=null;if(PP.cur()!==jeu){range();jeu=null}});
 
   /* points gagnés par un pote : ils montent à côté de sa souris */
-  PP.souris={plus:function(p,n){var c=R[p];if(c&&n>0&&!c.hors)bulle(c,'sr-p','+'+n)},liste:LISTE};
+  PP.curseurs={plus:function(p,n){var c=R[p];if(c&&n>0&&!c.hors)bulle(c,'sr-p','+'+n)},liste:LISTE,
+    /* où est la souris d'un joueur (0 à 1), pour un jeu qui la dessine lui-même */
+    ou:function(p){var c=R[p],t=performance.now();if(!c||c.hors||c.doigt&&t-c.t>900)return null;return {x:c.x,y:c.y,clic:c.cl?Math.max(0,1-(t-c.cl)/450):0}}};
 })();
