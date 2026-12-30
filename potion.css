@@ -1,0 +1,32 @@
+/* Pixel Pause — Potions : ce qui s'ajoute aux classes rx-* de Réflexes (reflex.css). Voir potion.js */
+#v-potion .stage canvas{touch-action:none}#v-potion .stage{scroll-margin-top:72px}
+/* icônes des modes, toujours en mouvement */
+.ic-fio .n,.ic-cha .n{fill:var(--rx)}.ic-cha path.n{fill:none;stroke:var(--rx);stroke-width:1.700;stroke-linecap:round}
+.ic-fio g{transform-box:fill-box;transform-origin:50% 8%}.ic-fio .a{animation:poVerse calc(2.6s*var(--v,1)) cubic-bezier(.4,0,.3,1) infinite}@keyframes poVerse{0%,12%,88%,100%{transform:none}35%,62%{transform:translate(3px,-1px) rotate(-34deg)}}
+.ic-fio .n{transform-box:fill-box;transform-origin:bottom}.ic-fio .a .n{animation:poVide calc(2.6s*var(--v,1)) linear infinite}.ic-fio .b .n{animation:poPlein calc(2.6s*var(--v,1)) linear infinite}@keyframes poVide{0%,32%,96%,100%{transform:none}64%,88%{transform:scaleY(.35)}}@keyframes poPlein{0%,32%,96%,100%{transform:none}64%,88%{transform:scaleY(1.75)}}
+.ic-cha .o{animation:poBulle calc(1.3s*var(--v,1)) ease-in infinite}.ic-cha .o:nth-child(2){animation-delay:calc(-.45s*var(--v,1))}.ic-cha .o:nth-child(3){animation-delay:calc(-.9s*var(--v,1))}@keyframes poBulle{0%{transform:translateY(5px);opacity:0}30%{opacity:1}100%{transform:translateY(-8px);opacity:0}}
+.ic-cha .p{transform-origin:16px 25px;animation:poBout calc(.5s*var(--v,1)) ease-in-out infinite alternate}@keyframes poBout{from{transform:rotate(-2.500deg)}to{transform:rotate(2.500deg)}}
+.po-sc{display:block;margin:6px 0 10px;font:600 18px var(--font);color:#f1ece2}
+#v-potion .hud:empty,#v-potion .ag-who{display:none!important}
+#v-potion .rx-g{grid-template-columns:repeat(4,1fr)}
+/* icônes des modes, toujours en mouvement */
+/* fin de partie */
+#potion-ov{background:rgba(20,18,16,.955)}#potion-ov .mm-link{font:500 15px var(--font);color:#d8d0c1}#potion-ov p{max-width:64ch}#potion-ov p small{font-size:14px;color:#bdb4a5}
+/* salon : un seul grand panneau, comme Réflexes */
+#v-potion .rx-rg button{min-height:34px;padding:6px 12px;font:600 14px/1 var(--font);background:transparent;border:1px solid #6a6257;color:#cfc7b8;border-radius:var(--r);transition:background-color .16s,color .16s,border-color .16s}
+#v-potion .rx-rg button:hover{border-color:#f1ece2;color:#fff}#v-potion .rx-rg button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}#v-potion .rx-rg button:disabled{cursor:default}
+.view.pl-on#v-potion .overlay>.pl-i{display:none}
+.view.pl-on#v-potion .stage>.overlay{grid-template-columns:minmax(0,1fr);padding:6px 36px!important;min-height:420px;background:repeating-linear-gradient(117deg,#141210 0 70px,#1b1815 70px 140px)}
+.view.pl-on#v-potion .overlay>*{grid-column:1}.view.pl-on#v-potion .overlay>p{max-width:none;width:100%}
+#potion-ov .rx-regs{gap:12px;width:100%}#potion-ov .rx-rg.jx>span{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#v-potion .rx-rg.jx button{min-height:46px;padding:6px 4px;text-align:center;white-space:normal;line-height:1.15}
+#v-potion .rx-rg.jx button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}#v-potion .rx-rg.jx button[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+#potion-ov:has(.rx-regs) p{max-width:none;width:min(860px,100%)}
+#potion-ov .rx-att{display:block;margin-top:16px;font:500 16px var(--font);font-style:normal;color:#d8d0c1}
+@media (max-width:900px){#v-potion .rx-g{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:720px){.view.pl-on#v-potion .stage>.overlay{padding:0!important}#potion-ov .rx-rg.jx>span{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#v-potion .rx-rg.jx button:disabled[aria-pressed=true]{opacity:1}
+/* pas de trait sombre dans le coin bas de l'aperçu, qui a la couleur de la page */
+@media(min-width:761px){#v-potion .rx-hero{border-bottom-left-radius:0}}
+/* téléphone couché : l'écran de fin tient en entier, bouton compris */
+@media (max-height:430px){#potion-ov:not(:has(.rx-regs)) h3{font-size:30px;margin:0}#potion-ov:not(:has(.rx-regs)) p{margin:4px 0;line-height:1.25}#potion-ov .av-st{font-size:30px;line-height:1;margin:2px 0}#potion-ov .rx-st{margin:4px 0;gap:26px}#potion-ov .rx-st b{font-size:24px;line-height:1.1}#potion-ov .av-lk{margin:4px 0 6px}}

@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-30 13:08", "quoi": "Potions refait de zéro, avec la même interface que Réflexes et tout à la souris ou au doigt : 36 niveaux dans 6 décors, 8 épreuves, un robot et un mode 2 joueurs. En salon, tout le monde joue sur la même table avec sa souris et son pseudo.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-potions.jpg", "commit": ""},
     {"date": "2026-12-30 12:22", "quoi": "Course de frappe refaite de zéro, avec la même interface que Réflexes : vraie course de voitures, 36 niveaux dans 6 décors, 4 parties rapides (dont la pluie de mots), 8 épreuves et un mode salon avec podium.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-course-de-frappe.jpg", "commit": ""},
     {"date": "2026-12-30 12:17", "quoi": "Réflexes : après une erreur, la croix rouge disparaît tout de suite. Elle pouvait rester affichée pendant les manches suivantes.", "qui": "Anis", "avec": "Claude", "capture": "reflexes-croix.jpg", "commit": ""},
     {"date": "2026-12-30 12:01", "quoi": "Réflexes : Éteins tout, La flèche, Pile dedans et La bonne couleur redessinés et animés, icônes des modes qui bougent, « Comment jouer » tout en bas de la page.", "qui": "Anis", "avec": "Claude", "capture": "reflexes-finitions.jpg", "commit": ""},

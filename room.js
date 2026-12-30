@@ -28,7 +28,7 @@
     {id:'typing',name:'Course de frappe',desc:'Le même texte pour tous, le plus rapide gagne',min:2},
     {id:'reflex',name:'Réflexes',desc:'Appuie dès que ça devient rouge',min:2},
     {id:'c4',name:'Quatre en ligne',desc:'Aligne 4 jetons, de 2 à 4 joueurs',min:2,max:4},
-    {id:'potion',name:'Potions (duel)',desc:'Même casse-tête, le premier qui finit gagne',min:2,max:8},
+    {id:'potion',name:'Potions',desc:'La même table pour tous, finis les potions avant les autres',min:2,max:8},
     {id:'garde',name:'DEFEND MONTREUIL',desc:'Tower defense en duo, en équipe',min:1,max:2},
     {id:'navale',name:'Bataille navale',desc:'De 2 à 4 flottes, grille au choix',min:2,max:4},
     {id:'blocs',name:'Blocs (duel)',desc:'Tes lignes montent chez les autres',min:2,max:8},
