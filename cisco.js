@@ -2,7 +2,7 @@
    Missions : un schéma cliquable, une console par équipement (IOS / VPCS), des objectifs vérifiés sur l'état réel du réseau.
    Virtualisation : un hyperviseur pour créer, régler et dépanner des VM (cisco-vm.js). Bac à sable : tout est permis. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,X=window.PP_NET,CLI=window.PP_CLI,MS=window.PP_CISCO_MISSIONS||[];
   var INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',GRN='#3fe09a',GRN2='#3fbf6a',BLU='#6fb8ff',ORA='#ff8a6b',DIM='#9a968c',W=960,H=540,S;
   var LVC=['','#3fbf6a',YEL,RED],LVN=['','Débutant','Intermédiaire','Avancé'],CW=640,COLS=86,LH=16;

@@ -1,6 +1,6 @@
 /* Pixel Pause — Devine où : une vraie rue à 360° où l'on se balade, une mini-carte, on pose son point. Solo, ou en salon : le plus proche gagne la manche. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var $=PP.$,esc=PP.esc,net=PP.net,sfx=PP.sfx,SKIP=['Pyramide de Khéops','Machu Picchu','Montagne de la Table','Dune du Pilat','Pétra','Angkor Vat','Badaling','Mont Fuji','Baie d\'Along','Uluru/Ayers Rock','Chutes du Niagara','Panneau Hollywood'],PLACES=(PP.GEO_PLACES||[]).slice();
   var map=null,marker=null,layers=[],guess=null,locked=false,sub=null;
   var solo={rounds:null,ri:0,score:0},H={rounds:null,ri:0,guesses:{},scores:{},open:false},G={round:0};

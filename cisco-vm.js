@@ -2,7 +2,7 @@
    Créer des VM, choisir l'OS, les processeurs, la RAM, le disque, les cartes réseau (NAT, pont, interne, privé hôte),
    démarrer / arrêter, instantanés, et 9 missions de dépannage. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var ag=PP.ag,sfx=PP.sfx,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',GRN='#3fe09a',GRN2='#3fbf6a',BLU='#6fb8ff',ORA='#ff8a6b',W=960,H=540;
   var HOST={cpu:8,ram:16384,keep:2048,disk:500};
   var OS={deb:{n:'Debian 12',s:'debian',ram:1024,disk:10,cpu:1},ubu:{n:'Ubuntu Server 24.04',s:'ubuntu',ram:2048,disk:25,cpu:2},w11:{n:'Windows 11',s:'win11',ram:4096,disk:64,cpu:2,tpm:1},ws:{n:'Windows Server 2022',s:'winsrv',ram:2048,disk:32,cpu:1},pfs:{n:'pfSense 2.7',s:'pfsense',ram:1024,disk:8,cpu:1,nics:2}};

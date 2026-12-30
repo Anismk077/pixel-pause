@@ -2,7 +2,7 @@
    Chaque mini-jeu se déclare avec PP.mini({id, intro, keys, init, step, draw, key, mouse, hud, low}).
    S = état de la partie (S.score, S.t, S.mode), S.end(msg) termine la partie et enregistre le record. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var ag=PP.ag,sfx=PP.sfx,W=960,H=540;
   var K={INK:'#141210',CR:'#f1ece2',PAPER:'#e9e2d3',RED:'#e2361b',YEL:'#f3c623',BLU:'#3fa9ff',GRN:'#3fe09a',PUR:'#a46bff',ORA:'#ff8a3d',GRY:'#8a8378',W:W,H:H};
   K.rnd=function(a,b){return b==null?Math.random()*a:a+Math.random()*(b-a)};
@@ -47,6 +47,7 @@
   function onOver(S,d,C){var r=rank(S,d),miss=(net.players||[]).filter(function(p){return !(S.salonB||{})[p.id]}).length,n=r.length+(S.ovT&&performance.now()-S.ovT>8000?0:miss),done=r.filter(function(x){return x.o}).length,all=done>=n;
     if(!S.ovT)S.ovT=performance.now();if(!all&&miss&&!S.recheck){S.recheck=1;setTimeout(function(){if(S.over&&PP.cur()===d.id)onOver(S,d,C)},8200)}
     var html=S.endMsg+'<br><br><b>Classement du salon</b>'+(all?'':' <i>('+done+' / '+n+' ont fini)</i>')+'<br>'+r.map(function(x,i){return (i+1)+'. '+PP.esc(x.n)+' : <b>'+sc(x,d)+'</b>'+(x.o?'':' <i>(joue encore)</i>')}).join('<br>');
+    if(all&&r.length>1)html=PP.podium(r.map(function(x){return {id:x.id,n:x.n,k:x.f&&d.low?'f':x.s,t:String(sc(x,d))}}));
     var win=r[0]&&!(d.low&&r[0].f)?r[0]:null,tie=win&&r[1]&&r[1].s===win.s&&!(d.low&&r[1].f);
     if(all&&!S.wonChecked){S.wonChecked=true;if(win&&!tie&&win.id===net.me.id&&r.length>1){C.win();K.sfx('win')}if(net.isHost&&PP.soiree&&r.length>1){var ok=r.filter(function(x){return !(d.low&&x.f)});PP.soiree.add(ok.map(function(x){return x.n}),ok.map(function(x){return x.s}))}}
     C.over(all?(tie?'Égalité !':win?(win.id===net.me.id?'Tu gagnes !':PP.esc(win.n)+' gagne !'):'Personne ne gagne'):'Fin de partie',html,net.isHost?'Rejouer pour tout le salon':'Demander une revanche',net.isHost?function(){launchAll(d)}:function(){askHost(d,C)});

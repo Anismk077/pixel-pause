@@ -3,7 +3,7 @@
    Projets (v111) : 23 mini-tutos d'admin système et réseau (Apache, SSH, DNS, DHCP, Docker…), étape par étape.
    Histoire : 16 missions, de « pwd » à « chmod +x ». Chrono : 60 secondes, trouve la bonne commande le plus vite possible. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',GRN='#3fe09a',BLU='#6fb8ff',W=960,H=540,S;
   var HOME=['home','joueur'],TW=600,LH=19,ROWS=21,COLS=66;
   function D(o){return {d:o||{}}}

@@ -1,7 +1,7 @@
 /* Pixel Pause — Casino : Blackjack, Poker (Texas Hold'em contre 3 bots), la Roue et la Roulette russe.
    Jetons virtuels uniquement (aucun argent réel : les zgegcoins achetés sur la page Soutenir ne se misent pas). Les trois jeux partagent la même réserve de jetons. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',BLU='#3fa9ff',GRN='#3fe09a',FELT='#1f5a3c',FELT2='#17462f',W=960,H=540;
   function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath()}
   function txt(g,s,x,y,size,col,al){g.font='400 '+size+'px Anton, Impact, sans-serif';g.fillStyle=col||CR;g.textAlign=al||'center';g.textBaseline='middle';g.fillText(s,x,y)}

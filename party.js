@@ -8,7 +8,7 @@
    ou longue (5 épreuves, sans repasser deux fois la même), et 3 nouvelles épreuves : Le Grand Pont (boulets qui se balancent),
    Tapis roulants (tapis et champignons rebondissants) et La Banquise (glace qui glisse, boules de neige). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var $=PP.$,esc=PP.esc,sfx=PP.sfx,net=PP.net,mp=PP.mp,cv=$('pa-cv');
   var COLS=[0xe2361b,0x3a6ad8,0x3f8f3a,0xf3c623,0x7c46c8,0x2a9d8f,0xd96aa0,0xf1ece2],NP=16,ONL=10;
   var BOTN=['Pépito','Gribouille','Tofu','Biscotte','Moumoute','Patapouf','Zigzag','Croquette','Bidule','Nougat','Pistache','Ratatouille','Cacahuète','Brioche','Clafoutis','Galipette'];

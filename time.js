@@ -1,7 +1,7 @@
 /* Pixel Pause — Quand et où : une photo historique, on devine l'année ET le lieu.
    5 manches, jusqu'à 10 000 points par manche (5 000 pour l'année, 5 000 pour le lieu). Solo ou en salon. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var $=PP.$,esc=PP.esc,sfx=PP.sfx,net=PP.net,PH=(PP.TIME_PHOTOS||[]).slice(),MINY=1860,MAXY=2025;
   var map=null,mapReady=false,marker=null,pins=[],guess=null,locked=false,year=1950,sub=null,lines=[];
   

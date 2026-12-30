@@ -1,6 +1,6 @@
 /* Pixel Pause — jeux arcade, lot 1 : Quatre en ligne, Air Hockey, Tour Infinie, Casse-Briques Néon */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',BLU='#3fa9ff';
 
   /* ================= QUATRE EN LIGNE (v30 : jusqu'à 4 joueurs, grande grille) ================= */

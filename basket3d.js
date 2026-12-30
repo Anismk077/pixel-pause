@@ -8,7 +8,7 @@
    - Achats (ballons, améliorations) sauvegardés sur le compte : PP.text('bk-save').
    - Dans le Palais, des robots jouent en continu : on peut s'asseoir dans les gradins pour regarder (E). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var K=PP.MJ,M3=PP.M3,T=window.THREE;if(!K||!M3||!T)return;
   var net=PP.net,esc=PP.esc||function(s){return String(s)};
   var RED=0xe2361b,YEL=0xf3c623,BLU=0x3fa9ff,INK=0x141210,CR=0xf1ece2,GRN=0x3fe09a,WOOD=0x8a5a3a;

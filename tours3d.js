@@ -1,7 +1,7 @@
 /* Pixel Pause — Guerre des Tours : rendu 3D (arène, acteurs, effets, cartes et émotes).
    Ce fichier ne décide de rien dans la partie : il lit l'état S de tours.js (chez l'hôte comme chez l'invité) et l'affiche. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   if(!window.THREE||!window.TWP)return;
   var T=THREE,P=TWP,TP=P.TP,PI=Math.PI,K=40;
   function clamp(v,a,b){return v<a?a:v>b?b:v}

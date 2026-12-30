@@ -4,7 +4,7 @@
    Clavier : ZQSD / flèches, E pour monter ou descendre, Espace pour frapper (à pied) ou freiner (en voiture).
    Téléphone : joystick (en voiture, la voiture tourne vers où tu pousses), boutons VOITURE et COUP. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',BLU='#3fa9ff',GRN='#3fe09a',W=960,H=540;
   /* v110 : ville 4 fois plus grande (16×16 pâtés) : l'ancienne ville est au centre, entourée de 8 quartiers */
   var T=48,NB=16,OFF=4,N=NB*10+2,PX=N*T,PI=Math.PI;

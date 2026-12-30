@@ -3,7 +3,7 @@
    artisanat (établi, forge, fer, pioche, arc, armures, torche), base, objectifs jusqu'à l'appel des secours.
    Sauvegarde automatique dans le navigateur. Plein écran. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var $=PP.$,esc=PP.esc,sfx=PP.sfx,cv=$('sv-cv'),stage=cv.parentNode;
   var SIZE=720,HALF=SIZE/2,SEG=240,EYE=1.7,DAY=420;
 

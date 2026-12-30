@@ -4,7 +4,7 @@
    sons propres (WebAudio doux), beaucoup plus de pièces et de billets, curseur caché (le perso suit la souris),
    clients du resto redessinés, interface et animations retravaillées. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',GRN='#3fbf6a',W=960,H=540,FLOOR=500,KG0=70,KGMAX=240,TR=2.6;
   var S;
   function rr(g,x,y,w,h,r){g.beginPath();g.roundRect(x,y,w,h,r)}

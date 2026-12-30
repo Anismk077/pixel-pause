@@ -4,7 +4,7 @@
    avec ses propres attaques annoncées au sol, 3 difficultés, et à plusieurs : 2 joueurs sur le même clavier
    ou jusqu'à 4 en salon (l'hôte fait tourner la partie, les autres envoient leurs touches). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,net=PP.net;
   var W=960,H=540,Y0=330,Y1=515,INK='#141210';
   function cl(v,a,b){return v<a?a:v>b?b:v}

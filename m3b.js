@@ -1,6 +1,6 @@
 /* Pixel Pause — mini-jeux 3D avec ton perso, lot 2 */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var K=PP.MJ,M3=PP.M3,T=window.THREE;if(!M3||!T)return;
   var RED=0xe2361b,YEL=0xf3c623,BLU=0x3fa9ff,GRN=0x3fe09a,CR=0xf1ece2,INK=0x141210,WOOD=0x8a5a3a,WHITE=0xffffff;
   function bar(v,n){n=n||20;var k=Math.round(K.clamp(v,0,1)*n);return '<b style="font-family:monospace;letter-spacing:-1px">'+'█'.repeat(k)+'<span style="opacity:.25">'+'█'.repeat(n-k)+'</span></b>'}

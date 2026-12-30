@@ -3,7 +3,7 @@
    et remonte s'il frôle le sol) ; 8 missions sauvegardées ; vol libre ; duel contre l'ordi ;
    combat aérien en salon (1v1 ou jusqu'à 6), chacun pilote sur son appareil. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,esc=PP.esc,net=PP.net;
   var DESK=matchMedia('(hover:hover) and (pointer:fine)').matches;
   function lam(c,o){return new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}))}

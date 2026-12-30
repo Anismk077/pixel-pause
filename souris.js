@@ -1,6 +1,6 @@
 /* Pixel Pause : jouer à la souris ensemble.
    En salon, dans les jeux qui se jouent à la souris sur le même plateau (ou la même grille pour tous), on voit en direct
-   la souris de chaque pote : sa couleur, son pseudo, ses clics, ses points qui montent. Un bouton permet d'envoyer une réaction.
+   la souris de chaque pote : sa couleur, son pseudo, ses clics, ses points qui montent.
    Position envoyée en pour cent de l'image du jeu : tout le monde voit le même endroit, quelle que soit la taille de l'écran. */
 (function(){
   'use strict';
@@ -67,7 +67,6 @@
   function bulle(c,cls,txt){var d=document.createElement('i');d.className=cls;if(txt)d.textContent=txt;c.e.appendChild(d);setTimeout(function(){d.remove()},900)}
   net.on(function(m){
     if(!m||m.t!=='rel'||!m.d)return;var d=m.d,v=id();if(!v||m.from===net.me.id)return;
-    if(d.t==='emo'&&d.g===v&&BT[v]){PP.agEmotes.onMsg(BT[v],m);return}
     if(d.t!=='sr'||d.g!==v||!joue(v,m.from))return;
     if(jeu!==v){range();jeu=v}
     if(!pose(v))return;var c=R[m.from];if(d.o){if(c)c.hors=true;return}
@@ -76,17 +75,7 @@
     if(d.c){c.x=c.tx;c.y=c.ty;bulle(c,'sr-o')}
     if(!raf){av=performance.now();raf=requestAnimationFrame(tour)}});
 
-  /* ---------- réactions : même bouton que dans Quiz et Dessine et devine ---------- */
-  var BT={};
-  function bouton(){
-    Object.keys(BT).forEach(function(k){if(k!==id())PP.agEmotes.toggle(BT[k],false)});
-    var v=id();if(!v||!PP.agEmotes)return;var cv=toile(v);if(!cv)return;
-    if(!BT[v]){BT[v]={id:v,cv:cv,net:net};PP.agEmotes.attach(BT[v]);
-      /* dans la barre sous l'image, pour ne rien cacher du plateau */
-      var z=document.createElement('div'),bar=document.querySelector('#v-'+v+' .stage-bar')||cv.parentNode;z.className='sr-b';bar.insertBefore(z,bar.firstChild);z.appendChild(BT[v].emoBtn);z.appendChild(BT[v].emoGrid)}
-    PP.agEmotes.toggle(BT[v],true)}
-  document.addEventListener('pp-go',function(){mis=null;if(PP.cur()!==jeu){range();jeu=null}setTimeout(bouton,0)});
-  net.on(function(m){if(m&&/^(players|closed|kicked|migrated)$/.test(m.t))setTimeout(bouton,0)});
+  document.addEventListener('pp-go',function(){mis=null;if(PP.cur()!==jeu){range();jeu=null}});
 
   /* points gagnés par un pote : ils montent à côté de sa souris */
   PP.souris={plus:function(p,n){var c=R[p];if(c&&n>0&&!c.hors)bulle(c,'sr-p','+'+n)},liste:LISTE};

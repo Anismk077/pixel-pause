@@ -6,7 +6,7 @@
    et le panneau des concours (course contre des robots, ou duel avec tout le salon en mode « En salon »).
    En salon, tout le monde est dans la même vallée et on se voit grimper (messages es-p / es-race / es-fin). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var K=PP.MJ,M3=PP.M3,T=window.THREE;if(!K||!M3||!T)return;
   var net=PP.net,ID='escalade',DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,A={cur:null};
   var RED=0xe2361b,YEL=0xf3c623,BLU=0x3fa9ff,GRN=0x3fe09a,ORA=0xff8a3d,WOOD=0x8a5a3a,CREAM=0xf1ece2;

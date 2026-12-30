@@ -1,6 +1,6 @@
 /* Pixel Pause — Paquet Snake : solo, duel sur le même clavier, ou 2 à 4 en ligne */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var $=PP.$,esc=PP.esc,net=PP.net,sfx=PP.sfx,parts=[],cv=$('sn-cv'),cx=cv.getContext('2d'),N=24,VW=600,VH=600,S=VW/N;
   var COLORS=['#3cff6e','#3fa9ff','#ff5fd2','#ff8a3d','#c08bff','#ffd23f','#5ff0e6'],HEADS=['#bfffd1','#c6e4ff','#ffc9f1','#ffd3b3','#e6d2ff','#fff1b0','#c8fbf7'];
   /* options de partie (solo et duel) : serpents ordi, nombre de paquets, bonus, bords, obstacles */

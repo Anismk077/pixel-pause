@@ -7,7 +7,7 @@
      visibles aussi quand c'est l'ordi ou un pote qui te tire dessus ;
    - en solo, 3 niveaux d'ordi : Facile, Normal et Difficile (il raisonne sur ce qu'il voit, il ne triche jamais). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',BLU='#3fa9ff',GRN='#3fe09a';
   var S=null,CN=null,tok=0,SIZES=[10,12,14,16],LET='ABCDEFGHIJKLMNOP',PCOL=[RED,YEL,BLU,GRN],
     BUDGET={10:20,12:28,14:36,16:44},MAXL={10:6,12:7,14:8,16:8},FLY=700,
