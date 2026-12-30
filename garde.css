@@ -1,0 +1,36 @@
+/* Pixel Pause — DEFEND MONTREUIL : ce qui s'ajoute aux classes rx-* de Réflexes (reflex.css). Voir garde.js */
+#v-garde .stage canvas{touch-action:none}#v-garde .stage{scroll-margin-top:72px}
+#v-garde .hud:empty,#v-garde .ag-who{display:none!important}
+/* en vertical, le plateau ne dépasse pas l'écran */
+.pp-touch #v-garde .stage.fs-on>canvas:first-child{width:auto;max-width:100%;max-height:calc(100dvh - 70px - env(safe-area-inset-top,0px));margin:0 auto}
+@media(min-width:761px){#v-garde .rx-hero{border-bottom-left-radius:0}}
+/* les mini-jeux : l'image est le vrai jeu, joué par un robot */
+.gd-v{display:block;overflow:hidden}.gd-g canvas{transition:scale .3s cubic-bezier(.16,.84,.3,1)}.av .gd-g .rx-j:hover canvas{scale:1.05}
+.gd-g .rx-j{display:flex;flex-direction:column}.gd-g .rx-j small{padding-bottom:6px;flex:1}.gd-g .rx-j em{font:600 14px var(--font);padding:0 12px 12px;color:var(--rx)}
+.gd-pd{margin:12px 0}
+#v-garde .av-how p+p:not(.av-k){margin-top:10px}
+/* icônes des modes, toujours en mouvement */
+.ic-tour .n,.ic-boucl .n,.ic-slim .n{fill:var(--rx)}
+.ic-tour .f{transform-origin:16.800px 2.600px;animation:gdDrap calc(.7s*var(--v,1)) ease-in-out infinite alternate}@keyframes gdDrap{from{transform:scaleX(.55) skewY(-12deg)}to{transform:skewY(10deg)}}
+.ic-boucl g{transform-origin:16px 14px;animation:gdBou calc(1.8s*var(--v,1)) cubic-bezier(.4,0,.3,1) infinite}@keyframes gdBou{0%,40%,100%{transform:none}50%{transform:translateX(-3px) rotate(-7deg)}58%{transform:translateX(2.500px) rotate(5deg)}66%{transform:translateX(-1px)}}
+.ic-slim g{transform-box:fill-box;transform-origin:bottom;animation:gdSau calc(.9s*var(--v,1)) calc(var(--i)*-.3s) cubic-bezier(.3,0,.4,1) infinite}@keyframes gdSau{0%,50%,100%{transform:none}8%,44%{transform:scale(1.14,.8)}26%{transform:translateY(-7px) scale(.94,1.1)}}
+/* fin de partie */
+#garde-ov{background:rgba(20,18,16,.955)}#garde-ov .mm-link{font:500 15px var(--font);color:#d8d0c1}#garde-ov p{max-width:64ch}#garde-ov p small{font-size:14px;color:#bdb4a5}#garde-ov .rx-st{margin-top:12px}
+/* salon : un seul grand panneau, comme les autres jeux refaits */
+#v-garde .rx-rg button{min-height:34px;padding:6px 12px;font:600 14px/1 var(--font);background:transparent;border:1px solid #6a6257;color:#cfc7b8;border-radius:var(--r);transition:background-color .16s,color .16s,border-color .16s}
+#v-garde .rx-rg button:hover{border-color:#f1ece2;color:#fff}#v-garde .rx-rg button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}
+.view.pl-on#v-garde .overlay>.pl-i{display:none}
+.view.pl-on#v-garde .stage>.overlay{grid-template-columns:minmax(0,1fr);padding:6px 36px!important;min-height:420px;background:repeating-linear-gradient(117deg,#141210 0 70px,#1b1815 70px 140px)}
+.view.pl-on#v-garde .overlay>*{grid-column:1}.view.pl-on#v-garde .overlay>p{max-width:none;width:100%}
+#garde-ov .rx-regs{gap:12px;width:100%}#garde-ov:has(.rx-regs) p{max-width:none;width:min(860px,100%)}
+#garde-ov .rx-att{display:block;margin-top:16px;font:500 16px var(--font);font-style:normal;color:#d8d0c1}
+.gd-ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:6px}.gd-ms.un{grid-template-columns:minmax(0,440px)}
+#v-garde .gd-ms>*{display:grid;grid-template-columns:96px 1fr;gap:3px 16px;align-items:center;align-content:center;padding:16px;text-align:left;text-transform:none;letter-spacing:0;border:1px solid #6a6257;border-radius:var(--r2);background:transparent;color:#f1ece2;box-shadow:none;transition:background-color .16s,color .16s,border-color .16s}
+#v-garde .gd-ms>button:hover{border-color:#f1ece2}#v-garde .gd-ms>button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}
+.gd-ms svg{grid-row:1/3;width:96px;height:52px}.gd-ms rect{fill:none;stroke:currentColor;stroke-width:2}.gd-ms .s1{fill:#e2361b}.gd-ms .s2{fill:#2f7fe0}.gd-ms .s3 path{fill:#1f9d5a}
+.gd-ms .s3{animation:gdPas 1.6s linear infinite alternate}@keyframes gdPas{from{transform:translateX(-4px)}to{transform:translateX(5px)}}.gd-ms .s1,.gd-ms .s2{transform-box:fill-box;transform-origin:bottom;animation:gdSau 1.1s infinite}.gd-ms .s2{animation-delay:-.55s}
+#v-garde .gd-ms b{align-self:end;font:400 24px/1.1 var(--display);text-transform:uppercase;color:inherit}#v-garde .gd-ms small{align-self:start;font:400 14px/1.35 var(--font);color:inherit;opacity:.82}
+@media (max-width:900px){#v-garde .gd-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){#v-garde .gd-g .rx-j em{padding:0 10px 10px}.view.pl-on#v-garde .stage>.overlay{padding:0!important}.gd-ms{grid-template-columns:1fr}#v-garde .gd-ms>*{grid-template-columns:72px 1fr;padding:12px}.gd-ms svg{width:72px;height:40px}}
+@media (max-height:430px){#garde-ov .prc-b{display:none!important}#garde-ov:not(:has(.rx-regs)) h3{font-size:30px;margin:0}#garde-ov:not(:has(.rx-regs)) p{margin:4px 0;line-height:1.25}#garde-ov .av-st{font-size:30px;line-height:1;margin:2px 0}#garde-ov .rx-st{margin:4px 0;gap:26px}#garde-ov .rx-st b{font-size:24px;line-height:1.1}#garde-ov .av-lk{margin:4px 0 6px}}
+@media (prefers-reduced-motion:reduce){.gd-ms svg *,.gd-ms .s3{animation:none!important}}
