@@ -17,10 +17,12 @@
   K.box=function(g,x,y,w,h,f,s,lw,r){if(r){ag.rr(g,x,y,w,h,r)}else{g.beginPath();g.rect(x,y,w,h)}if(f){g.fillStyle=f;g.fill()}if(s){g.strokeStyle=s;g.lineWidth=lw||3;g.stroke()}};
   K.line=function(g,x1,y1,x2,y2,c,lw){g.beginPath();g.moveTo(x1,y1);g.lineTo(x2,y2);g.strokeStyle=c||K.CR;g.lineWidth=lw||3;g.lineCap='round';g.stroke()};
   K.hit=function(a,b){return a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y};
-  /* petites particules partagées */
-  K.burst=function(S,x,y,col,n,sp){S.fx=S.fx||[];for(var i=0;i<(n||12);i++){var a=Math.random()*6.283,v=(sp||180)*(.3+Math.random());S.fx.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6,c:col||K.YEL})}};
+  /* petites particules partagées. Elles ont leur propre hasard : une cible touchée ne change pas la suite du tirage commun (salon, défi du jour) */
+  var HASARD=Math.random;
+  K.burst=function(S,x,y,col,n,sp){S.fx=S.fx||[];for(var i=0;i<(n||12);i++){var a=HASARD()*6.283,v=(sp||180)*(.3+HASARD());S.fx.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:.6,c:col||K.YEL})}};
   K.fx=function(S,g,dt){if(!S.fx)return;S.fx=S.fx.filter(function(p){p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=300*dt;if(p.l<=0)return false;g.globalAlpha=Math.min(1,p.l*2);g.fillStyle=p.c;g.fillRect(p.x-3,p.y-3,6,6);g.globalAlpha=1;return true})};
-  K.sfx=function(n){try{sfx.play(n)}catch(e){}};
+  /* les bruitages tirent aussi au hasard (souffle, explosions) : même précaution */
+  K.sfx=function(n){var r=Math.random;Math.random=HASARD;try{sfx.play(n)}catch(e){}finally{Math.random=r}};
   PP.MJ=K;
 
   /* ===== mode « En salon » commun =====
