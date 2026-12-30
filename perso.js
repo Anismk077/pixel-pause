@@ -789,7 +789,7 @@ PP.perso=(function(){
     window.addEventListener('pointermove',function(e){if(!drag||!alive)return;var dx=e.clientX-drag.x;if(Math.abs(dx)>4)drag.moved=true;if(opt.drag!==false){var ny=drag.y+dx*.012,ta=performance.now();elan=elan*.6+(ny-yaw)/Math.max(.008,(ta-(drag.t||ta-16))/1000)*.4;drag.t=ta;yaw=ny}});
     window.addEventListener('pointerup',function(){if(!drag)return;var mv=drag.moved;if(!mv||performance.now()-(drag.t||0)>90)elan=0;elan=Math.max(-9,Math.min(9,elan));drag=null;if(!mv){if(opt.onClick)opt.onClick();else joue()}});
     window.addEventListener('pointercancel',function(){drag=null});
-    function dispose(){alive=false;cancelAnimationFrame(raf);try{R.dispose()}catch(e){}}
+    function dispose(){alive=false;cancelAnimationFrame(raf);try{R.dispose();/* rend la place à la carte graphique (16 affichages 3D au maximum) */if(!cv.isConnected)R.forceContextLoss()}catch(e){}}
     var api={set:setA,play:joue,wave:function(){joue('coucou')},jump:function(){st.jump=1},focus:function(f){focus=f||'body'},turn:function(y){baseYaw=y},look:function(x){lookT=x},dispose:dispose,opt:opt};
     if(opt.hello)setTimeout(function(){api.wave()},500);
     return api;
@@ -817,11 +817,13 @@ PP.perso=(function(){
     g.fillStyle=a.eyes;g.fillRect(26,27,3,3);g.fillRect(35,27,3,3);return c;
   }
   function portrait(a,size){a=fix(a);size=size||64;return portrait3d(a,size)||portrait2d(a,size)}
+  /* pour les jeux : rend tout de suite un canvas avec un dessin simple, remplacé par le vrai portrait dès que le navigateur a du temps */
+  function portraitLent(a,size){a=fix(a);size=size||64;var n=Math.min(512,size*3),c=document.createElement('canvas');c.width=c.height=n;c.getContext('2d').drawImage(portrait2d(a,size),0,0,n,n);file.push({c:c,a:a,s:size});prevoir();return c}
   /* les portraits se dessinent un par un quand le navigateur a du temps : une liste de 150 joueurs ne bloque plus la page.
      En attendant, l'image est vide ; elle demande son portrait en se chargeant (PP_portrait). */
   var VIDE='data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',faire={},num=0,file=[],tour=0;
   function dessine(){tour=0;var t0=performance.now();
-    while(file.length&&performance.now()-t0<7){var im=file.shift(),j=faire[im.dataset.pp];if(!j)continue;if(!cache[j.k]){try{cache[j.k]=portrait(j.a,j.s).toDataURL()}catch(e){continue}}im.src=cache[j.k];im.classList.add('pp-la')}
+    while(file.length&&performance.now()-t0<7){var im=file.shift();if(im.c){try{var pl=portrait3d(im.a,im.s);if(pl)im.c.getContext('2d').drawImage(pl,0,0,im.c.width,im.c.height)}catch(e){}continue}var j=faire[im.dataset.pp];if(!j)continue;if(!cache[j.k]){try{cache[j.k]=portrait(j.a,j.s).toDataURL()}catch(e){continue}}im.src=cache[j.k];im.classList.add('pp-la')}
     if(file.length)prevoir()}
   function prevoir(){if(tour)return;tour=1;if(window.requestIdleCallback)requestIdleCallback(dessine,{timeout:250});else setTimeout(dessine,30)}
   window.PP_portrait=function(im){im.onload=null;file.push(im);prevoir()};
@@ -900,5 +902,5 @@ PP.perso=(function(){
       vg.cam.position.set(c.x,c.y+d*.06,c.z+d);vg.cam.lookAt(c);var env=vg.sc.children.filter(function(x){return x.isMesh&&x!==obj&&x.visible});env.forEach(function(x){x.visible=false});vg.R.render(vg.sc,vg.cam);env.forEach(function(x){x.visible=true});
       var u=vg.R.domElement.toDataURL('image/webp',.9);vg.sc.remove(obj);obj.traverse(function(x){if(x.geometry)x.geometry.dispose()});return u}catch(e){console.error(e);vg.sc.remove(obj);return ''}}
   if(PP.net&&PP.net.setAvatar)PP.net.setAvatar(get());
-  return {premium:PREMIUM,owns:owns,isPremium:isPrem,buyCloth:buyCloth,buyLot:buyLot,prix:prix,prixLot:prixLot,offres:offres,collection:collection,cadeau:cadeau,tenues:G0.tenues||[],liste:liste,vignette:vignette,photo:photo,garde:function(){return gardeData().o.slice()},get:get,set:set,fix:fix,random:random,build:build,portrait:portrait,img:portraitImg,stage:stage,editor:editor,animate:animate,DEF:DEF,OPT:OPT,names:nm};
+  return {premium:PREMIUM,owns:owns,isPremium:isPrem,buyCloth:buyCloth,buyLot:buyLot,prix:prix,prixLot:prixLot,offres:offres,collection:collection,cadeau:cadeau,tenues:G0.tenues||[],liste:liste,vignette:vignette,photo:photo,garde:function(){return gardeData().o.slice()},get:get,set:set,fix:fix,random:random,build:build,portrait:portrait,portraitLent:portraitLent,img:portraitImg,stage:stage,editor:editor,animate:animate,DEF:DEF,OPT:OPT,names:nm};
 })();

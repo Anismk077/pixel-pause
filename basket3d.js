@@ -445,9 +445,7 @@
       h+='<h4>Ensemble contre les robots</h4><p>Tous les potes dans la même équipe.</p>'+fmt('coop',[1,2,3,4].filter(function(n){return n>=Math.min(4,pot.length+1)}))}
     else h+='<h4>Contre des robots</h4>'+(room?'<p>Un pote qui arrive pendant le match prend la place d\'un robot.</p>':'')+fmt(room?'vs':'solo',[1,2,3,4]);
     h+='<div class="bk-row">Niveau des robots : '+[['1','Facile'],['2','Normal'],['3','Fort']].map(function(l){return '<label><input type="radio" name="bkd" value="'+l[0]+'"'+((S.diff||2)==+l[0]?' checked':'')+'> '+l[1]+'</label>'}).join('')+'</div>';
-    if(PP.potes)h+='<h4>Jouer avec tes potes</h4><button class="bk-inv" data-inv>'+(room?'Inviter un pote':'Créer un salon et inviter')+'</button>';
     modal(S,h+'</div>');S.U.modal.onclick=function(e){var r=e.target.closest('input[name=bkd]');if(r){S.diff=+r.value;return}var t=e.target.closest('button');if(!t)return;if(t.dataset.x!=null){modal(S,null);return}
-      if(t.dataset.inv!=null){modal(S,null);if(room)PP.potes.invite();else PP.potes.jouer('hoops');return}
       if(t.dataset.n){modal(S,null);startMatch(S,c,+t.dataset.n,t.dataset.m)}}}
   /* potes du salon vraiment dans la ville en ce moment */
   function amis(S){var now=performance.now(),l=(net&&net.players||[]).map(function(p){return p.id});return Object.keys(S.gh).filter(function(id){return l.indexOf(id)>=0&&S.gh[id].lt&&now-S.gh[id].lt<6000})}
