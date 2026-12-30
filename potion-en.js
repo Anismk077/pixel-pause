@@ -15,7 +15,7 @@
 "Rangé !":"Sorted!","Trop plein !":"Too full!","Trop tard !":"Too late!","Raté !":"Missed!","Clique pour passer":"Click to skip","On attend les autres":"Waiting for the others","Personne !":"Nobody!","Aucune réussite sur cette manche":"Nobody made it this round","Tu gagnes !":"You win!","J1 marque !":"P1 scores!","J2 marque !":"P2 scores!","J1 gagne !":"P1 wins!","J2 gagne !":"P2 wins!",
 "coups":"moves","# coups":"# moves","# / # coups":"# / # moves","pour 3 étoiles":"for 3 stars","Parfait, tu ne peux pas faire mieux":"Perfect, you can't do better","Niveau # raté":"Level # failed","Niveau # réussi !":"Level # cleared!",
 "Tu es au niveau #":"You are on level #","Commence au niveau 1":"Start at level 1","Face au Patron":"Against The Boss","Face à Bidule":"Against Bidule","Face à Turbine":"Against Turbine","Face à Méga-Bit":"Against Méga-Bit",
-"Des niveaux sans fin, ta partie est gardée":"Endless levels, your game is saved","Toutes les épreuves mélangées, 3 vies":"All the challenges mixed, 3 lives","Contre le robot":"Against the robot","Même écran, chacun son côté":"Same screen, one side each","J1 à la souris, J2 au clavier":"P1 with the mouse, P2 on the keyboard",
+"Un parcours sans fin, ta partie est gardée":"An endless path, your game is saved","Niveaux # à #":"Levels # to #","# couleurs":"# colors","couches mystères":"mystery layers","un cadenas":"a padlock","une fiole gelée":"a frozen vial","Toutes les épreuves mélangées, 3 vies":"All the challenges mixed, 3 lives","Contre le robot":"Against the robot","Même écran, chacun son côté":"Same screen, one side each","J1 à la souris, J2 au clavier":"P1 with the mouse, P2 on the keyboard",
 "Clique une fiole pour la prendre, puis clique celle où tu veux verser. Tu peux verser sur la même couleur ou dans une fiole vide. Quand chaque fiole n'a plus qu'une couleur, c'est gagné.":"Click a vial to pick it up, then click the one you want to pour into. You can pour onto the same color or into an empty vial. When every vial holds a single color, you win.",
 
 "Potions entre potes":"Potions with friends",
@@ -26,4 +26,5 @@
 "niveau réussi à Potions":"Potions level cleared","record à Potions":"Potions record"};
 ["Bidule","Zinzin","Turbine","Cobalt","Méga-Bit","Le Patron"].forEach(function(n){var e=n==="Le Patron"?"The Boss":n;T["Duel : "+n]="Duel: "+e;T["Tu bats "+n+" !"]="You beat "+e+"!";T[n+" gagne"]=e+" wins";T[n+" marque !"]=e+" scores!";T["Vous battez "+n+" !"]="You beat "+e+"!";T[n+" battu à Potions"]=e+" beaten at Potions"});
 ["La dose","Le mélange","La recette","Les bulles","La bonne fiole","La pluie","Remue !","Tri éclair"].forEach(function(n){T["record à "+n]=T[n]+" record"});
+["L'atelier","La cave","La serre","Le glacier","Le volcan","Le château"].forEach(function(n){T[n+" #"]=T[n]+" #"});
 for(var k in T)if(!D.hasOwnProperty(k))D[k]=T[k]})();
