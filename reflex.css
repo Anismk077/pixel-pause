@@ -83,3 +83,19 @@
 .rx-dit{font:600 16px/34px var(--font);color:#fff}#v-reflex .rx-rg button:disabled{cursor:default}#reflex-ov .rx-att{display:block;margin-top:16px;font:500 16px var(--font);font-style:normal;color:#d8d0c1}
 #v-reflex .rx-rg.jx button:disabled[aria-pressed=true]{opacity:1}
 .rx-mw p b{font-weight:600;color:#141210}
+/* tout en bas : comment jouer */
+.rx-bas[hidden]{display:none}.rx-bas .av-how{margin-top:34px}
+/* icônes des modes, toujours en mouvement */
+.rx-rap .av-i{width:68px;height:68px;border-radius:var(--r2)}.rx-rap .av-i svg{width:46px;height:42px;overflow:visible}.rx-rap .av-c{--v:1}.rx-rap .av-c:hover{--v:.55}
+.ic-mix rect{transform-box:fill-box;transform-origin:center;animation:icMix calc(2.4s*var(--v,1)) cubic-bezier(.5,0,.3,1) infinite}.ic-mix rect:nth-child(2){animation-delay:-1.800s}.ic-mix rect:nth-child(3){animation-delay:-1.200s}.ic-mix rect:nth-child(4){animation-delay:-.6s}
+@keyframes icMix{0%,55%,100%{transform:none;opacity:.5}18%{transform:scale(1.14) rotate(90deg);opacity:1}38%{transform:rotate(90deg);opacity:1}}
+.ic-sur .c{transform-origin:16px 15px;animation:icBat calc(1.1s*var(--v,1)) ease-in-out infinite}@keyframes icBat{0%,46%,100%{transform:none}12%{transform:scale(1.2)}22%{transform:scale(.97)}32%{transform:scale(1.11)}}
+.ic-sur .p{fill:none;stroke:var(--rx);stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 1;animation:icPouls calc(1.1s*var(--v,1)) linear infinite}@keyframes icPouls{0%{stroke-dashoffset:1}55%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+.ic-bot .n{fill:var(--rx)}.rx-bo .ic-bot .n{fill:#141210}
+.ic-bot .t{transform-origin:16px 25px;animation:icTete calc(3.2s*var(--v,1)) ease-in-out infinite}@keyframes icTete{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) translateY(-1.500px)}}
+.ic-bot .y{transform-origin:16px 12.500px;animation:icYeux calc(3.2s*var(--v,1)) infinite}@keyframes icYeux{0%,18%{transform:translateX(-1.500px)}24%{transform:translateX(-1.500px) scaleY(.1)}30%,62%{transform:translateX(1.500px)}68%{transform:translateX(1.500px) scaleY(.1)}74%,100%{transform:translateX(-1.500px)}}
+.ic-bot .a{animation:icLed calc(.8s*var(--v,1)) steps(2,jump-none) infinite alternate}@keyframes icLed{from{opacity:.35}}
+.ic-bot .b{transform-box:fill-box;transform-origin:center;animation:icBec calc(.8s*var(--v,1)) ease-in-out infinite alternate}@keyframes icBec{from{transform:scaleX(.5)}}
+.ic-duo g{animation:icSaut calc(.9s*var(--v,1)) cubic-bezier(.3,0,.4,1) infinite;transform-box:fill-box;transform-origin:bottom}.ic-duo g+g{animation-delay:calc(-.45s*var(--v,1))}@keyframes icSaut{0%,50%,100%{transform:scaleY(1)}8%,46%{transform:scale(1.08,.88)}26%{transform:translateY(-5px) scaleY(1.04)}}
+@media (max-width:720px){.rx-rap .av-i{width:58px;height:58px}.rx-rap .av-i svg{width:39px;height:36px}}
+@media (prefers-reduced-motion:reduce){.rx-rap svg *,.rx-bo svg *{animation:none!important}.ic-sur .p{stroke-dasharray:none}}
