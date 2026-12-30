@@ -12,7 +12,7 @@
     'mjballons mjaiguillage mjburger mjmouches mjtuiles mjsolitaire mjyams mjmotsmeles mjcomptebon mjantiaerien mjserveur mjpompiers mjglouton mjlaser').split(' ').forEach(function(i){LISTE[i]=1});
   var COL=['#e2361b','#2f7fe0','#1f9d5a','#c98a00','#8a4bd8','#d6458c','#0d8f98','#5b6270'];
   var R={},couche=null,jeu=null,raf=0,av=0,dernier=0,mis=null;
-  function id(){var v=PP.cur();return LISTE[v]&&net.inRoom()&&(net.players||[]).length>1?v:null}
+  function id(){var v=PP.cur();if(v==='debouche'&&PP.debouche&&PP.debouche.sansSouris())return null;return LISTE[v]&&net.inRoom()&&(net.players||[]).length>1?v:null}
   function toile(v){return document.getElementById(v+'-cv')}
   function enJeu(v){var o=document.getElementById(v+'-ov');return !o||o.hidden}
   /* dans un duel, seuls ceux qui jouent montrent leur souris */
@@ -28,7 +28,7 @@
     dernier=t;mis=1;net.relay({t:'sr',g:v,x:Math.round(x*1000),y:Math.round(y*1000),c:clic?1:0,d:e.pointerType==='touch'?1:0});
   }
   /* Réflexes et Potions : mon pseudo suit aussi ma souris, et une souris qui ne bouge pas reste visible chez les autres */
-  var MOI={reflex:1,potion:1},moi=null,ici=null;
+  var MOI={reflex:1,potion:1,debouche:1},moi=null,ici=null;
   function maSouris(){var v=id();
     if(!v||!MOI[v]||!ici||ici.pointerType==='touch'||!enJeu(v)||!joue(v,net.me.id)||!pose(v)){if(moi){moi.remove();moi=null}return}
     var r=toile(v).getBoundingClientRect(),x=(ici.clientX-r.left)/r.width,y=(ici.clientY-r.top)/r.height;

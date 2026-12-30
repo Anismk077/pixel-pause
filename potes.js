@@ -28,7 +28,7 @@
     /* jeux où chacun entre de son côté : quand le chef part, les autres partent avec lui */
     SUIT={bitume:1,bj:1,c4:1,poker:1,rr:1,navale:1,escalade:1},
     /* choix du chef parmi plusieurs façons de jouer à plusieurs */
-    CHOIX={memory:['online','v1'],debouche:['online','duo','v1'],draw:['online','secret']};
+    CHOIX={memory:['online','v1'],draw:['online','secret']};
   function lobby(id,v){
     var ov=v.querySelector('.stage>.overlay');if(!ov||OUT[id])return;
     var st=ov.parentNode,L=LOBBY[id]={v:v,ov:ov,st:st,on:false,done:false},p=document.createElement('div');

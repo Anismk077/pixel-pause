@@ -1,0 +1,35 @@
+/* Pixel Pause — Débouche moi : ce qui s'ajoute aux classes rx-* de Réflexes (reflex.css). Voir debouche.js */
+#v-debouche .stage canvas{touch-action:none}#v-debouche .stage{scroll-margin-top:72px}
+#v-debouche .hud:empty,#v-debouche .ag-who{display:none!important}
+@media(min-width:761px){#v-debouche .rx-hero{border-bottom-left-radius:0}}
+/* les 10 mondes : l'image est un vrai parking du monde */
+#v-debouche .db-g{grid-template-columns:repeat(5,minmax(0,1fr))}
+.db-v{display:block;overflow:hidden}.db-g canvas{transition:scale .3s cubic-bezier(.16,.84,.3,1)}.av .db-g .rx-j:hover:not(:disabled) canvas{scale:1.06}
+.db-g .rx-j b{font-size:18px}.db-g small{min-height:20px}.db-g small svg{width:14px;height:14px;fill:currentColor;vertical-align:-2px;margin-right:4px}
+.av .db-g .rx-j.ici{border-color:var(--rx);box-shadow:0 0 0 2px var(--rx)}
+.av .db-g .rx-j.off{background:var(--bg2);cursor:not-allowed}.av .db-g .rx-j.off:hover{border-color:var(--line);box-shadow:none}.db-g .off canvas{filter:saturate(.4);opacity:.6}.db-g .off b{opacity:.6}
+.db-sc{display:block;margin:6px 0 10px;font:600 18px var(--font);color:#f1ece2}
+/* icônes des modes, toujours en mouvement */
+.ic-chr .n,.ic-lim .n{fill:var(--rx)}.ic-chr .a{transform-origin:16px 16px;animation:dbAig calc(2.4s*var(--v,1)) steps(12) infinite}@keyframes dbAig{to{transform:rotate(1turn)}}
+.ic-lim g{animation:dbAva calc(1.2s*var(--v,1)) cubic-bezier(.4,0,.3,1) infinite}@keyframes dbAva{0%{transform:translateX(-7px);opacity:0}35%,65%{transform:none;opacity:1}100%{transform:translateX(5px);opacity:0}}
+/* fin de partie */
+#debouche-ov{background:rgba(20,18,16,.955)}#debouche-ov .mm-link{font:500 15px var(--font);color:#d8d0c1}#debouche-ov p{max-width:64ch}#debouche-ov p small{font-size:14px;color:#bdb4a5}
+.db-eq{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:6px 0 12px}.db-eq>span{padding:9px 14px;border-radius:var(--r);background:var(--c);color:#fff;font:500 16px var(--font)}.db-eq b{font-weight:700}
+/* salon : un seul grand panneau, comme Réflexes */
+#v-debouche .rx-rg button{min-height:34px;padding:6px 12px;font:600 14px/1 var(--font);background:transparent;border:1px solid #6a6257;color:#cfc7b8;border-radius:var(--r);transition:background-color .16s,color .16s,border-color .16s}
+#v-debouche .rx-rg button:hover{border-color:#f1ece2;color:#fff}#v-debouche .rx-rg button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}
+.view.pl-on#v-debouche .overlay>.pl-i{display:none}
+.view.pl-on#v-debouche .stage>.overlay{grid-template-columns:minmax(0,1fr);padding:6px 36px!important;min-height:420px;background:repeating-linear-gradient(117deg,#141210 0 70px,#1b1815 70px 140px)}
+.view.pl-on#v-debouche .overlay>*{grid-column:1}.view.pl-on#v-debouche .overlay>p{max-width:none;width:100%}
+#debouche-ov .rx-regs{gap:12px;width:100%}#debouche-ov:has(.rx-regs) p{max-width:none;width:min(860px,100%)}
+#debouche-ov .rx-att{display:block;margin-top:16px;font:500 16px var(--font);font-style:normal;color:#d8d0c1}
+.db-ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:6px}.db-ms.un{grid-template-columns:minmax(0,420px)}
+#v-debouche .db-ms>*{display:grid;grid-template-columns:96px 1fr;gap:3px 16px;align-items:center;align-content:center;padding:16px;text-align:left;text-transform:none;letter-spacing:0;border:1px solid #6a6257;border-radius:var(--r2);background:transparent;color:#f1ece2;box-shadow:none;transition:background-color .16s,color .16s,border-color .16s}
+#v-debouche .db-ms>button:hover{border-color:#f1ece2}#v-debouche .db-ms>button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}
+.db-ms svg{grid-row:1/3;width:96px;height:52px}.db-ms rect{fill:none;stroke:currentColor;stroke-width:2}.db-ms .s1{fill:#e2361b}.db-ms .s2{fill:#2f7fe0}.db-ms path{animation:dbSou 2.2s ease-in-out infinite alternate}.db-ms .s2{animation-delay:-1.1s}@keyframes dbSou{from{transform:translate(-3px,-2px)}to{transform:translate(5px,4px)}}
+#v-debouche .db-ms b{align-self:end;font:400 24px/1.1 var(--display);text-transform:uppercase;color:inherit}#v-debouche .db-ms small{align-self:start;font:400 14px/1.35 var(--font);color:inherit;opacity:.82}
+@media (max-width:900px){#v-debouche .db-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:720px){#v-debouche .db-g{grid-template-columns:repeat(2,minmax(0,1fr))}.view.pl-on#v-debouche .stage>.overlay{padding:0!important}.db-ms{grid-template-columns:1fr}#v-debouche .db-ms>*{grid-template-columns:72px 1fr;padding:12px}.db-ms svg{width:72px;height:40px}}
+@media (max-height:430px){#debouche-ov .prc-b{display:none!important}#debouche-ov:not(:has(.rx-regs)) h3{font-size:30px;margin:0}#debouche-ov:not(:has(.rx-regs)) p{margin:4px 0;line-height:1.25}#debouche-ov .av-st{font-size:30px;line-height:1;margin:2px 0}#debouche-ov .rx-st{margin:4px 0;gap:26px}#debouche-ov .rx-st b{font-size:24px;line-height:1.1}#debouche-ov .av-lk{margin:4px 0 6px}}
+@media (prefers-reduced-motion:reduce){.db-ms path{animation:none}}
+.db-pd{margin:12px 0}

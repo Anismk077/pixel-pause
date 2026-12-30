@@ -52,7 +52,7 @@
     {id:'maze',name:'Labyrinthe 3D',desc:'Le premier sorti gagne',min:2},
     {id:'wire',name:'Câbles',desc:'Le plus de panneaux en 60 s',min:2},
     {id:'marz',name:'Marzoukeur',desc:'Le plus lourd gagne',min:2},
-    {id:'debouche',name:'Débouche moi',desc:'Duo entraide, 1v1 ou tout le salon',min:2}
+    {id:'debouche',name:'Débouche moi',desc:'Entraide sur le même parking, ou course chacun sur le sien',min:2,max:8}
   ];
   /* tous les autres jeux du site qui ont un mode entre potes : ajoutés tout seuls, avec le nom et l'image de leur carte d'accueil */
   var CORE=ONLINE.length;
