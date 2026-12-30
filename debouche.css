@@ -2,12 +2,9 @@
 #v-debouche .stage canvas{touch-action:none}#v-debouche .stage{scroll-margin-top:72px}
 #v-debouche .hud:empty,#v-debouche .ag-who{display:none!important}
 @media(min-width:761px){#v-debouche .rx-hero{border-bottom-left-radius:0}}
-/* les 10 mondes : l'image est un vrai parking du monde */
-#v-debouche .db-g{grid-template-columns:repeat(5,minmax(0,1fr))}
-.db-v{display:block;overflow:hidden}.db-g canvas{transition:scale .3s cubic-bezier(.16,.84,.3,1)}.av .db-g .rx-j:hover:not(:disabled) canvas{scale:1.06}
-.db-g .rx-j b{font-size:18px}.db-g small{min-height:20px}.db-g small svg{width:14px;height:14px;fill:currentColor;vertical-align:-2px;margin-right:4px}
-.av .db-g .rx-j.ici{border-color:var(--rx);box-shadow:0 0 0 2px var(--rx)}
-.av .db-g .rx-j.off{background:var(--bg2);cursor:not-allowed}.av .db-g .rx-j.off:hover{border-color:var(--line);box-shadow:none}.db-g .off canvas{filter:saturate(.4);opacity:.6}.db-g .off b{opacity:.6}
+/* les mini-jeux : l'image est le vrai jeu, joué par un robot */
+.db-v{display:block;overflow:hidden}.db-g canvas{transition:scale .3s cubic-bezier(.16,.84,.3,1)}.av .db-g .rx-j:hover canvas{scale:1.05}
+.db-g .rx-j{display:flex;flex-direction:column}.db-g .rx-j small{padding-bottom:6px;flex:1}.db-g .rx-j em{font:600 14px var(--font);padding:0 12px 12px;color:var(--rx)}
 .db-sc{display:block;margin:6px 0 10px;font:600 18px var(--font);color:#f1ece2}
 /* icônes des modes, toujours en mouvement */
 .ic-chr .n,.ic-lim .n{fill:var(--rx)}.ic-chr .a{transform-origin:16px 16px;animation:dbAig calc(2.4s*var(--v,1)) steps(12) infinite}@keyframes dbAig{to{transform:rotate(1turn)}}
@@ -28,8 +25,8 @@
 #v-debouche .db-ms>button:hover{border-color:#f1ece2}#v-debouche .db-ms>button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}
 .db-ms svg{grid-row:1/3;width:96px;height:52px}.db-ms rect{fill:none;stroke:currentColor;stroke-width:2}.db-ms .s1{fill:#e2361b}.db-ms .s2{fill:#2f7fe0}.db-ms path{animation:dbSou 2.2s ease-in-out infinite alternate}.db-ms .s2{animation-delay:-1.1s}@keyframes dbSou{from{transform:translate(-3px,-2px)}to{transform:translate(5px,4px)}}
 #v-debouche .db-ms b{align-self:end;font:400 24px/1.1 var(--display);text-transform:uppercase;color:inherit}#v-debouche .db-ms small{align-self:start;font:400 14px/1.35 var(--font);color:inherit;opacity:.82}
-@media (max-width:900px){#v-debouche .db-g{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (max-width:720px){#v-debouche .db-g{grid-template-columns:repeat(2,minmax(0,1fr))}.view.pl-on#v-debouche .stage>.overlay{padding:0!important}.db-ms{grid-template-columns:1fr}#v-debouche .db-ms>*{grid-template-columns:72px 1fr;padding:12px}.db-ms svg{width:72px;height:40px}}
+@media (max-width:900px){#v-debouche .db-g{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){#v-debouche .db-g .rx-j em{padding:0 10px 10px}.view.pl-on#v-debouche .stage>.overlay{padding:0!important}.db-ms{grid-template-columns:1fr}#v-debouche .db-ms>*{grid-template-columns:72px 1fr;padding:12px}.db-ms svg{width:72px;height:40px}}
 @media (max-height:430px){#debouche-ov .prc-b{display:none!important}#debouche-ov:not(:has(.rx-regs)) h3{font-size:30px;margin:0}#debouche-ov:not(:has(.rx-regs)) p{margin:4px 0;line-height:1.25}#debouche-ov .av-st{font-size:30px;line-height:1;margin:2px 0}#debouche-ov .rx-st{margin:4px 0;gap:26px}#debouche-ov .rx-st b{font-size:24px;line-height:1.1}#debouche-ov .av-lk{margin:4px 0 6px}}
 @media (prefers-reduced-motion:reduce){.db-ms path{animation:none}}
 .db-pd{margin:12px 0}
