@@ -1,6 +1,6 @@
 /* Pixel Pause — Basket 3D, refait en monde ouvert (v3 : ville, ballons et paniers redessinés, matchs entre potes à rejoindre en route ; remplace l'ancien Basket 3D d'arcade4.js).
    - Une petite ville à parcourir : le Palais (salle couverte avec gradins), deux terrains dehors (Playground et parc),
-     des mini-paniers un peu partout qui rapportent des zgegcoins, une boutique pour améliorer son ballon.
+     des mini-paniers un peu partout qui rapportent des zgegcoins (ballons et améliorations : onglet Boutique).
    - Le ballon est un vrai objet : il rebondit, roule, se ramasse par terre ; on dribble, on saute, on tire avec une
      courbe de visée légère (on n'en voit que le début), on contre, on vole la balle.
    - Matchs de 1 contre 1 à 4 contre 4 contre des robots sur chaque terrain (touche E sur le rond « Jouer »),
@@ -192,7 +192,6 @@
     {id:'street',n:'Playground',x:48,z:4,L:24,W:13,tp:6.25,pad:[48,11.6],st:{out:'#24457f',in:'#3f7fd6',key:'#f08a3a',line:'#fbf7ee'}},
     {id:'parc',n:'Terrain du parc',x:-48,z:4,L:24,W:13,tp:6.25,pad:[-48,11.6],st:{out:'#2c6b50',in:'#45a077',key:'#e2643c',line:'#fbf7ee'}}];
   var ARENA={x0:-26,x1:26,z0:-79,z1:-40,h:13,door:[-3.5,3.5]};
-  var SHOP={x:9,z:-9};
   /* mini-paniers : place et direction du tir, chacun a son petit terrain dégagé */
   var MINI=[[24,-34,0,1],[-24,-34,0,1],[22,30,0,-1],[-22,30,0,-1],[38,30,0,-1],[-38,30,0,-1],[56,30,0,-1],[-56,30,0,-1],[12,55,0,-1],[-12,55,0,-1],[0,60,0,-1]];
   /* rues : x0, z0, x1, z1 (chaussée) ; t = trottoir de chaque côté */
@@ -229,7 +228,7 @@
     for(i=0;i<8;i++){var a=i/8*Math.PI*2+.39;lamp(S,Math.cos(a)*13.6,Math.sin(a)*13.6,Math.PI-a)}
     [-19.5,-28.5].forEach(function(z){lamp(S,-4.4,z,0);lamp(S,4.4,z,Math.PI)});[22,33].forEach(function(z){lamp(S,-4.4,z,0);lamp(S,4.4,z,Math.PI)});[20,29].forEach(function(x){lamp(S,x,-4.4,-Math.PI/2);lamp(S,-x,-4.4,-Math.PI/2)});for(i=-3;i<=3;i++)if(i)lamp(S,i*18+4,43.4,Math.PI/2);
     HS.forEach(function(h){house.apply(null,[S].concat(h))});S.houses=HS;
-    arena(S);COURTS.forEach(function(c){if(!c.indoor)outCourt(S,c)});shop(S);
+    arena(S);COURTS.forEach(function(c){if(!c.indoor)outCourt(S,c)});
     var MT=[['#3f7fd6','#f08a3a',RED],['#e2643c','#2a55b4',0x2a55b4],['#45a077','#f3c623',0x2c6b50],['#7a5bd0','#f08a3a',0x5a3fb0]].map(function(m){return {t:new T.MeshStandardMaterial({map:miniTex(m[0],m[1]),roughness:.85}),c:m[2],k:m[0]}});
     MINI.forEach(function(m,i){var t=MT[(i+(i>>1))%4],g=M3.group(S,null,m[0],.004,m[1]),p=new T.Mesh(new T.PlaneGeometry(7.4,8.6),t.t);g.rotation.y=Math.atan2(m[2],m[3]);p.rotation.x=-Math.PI/2;p.rotation.z=0;p.position.z=3;p.receiveShadow=true;g.add(p);
       var a=L(S,m[0],m[1],g.rotation.y);[-3.75,3.75].forEach(function(x){a('n',.12,.05,8.72,CREME,x,-.005,3)});[-1.35,7.35].forEach(function(z){a('n',7.62,.05,.12,CREME,0,-.005,z)});
@@ -307,18 +306,6 @@
     [-1,1].forEach(function(s){V('b',.55,.12,6,s<0?0x2f63cf:0xd2492f,s*20,.46,c.z);[-2.5,0,2.5].forEach(function(z){V('n',.4,.4,.12,ACIER,s*20,.2,c.z+z)});solid(S,s*20-.3,c.z-3,s*20+.3,c.z+3,.5);
       V('b',4,.9,.7,0x8a5f3e,s*14,.45,R.z1-.9);V('n',4,.08,.74,0xf3c623,s*14,.94,R.z1-.9);[-1.3,0,1.3].forEach(function(u,i){var x=s*14+u;V('n',.3,.12,.3,INK,x,1.04,R.z1-.9);V('c',.04,.24,.04,0xf3c623,x,1.2,R.z1-.9);V('s',.17,.2,.17,0xf3c623,x,1.44,R.z1-.9)});solid(S,s*14-2,R.z1-1.25,s*14+2,R.z1-.5,1.6);bac(S,s*8,R.z1-1,0)});
     pad(S,c);rack(S,5.5,-46)}
-  /* boutique : un vrai kiosque ouvert, le vendeur est derrière son comptoir */
-  var VEND={skin:'#c98e62',headShape:'rond',nose:'petit',marks:'aucune',eyeShape:'rond',eyes:'#3a2616',brows:'normaux',expr:'calme',hair:'court',hairCol:'#17120e',beard:'aucune',mouth:'sourire',top:'sweat',topCol:'#f3c623',topCol2:'#141210',motif:'logo',veste:'aucune',vesteCol:'#2f4f86',botType:'jean',botCol:'#2a3a5a',shoe:'baskets',shoeCol:'#f1ece2',shoeCol2:'#f4f1ea',acc:'aucun',accCol:'#17120e',lunettes:'aucune',glassCol:'#17120e',cou:'aucun',back:'aucun',aura:'aucune',ami:'aucun',danse:'coucou'};
-  function shop(S){var x=SHOP.x,z=SHOP.z,a=L(S,x,z,0);plane(S,6.4,5.4,texM('pave',2.7,2.25),x,.004,z);
-    a('n',5,.14,3.2,0xc9755a,0,.07,-.3);a('b',4.8,2.9,.14,0x274a94,0,1.5,-1.8);[-1,1].forEach(function(s){a('b',.14,2.9,2.1,0x274a94,s*2.33,1.5,-.8);a('b',.14,2.9,.14,0xffffff,s*2.33,1.5,1.2)});
-    a('b',4.6,.95,.6,0xb57a48,0,.5,1);a('b',4.84,.09,.76,CREME,0,1.02,1);a('n',4.3,.5,.04,0xf3c623,0,.52,1.31);[1.35,2.05].forEach(function(y){a('n',4.2,.06,.4,0xb57a48,0,y,-1.52)});a('b',5.2,.16,3.5,0xffffff,0,3.02,-.3);
-    for(var i=0;i<10;i++){a('b',.52,.05,1.25,i%2?0xffffff:0xd2492f,-2.34+i*.52,2.76,1.86,{rx:.38});a('n',.52,.2,.04,i%2?0xffffff:0xd2492f,-2.34+i*.52,2.43,2.44)}
-    var sm=new T.Mesh(new T.PlaneGeometry(4.6,.86),new T.MeshBasicMaterial({map:enseigne('BOUTIQUE DU BALLON',1024,192,'#1f3f86','#ffd23a'),toneMapped:false}));sm.position.set(x,3.6,z+1.32);S.scene.add(sm);a('b',4.8,1,.12,0xffffff,0,3.6,1.24);
-    function b(id,px,py,pz,r){var m=new T.Mesh(new T.SphereGeometry(r,30,22),ballMat(id));m.position.set(x+px,py,z+pz);m.rotation.set(px,px*2,.4);m.castShadow=true;S.scene.add(m)}
-    ['b-street','b-ciel','b-zebre','b-or','b-past','b-galaxie'].forEach(function(id,i){b(id,-1.8+i*.72,i%2?1.53:2.23,-1.5,.15)});[['b-base',-1.9],['b-tri',-1.45],['b-pixel',1.45],['b-lave',1.9]].forEach(function(q){a('c',.09,.06,.09,ACIER,q[1],1.09,1);b(q[0],q[1],1.25,1,.15)});
-    S.vendor=M3.perso(S,{x:x,z:z+.1,av:VEND});S.vendor.g.position.y=.14;S.vendor.yaw=Math.PI;S.vendor.g.rotation.y=Math.PI;
-    var lb=lbl('Boutique · E','#141210','#f3c623',320);lb.position.set(x,4.55,z+1.2);S.scene.add(lb);solid(S,x-2.45,z-1.9,x+2.45,z+1.38,3.1)}
-
   /* ---------------- le ballon : vraie physique ---------------- */
   var TRG=new T.SphereGeometry(BR*.8,12,8);
   function mkBall(S,skin){var m=new T.Mesh(new T.SphereGeometry(BR,36,26),ballMat(skin||'b-base'));m.castShadow=true;S.scene.add(m);
@@ -425,18 +412,6 @@
     var q=function(s){return A.ui.querySelector(s)};S.U={board:q('.bk-board'),map:q('.bk-map'),gauge:q('.bk-gauge'),tip:q('.bk-tip'),modal:q('.bk-modal')};S.U.modal.hidden=true;S.U.board.hidden=true;S.U.gauge.hidden=true;A.ui.hidden=false}
   function tip(S,h){if(S.tipH!==h){S.tipH=h;S.U.tip.innerHTML=h}}
   function modal(S,h){var m=S.U.modal;if(!h){m.hidden=true;m.innerHTML='';S.ui=false;return}S.ui=true;m.innerHTML=h;m.hidden=false;S.me.charging=false;try{S.C.unlock&&S.C.unlock()}catch(e){}}
-  function shopHtml(S){var o=sv(),c=coins();
-    var h='<div class="bk-card"><div class="bk-hd"><h3>Boutique du ballon</h3><span class="bk-bal">'+c.toLocaleString('fr-FR')+' zgegcoins</span><button class="bk-x" data-x aria-label="Fermer">×</button></div><p>Ce que tu achètes est gardé sur ton compte. Gagne des zgegcoins avec les mini-paniers de la ville et en gagnant des matchs.</p><h4>Ballons</h4><div class="bk-grid">';
-    BALLS.forEach(function(b){var own=b.p===0||o.o.indexOf(b.id)>=0,on=o.e===b.id;h+='<div class="bk-it'+(on?' on':'')+'"><img src="'+ballIcon(b.id)+'" alt=""><b>'+esc(b.n)+'</b>'+(b.trail?'<span>avec traînée</span>':'<span>&nbsp;</span>')+
-      (on?'<button disabled>Équipé</button>':own?'<button class="alt" data-eq="'+b.id+'">Équiper</button>':'<button data-buy="'+b.id+'"'+(c<b.p?' disabled':'')+'>'+b.p.toLocaleString('fr-FR')+' zgeg</button>')+'</div>'});
-    h+='</div><h4>Améliorations</h4><div class="bk-grid">';UPS.forEach(function(u){var l=Math.max(0,Math.min(3,+o.u[u.id]||0)),p=u.p[l];h+='<div class="bk-it"><b>'+esc(u.n)+'</b><span>'+esc(u.d)+'</span><span class="bk-lv">'+[0,1,2].map(function(i){return '<i'+(i<l?' class="f"':'')+'></i>'}).join('')+'</span>'+
-      (l>=3?'<button disabled>Au max</button>':'<button data-up="'+u.id+'"'+(c<p?' disabled':'')+'>Niveau '+(l+1)+' · '+p.toLocaleString('fr-FR')+' zgeg</button>')+'</div>'});
-    return h+'</div></div>'}
-  function openShop(S){modal(S,shopHtml(S));var m=S.U.modal;m.onclick=function(e){var t=e.target.closest('button');if(!t)return;if(t.dataset.x!=null){modal(S,null);return}var o=sv(),c=coins();
-      if(t.dataset.eq){o.e=t.dataset.eq;save(o);applySkin(S);K.sfx('ui')}
-      if(t.dataset.buy){var b=BBY[t.dataset.buy];if(b&&c>=b.p&&o.o.indexOf(b.id)<0){PP.store('zg',c-b.p);try{PP.zg&&PP.zg.refresh()}catch(x){}o.o.push(b.id);o.e=b.id;save(o);applySkin(S);K.sfx('win');PP.toast&&PP.toast(b.n+' acheté et équipé !','ok')}}
-      if(t.dataset.up){var u=UPS.filter(function(x){return x.id===t.dataset.up})[0],l=+o.u[u.id]||0,p=u.p[l];if(u&&l<3&&c>=p){PP.store('zg',c-p);try{PP.zg&&PP.zg.refresh()}catch(x){}o.u[u.id]=l+1;save(o);K.sfx('win');PP.toast&&PP.toast(u.n+' niveau '+(l+1)+' !','ok')}}
-      modal(S,shopHtml(S))}}
   function applySkin(S){var id=sv().e;S.me.skin=id;if(S.fb)setSkin(S,S.fb,id)}
   function openMenu(S,c){var room=S.room,pot=amis(S),h='<div class="bk-card"><div class="bk-hd"><h3>'+esc(c.n)+' · match</h3><button class="bk-x" data-x aria-label="Fermer">×</button></div>';
     function fmt(m,l){return '<div class="bk-fmt">'+l.map(function(n){return '<button data-n="'+n+'" data-m="'+m+'">'+n+' c. '+n+'</button>'}).join('')+'</div>'}
@@ -456,7 +431,7 @@ g.fillStyle='#a5d08c';g.fillRect(0,0,128,128);g.fillStyle='#7c828e';RUES.forEach
     g.fillStyle='#e8dfcd';g.beginPath();g.arc(X(0),Z(0),15*k,0,7);g.fill();g.fillStyle='#c9a98a';(S.houses||[]).forEach(function(h){g.fillRect(X(h[0]-h[2]/2),Z(h[1]-h[3]/2),h[2]*k,h[3]*k)});
     g.fillStyle='#1f3f86';g.fillRect(X(ARENA.x0),Z(ARENA.z0),(ARENA.x1-ARENA.x0)*k,(ARENA.z1-ARENA.z0)*k);
     COURTS.forEach(function(ct){g.fillStyle=ct.indoor?'#e2ac6c':ct.st.in;g.fillRect(X(ct.x-ct.L/2),Z(ct.z-ct.W/2),ct.L*k,ct.W*k)});
-    g.fillStyle='#e2361b';g.fillRect(X(SHOP.x)-3,Z(SHOP.z)-3,6,6);S.mapC=c}
+    S.mapC=c}
   function mapDraw(S){var g=S.U.map.getContext('2d'),k=128/(2*WB),X=function(x){return (x+WB)*k},Z=function(z){return (z+WB)*k};g.drawImage(S.mapC,0,0);
     S.hoops.forEach(function(H){if(H.kind!=='mini')return;g.fillStyle=H.cool>0?'#8a8378':'#f3c623';g.beginPath();g.arc(X(H.x),Z(H.z),2.6,0,7);g.fill();g.strokeStyle='#141210';g.lineWidth=1;g.stroke()});
     Object.keys(S.gh).forEach(function(id){var o=S.gh[id];g.fillStyle='#2f6bff';g.fillRect(X(o.x)-2,Z(o.z)-2,4,4)});
@@ -678,11 +653,10 @@ g.fillStyle='#a5d08c';g.fillRect(0,0,128,128);g.fillStyle='#7c828e';RUES.forEach
     else{H.cool=6;K.sfx('win');var th=d>(H.court?H.court.tp:6.75);S.C.pop(th?'3 POINTS !':'PANIER !','#f1ece2');gain(S,th?2:1,'')}}
   function interact(S){var a=S.me;if(S.ui){modal(S,null);return}if(a.sit){var s=a.sit;s.taken=false;a.sit=null;a.x=s.out[0];a.z=s.out[1];var q=pushOut(S,a.x,a.z,.4);a.x=q[0];a.z=q[1];a.y=0;return}
     var it=near(S);if(!it){S.C.pop('Rien à faire ici','#f1ece2','24px');return}
-    if(it.k==='shop')openShop(S);else if(it.k==='pad'){if(S.M)S.C.pop('Un match est déjà en cours','#f1ece2','26px');else openMenu(S,it.c)}
+    if(it.k==='pad'){if(S.M)S.C.pop('Un match est déjà en cours','#f1ece2','26px');else openMenu(S,it.c)}
     else if(it.k==='seat'){if(myBall(S)&&S.fb){S.fb.h=null;S.fb.p.set(a.x,BR,a.z)}it.s.taken=true;a.sit=it.s;a.charging=false}
     else if(it.k==='ball'){if(!S.fb)return;S.fb.h=a;S.fb.sh=null;K.sfx('pickup');S.C.pop('Nouveau ballon','#f1ece2','26px')}}
-  function near(S){var a=S.me;if(Math.hypot(a.x-SHOP.x,a.z-(SHOP.z+2.4))<3.2)return {k:'shop',t:'<kbd>E</kbd> Boutique du ballon'};
-    for(var i=0;i<COURTS.length;i++){var c=COURTS[i];if(Math.hypot(a.x-c.pad[0],a.z-c.pad[1])<1.4)return {k:'pad',c:c,t:'<kbd>E</kbd> Lancer un match · '+esc(c.n)}}
+  function near(S){var a=S.me;for(var i=0;i<COURTS.length;i++){var c=COURTS[i];if(Math.hypot(a.x-c.pad[0],a.z-c.pad[1])<1.4)return {k:'pad',c:c,t:'<kbd>E</kbd> Lancer un match · '+esc(c.n)}}
     if(!S.M&&S.fb&&S.fb.h!==a){for(i=0;i<S.racks.length;i++)if(Math.hypot(a.x-S.racks[i][0],a.z-S.racks[i][1])<2.2)return {k:'ball',t:'<kbd>E</kbd> Prendre un ballon'}}
     if(inArena(a.x,a.z)&&!S.M){var bs=null,bd=2.6;S.seats.forEach(function(s){if(s.taken)return;var d=Math.hypot(s.x-a.x,s.z-a.z);if(d<bd){bd=d;bs=s}});if(bs)return {k:'seat',s:bs,t:'<kbd>E</kbd> S\'asseoir pour regarder'}}
     if(!S.M&&S.fb&&S.fb.h!==a&&Math.hypot(S.fb.p.x-a.x,S.fb.p.z-a.z)>12)return {k:'ball',t:'<kbd>E</kbd> Récupérer ton ballon'};return null}
@@ -716,7 +690,7 @@ g.fillStyle='#a5d08c';g.fillRect(0,0,128,128);g.fillStyle='#7c828e';RUES.forEach
 
   /* ---------------- déclaration du jeu ---------------- */
   PP.mini({id:'hoops',three:true,fov:62,ownOnline:true,libre:true,recKey:function(){return 'pts'},
-    intro:function(m){return 'Une ville entière pour jouer au basket ! Balade-toi, ramasse ton ballon, vise les <b>mini-paniers</b> pour gagner des zgegcoins, et dépense-les à la <b>Boutique du ballon</b> (nouveaux ballons, précision, grip, détente).<br>Sur chaque terrain, le rond jaune <b>« Jouer »</b> lance un match de 1 c. 1 à 4 c. 4 contre des robots : sorties, fautes, lancers francs, contres. Au <b>Palais</b>, des robots jouent en continu : assieds-toi dans les gradins pour les regarder.'+
+    intro:function(m){return 'Une ville entière pour jouer au basket ! Balade-toi, ramasse ton ballon, vise les <b>mini-paniers</b> pour gagner des zgegcoins.<br>Sur chaque terrain, le rond jaune <b>« Jouer »</b> lance un match de 1 c. 1 à 4 c. 4 contre des robots : sorties, fautes, lancers francs, contres. Au <b>Palais</b>, des robots jouent en continu : assieds-toi dans les gradins pour les regarder.'+
       (m==='online'?'<br><br><b>En salon</b> : tout le monde est dans la même ville. Va sur un rond jaune pour lancer un match : entre vous, ou tous ensemble contre les robots. Un pote peut arriver à tout moment, il prend la place d\'un robot.':'')+'<br><i>Clique dans le jeu pour capturer la souris (caméra libre), Échap pour la libérer.</i>'},
     keys:'<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> bouger · <kbd>Maj</kbd> sprint · <kbd>Espace</kbd> sauter · souris : caméra · clic maintenu (ou <kbd>J</kbd>) : tirer, relâche dans la zone verte · <kbd>R</kbd> / clic droit : passe · <kbd>F</kbd> voler / contrer · <kbd>E</kbd> interagir',
     init:function(S,C){C.cam.near=.2;C.cam.far=420;C.cam.updateProjectionMatrix();if(C.R)C.R.toneMappingExposure=1.16;S.box=[];S.hoops=[];S.racks=[];S.seats=[];S.gh={};S.C=C;S.diff=S.diff||2;world(S);mapBase(S);ui(S,C);
@@ -741,5 +715,5 @@ g.fillStyle='#a5d08c';g.fillRect(0,0,128,128);g.fillStyle='#7c828e';RUES.forEach
   document.addEventListener('mousemove',function(e){var S=A.cur;if(!S||!S.C||!S.C.running||S.over||S.ui||PP.cur()!=='hoops'||document.pointerLockElement!==S.C.cv)return;var k=.0024*(PP.settings&&PP.settings.sens?PP.settings.sens/100:1);S.cy-=e.movementX*k;S.cp=K.clamp(S.cp+e.movementY*k,-.35,1.1)});
   /* boutique centrale (shop.js) : même sauvegarde PP.text('bk-save') */
   PP.bkShop={balls:BALLS,ups:UPS,icon:ballIcon};
-  PP._bk=function(){return A.cur};PP._bkD={pas:pas,charge:startCharge,release:release,interact:interact,shop:openShop,menu:openMenu,match:startMatch,courts:COURTS,pass:passMe,steal:stealMe,near:near};
+  PP._bk=function(){return A.cur};PP._bkD={pas:pas,charge:startCharge,release:release,interact:interact,menu:openMenu,match:startMatch,courts:COURTS,pass:passMe,steal:stealMe,near:near};
 })();

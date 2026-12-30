@@ -1,8 +1,8 @@
-/* Pixel Pause — Tir à l'arc 3D (v2) : un village en fête, en 3e personne, avec 5 stands de tir, une boutique d'arcs,
+/* Pixel Pause — Tir à l'arc 3D (v2) : un village en fête, en 3e personne, avec 5 stands de tir,
    des villageois, des ballons qui éclatent pour de vrai et 10 cibles cachées sur les maisons.
    - Solo : balade libre, sans chrono. Chaque stand = une série de 5 flèches, les records et les zgegcoins sont gardés.
    - En salon : concours de 3 minutes, tout le monde dans le même village, on voit les potes et leurs flèches.
-   - Boutique d'arcs payée en zgegcoins : PP.text('ar-bows') = {o:[ids achetés], e:id équipé} (sauvegardé sur le compte).
+   - Arcs achetés dans l'onglet Boutique (shop.js) : PP.text('ar-bows') = {o:[ids achetés], e:id équipé} (sauvegardé sur le compte).
    Le décor fixe est fusionné en quelques gros maillages (une poignée d'appels de dessin) pour rester léger. */
 (function(){
   'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
@@ -16,7 +16,7 @@
     {n:'Cible mobile',d:'Elle bouge, anticipe !',x:28,c:YEL,mult:1.5,tg:[{dx:0,z:-32,r:.9,y:1.5,mv:3.2}]},
     {n:'Ballons',d:'Éclate un max de ballons',x:56,c:RED,mult:1,ball:true},
     {n:'Longue distance',d:'Une cible à 60 m, points ×2',x:-56,c:PUR,mult:2,tg:[{dx:0,z:-66,r:1.25,y:1.9}]}];
-  var SHOP={x:-9.5,z:13,a:Math.PI/2}; /* la boutique regarde la grande rue */
+  var SPOT={x:-9.5,z:13,a:Math.PI/2}; /* une maison au bord de la grande rue */
 
   /* ================= arcs de la boutique ================= */
   var BOWS=[
@@ -30,7 +30,6 @@
     {id:'dragon',n:'Arc du dragon',d:'Écailles rouges et flèches de feu',p:2500,kind:'dragon',wood:0x8a1410,grip:0x1a1a1a,str:0xffb347,fl:ORA,tr:0xff7a1a,draw:.5,v:82,glow:true}];
   var BOW_BY={};BOWS.forEach(function(b){BOW_BY[b.id]=b});
   function bowData(){var o=null;try{o=JSON.parse(PP.text('ar-bows'))}catch(e){}if(!o||typeof o!=='object')o={};if(!Array.isArray(o.o))o.o=[];o.o=o.o.filter(function(id){return BOW_BY[id]&&id});if(o.e&&o.o.indexOf(o.e)<0)o.e='';return o}
-  function bowSave(o){PP.text('ar-bows',JSON.stringify({o:o.o,e:o.e||''}))}
   function bowOwns(id){return !id||bowData().o.indexOf(id)>=0}
   function bowEq(){return bowData().e||''}
   function coins(){return Math.max(0,Math.round(PP.zg?PP.zg.coins():(+PP.store('zg')||0)))}
@@ -190,11 +189,7 @@
     houseAt(S,B,11,8,-Math.PI/2,7,6,4.6,walls[2],roofs[0],{v:1});S.houses.push({x:11,z:8,a:-Math.PI/2,w:7,d:6,h:4.6});
     houseAt(S,B,12,20,-Math.PI/2,7.5,6,5,walls[5],roofs[3],{v:2});S.houses.push({x:12,z:20,a:-Math.PI/2,w:7.5,d:6,h:5});
     houseAt(S,B,-12,25,Math.PI/2,7,6,4.4,walls[1],roofs[4],{v:3});S.houses.push({x:-12,z:25,a:Math.PI/2,w:7,d:6,h:4.4});
-    /* boutique d'arcs */
-    B.frame(SHOP.x,SHOP.z,SHOP.a);B.box('cn',0x8a8378,6.2,.3,4.2,0,.15,0);B.box('wall',0xe8d2b0,6,3.4,4,0,2,-.1);B.box('wood',0x6a3a22,6.6,.25,4.8,0,3.8,.2);B.box('awS',null,6.6,.1,2.2,0,3.2,2.9,-.3);for(i=0;i<12;i++)B.cone('awS',null,.22,.3,-3.05+i*.55,2.88,4,3,Math.PI);
-    B.box('wood',0x9a6a3a,4.5,1,.8,0,.65,2.4);B.box('cn',0x5a3a24,.15,2.4,.15,-3,1.4,3.9);B.box('cn',0x5a3a24,.15,2.4,.15,3,1.4,3.9);B.box('wood',0x7a4a2a,5,2.2,.1,0,2.1,1.92);
-    B.box('straw',0xffffff,1,.8,.8,-3.8,.4,1.5);B.box('straw',0xffffff,1,.8,.8,-3.8,1.2,1.4);col(S,SHOP.x,SHOP.z,SHOP.a,3.1,2.9,4);
-    B.frame(SHOP.x,SHOP.z,SHOP.a);for(i=0;i<3;i++){B.cyl('c',0x6a3a1e,.12,.6,-1.6+i*1.6,1.45,2.4,8)}
+    houseAt(S,B,SPOT.x,SPOT.z,SPOT.a,6,5,4.4,walls[3],roofs[1],{v:0});
     /* stands du marché */
     var goods=[[RED,0xff7a3a,YEL],[0x7a3aa8,0x3fbf6a,0xa82a4a],[0xf3c623,0xffe08a,0xc8923a],[0xff7ab8,0xffffff,0xe2361b]];
     [[.7,'awM'],[2.4,'awM2'],[-2.4,'awS'],[-.7,'awM']].forEach(function(q,k){var x=PC.x+Math.sin(q[0])*12.5,z=PC.z+Math.cos(q[0])*12.5;stall(S,B,x,z,Math.atan2(PC.x-x,PC.z-z)+Math.PI,q[1],goods[k])});
@@ -220,11 +215,7 @@
     flush(S,B,M);
     /* textes : panneaux des stands et de la boutique */
     STANDS.forEach(function(st,k){var sg=new T.Mesh(new T.PlaneGeometry(4.6,1.15),new T.MeshBasicMaterial({map:TX.sign((k+1)+' · '+st.n.toUpperCase(),st.d,st.c)}));sg.position.set(st.x,4.95,-3.08);S.scene.add(sg);
-      var mk=new T.Sprite(new T.SpriteMaterial({map:TX.marker(String(k+1),st.c)}));mk.scale.set(1.6,2,1);mk.position.set(st.x,7.2,-6);mk.renderOrder=3;S.scene.add(mk);st.mk=mk});
-    var ss=new T.Mesh(new T.PlaneGeometry(5,1.25),new T.MeshBasicMaterial({map:TX.sign('BOUTIQUE D\'ARCS','Appuie sur E',0xf3c623)}));ss.position.set(SHOP.x+4.05,4.4,SHOP.z);ss.rotation.y=Math.PI/2;S.scene.add(ss);
-    var sm=new T.Sprite(new T.SpriteMaterial({map:TX.marker('$',0xf3c623)}));sm.scale.set(1.6,2,1);sm.position.set(SHOP.x,6.8,SHOP.z);S.scene.add(sm);S.shopMk=sm;
-    /* arcs exposés dans la boutique */
-    S.display=[];['compet','elfe','dragon'].forEach(function(bi,i){var b=bowMesh(BOW_BY[bi]);b.scale.setScalar(1.1);var lp=new T.Vector3(-1.6+i*1.6,2.2,1.85);lp.applyAxisAngle(new T.Vector3(0,1,0),SHOP.a);b.position.set(SHOP.x+lp.x,lp.y,SHOP.z+lp.z);b.rotation.set(0,SHOP.a+Math.PI/2,0);S.scene.add(b);S.display.push(b)})}
+      var mk=new T.Sprite(new T.SpriteMaterial({map:TX.marker(String(k+1),st.c)}));mk.scale.set(1.6,2,1);mk.position.set(st.x,7.2,-6);mk.renderOrder=3;S.scene.add(mk);st.mk=mk});}
   function bunting(B,x0,z0,x1,z1,y){B.world();var n=9,cols=[RED,YEL,BLU,0x3fe09a,ORA,0xff7ab8];for(var i=0;i<=n;i++){var u=i/n,x=x0+(x1-x0)*u,z=z0+(z1-z0)*u,sag=Math.sin(u*Math.PI)*.6;if(i<n){var u2=(i+.5)/n;B.cone('cn',cols[i%6],.18,.38,x0+(x1-x0)*u2,y-Math.sin(u2*Math.PI)*.6-.22,z0+(z1-z0)*u2,3,0,Math.atan2(x1-x0,z1-z0)+Math.PI/2,Math.PI)}}
     var L=Math.hypot(x1-x0,z1-z0);B.box('cn',0x3a3630,.03,.03,L,(x0+x1)/2,y-.35,(z0+z1)/2,0,Math.atan2(x1-x0,z1-z0))}
 
@@ -285,7 +276,7 @@
     if(z>-4&&z<3&&Math.abs(x)<68)return false;/* l'allée des stands */
     if(Math.abs(x)<5&&z>-4&&z<28)return false;
     var dp=Math.hypot(x-PC.x,z-PC.z);if(dp<23||(dp>30&&dp<37))return false;
-    if(Math.hypot(x-SHOP.x,z-SHOP.z)<7)return false;
+    if(Math.hypot(x-SPOT.x,z-SPOT.z)<7)return false;
     for(var i=0;i<S.col.length;i++)if(inCol(S.col[i],x,.5,z,pad))return false;return true}
 
   function standsBuild(S,B){S.balls=[];
@@ -337,7 +328,6 @@
   /* ================= tir ================= */
   function fwd(y,p){return new T.Vector3(-Math.sin(y)*Math.cos(p),Math.sin(p),-Math.cos(y)*Math.cos(p))}
   function standAt(x,z){for(var i=0;i<STANDS.length;i++){var st=STANDS[i];if(Math.abs(x-st.x)<3&&z<-3.2&&z>-7.9)return i}return -1}
-  function nearShop(x,z){var fx=SHOP.x+Math.sin(SHOP.a)*4.5,fz=SHOP.z+Math.cos(SHOP.a)*4.5;return Math.hypot(x-fx,z-fz)<3.4}
   /* premier obstacle sur un segment (cibles, ballons, sol, murs) */
   var _seg=new T.Vector3(),_q2=new T.Vector3(),_w=new T.Vector3();
   function bodyHit(px,pz,base,p0,p1){var dx=p1.x-p0.x,dz=p1.z-p0.z,L2=dx*dx+dz*dz,u=L2>1e-9?K.clamp(((px-p0.x)*dx+(pz-p0.z)*dz)/L2,0,1):0,qx=p0.x+dx*u,qz=p0.z+dz*u,y=p0.y+(p1.y-p0.y)*u;return Math.hypot(qx-px,qz-pz)<.4&&y>base&&y<base+1.75?u:-1}
@@ -467,38 +457,13 @@
   function drawMap(S){var u=UI,g=u.mp.getContext('2d'),W=150,me=S.me.p.g.position,s=2,base=S.mapBase,yaw=S.yaw;g.save();g.clearRect(0,0,W,W);g.beginPath();g.arc(W/2,W/2,W/2,0,7);g.clip();g.fillStyle='#5f9646';g.fillRect(0,0,W,W);
     g.translate(W/2,W/2);g.rotate(yaw);g.translate(-(me.x+136)*s,-(me.z+136)*s);g.drawImage(base,0,0);
     function pin(x,z,col,txt,r){g.save();g.translate((x+136)*s,(z+136)*s);g.rotate(-yaw);g.fillStyle=col;g.beginPath();g.arc(0,0,r||7,0,7);g.fill();g.lineWidth=2;g.strokeStyle='#141210';g.stroke();if(txt){g.fillStyle='#fff';g.font='700 10px "IBM Plex Mono",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,.5)}g.restore()}
-    STANDS.forEach(function(st,k){pin(st.x,-5.6,'#'+('00000'+st.c.toString(16)).slice(-6),String(k+1))});pin(SHOP.x,SHOP.z,'#f3c623','$');
+    STANDS.forEach(function(st,k){pin(st.x,-5.6,'#'+('00000'+st.c.toString(16)).slice(-6),String(k+1))});
     S.tgs.forEach(function(t){if(t.town!=null&&t.done)pin(t.c.x,t.c.z,'#3fbf6a','✓',5)});
     (S.rem||[]).forEach(function(r){var q=r.pl.p.g.position;pin(q.x,q.z,'#3fa9ff','',4.5)});
     g.restore();g.save();g.translate(W/2,W/2);g.fillStyle='#e2361b';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-8);g.lineTo(6,6);g.lineTo(0,3);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore()}
 
-  /* ================= boutique d'arcs ================= */
-  var bg=null,sure='',shopCb=null,THUMB={};
-  function thumb(def){if(THUMB[def.id])return THUMB[def.id];var c=document.createElement('canvas');c.width=c.height=120;var g=c.getContext('2d'),hx=function(n){return '#'+('00000'+n.toString(16)).slice(-6)};g.fillStyle='#e9e2d3';g.fillRect(0,0,120,120);
-    g.lineCap='round';g.strokeStyle=hx(def.str);g.lineWidth=1.5;g.beginPath();g.moveTo(40,12);g.lineTo(40,108);g.stroke();
-    g.strokeStyle=hx(def.wood);g.lineWidth=def.kind==='long'?7:6;g.beginPath();if(def.kind==='long'){g.moveTo(40,12);g.quadraticCurveTo(92,60,40,108)}else{g.moveTo(46,10);g.quadraticCurveTo(36,20,52,30);g.quadraticCurveTo(96,60,52,90);g.quadraticCurveTo(36,100,46,110)}g.stroke();
-    g.fillStyle=hx(def.grip);g.fillRect(66,50,10,20);if(def.stab){g.strokeStyle='#111';g.lineWidth=3;g.beginPath();g.moveTo(74,64);g.lineTo(112,64);g.stroke();g.fillStyle=hx(RED);g.fillRect(108,60,8,8)}
-    if(def.gold){g.fillStyle='#e8c25a';[[50,24],[56,30],[50,96],[56,90]].forEach(function(q){g.beginPath();g.ellipse(q[0],q[1],3,7,.6,0,7);g.fill()})}
-    if(def.glow){g.fillStyle='#ffa31a';g.beginPath();g.arc(71,44,5,0,7);g.fill();g.strokeStyle='rgba(255,122,26,.6)';g.lineWidth=3;g.beginPath();g.moveTo(84,60);g.lineTo(116,58);g.stroke()}
-    g.strokeStyle='#c89a5a';g.lineWidth=2;g.beginPath();g.moveTo(14,60);g.lineTo(96,60);g.stroke();g.fillStyle=hx(def.fl);g.beginPath();g.moveTo(14,60);g.lineTo(24,54);g.lineTo(24,66);g.closePath();g.fill();
-    var c2=document.createElement('canvas');c2.width=160;c2.height=100;var g2=c2.getContext('2d');g2.fillStyle='#e9e2d3';g2.fillRect(0,0,160,100);g2.drawImage(c,0,0,120,120,28,2,96,96);return THUMB[def.id]=c2.toDataURL()}
-  function stat(def){var dr=Math.round((1-(def.draw-.45)/.45)*5),pw=Math.round((def.v-58)/5);return 'Bandage '+'●'.repeat(Math.max(1,dr))+'○'.repeat(Math.max(0,5-dr))+' · Puissance '+'●'.repeat(Math.max(1,pw))+'○'.repeat(Math.max(0,5-pw))}
-  function shopRender(){if(!bg)return;var eq=bowEq(),c=coins(),h='<div class="kts" role="dialog" aria-modal="true" aria-label="Boutique d\'arcs"><div class="kts-h"><h3>Boutique d\'arcs<small>Tir à l\'arc 3D</small></h3><span class="kts-bal">'+c.toLocaleString('fr-FR')+' zgegcoins</span><button type="button" class="kts-x" data-x aria-label="Fermer">×</button></div><div class="kts-sec"><h4>Arcs <i>achetés une fois, gardés pour toujours</i></h4><div class="kts-g">';
-    BOWS.forEach(function(b){var own=bowOwns(b.id),on=b.id===eq,btn;if(on)btn='<button type="button" class="eq" disabled>Équipé ✓</button>';else if(own)btn='<button type="button" data-eq="'+b.id+'">Équiper</button>';else if(sure===b.id)btn='<button type="button" class="sure" data-buy="'+b.id+'">Confirmer : −'+b.p.toLocaleString('fr-FR')+' ?</button>';else btn='<button type="button" class="buy" data-ask="'+b.id+'"'+(c<b.p?' disabled':'')+'>'+(c<b.p?'Il faut ':'Acheter · ')+b.p.toLocaleString('fr-FR')+' zgeg</button>';
-      h+='<div class="kts-c'+(on?' on':'')+'"><div class="im"><img alt="" src="'+thumb(b)+'"></div><div class="tx"><b>'+PP.esc(b.n)+'</b><small>'+PP.esc(b.d)+'<br>'+stat(b)+'</small></div>'+btn+'</div>'});
-    var CL=PP.cloud;h+='</div></div><p class="kts-f">'+(CL&&CL.user?'Tes arcs sont enregistrés sur ton compte.':'Connecte-toi à ton compte pour garder tes arcs sur tous tes appareils.')+' Les zgegcoins se gagnent en finissant les séries des stands (plus tu marques, plus tu gagnes) et en trouvant les cibles cachées. En salon, les autres voient ton arc.</p></div>';
-    var sc=bg.firstChild?bg.firstChild.scrollTop:0;bg.innerHTML=h;bg.firstChild.scrollTop=sc}
-  function shopOpen(cb){try{PP.ktSkins&&PP.ktSkins.css()}catch(e){}if(bg)return;sure='';shopCb=cb||null;bg=document.createElement('div');bg.className='kts-bg';document.body.appendChild(bg);shopRender();var x=bg.querySelector('[data-x]');if(x)x.focus();try{PP.sfx&&PP.sfx.play('ui')}catch(e){}
-    bg.addEventListener('click',function(e){if(e.target===bg||e.target.closest('[data-x]'))return shopClose();var t=e.target.closest('button');if(!t||t.disabled)return;
-      if(t.dataset.eq!=null){var o=bowData();o.e=t.dataset.eq;bowSave(o);sure='';shopRender();snd('coin');changed()}
-      else if(t.dataset.ask!=null){sure=t.dataset.ask;shopRender()}
-      else if(t.dataset.buy!=null){var b=BOW_BY[t.dataset.buy];sure='';if(b&&!bowOwns(b.id)){var cc=coins();if(cc<b.p){PP.toast('Pas assez de zgegcoins ('+cc+' / '+b.p+')','warn')}else{PP.store('zg',cc-b.p);try{PP.zg&&PP.zg.refresh()}catch(_){}var o2=bowData();o2.o.push(b.id);o2.e=b.id;bowSave(o2);PP.toast(b.n+' acheté (−'+b.p+' zgegcoins) et équipé !','ok');snd('ding');changed()}}shopRender()}});
-    bg.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')shopClose()})}
-  function shopClose(){if(bg){bg.remove();bg=null;var f=shopCb;shopCb=null;if(f)f()}}
-  function changed(){var S=A.cur;if(S&&S.me){S.bowId=bowEq();setBow(S,S.me,S.bowId)}}
-  document.addEventListener('pp-go',function(){shopClose()});
   document.addEventListener('change',function(e){if(!e.target||e.target.id!=='ar-pvp')return;if(net&&net.inRoom()&&!net.isHost){e.target.checked=PVP;PP.toast('C\'est le chef du salon qui choisit le mode','warn');return}PVP=e.target.checked});
-  PP.archBows={open:shopOpen,list:BOWS,equipped:bowEq,mesh:bowMesh,fleche:arrowMesh};
+  PP.archBows={list:BOWS,equipped:bowEq,mesh:bowMesh,fleche:arrowMesh};
 
   /* ================= en salon : les autres joueurs ================= */
   function remoteGet(S,id){var r=(S.rem||[]).filter(function(q){return q.id===id})[0];if(r)return r;var pi=(net.players||[]).filter(function(q){return q.id===id})[0];if(!pi)return null;
@@ -511,8 +476,8 @@
   /* ================= le jeu ================= */
   PP.mini({id:'arch',three:true,ownOnline:true,fov:62,rec:false,
     intro:function(m){return m==='online'?'<b>Concours en salon</b> : 3 minutes dans le même village. Chaque stand = une série de 5 flèches, tous les points comptent, et les cibles à trouver rapportent 20 points. Le meilleur score du salon gagne. Tu vois tes potes et leurs flèches en direct.<br><label style="display:inline-flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;cursor:pointer"><input type="checkbox" id="ar-pvp"'+(PVP?' checked':'')+'> Mode duel : les flèches touchent aussi les joueurs (+25 pts par touche)</label><br><small>Le chef du salon choisit.</small><br><i>Clique dans le jeu pour capturer la souris, Échap pour la libérer.</i>'
-      :'Bienvenue à la fête du tir ! Balade-toi librement dans le village, sans chrono. 5 stands de tir t\'attendent (une série de 5 flèches chacun, avec ton record), des cibles cachées partout (maisons, moulin, et des animaux en mousse dans la forêt, au lac et dans les prés) et une <b>boutique d\'arcs</b> près de la grande rue. Chaque série terminée te rapporte des zgegcoins.<br>Maintiens le clic pour bander l\'arc : une légère courbe montre où la flèche va tomber.<br><i>Clique dans le jeu pour capturer la souris, Échap pour la libérer.</i>'},
-    keys:function(m){return '<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : marcher · <kbd>Maj</kbd> : sprint · <kbd>Espace</kbd> : sauter · souris : regarder · clic maintenu : bander, relâcher : tirer · <kbd>E</kbd> / <kbd>B</kbd> : boutique d\'arcs'+(m==='online'?'':' · <kbd>X</kbd> : finir la balade')},
+      :'Bienvenue à la fête du tir ! Balade-toi librement dans le village, sans chrono. 5 stands de tir t\'attendent (une série de 5 flèches chacun, avec ton record) et des cibles sont cachées partout (maisons, moulin, et des animaux en mousse dans la forêt, au lac et dans les prés). Chaque série terminée te rapporte des zgegcoins.<br>Maintiens le clic pour bander l\'arc : une légère courbe montre où la flèche va tomber.<br><i>Clique dans le jeu pour capturer la souris, Échap pour la libérer.</i>'},
+    keys:function(m){return '<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : marcher · <kbd>Maj</kbd> : sprint · <kbd>Espace</kbd> : sauter · souris : regarder · clic maintenu : bander, relâcher : tirer'+(m==='online'?'':' · <kbd>X</kbd> : finir la balade')},
     init:function(S,C){
       M3.world(S,{sky:0xa9d6ef,ground:false,near:130,far:560,shadow:30});C.cam.far=800;C.cam.updateProjectionMatrix();S.sun.shadow.mapSize.set(2048,2048);S.sun.shadow.camera.far=80;S.sun.intensity=2.1;S.scene.fog.color.setHex(0xbfdff2);S.scene.background=new T.Color(0xa9d6ef);
       S.tx={grass:TX.grass(),cobble:TX.cobble(),dirt:TX.dirt(),lane:TX.lane(),straw:TX.straw(),plaster:TX.plaster(),roof:TX.roof(),wood:TX.wood(),target:TX.target(),flash:tex(64,64,function(g){var gr=g.createRadialGradient(32,32,2,32,32,30);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=gr;g.fillRect(0,0,64,64)})};
@@ -578,7 +543,6 @@
         if(o.t<=0){S.scene.remove(o.m);if(o.spr)o.m.material.dispose();else if(o.mat&&!S.parts.some(function(x){return x!==o&&x.mat===o.mat&&x.t>0}))o.mat.dispose();return false}return true});
       npcStep(S,dt,cam);if(S.room)remoteStep(S,dt);
       if(S.water){S.water.position.y=.72+Math.sin(S.t*2)*.015;S.jet.scale.y=1+Math.sin(S.t*9)*.06}if(S.blades)S.blades.rotation.z-=dt*.55;
-      S.display.forEach(function(b,i){b.rotation.y=SHOP.a+Math.PI/2+Math.sin(S.t*.8+i)*.35});
       STANDS.forEach(function(st){if(st.mk)st.mk.position.y=7.2+Math.sin(S.t*2+st.x)*.15});
       M3.follow(S,g.x,g.z);
       /* caméra flèche (petite fenêtre en bas à gauche) : suit la dernière flèche, puis montre l'impact */
@@ -586,8 +550,8 @@
         var want2=fa.live?tgt.clone().addScaledVector(vv,-2.2).addScaledVector(sd,.45).add(new T.Vector3(0,.35,0)):tgt.clone().addScaledVector(vv,-1.6).addScaledVector(sd,1.3).add(new T.Vector3(0,.4,0));if(want2.y<.2)want2.y=.2;
         if(!S.acInit||fa!==S.acFor){ac.position.copy(want2);S.acInit=true;S.acFor=fa}else ac.position.lerp(want2,1-Math.exp(-dt*(fa.live?30:6)));ac.lookAt(fa.live?tgt.clone().addScaledVector(vv,4):tgt)}}
       /* interface */
-      var k=standAt(g.x,g.z),ns=nearShop(g.x,g.z);S.nearShop=ns;
-      var pr=S.paused?'':ns?'<b>E</b> : ouvrir la boutique d\'arcs · '+coins().toLocaleString('fr-FR')+' zgegcoins':k>=0?(S.ser&&S.ser.k===k?'Série en cours : <b>'+(QUOTA-S.ser.n)+'</b> flèche'+(QUOTA-S.ser.n>1?'s':'')+' restante'+(QUOTA-S.ser.n>1?'s':''):'Stand '+(k+1)+' · '+STANDS[k].n+' — '+STANDS[k].d+' · maintiens le clic pour tirer'):'';
+      var k=standAt(g.x,g.z);
+      var pr=S.paused?'':k>=0?(S.ser&&S.ser.k===k?'Série en cours : <b>'+(QUOTA-S.ser.n)+'</b> flèche'+(QUOTA-S.ser.n>1?'s':'')+' restante'+(QUOTA-S.ser.n>1?'s':''):'Stand '+(k+1)+' · '+STANDS[k].n+' — '+STANDS[k].d+' · maintiens le clic pour tirer'):'';
       if(u){if(insetOn)pr='';if(u.prH!==pr){u.prH=pr;u.pr.innerHTML=pr;u.pr.style.display=pr?'':'none'}var fd=insetOn?'':'none';if(u.fr.style.display!==fd)u.fr.style.display=fd;
         u.cr.style.display=S.paused||!S.drawing?'none':'';u.cr.style.transform='scale('+(S.drawing?1-S.draw*.45:1)+')';u.cr.style.borderColor=S.drawing&&S.draw>=1?'#f3c623':'rgba(255,255,255,.9)';
         if(S.msg){S.msg.t-=dt;if(S.msg.t<=0)S.msg=null}var mh=S.msg?S.msg.h:'';if(u.msH!==mh){u.msH=mh;u.ms.innerHTML=mh;u.ms.style.display=mh?'':'none'}
@@ -597,18 +561,16 @@
         S.st2=(S.st2||0)-dt;if(S.st2<=0){S.st2=.5;PP.mini.room.send(S,{id:'arch'},false)}}},
     key:function(S,k,down,C,e){if(!down)return;
       if(k==='Space'&&S.me.y===0&&!S.paused){S.me.vy=6.3;S.me.y=.001;S.me.p.st.jump=1}
-      if((k==='KeyE'&&S.nearShop)||k==='KeyB'){openShop(S,C)}
       if(k==='KeyX'&&!S.room){endSolo(S,C)}
       if(k==='KeyC'){S.camOn=!S.camOn;PP.text('ar-cam',S.camOn?'1':'0');C.pop(S.camOn?'Caméra flèche : oui':'Caméra flèche : non')}},
     mouse:function(S,t,x,y,C,e){if(S.paused||S.me.ko>0)return;var lk=document.pointerLockElement===C.cv;
       if(!lk&&!DESK){if(t==='down'){S.tch=[x,y];S.drawing=true;S.draw=0;snd('creak')}else if(t==='move'&&S.tch){S.yaw-=(x-S.tch[0])*.005;S.pitch=K.clamp(S.pitch-(y-S.tch[1])*.004,-.75,.6);S.tch=[x,y]}else if(t==='up'&&S.drawing){S.drawing=false;S.tch=null;if(S.draw>.15)shoot(S,C);else S.draw=0}return}
       if(!lk)return;if(e&&e.button!=null&&e.button!==0&&t==='down')return;
       if(t==='down'){S.drawing=true;S.draw=0;snd('creak')}if(t==='up'&&S.drawing){S.drawing=false;if(S.draw>.15)shoot(S,C);else S.draw=0}},
-    close:function(S,C){A.cur=null;uiHide();shopClose();try{C.cam.far=400;C.cam.updateProjectionMatrix()}catch(e){}}});
-  function openShop(S,C){S.paused=true;S.drawing=false;S.draw=0;try{C.unlock&&C.unlock()}catch(e){}C.keys={};shopOpen(function(){S.paused=false;S.bowId=bowEq();setBow(S,S.me,S.bowId)})}
+    close:function(S,C){A.cur=null;uiHide();try{C.cam.far=400;C.cam.updateProjectionMatrix()}catch(e){}}});
   function endSolo(S,C){if(S.over)return;try{C.unlock&&C.unlock()}catch(e){}var det=STANDS.map(function(st,i){return (i+1)+'. '+st.n+' : record <b>'+S.best[i]+'</b>'}).join('<br>');uiHide();
     S.end('Balade terminée !<br>Points marqués : <b>'+S.score+'</b> · zgegcoins gagnés : <b>+'+S.coins+'</b><br>Cibles cachées : <b>'+S.town+' / '+S.townN+'</b><br><br>'+det,true)}
   function endRoom(S,C){if(S.over)return;try{C.unlock&&C.unlock()}catch(e){}uiHide();S.over=true;C.stop();S.endMsg='Ton score : <b>'+S.score+'</b>'+(S.pvp?' · joueurs touchés : <b>'+S.kos+'</b>':'')+' · zgegcoins gagnés : <b>+'+S.coins+'</b>';PP.mini.room.send(S,{id:'arch'},true);PP.mini.room.over(S,{id:'arch'},C)}
-  A.shoot=function(){var S=A.cur;S.drawing=false;shoot(S,S.C)};A.fn={spawn:spawnArrow,bows:BOWS};A.shop=function(){var S=A.cur;openShop(S,S.C)};
+  A.shoot=function(){var S=A.cur;S.drawing=false;shoot(S,S.C)};A.fn={spawn:spawnArrow,bows:BOWS};
   document.addEventListener('mousemove',function(e){var S=A.cur;if(!S||!S.C||!S.C.running||S.over||S.paused||PP.cur()!=='arch'||document.pointerLockElement!==S.C.cv)return;var k=S.drawing?.0013:.0024;S.yaw-=e.movementX*k;S.pitch=K.clamp(S.pitch-e.movementY*k,-.75,.6)});
 })();

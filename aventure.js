@@ -2,7 +2,7 @@
    Chargé juste après mini.js : il enveloppe PP.mini et ajoute, sans toucher aux jeux eux-mêmes :
    - Aventure : 4 difficultés × 5 mondes × 10 niveaux = 200 niveaux par jeu, avec étoiles ;
    - Contre l'ordi : une course en direct contre un robot (4 forces) ;
-   - Partie libre (les records habituels), les autres modes du jeu, et la Boutique (zgegcoins) ;
+   - Partie libre (les records habituels), et les autres modes du jeu (les skins s'achètent dans l'onglet Boutique, shop.js) ;
    - les classements en dessous (record + étoiles de l'aventure).
    En salon (mode 'online') cet écran ne s'affiche pas : c'est mini.js et potes.js qui mènent.
    Réglages d'un jeu : la table T ci-dessous. Skins propres à un jeu : d.shop={n:'Garage',l:[{id,n,p,c}]} dans PP.mini, lus par S.skin. */
@@ -15,14 +15,14 @@
     mjpluie:[380,38,'pts'],mjpanier:[300,60,'pts'],mjcible:[380,30,'pts'],mjfusion:[2600,240,'pts',{n:1}],mjtaupe:[190,45,'pts'],mjecho:[8,80,'couleurs',{n:1}],mjinter:[4,180,'grilles',{n:1}],
     mjtaquin:[170,170,'s',{low:1,n:1}],mjpfc:[4,40,'manches',{n:1,max:7}],mjpigeon:[210,75,'pts',{max:420}],mjrebond:[420,55,'m'],mjcaillasse:[1400,70,'pts'],mjhaies:[560,45,'m'],mjchrono:[150,60,'centièmes',{low:1,n:1}],
     mjcouleur:[24,45,'bonnes'],mjcanon:[380,90,'pts',{n:1,max:950}],mjbarrage:[380,60,'pts'],mjfil:[60,80,'pts',{n:1}],mjequilibre:[1000,60,'pts'],mjbuche:[42,60,'pts'],mjsudoku:[600,600,'s',{low:1,n:1}],
-    mjmot:[2,200,'mots',{n:1}],mjglouton:[560,60,'pts'],mjlaser:[480,34,'pts'],mjpasserelle:[15,60,'pts'],mjcorde:[32,40,'sauts'],mjcrepes:[16,60,'crêpes'],mjtri:[28,45,'déchets'],mjbouclier:[750,70,'pts'],
-    mjtraversee:[300,60,'pts'],mjwestern:[4,40,'bandits',{n:1}],mjinondation:[2,100,'grilles',{n:1}],mjballons:[200,45,'pts'],mjrythme:[900,60,'pts'],mjalunissage:[420,80,'pts'],mjjongle:[18,28,'touches'],mjsquash:[28,45,'pts'],
-    mjparking:[420,90,'pts'],mjaiguillage:[16,60,'trains'],mjburger:[230,90,'pts'],mjfusee:[420,45,'m'],mjluge:[26,45,'portes'],mjmouches:[34,45,'pts'],mjtuiles:[60,30,'tuiles'],mjzigzag:[320,40,'pts'],mjorbite:[320,45,'pts'],
+    mjmot:[2,200,'mots',{n:1}],mjglouton:[560,60,'pts'],mjlaser:[480,34,'pts'],mjpasserelle:[15,60,'pts'],mjcorde:[32,40,'sauts'],mjcrepes:[16,60,'crêpes'],mjbouclier:[750,70,'pts'],
+    mjtraversee:[300,60,'pts'],mjwestern:[4,40,'bandits',{n:1}],mjinondation:[2,100,'grilles',{n:1}],mjballons:[200,45,'pts'],mjrythme:[900,60,'pts'],mjalunissage:[420,80,'pts'],mjsquash:[28,45,'pts'],
+    mjparking:[420,90,'pts'],mjaiguillage:[16,60,'trains'],mjburger:[230,90,'pts'],mjluge:[26,45,'portes'],mjmouches:[34,45,'pts'],mjtuiles:[60,30,'tuiles'],mjzigzag:[320,40,'pts'],mjorbite:[320,45,'pts'],
     mjvoies:[900,50,'pts'],mjgravite:[700,40,'m'],mjsolitaire:[25,200,'billes',{n:1,max:31}],mjothello:[33,200,'pions',{n:1,end:1,min:20,max:64}],mjpoints:[1,120,'',{win:1,n:1}],mjyams:[190,240,'pts',{n:1,max:340}],mjmotsmeles:[150,180,'pts',{n:1,max:300}],
     mjcomptebon:[240,240,'pts',{n:1,max:490}],mjcouteaux:[55,60,'pts'],mjinvasion:[850,70,'pts'],mjcroque:[1700,80,'pts'],mjantiaerien:[750,70,'pts'],mjabeille:[380,90,'pts'],mjmontgolfiere:[1100,50,'pts'],mjsousmarin:[140,75,'pts'],
     mjlongueur:[620,60,'cm',{n:1,max:900}],m3pieces:[26,60,'pièces'],m3soleil:[32,40,'s',{low:1}],m3sprint:[14,20,'s',{low:1}],m3prisonniers:[330,34,'pts'],m3sol:[300,30,'pts'],m3marteau:[150,45,'pts',{n:1}],
     m3flechettes:[190,60,'pts',{n:1,max:450}],m3curling:[18,120,'pts',{n:1,max:44}],m3plongeon:[120,60,'pts'],m3slalom:[260,60,'pts'],m3poules:[16,60,'poules'],m3tondeuse:[68,75,'%',{max:99}],m3livreur:[6,80,'pizzas'],
-    m3tour:[22,60,'plateformes'],m3patinoire:[16,60,'étoiles'],m3pinata:[55,30,'bonbons'],m3jongles:[13,30,'touches'],m3danse:[900,60,'pts'],m3cambriole:[2,80,'diamants'],m3parachute:[150,110,'pts'],
+    m3tour:[22,60,'plateformes'],m3patinoire:[16,60,'étoiles'],m3pinata:[55,30,'bonbons'],m3danse:[900,60,'pts'],m3cambriole:[2,80,'diamants'],m3parachute:[150,110,'pts'],
     mjmorpion:[1,60,'',{win:1,n:1}],m3petanque:[1,90,'',{win:1,n:1}],m3volley:[1,70,'',{win:1}],mille:[90,45,'pts'],
     mjpompiers:[280,120,'pts'],mjserveur:[170,120,'€'],mjbille:[480,120,'pts',{max:1300}],mjbarbouille:[28,75,'%',{max:62}],mjgrenouille:[260,60,'pts'],mjsurf:[800,60,'pts'],m3nuages:[420,60,'pts'],m3ricochets:[240,60,'pts',{n:1}],
     m3chamboule:[900,90,'pts',{max:1900}],m3boxe:[2400,75,'pts'],m3trampoline:[1700,75,'pts'],m3dalles:[230,90,'pts',{n:1}],
@@ -62,19 +62,17 @@
   function setStars(id,k,n,v){var o=data(id),s=o.s[k];if(n>s.length)return 0;var old=+(s.charAt(n)||0);if(v<=old)return 0;o.s[k]=s.slice(0,n)+v+s.slice(n+1);save(id);return old?0:1}
   function coins(){try{return Math.max(0,Math.round(PP.zg?PP.zg.coins():0))}catch(e){return 0}}
   function earn(n,w){try{PP.zg.earn(n,w,true)}catch(e){}}
-  var COIN='<svg class="zg-coin" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M8.5 8h7l-7 8h7"/></svg>';
 
-  /* ---------- boutique : cadres et fêtes pour tous les jeux, plus les skins du jeu ---------- */
+  /* ---------- ce que le joueur porte : cadres et fêtes pour tous les jeux, plus les skins du jeu ---------- */
   var FR=[{id:'0',n:'Classique',p:0,c:'#141210'},{id:'rouge',n:'Rouge pause',p:40,c:'#e2361b'},{id:'bois',n:'Bois ciré',p:80,c:'#9a6a42'},{id:'menthe',n:'Menthe',p:120,c:'#3fe09a'},{id:'damier',n:'Damier',p:200,c:'#f1ece2'},{id:'neon',n:'Néon',p:350,c:'#3fe0ff'},{id:'or',n:'Or massif',p:700,c:'#e9b923'},{id:'arc',n:'Arc-en-ciel',p:1000,c:'#a46bff'}];
   /* ambiances : un filtre d'image posé sur le jeu, pour changer de décor */
   var AM=[{id:'0',n:'Normale',p:0,f:''},{id:'soleil',n:'Plein soleil',p:30,f:'saturate(1.35) brightness(1.05)'},{id:'pastel',n:'Pastel',p:60,f:'saturate(.65) brightness(1.1)'},{id:'retro',n:'Vieille photo',p:100,f:'sepia(.65) contrast(1.05)'},{id:'lune',n:'Clair de lune',p:150,f:'saturate(.7) hue-rotate(20deg) brightness(.85) contrast(1.1)'},{id:'bd',n:'Bande dessinée',p:220,f:'contrast(1.35) saturate(1.5)'},{id:'nb',n:'Noir et blanc',p:300,f:'grayscale(1) contrast(1.15)'}];AM.forEach(function(a){a.c='#4b9ac0'});
   var FE=[{id:'0',n:'Confettis',p:0,c:['#e2361b','#f3c623','#3fa9ff','#3fe09a']},{id:'coeur',n:'Cœurs',p:60,c:['#ff5a7a','#ffb0c4'],t:'♥'},{id:'etoile',n:'Étoiles',p:120,c:['#f3c623','#fff2b0'],t:'★'},{id:'note',n:'Musique',p:180,c:['#3fa9ff','#a46bff'],t:'♪'},{id:'zg',n:'Pluie de zgegcoins',p:400,c:['#f4cf5a','#e9b923'],t:'Ⓩ'}];
   function gl(){var o=null;try{o=JSON.parse(PP.text('av-shop'))}catch(e){}if(!o||typeof o!=='object')o={};o.o=o.o||{};return o}
   function by(l,id){for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return l[0]}
-  function shopLists(d){var a=[];if(d.shop)a.push({k:'s-'+d.id,n:d.shop.n,l:d.shop.l});a.push({k:'amb',n:'Ambiances',l:AM},{k:'cadre',n:'Cadres',l:FR},{k:'fete',n:'Fêtes de victoire',l:FE});return a}
   function worn(k,l){return by(l,gl()[k]||l[0].id)}
   function owns(k,it){if(!it.p)return true;var o=gl().o;if(o[k+':'+it.id])return true;return k.indexOf('s-')===0&&!!(PP.avSkins&&PP.avSkins.freres)&&PP.avSkins.freres(k.slice(2)).some(function(j){return !!o['s-'+j+':'+it.id]})}
-  function frame(C){var f=worn('cadre',FR),st=C.cv.parentNode;st.dataset.cadre=f.id;st.style.setProperty('--cad',f.c);C.cv.style.filter={mjcouleur:1,mjinondation:1,mjtri:1,mjaiguillage:1,mjmot:1}[C.id]?'':worn('amb',AM).f}
+  function frame(C){var f=worn('cadre',FR),st=C.cv.parentNode;st.dataset.cadre=f.id;st.style.setProperty('--cad',f.c);C.cv.style.filter={mjcouleur:1,mjinondation:1,mjaiguillage:1,mjmot:1}[C.id]?'':worn('amb',AM).f}
   function party(C){var f=worn('fete',FE),st=C.cv.parentNode,b=document.createElement('div');b.className='av-fete';for(var i=0;i<34;i++){var s=document.createElement('i');s.style.cssText='left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*.7).toFixed(2)+'s;--r:'+Math.round(Math.random()*720-360)+'deg;color:'+f.c[i%f.c.length]+';'+(f.t?'':'background:'+f.c[i%f.c.length]);if(f.t)s.textContent=f.t;else s.className='c';b.appendChild(s)}st.appendChild(b);setTimeout(function(){b.remove()},3200)}
 
   /* ---------- le panneau ---------- */
@@ -111,12 +109,10 @@
       if(l0>1&&NIV.test(m[1]))niv.push(card('m:'+m[0],barres(niv.length+1,l0),esc(m[1]),esc(m[2]),'','n'+(l0<4?[0,1,3][niv.length]:Math.min(3,niv.length))));
       else if(j)pl.push(card('m:'+m[0],joueurs(j),esc(m[1]),esc(m[2])));
       else au.push(card('m:'+m[0],/ordi|bot|robot/i.test(m[1])?IC.robot:IC.libre,solo?'Partie libre':esc(m[1]),solo?'Sans objectif, pour le record':esc(m[2]),solo&&rec?'Record '+fr(rec):''))});
-    var own=0,all=0;shopLists(d).forEach(function(l){l.l.forEach(function(i){all++;if(owns(l.k,i))own++})});
-    var bt=card('shop',COIN,d.shop?esc(d.shop.n):'Boutique',d.shop?'Skins, ambiances, cadres et fêtes':'Ambiances, cadres et fêtes',own+' / '+all+' débloqués','y');
     h+=groupe('Partie rapide',niv);
     /* peu de choix : une seule rangée, sinon une rangée par sorte */
-    if(pl.length>1){h+=groupe('À plusieurs sur cet écran',pl)+groupe('Autres modes',au.concat(bt))}
-    else h+=groupe(!au.length&&!pl.length?'Personnaliser':niv.length||!t?'Autres modes':'Autres façons de jouer',au.concat(pl,bt));
+    if(pl.length>1){h+=groupe('À plusieurs sur cet écran',pl)+groupe('Autres modes',au)}
+    else h+=groupe(niv.length||!t?'Autres modes':'Autres façons de jouer',au.concat(pl));
     h+='<section class="av-sec av-how"><h3>Comment jouer</h3><div><p>'+(d.grand?clean(C._intro):typeof d.intro==='function'?d.intro('solo'):d.intro||'')+'</p><p class="av-k">'+(d.grand?PP.$(id+'-keys').innerHTML:typeof d.keys==='function'?d.keys(C.mode):d.keys||'')+'</p></div></section>';
     panel(C).innerHTML=h}
   var NODE=[[7,74],[25,82],[43,70],[61,82],[80,72],[92,46],[74,28],[55,36],[36,24],[15,34]];
@@ -132,10 +128,6 @@
   function ordi(C){var o=data(C.id),t=T[C.id];open(C);C.scr='ordi';panel(C).innerHTML='<div class="av-h"><button type="button" class="av-back" data-a="menu">← Menu</button><h3>Contre l\'ordi</h3></div><p class="av-p">Course en direct : le premier qui atteint l\'objectif gagne. Si tu perds en route, il faut être devant et avoir fait au moins la moitié de l\'objectif pour gagner.</p><div class="av-g bots">'+BOTS.map(function(b,i){return '<button type="button" class="av-c bot" data-a="b:'+i+'"><span class="av-bt" style="--c:'+DIF[i].c+'">'+robot(DIF[i].c,i)+'</span><span class="av-n">'+b.n+'</span><span class="av-d">'+b.d+'</span><span class="av-x">Objectif '+fr(botGoal(t,i))+' '+t[2]+(o.b[i]?' · battu '+o.b[i]+' fois':'')+'</span></button>'}).join('')+'</div>'}
   function botGoal(t,i){var g=t[0]*BOTS[i].f;if(t[3]&&t[3].max)g=Math.min(g,t[3].max*.85);return nice(g)}
   function robot(c,i){return '<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6v8" stroke="#141210" stroke-width="3"/><circle cx="32" cy="6" r="4" fill="'+c+'" stroke="#141210" stroke-width="2.5"/><rect x="10" y="14" width="44" height="34" rx="'+[14,9,4,2][i]+'" fill="'+c+'" stroke="#141210" stroke-width="3"/><rect x="17" y="21" width="30" height="13" fill="#141210"/>'+(i===3?'<path d="M20 24l9 4-9 2zM44 24l-9 4 9 2z" fill="#f3c623"/>':'<circle cx="25" cy="27.5" r="3.4" fill="#f1ece2"/><circle cx="39" cy="27.5" r="3.4" fill="#f1ece2"/>')+'<path d="'+['M25 41q7 4 14 0','M25 41h14','M24 39h16v4H24z','M24 43l4-4 4 4 4-4 4 4'][i]+'" fill="none" stroke="#141210" stroke-width="2.5"/><path d="M20 48v8h24v-8" fill="#8a8378" stroke="#141210" stroke-width="3"/></svg>'}
-  function picPerso(d,l,i){if(!d.shop||l.l!==d.shop.l||!l.l.some(function(x){return x.o}))return '';try{return PP.perso.img(Object.assign({},PP.perso.get(),i.o||{}),96,'av-pic')}catch(e){return ''}}
-  function shop(C){var d=INFO[C.id],c=coins();open(C);C.scr='shop';panel(C).innerHTML='<div class="av-h"><button type="button" class="av-back" data-a="menu">← Menu</button><h3>'+(d.shop?esc(d.shop.n):'Boutique')+'</h3><span class="av-tot">'+COIN+fr(c)+'</span></div>'+shopLists(d).map(function(l){var w=worn(l.k,l.l);return '<h4 class="av-sh">'+esc(l.n)+'</h4><div class="av-g shop">'+l.l.map(function(i){var ow=owns(l.k,i),on=w.id===i.id;return '<button type="button" class="av-c it'+(on?' on':'')+(ow?'':' lock')+'" data-a="i:'+l.k+':'+i.id+'"><span class="av-sw" data-t="'+(l.k==='cadre'?'cadre':l.k==='amb'?'amb':'')+'" data-cadre="'+i.id+'" style="--cad:'+(Array.isArray(i.c)?i.c[0]:i.c)+(i.f?';filter:'+i.f:'')+'">'+(i.t||picPerso(d,l,i))+'</span><span class="av-n">'+esc(i.n)+'</span><span class="av-x">'+(on?'Équipé':ow?'Choisir':COIN+fr(i.p))+'</span></button>'}).join('')+'</div>'}).join('')+'<p class="av-p">Tu gagnes des zgegcoins en réussissant des niveaux, en battant les robots et en faisant des records. Les ambiances, les cadres et les fêtes servent dans tous les mini-jeux.</p>'}
-  function buy(C,k,i){var l=shopLists(INFO[C.id]).filter(function(x){return x.k===k})[0],it=by(l.l,i),g=gl();if(!owns(k,it)){var c=coins();if(c<it.p){PP.toast('Il te manque '+(it.p-c)+' zgegcoins','warn');K.sfx('lose');return}PP.store('zg',c-it.p);try{PP.zg.refresh()}catch(e){}g.o[k+':'+it.id]=1;PP.toast(it.n+' : c\'est à toi !','ok');K.sfx('win')}else K.sfx('ui');g[k]=it.id;PP.text('av-shop',JSON.stringify(g));frame(C);shop(C)}
-
   /* ---------- lancer une partie ---------- */
   function play(C,run){if(INFO[C.id].grand){playG(C,run);return}C._av=run;C.onBtn=null;shut(C);frame(C);var st=C.cv.parentNode;
     var w=mode(C);if(C.mode!==w){C.mode=w;C._skip=1;try{C.d.setup(C)}finally{C._skip=0}C.loop()}
@@ -163,13 +155,13 @@
     if(step)def.step=function(C,dt){var R=C._av,sp=R&&R.t==='n'&&!salon(C)?R.L.sp:1;step.call(def,C,dt*sp)};
     def.close=function(C){if(C){strip(C,false);C._av=null}if(close)return close.apply(def,arguments)}}
   function mode(C){var r=C._av;if(r.t==='m')return r.m;var l=C.L.modes.map(function(m){return m[0]});if(isWin(C.id)&&r.t==='n')return r.L.k===0&&l.indexOf('facile')>=0?'facile':l[0];if(C.id==='mjsudoku'||C.id==='mille')return ['facile','solo','dur','dur'][r.L?r.L.k:Math.min(2,r.i||0)];return l.indexOf('solo')>=0?'solo':l[0]}
-  function act(C,a,b){var p=a.split(':'),id=C.id,o=data(id);if(p[0]!=='i')K.sfx('ui');
-    if(a==='menu')menu(C);else if(a==='aventure')map(C,o.k||0);else if(a==='ordi')ordi(C);else if(a==='shop')shop(C);
+  function act(C,a,b){var p=a.split(':'),id=C.id,o=data(id);K.sfx('ui');
+    if(a==='menu')menu(C);else if(a==='aventure')map(C,o.k||0);else if(a==='ordi')ordi(C);
     else if(a==='suite'){var k=o.k||0;play(C,{t:'n',L:level(id,k,Math.min(TOT-1,done(id,k)))})}
     else if(p[0]==='d')map(C,+p[1]);else if(p[0]==='w')map(C,o.k||0,+p[1]);else if(p[0]==='n')map(C,o.k||0,C.w,+p[1]);
     else if(a==='jouer')play(C,{t:'n',L:level(id,o.k||0,C.sel)});
     else if(p[0]==='b')play(C,{t:'b',i:+p[1],F:botGoal(T[id],+p[1])});
-    else if(p[0]==='m')play(C,{t:'m',m:p[1]});else if(p[0]==='i')buy(C,p[1],p.slice(2).join(':'))}
+    else if(p[0]==='m')play(C,{t:'m',m:p[1]});}
 
   /* ---------- pendant la partie : objectif, étoiles, temps, robot ---------- */
   function salon(C){return C.mode==='online'||(C.mode==='v1'&&PP.net&&PP.net.inRoom())}

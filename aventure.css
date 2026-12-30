@@ -76,11 +76,9 @@
 .av .av-play{background:#e2361b;color:#f1ece2;font:400 26px/1 var(--display);text-transform:uppercase;padding:18px 34px;border:2px solid #f1ece2;flex:none;border-radius:var(--r)}
 .av .av-play:hover{background:#f1ece2;color:#141210}
 /* robots */
-.av-g.bots{margin-top:20px}.av .av-c.bot::after,.av .av-c.it::after{display:none}
+.av-g.bots{margin-top:20px}.av .av-c.bot::after{display:none}
 .av .av-c.bot{flex-basis:205px;grid-template-columns:1fr;padding:18px;text-align:left}.av-bt{display:grid;place-items:center;height:128px;background:#141210;margin:-18px -18px 10px;border-radius:var(--r2) var(--r2) 0 0;border-bottom:1px solid var(--line)}.av-bt svg{width:96px;height:96px;transition:transform .2s}.bot:hover .av-bt svg{transform:translateY(-5px) rotate(-3deg)}
 /* boutique */
-.av-g.shop{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));margin-top:0}
-.av .av-c.it{grid-template-columns:1fr;grid-template-rows:auto auto auto;padding:12px}.av .av-c.it.on{background:#f3c623}
 .av-sw{height:74px;background:var(--cad);display:grid;place-items:center;font-size:34px;color:#141210;border:2px solid #141210;border-radius:var(--r)}
 .av-sw[data-t=amb]{background:linear-gradient(#5aa9e0 0 55%,#8fbf68 55%)}.av-sw[data-t=amb]::after{content:'';width:26px;height:26px;border-radius:50%;background:#f3c623;border:3px solid #e2361b}
 .av-sw[data-t=cadre]{background:#4b9ac0;border-width:8px}
@@ -110,7 +108,7 @@
 @media (max-width:700px){
   .av-hero{grid-template-columns:minmax(0,1fr)}.av-gi{min-height:0;aspect-ratio:16/9}.av-gt{padding:18px 16px 20px;gap:8px}.av .av-big,.av .av-line{flex-basis:100%}
   .av-sec{margin-top:24px}.av-g{gap:10px}.av .av-c{flex-basis:100%;padding:14px 36px 14px 14px;gap:2px 14px}.av-i{width:52px;height:52px}.av-n{font-size:21px}
-  .av-g.shop{grid-template-columns:1fr 1fr}.av .av-c.bot{flex-basis:calc(50% - 5px);padding:12px}.av .av-c.it{padding:12px}.av-bt{margin:-12px -12px 8px;height:100px}.av-bt svg{width:76px;height:76px}
+  .av .av-c.bot{flex-basis:calc(50% - 5px);padding:12px}.av-bt{margin:-12px -12px 8px;height:100px}.av-bt svg{width:76px;height:76px}
   .av-t{grid-template-columns:repeat(4,1fr);gap:4px}.av-t button{padding:8px 6px}.av-t b{font-size:14px}.av-t i{font-size:10px}
   .av-path{height:330px}.av .av-l{width:40px;height:40px;margin:-20px;font-size:16px}.av .av-l.boss{width:48px;height:48px;margin:-24px;font-size:19px}.av-l i{font-size:10px;padding:2px 4px}
   .av-b{flex-wrap:wrap}.av .av-play{width:100%;text-align:center;padding:16px}

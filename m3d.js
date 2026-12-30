@@ -46,17 +46,6 @@
     mouse:function(S,t){if(t==='down')phit(S)}});
   function phit(S){if(S.cd>0)return;S.cd=.35;S.sw=.25;K.sfx('ui');var x=-Math.sin(S.ang)*2;if(Math.abs(x)<.55){var n=Math.abs(x)<.2?5:3;S.add(n);S.C.pop('+'+n,n>3?'#e2361b':null);K.sfx('hit');S.C.shake(4);for(var i=0;i<n;i++){var c=M3.box(S,null,.12,.12,.12,K.pick([RED,YEL,BLU,GRN,PUR]),x,2.6,-2);c.userData={vx:K.rnd(-2,2),vy:K.rnd(1,4),vz:K.rnd(0,3)};S.candy.push(c)}}}
 
-  /* ===== 3D 34. JONGLES ===== */
-  PP.mini({id:'m3jongles',three:true,intro:'Garde le ballon en l\'air avec ton pied ! Place-toi sous le ballon et tape au moment où il arrive au pied. Il part un peu de travers à chaque fois…',keys:'<kbd>←</kbd><kbd>→</kbd> se placer · <kbd>Espace</kbd> ou clic : taper',
-    init:function(S,C){M3.world(S,{sky:0x9fd0ee,ground:0x4f9a3a,shadow:10});S.p=M3.perso(S,{});S.p.yaw=-Math.PI/2;S.b={x:0,y:3,vx:0,vy:0};S.ball=M3.sph(S,null,.2,WHITE,0,3,0,{seg:14});S.kick=0},
-    hud:function(S){return '<span>Jongles <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){var p=S.p,b=S.b,v=lrk(C);p.g.position.x=K.clamp(p.g.position.x+v*4*dt,-5,5);M3.anim(p,dt,{walk:!!v,speed:1.2});if(S.kick>0){S.kick-=dt;if(p.P)p.P.legs[1].rotation.x=-1.2*Math.sin((1-S.kick/.2)*Math.PI)}
-      b.vy-=9.8*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;if(Math.abs(b.x)>5.5)b.vx=-b.vx;S.ball.position.set(b.x,b.y,0);S.ball.rotation.z-=b.vx*dt*3;if(b.y<.2){K.sfx('lose');S.end('<b>'+S.score+'</b> jongles d\'affilée.')}
-      M3.cam(C,0,2.5,8,0,1.6,0,1)},
-    key:function(S,k,down){if(down&&(k==='Space'||k==='ArrowUp'))jkick(S)},
-    mouse:function(S,t){if(t==='down')jkick(S)}});
-  function jkick(S){if(S.kick>0)return;S.kick=.2;var b=S.b,dx=b.x-S.p.g.position.x;if(b.y<1&&b.y>.15&&Math.abs(dx)<.6&&b.vy<0){S.add(1);K.sfx('hit');b.vy=K.rnd(5.5,7);b.vx=dx*2+K.rnd(-1.2,1.2)*(1+S.score*.05)}}
-
   /* ===== 3D 36. DANSE ===== */
   var DA=['←','↑','↓','→'],DK={ArrowLeft:0,KeyA:0,KeyQ:0,ArrowUp:1,KeyW:1,KeyZ:1,ArrowDown:2,KeyS:2,ArrowRight:3,KeyD:3},DP=[[-2.6,.3,-.3,-.3],[-2.9,-.2,-2.9,.2],[.5,0,.5,0],[.3,.3,-2.6,-.3]];
   PP.mini({id:'m3danse',three:true,intro:'Ton perso danse ! Tape les flèches qui arrivent quand elles passent dans le cadre. Plus tu enchaînes, plus le combo monte. 12 erreurs et c\'est fini.',keys:'<kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd>, ou clic sur la colonne',

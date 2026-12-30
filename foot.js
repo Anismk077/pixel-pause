@@ -4,7 +4,7 @@
          - tir : maintenir la touche = jauge de puissance, appui court = passe vers le coéquipier, flèche de visée au sol
          - conduite de balle : le ballon reste devant toi quand tu cours ; il se prend au choc avec le porteur (tacle)
          - 5 caméras (Paramètres ou touche C) ; « Derrière mon joueur » oriente les touches vers le but adverse
-         - crampons de la boutique (foot-skins.js), visibles par tout le salon
+         - crampons de l'onglet Boutique (foot-skins.js), visibles par tout le salon
    v10.1 : le ballon reste collé aux pieds du porteur (holder) ; touche de tir et touche de passe séparées (E, M, U, + ; bouton PASSE sur mobile) */
 (function(){
   'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
@@ -63,7 +63,7 @@
     ready=true;return true;
   }
 
-  /* ---------- joueurs : corps, bras et jambes animés, crampons de la boutique ---------- */
+  /* ---------- joueurs : corps, bras et jambes animés, crampons de l'onglet Boutique ---------- */
   function std(c,r){return new THREE.MeshStandardMaterial({color:c,roughness:r||.6})}
   function part(par,geo,mat,x,y,z){var m=new THREE.Mesh(geo,mat);m.position.set(x||0,y||0,z||0);m.castShadow=true;par.add(m);return m}
   var PG=null;function pgeo(){return PG||(PG={torso:new THREE.CapsuleGeometry(.36,.36,4,12),hips:new THREE.BoxGeometry(.66,.3,.4),head:new THREE.SphereGeometry(.3,16,12),hair:new THREE.SphereGeometry(.31,16,10,0,Math.PI*2,0,Math.PI/2),
@@ -334,5 +334,5 @@
   var cb=$('foot-cam');if(cb)cb.addEventListener('click',cycleCam);
   $('foot-start').addEventListener('click',start);
   PP._foot=function(){return {holder:holder,players:players,ball:ball,score:score,cam:camMode,step:step,render:function(){renderer.render(scene,camera)}}};
-  PP.games.foot={open:function(){if(init()){if(!players.length)setup();camUpdate(0,0,0);renderer.render(scene,camera)}camBtn();$('foot-start').hidden=false;$('foot-title').textContent='Foot 2v2';$('foot-start').textContent='Coup d\'envoi';$('foot-ov').hidden=false;mp.lobby('foot','Foot 2v2');if(PP.ftShoes)PP.ftShoes.addButton()},close:function(){if(running){running=false;cancelAnimationFrame(raf)}cancelAnimationFrame(guestRaf)}};
+  PP.games.foot={open:function(){if(init()){if(!players.length)setup();camUpdate(0,0,0);renderer.render(scene,camera)}camBtn();$('foot-start').hidden=false;$('foot-title').textContent='Foot 2v2';$('foot-start').textContent='Coup d\'envoi';$('foot-ov').hidden=false;mp.lobby('foot','Foot 2v2');},close:function(){if(running){running=false;cancelAnimationFrame(raf)}cancelAnimationFrame(guestRaf)}};
 })();

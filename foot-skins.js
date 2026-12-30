@@ -124,36 +124,6 @@
       TC=new THREE.PerspectiveCamera(30,390/240,.1,20);TC.position.set(1.36,.78,1.17);TC.lookAt(0,.02,.03)}
     uT.value=1.3;var a=shoe(id),b=shoe(id);a.position.set(-.02,0,.2);a.rotation.y=.12;b.position.set(.02,0,-.2);b.rotation.y=-.12;a.rotation.y+=Math.PI/2-.5;b.rotation.y+=Math.PI/2-.5;TS.add(a);TS.add(b);TR.render(TS,TC);THUMB[id]=TR.domElement.toDataURL('image/png');TS.remove(a);TS.remove(b)}catch(e){THUMB[id]=''}return THUMB[id]}
 
-  /* ---------- boutique (mêmes styles que le Garage du kart) ---------- */
-  function css(){if(PP.ktSkins&&PP.ktSkins.css)PP.ktSkins.css();if($('fts-css'))return;var st=document.createElement('style');st.id='fts-css';st.textContent=
-    '.fts-btn{position:absolute;top:14px;right:14px;height:48px;border-radius:24px;border:2px solid #141210;background:radial-gradient(circle at 35% 30%,#ffe9a0,var(--gold,#e0a91b) 60%,#a87408);box-shadow:3px 3px 0 #141210;display:flex;align-items:center;gap:6px;cursor:pointer;padding:0 14px 0 8px;z-index:3;font:700 12px "IBM Plex Mono",monospace;color:#141210;animation:ktsglint 3s ease-in-out infinite}'+
-    '.fts-btn svg{width:30px;height:30px}.fts-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #141210}.fts-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}'+
-    '.fts .kts-h{background:var(--gold,#e0a91b)}.fts .kts-c .im{background:linear-gradient(#e9e3d6,#cfc7b6)}.fts .r-e .kts-c .im{background:linear-gradient(#e7dcf7,#b9a3e0)}.fts .r-l .kts-c .im{background:radial-gradient(circle at 50% 70%,#fff4c8,#e0b84a 70%,#9a6a10)}'+
-    '.fts .r-m .kts-c .im{background:linear-gradient(120deg,#ff4fb4,#8c40f2,#ff8c1f,#ff4fb4);background-size:300% 300%;animation:ktsgr 6s linear infinite}.kts.fts .r-m .kts-c .im img{object-fit:contain;width:auto;height:100%;margin:0 auto}';document.head.appendChild(st)}
-  var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.5c0-.8.6-1.5 1.4-1.5h4.1l1.3 2.2c.6 1 1.7 1.6 2.9 1.6h4.4c2.4 0 4.4 1.6 4.9 3.9l.1.8H3z" fill="#141210"/><rect x="3" y="16.6" width="18.2" height="1.9" fill="#141210"/><path d="M5 19.3h1.6v1.6H5zM9.4 19.3H11v1.6H9.4zM13.8 19.3h1.6v1.6h-1.6zM18.2 19.3h1.6v1.6h-1.6z" fill="#141210"/><path d="M6 12.5l9.5.3M7.3 10l1.2 2" stroke="#f4cf5a" stroke-width="1.5"/><path d="M18.5 2.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#141210"/></svg>';
-  function addButton(){var ov=$('foot-ov');if(!ov||ov.querySelector('.fts-btn'))return;css();var b=document.createElement('button');b.type='button';b.className='fts-btn';b.title='Boutique de crampons';b.setAttribute('aria-label','Boutique de crampons');b.innerHTML=ICON+'<span>Crampons</span>';
-    b.addEventListener('click',function(e){e.stopPropagation();open()});ov.appendChild(b)}
-  var bg=null,sure='';
-  function card(s){var own=!s||owns(s.id),on=(s?s.id:'')===equipped(),p=s?PRICE[s.r]:0,id=s?s.id:'',im=thumb(id),btn;
-    if(on)btn='<button type="button" class="eq" disabled>Équipées ✓</button>';
-    else if(own)btn='<button type="button" data-eq="'+id+'">Équiper</button>';
-    else if(sure===id)btn='<button type="button" class="sure" data-buy="'+id+'">Confirmer : −'+p.toLocaleString('fr-FR')+' ?</button>';
-    else btn='<button type="button" class="buy" data-ask="'+id+'"'+(coins()<p?' disabled':'')+'>'+(coins()<p?'Il faut ':'Acheter · ')+p.toLocaleString('fr-FR')+' zgeg</button>';
-    return '<div class="kts-c'+(on?' on':'')+'"><div class="im">'+(im?'<img alt="" src="'+im+'">':'')+'</div><div class="tx"><b>'+esc(s?s.n:'Crampons de base')+'</b><small>'+esc(s?(s.d||'Crampons '+s.n.toLowerCase()):'Gratuits · noirs et blancs')+'</small></div>'+btn+'</div>'}
-  function render(){if(!bg)return;var h='<div class="kts fts" role="dialog" aria-modal="true" aria-label="Boutique de crampons Foot 2v2"><div class="kts-h"><h3>Vestiaire Foot 2v2<small>Boutique de crampons</small></h3><span class="kts-bal">'+coins().toLocaleString('fr-FR')+' zgegcoins</span><button type="button" class="kts-x" data-x aria-label="Fermer">×</button></div>';
-    ['m','c','e','l'].forEach(function(r){var l=SHOES.filter(function(s){return s.r===r});h+='<div class="kts-sec r-'+r+'"><h4>'+(r==='c'?'Couleurs':r==='e'?'Motifs épiques':r==='m'?'Crampons mythiques':'Légendaires')+' <i>'+RAR[r]+' · '+PRICE[r].toLocaleString('fr-FR')+' zgegcoins'+(r==='m'?' · offerts aux admins':'')+'</i></h4><div class="kts-g">'+(r==='c'?card(null):'')+l.map(card).join('')+'</div></div>'});
-    var C=PP.cloud;h+='<p class="kts-f">'+(C&&C.user?'Tes crampons sont enregistrés sur ton compte.':'Connecte-toi à ton compte pour retrouver tes crampons sur tous tes appareils.')+' En salon, les autres joueurs voient tes crampons sur le terrain.</p></div>';
-    var sc=bg.firstChild?bg.firstChild.scrollTop:0;bg.innerHTML=h;bg.firstChild.scrollTop=sc}
-  function open(){css();if(bg)return;sure='';bg=document.createElement('div');bg.className='kts-bg';document.body.appendChild(bg);render();var x=bg.querySelector('[data-x]');if(x)x.focus();try{PP.sfx&&PP.sfx.play('ui')}catch(e){}
-    bg.addEventListener('click',function(e){if(e.target===bg||e.target.closest('[data-x]'))return close();var t=e.target.closest('button');if(!t||t.disabled)return;
-      if(t.dataset.eq!=null){equip(t.dataset.eq);sure='';render();try{PP.sfx&&PP.sfx.play('pickup')}catch(_){}}
-      else if(t.dataset.ask!=null){sure=t.dataset.ask;render()}
-      else if(t.dataset.buy!=null){sure='';buy(t.dataset.buy);render()}});
-    bg.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')close()})}
-  function close(){if(bg){bg.remove();bg=null}}
-  document.addEventListener('pp-go',function(){close()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&bg)close()});
-
-  PP.ftShoes={buy:buy,price:PRICE,rar:RAR,tick:function(t){uT.value=t},list:SHOES,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,shoe:shoe,thumb:thumb,addButton:addButton,open:open,isAdmin:isAdmin,
+  PP.ftShoes={buy:buy,price:PRICE,rar:RAR,tick:function(t){uT.value=t},list:SHOES,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,shoe:shoe,thumb:thumb,isAdmin:isAdmin,
     onChange:function(f){subs.push(f)},trail:function(id){return !!(BY[id]&&BY[id].trail)}};
 })();

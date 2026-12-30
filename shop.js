@@ -1,8 +1,8 @@
 /* Pixel Pause — la Boutique centrale (v2).
-   Une seule page qui regroupe les boutiques de tous les jeux + le vestiaire du perso.
+   Une seule page qui regroupe ce qui s'achète pour tous les jeux + le vestiaire du perso.
    Même monnaie (zgegcoins, PP.store('zg')) et même inventaire que dans les jeux : chaque rayon lit et écrit
    exactement la sauvegarde du jeu (kt-skins, ft-shoes, ar-bows, tennis-shop, bk-save, esc-gear, garde-robe).
-   Ce qu'on achète ici se retrouve dans le jeu, et inversement. Tout est sauvegardé sur le compte comme le reste. */
+   Les jeux n'ont plus de boutique à eux : on achète et on équipe ici, le jeu lit la sauvegarde. Tout est sauvegardé sur le compte comme le reste. */
 (function(){
   'use strict';
   var $=PP.$,esc=PP.esc;
@@ -29,6 +29,7 @@
     var p=[];for(var i=0;i<72;i++){var a=i/72*Math.PI*2;p.push(new THREE.Vector3(.75*Math.cos(a)+.25*Math.cos(3*a),.75*Math.sin(a)-.25*Math.sin(3*a),Math.sqrt(.75)*Math.sin(2*a)).multiplyScalar(.502))}
     piece(g,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(p,true),140,.016,6,true),mat(0xffffff));
     if(b.tr)for(i=1;i<5;i++)piece(g,new THREE.SphereGeometry(.42-i*.07,20,14),new THREE.MeshBasicMaterial({color:b.c,transparent:true,opacity:.42-i*.085,depthWrite:false}),-.24*i,-.13*i,-.3*i);return g},{ry:.35,rx:.3,marge:1.2})}
+  function icClub(c){return photo(function(){var g=new THREE.Group();g.add(PP.golfClubs.mesh(c));return g},{ry:-.5,rz:-.55,marge:1.05})}
   function svgKart(c){var col=hex(c);return '<svg viewBox="0 0 64 64"><path d="M8 40l6-12h22l8 6h12v6z" fill="'+col+'" stroke="#141210" stroke-width="2.5" stroke-linejoin="round"/><circle cx="18" cy="42" r="6" fill="#141210"/><circle cx="48" cy="42" r="6" fill="#141210"/><circle cx="26" cy="22" r="5" fill="#f1ece2" stroke="#141210" stroke-width="2"/></svg>'}
   function svgShoe(c){var col=hex(c);return '<svg viewBox="0 0 64 64"><path d="M8 40V24h14l6 8 22 3c6 1 8 4 8 9H8z" fill="'+col+'" stroke="#141210" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 44h50" stroke="#141210" stroke-width="4"/><path d="M14 48v4M24 48v4M36 48v4M48 48v4" stroke="#141210" stroke-width="3"/></svg>'}
   /* vignette 3D : ton perso avec l'article, cadré sur ce qui change */
@@ -92,6 +93,16 @@
       items:function(){var o=bows(),eq=o.e||'';return PP.archBows.list.map(function(b){return {id:b.id||'_base',n:b.n,d:b.d,p:b.p,r:!b.p?'':b.p<500?'c':b.p<1500?'e':'l',own:!b.id||o.o.indexOf(b.id)>=0,on:eq===b.id,icon:function(){return icArc(b)}}})},
       buy:function(id){var b=PP.archBows.list.filter(function(x){return x.id===id})[0];if(!b||!pay(b.p))return false;var o=bows();if(o.o.indexOf(id)<0)o.o.push(id);o.e=id;PP.text('ar-bows',JSON.stringify({o:o.o,e:o.e}));ok(b.n+' acheté (−'+fmt(b.p)+' zgegcoins) et équipé !');return true},
       equip:function(id){var o=bows();o.e=id==='_base'?'':id;PP.text('ar-bows',JSON.stringify({o:o.o,e:o.e}))}},
+    {id:'golf',tab:'Mini-golf',n:'Clubs de golf',sub:'Mini-golf 3D · clubs',game:'golf',play:'Jouer au Mini-golf',img:'thumb-golf.jpg?v=10',
+      ok:function(){return !!(PP.golfClubs&&PP.golfClubs.list)},
+      items:function(){var o=clubs(),eq=o.e||'';return PP.golfClubs.list.map(function(b){return {id:b.id||'_base',n:b.n,d:b.d,p:b.p,r:!b.p?'':b.p<500?'c':b.p<1500?'e':'l',own:!b.id||o.o.indexOf(b.id)>=0,on:eq===b.id,icon:function(){return icClub(b)}}})},
+      buy:function(id){var b=PP.golfClubs.list.filter(function(x){return x.id===id})[0];if(!b||!pay(b.p))return false;var o=clubs();if(o.o.indexOf(id)<0)o.o.push(id);PP.text('gf-clubs',JSON.stringify({o:o.o,e:id}));ok(b.n+' acheté (−'+fmt(b.p)+' zgegcoins) et équipé !');return true},
+      equip:function(id){var o=clubs();PP.text('gf-clubs',JSON.stringify({o:o.o,e:id==='_base'?'':id}))}},
+    /* apparaît quand debouche.js expose ses voitures (PP.dbGarage) */
+    {id:'debouche',tab:'Débouche-moi',n:'Garage Débouche-moi',sub:'Voitures',game:'debouche',play:'Jouer à Débouche-moi',img:'thumb-debouche.jpg?v=10',
+      ok:function(){return !!(PP.dbGarage&&PP.dbGarage.list)},
+      items:function(){var G=PP.dbGarage,eq=G.equipped();return G.list.map(function(c){return {id:c.id,n:c.n,d:c.d||'',p:c.p||0,r:!c.p?'':c.p<300?'c':c.p<800?'e':'l',own:!c.p||G.owns(c.id),on:eq===c.id,icon:function(){return G.icon(c.id)}}})},
+      buy:function(id){return PP.dbGarage.buy(id)},equip:function(id){PP.dbGarage.equip(id)}},
     {id:'tennis',tab:'Tennis',n:'Boutique du parc',sub:'Tennis 3D · raquettes et balles',game:'tennis',play:'Jouer au Tennis',img:'thumb-tennis.jpg?v=10',
       ok:function(){return !!PP.tennisShop},
       items:function(){var S=PP.tennisShop,o=tshop(),out=[];
@@ -118,6 +129,7 @@
   ];
   function miniIt(id){var p=id.split('>'),x=null;PP.avShop.rayons().forEach(function(r){r.l.forEach(function(g){if(g.k===p[0])g.l.forEach(function(i){if(i.id===p[1])x={k:p[0],i:i}})})});return x}
   function bows(){var o=J('ar-bows');if(!Array.isArray(o.o))o.o=[];return o}
+  function clubs(){var o=J('gf-clubs');if(!Array.isArray(o.o))o.o=[];return o}
   function tshop(){var o=J('tennis-shop');if(!Array.isArray(o.o))o.o=[];if(!o.r)o.r='base';if(!o.b)o.b='base';return o}
   function bks(){var o=J('bk-save');if(!Array.isArray(o.o))o.o=[];if(!o.u||typeof o.u!=='object')o.u={};if(!o.e)o.e='b-base';return o}
   function secs(){return SECTIONS.filter(function(s){try{return s.ok()}catch(e){return false}})}
@@ -128,7 +140,7 @@
      Un clic ne redessine que les cartes qui changent : rien ne saute, le perso continue de bouger. */
   var view=document.createElement('section');view.className='view';view.id='v-boutique';
   view.innerHTML='<div class="bq-wrap"><div class="bq-head"><div><h2 class="bq-title">La boutique<span>.</span></h2>'+
-    '<p class="bq-lead">Tout ce qu\'on achète dans les jeux, au même endroit. Essaie ce que tu veux, c\'est gratuit : tu ne paies que ce que tu gardes.</p></div>'+
+    '<p class="bq-lead">Tout ce qui s\'achète pour les jeux, au même endroit. Essaie ce que tu veux, c\'est gratuit : tu ne paies que ce que tu gardes.</p></div>'+
     '<div class="cl-wallet bq-wallet"><div class="cl-bal">'+COIN+'<b id="bq-coins">0</b><span>zgegcoins</span></div><p class="cl-shop"><a href="#classement" data-go="classement">Comment en gagner →</a><br><a href="#soutien" data-go="soutien">En recevoir en soutenant le jeu →</a></p></div></div>'+
     '<nav class="bq-tabs" id="bq-tabs" aria-label="Rayons"></nav>'+
     '<div class="bq-lay" id="bq-lay"><aside class="bq-cab" aria-label="Cabine d\'essayage"><div class="bq-stage"><canvas id="bq-cv" aria-label="Ton perso"></canvas>'+

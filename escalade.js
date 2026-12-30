@@ -2,7 +2,7 @@
    Une vallée avec un camp de base et 4 montagnes, de la plus facile à la plus dure. On est en première personne
    et on grimpe avec ses deux mains : clic gauche = main gauche, clic droit = main droite, sur une prise à portée.
    Endurance des mains, paliers pour souffler, sauts (dyno), prises d'or cachées, chrono par montagne.
-   Au camp : la boutique du grimpeur (équipement payé en zgegcoins, sauvegardé sur le compte via PP.text('esc-gear'))
+   Équipement acheté dans l'onglet Boutique (shop.js), sauvegardé sur le compte via PP.text('esc-gear'))
    et le panneau des concours (course contre des robots, ou duel avec tout le salon en mode « En salon »).
    En salon, tout le monde est dans la même vallée et on se voit grimper (messages es-p / es-race / es-fin). */
 (function(){
@@ -174,13 +174,6 @@
     S.flames=[];[[0,.5,0,.32,.9,0xff7a1a],[.12,.45,.08,.2,.7,0xffb020],[-.1,.42,-.06,.18,.6,0xffd060]].forEach(function(f){var c=new T.Mesh(new T.ConeGeometry(f[3],f[4],7),new T.MeshBasicMaterial({color:f[5],transparent:true,opacity:.92}));c.position.set(f[0],f[1]+.05,f[2]);sc.add(c);S.flames.push(c)});
     S.fire=new T.PointLight(0xffa040,2.2,16,1.6);S.fire.position.set(0,1.2,0);sc.add(S.fire);S.box.push([-1,-1,1,1,.6]);
     [[0,3.2,0],[3.2,0,Math.PI/2],[0,-3.2,0],[-3.2,0,Math.PI/2]].forEach(function(b){var l=M3.cyl(S,null,.25,.25,2.2,0x7a5232,b[0],.25,b[1]);l.rotation.set(0,b[2],Math.PI/2)});
-    /* boutique */
-    var sh=M3.group(S,null,-12,0,3);M3.box(S,sh,6,3.2,4,0xa0703f,0,1.6,0);var rf=M3.box(S,sh,6.6,.25,4.8,0x6a3a22,0,3.45,.1);rf.rotation.x=-.12;
-    for(i=0;i<7;i++)M3.box(S,sh,6.6/7,.08,1.6,i%2?CREAM:RED,-3.3+6.6/7*(i+.5),2.75,2.7).rotation.x=.35;
-    M3.box(S,sh,4.6,1.05,.9,0x7a5232,0,.52,2.6);M3.box(S,sh,4.8,.08,1,0x5a3a22,0,1.08,2.6);
-    [[-1.6,RED],[-.6,BLU],[.4,YEL],[1.4,GRN]].forEach(function(t){var tr=new T.Mesh(new T.TorusGeometry(.26,.07,8,18),M3.mat(S,t[1],.7));tr.position.set(t[0],2.1,2.03);sh.add(tr);M3.sph(S,sh,.17,t[1],t[0],1.28,2.45,{seg:10}).scale.y=.7});
-    var sl=M3.label('BOUTIQUE','#141210');sl.position.set(0,4.2,1.8);sl.scale.set(4,1,1);sh.add(sl);var sl2=M3.label('du grimpeur','#e2361b');sl2.position.set(0,3.65,2);sl2.scale.set(3,.75,1);sh.add(sl2);
-    S.box.push([-15.1,.9,-8.9,6.1,3.5]);S.shop=V(-12,0,7.2);
     /* panneau des concours + podium */
     var bd=M3.group(S,null,12,0,4);[-1.9,1.9].forEach(function(x){M3.cyl(S,bd,.1,.12,3.4,WOOD,x,1.7,0)});M3.box(S,bd,4.4,2.4,.18,0x7a5232,0,2.3,0);M3.box(S,bd,4,2,.05,CREAM,0,2.3,.11);
     var bl=M3.label('CONCOURS','#e2361b');bl.position.set(0,3.05,.16);bl.scale.set(3.2,.8,1);bd.add(bl);['Course contre les robots','Duel entre potes','Records'].forEach(function(t,j){var l=M3.label(t,'#141210');l.position.set(0,2.45-j*.45,.16);l.scale.set(3.4,.6,1);bd.add(l)});
@@ -356,15 +349,10 @@
       x.className='esc-x '+(hv.ok?'ok':'far');tip.textContent=hv.ok?(DESK?(S.hands[0]||S.hands[1]?'Clic '+(S.nextHand?'droit':'gauche')+' : main '+(S.nextHand?'droite':'gauche'):'Clic gauche / droit : attraper'):'Touche pour attraper')+(hv.h.k==='crimp'?' · petite prise':hv.h.k==='gold'?' · prise d\'or !':hv.h.mant?' · se hisser':''):'Trop loin';}
     else{S.ring.visible=false;x.className='esc-x';tip.textContent=''}}
 
-  /* ---------- panneaux : boutique, concours, résultats ---------- */
+  /* ---------- panneaux : concours, résultats ---------- */
   function panel(S,html,bind){var C=S.C,u=S.u,old=q(u,'.esc-pan');if(old)old.remove();var p=document.createElement('div');p.className='esc-pan';p.innerHTML='<button type="button" class="x" aria-label="Fermer">×</button>'+html;u.appendChild(p);S.panel=p;try{C.unlock()}catch(e){}
     p.querySelector('.x').addEventListener('click',function(){closePanel(S)});p.addEventListener('pointerdown',function(e){e.stopPropagation()});if(bind)bind(p)}
   function closePanel(S){if(S.panel){S.panel.remove();S.panel=null}}
-  function shopHtml(S){var g=S.gear,c=coins();return '<h3>Boutique du grimpeur</h3><p>Ton équipement reste sauvegardé sur ton compte. Tu as <span class="esc-bal">'+c.toLocaleString('fr-FR')+' zgegcoins</span></p><div class="esc-g">'+GEAR.map(function(it){var lv=g[it.k],mx=lv>=3,pr=mx?0:it.p[lv];
-      return '<div class="esc-c"><b>'+it.ic+' '+it.n+'</b><div class="esc-lv">'+[0,1,2].map(function(j){return '<span'+(j<lv?' class="on"':'')+'></span>'}).join('')+'</div><i>'+(mx?'Niveau max : '+it.d[2]:'Niveau '+(lv+1)+' : '+it.d[lv])+'</i>'+(mx?'<button class="b" disabled>Au maximum</button>':'<button class="b" data-buy="'+it.k+'"'+(c<pr?' disabled':'')+'>'+(c<pr?'Il faut ':'Acheter · ')+pr+' zgeg</button>')+'</div>'}).join('')+'</div>'+
-    '<h4>Comment gagner des zgegcoins ici</h4><p>Premier sommet de chaque montagne : 40 à 300. Chaque sommet : 4 à 25. Prises d\'or cachées : 20 chacune. Concours gagné : 15 à 80. Duel gagné en salon : 50.</p>'}
-  function openShop(S){panel(S,shopHtml(S),function bind(p){p.querySelectorAll('[data-buy]').forEach(function(b){b.addEventListener('click',function(){var k=b.dataset.buy,it=GEAR.filter(function(x){return x.k===k})[0],lv=S.gear[k],pr=it.p[lv],c=coins();if(lv>=3||c<pr)return;
-      setCoins(c-pr);S.gear[k]=lv+1;saveGear(S.gear);K.sfx('win');PP.toast(it.n+' niveau '+(lv+1)+' ! (−'+pr+' zgegcoins)','ok');if(k==='g')S.gl.forEach(function(G){G.gm.color.setHex(GCOL[S.gear.g])});if(k==='r')S.catches=Math.max(S.catches,S.gear.r);panel(S,shopHtml(S),bind)})})})}
   function boardHtml(S){var C=S.C,g=S.gear,lvl=S.blv==null?1:S.blv;
     var h='<h3>Concours</h3><p>Grimpe plus vite que les autres. La course démarre au pied de la montagne après un 3, 2, 1.</p><h4>Course contre les robots</h4><div class="esc-row">'+BLV.map(function(b,i){return '<button class="b '+(i===lvl?'on':'alt')+'" data-lv="'+i+'">'+b.n+'</button>'}).join('')+'</div><div class="esc-row">'+MT.map(function(m){return '<button class="b" data-race="'+m.i+'">'+m.n+' · '+m.lv+' (+'+m.race+')</button>'}).join('')+'</div>';
     if(S.room){var n=(net.players||[]).length;h+='<h4>Duel entre potes (salon · '+n+' joueur'+(n>1?'s':'')+')</h4><p>Tout le salon est envoyé au pied de la même montagne. Le premier au sommet gagne 50 zgegcoins.</p><div class="esc-row">'+MT.map(function(m){return '<button class="b" data-duel="'+m.i+'">Duel : '+m.n+'</button>'}).join('')+'</div>'}
@@ -417,11 +405,11 @@
     try{net.relay({t:'es-p',x:+S.pos.x.toFixed(2),y:+S.pos.y.toFixed(2),z:+S.pos.z.toFixed(2),a:+S.yaw.toFixed(2),c:c?1:0,r:m?+m.ry.toFixed(2):0})}catch(e){}}
 
   /* ---------- interactions (touche E) ---------- */
-  function spot(S){if(S.st!=='walk')return null;var p=S.pos;if(Math.hypot(p.x-S.shop.x,p.z-S.shop.z)<3.4)return 'shop';if(Math.hypot(p.x-S.board.x,p.z-S.board.z)<3.4)return 'board';if(Math.hypot(p.x-S.travel.x,p.z-S.travel.z)<3)return 'map';
+  function spot(S){if(S.st!=='walk')return null;var p=S.pos;if(Math.hypot(p.x-S.board.x,p.z-S.board.z)<3.4)return 'board';if(Math.hypot(p.x-S.travel.x,p.z-S.travel.z)<3)return 'map';
     for(var i=0;i<MT.length;i++){var m=MT[i];if(feet(S)>m.H-.5&&Math.hypot(p.x-m.top.x,p.z-m.top.z)<4.5)return 'top'+i}return null}
-  function act(S){var s=spot(S);if(!s||S.race&&S.race.t<0)return;if(s==='shop')openShop(S);else if(s==='board')openBoard(S);else if(s==='map')openMap(S);else if(/^top/.test(s)){var m=MT[+s.slice(3)],l=toL(m,S.pos.x,S.pos.z),x=K.clamp(l[0],-m.W/2+1.5,m.W/2-1.5);
+  function act(S){var s=spot(S);if(!s||S.race&&S.race.t<0)return;if(s==='board')openBoard(S);else if(s==='map')openMap(S);else if(/^top/.test(s)){var m=MT[+s.slice(3)],l=toL(m,S.pos.x,S.pos.z),x=K.clamp(l[0],-m.W/2+1.5,m.W/2-1.5);
       S.st='rappel';S.rp={a:S.pos.clone(),e:toW(m,x,m.H+1.2,1),b:toW(m,x,EYE,2.8),t:0,dur:1.5+m.H/14,top:m.H+.3};K.sfx('boost')}}
-  var ACT={shop:'Ouvrir la boutique du grimpeur',board:'Voir les concours',map:'Voyager vers d\'autres montagnes'};
+  var ACT={board:'Voir les concours',map:'Voyager vers d\'autres montagnes'};
   /* changer de carte : on reconstruit la scène, on garde la partie (salon, équipement) */
   function travel(S,k,quiet){var C=S.C,M=MAPS[k];if(!M)return;closePanel(S);if(S.race)endRaceBots(S);S.race=null;PP.text('esc-map',M.k);M3.reset(S);setMap(k);M3.setup(S,C,{fov:70});build(S,C);
     S.gh={};S.st='walk';S.vel.set(0,0,0);S.hands=[null,null];S.stam=1;S.chrono=null;S.hov=null;if(!quiet)C.pop(M.n,null,'54px');K.sfx('go')}
@@ -430,8 +418,8 @@
   function openMap(S){panel(S,mapHtml(S),function(p){p.querySelectorAll('[data-map]').forEach(function(b){b.addEventListener('click',function(){var k=+b.dataset.map;if(S.room)try{net.relay({t:'es-map',k:k})}catch(e){}travel(S,k)})})})}
 
   /* ---------- le jeu ---------- */
-  var KEYS='<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> marcher · <kbd>Maj</kbd> courir · <b><kbd>Z</kbd> maintenu contre la paroi : grimper tout seul</b> (la souris choisit la direction) · ou <b>clic gauche / clic droit</b> sur une prise pour chaque main · <kbd>Espace</kbd> sauter, accroché : bondir · <kbd>X</kbd> lâcher · <kbd>E</kbd> boutique, concours, voyager, rappel';
-  function intro(C){var g=gear(),n=Object.keys(g.sum).length,tot=MAPS.reduce(function(a,M){return a+M.mt.length},0);return 'Grimpe de vraies montagnes en première personne : <b>Mont Blanc</b>, <b>Cervin</b>, <b>El Capitan</b>, <b>Half Dome</b>, <b>Everest</b>… et la vallée du camp pour t\'entraîner. <b>Maintiens Z contre la paroi pour grimper tout seul</b> en visant avec la souris, ou attrape chaque prise à la main (clic gauche, clic droit). Souffle sur les paliers.<br><br>Au camp : la <b>boutique</b> (équipement sauvegardé), les <b>concours</b> et le panneau <b>Voyager</b> pour changer de carte.'+
+  var KEYS='<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> marcher · <kbd>Maj</kbd> courir · <b><kbd>Z</kbd> maintenu contre la paroi : grimper tout seul</b> (la souris choisit la direction) · ou <b>clic gauche / clic droit</b> sur une prise pour chaque main · <kbd>Espace</kbd> sauter, accroché : bondir · <kbd>X</kbd> lâcher · <kbd>E</kbd> concours, voyager, rappel';
+  function intro(C){var g=gear(),n=Object.keys(g.sum).length,tot=MAPS.reduce(function(a,M){return a+M.mt.length},0);return 'Grimpe de vraies montagnes en première personne : <b>Mont Blanc</b>, <b>Cervin</b>, <b>El Capitan</b>, <b>Half Dome</b>, <b>Everest</b>… et la vallée du camp pour t\'entraîner. <b>Maintiens Z contre la paroi pour grimper tout seul</b> en visant avec la souris, ou attrape chaque prise à la main (clic gauche, clic droit). Souffle sur les paliers.<br><br>Au camp : les <b>concours</b> et le panneau <b>Voyager</b> pour changer de carte.'+
     (C.mode==='online'?'<br><b>En salon</b> : tout le monde est sur la même carte, et le panneau des concours lance un duel pour tout le salon.':'')+'<br><i>Sommets atteints : '+n+' / '+tot+' · '+coins().toLocaleString('fr-FR')+' zgegcoins</i>'}
   PP.arcade({id:ID,three:true,
     setup:function(C){var S=fresh(C,false);C.keysText(KEYS);C.hud('');S.u.hidden=true;closePanel(S);C.over('Escalade',intro(C),C.mode==='online'?'Entrer dans la vallée':'Jouer');A.cur=null},
@@ -460,5 +448,5 @@
     if(m)m.holds.forEach(function(h){v.copy(h.w).project(C.cam);if(v.z>1)return;var sx=(v.x+1)*480,sy=(1-v.y)*270,d=Math.hypot(sx-x,sy-y);if(d<bd&&h.w.distanceTo(S.pos)<=reach(S)){bd=d;best=h}});
     if(best){grab(S,S.nextHand,best);return}if(S.st==='climb'){S.autoT=.7;return}var gp=M3.ground(C,x,y,0);if(gp)S.goTo=gp}
   document.addEventListener('mousemove',function(e){var S=A.cur;if(!S||!S.C.running||PP.cur()!==ID||document.pointerLockElement!==S.C.cv||S.panel)return;S.yaw-=e.movementX*.0024;S.pitch=K.clamp(S.pitch-e.movementY*.0024,-1.45,1.45)});
-  PP.escalade={GEAR:GEAR,MAPS:MAPS,get MT(){return MT},setMap:setMap,route:route,gear:gear,_A:A,_dbg:{travel:travel,autoClimb:autoClimb,grab:grab,dyno:dyno,startRace:startRace,openShop:openShop,openBoard:openBoard,hover:hover,act:act}};
+  PP.escalade={GEAR:GEAR,MAPS:MAPS,get MT(){return MT},setMap:setMap,route:route,gear:gear,_A:A,_dbg:{travel:travel,autoClimb:autoClimb,grab:grab,dyno:dyno,startRace:startRace,openBoard:openBoard,hover:hover,act:act}};
 })();

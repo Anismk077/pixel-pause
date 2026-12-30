@@ -1,12 +1,12 @@
 /* Pixel Pause — Mini-golf 3D, refait en monde ouvert (v2, remplace l'ancien Mini-golf d'arcade2.js).
    - Un grand parc à parcourir en 3e personne : 9 parcours de mini-golf à thème (prairie, moulin, zigzag, plage, lac,
-     flipper, tremplin, collines, château) autour d'une place avec fontaine et la boutique de clubs.
+     flipper, tremplin, collines, château) autour d'une place avec fontaine et un club-house.
    - Sur un départ, E pour jouer le trou. On vise avec la souris (la caméra tourne autour de la balle dans tous les sens,
      molette pour zoomer, V pour la vue du dessus), clic maintenu = jauge de puissance, Z/S = coup levé.
    - Quand on tire, une caméra de côté suit la balle jusqu'à ce qu'elle s'arrête, puis on se replace à côté pour retirer.
    - La balle est en 3D : elle roule, monte les bosses, s'envole sur les tremplins, rebondit sur les murs et les bumpers,
      tombe dans l'eau (+1 coup) ou sort du parcours (+1 coup).
-   - Boutique de clubs payée en zgegcoins : PP.text('gf-clubs') = {o:[ids achetés], e:id équipé} (sauvegardé sur le compte).
+   - Clubs achetés dans l'onglet Boutique (shop.js) : PP.text('gf-clubs') = {o:[ids achetés], e:id équipé} (sauvegardé sur le compte).
    - Chacun son tour à 2, 3 ou 4 sur le même écran ; en salon, tout le monde dans le même parc, le moins de coups sur
      les 9 trous gagne, on voit les potes et leurs balles. */
 (function(){
@@ -40,7 +40,7 @@
   function SHOP(){return {x:0,z:-19,a:0}}
   var SH=SHOP();
 
-  /* ================= clubs de la boutique ================= */
+  /* ================= les clubs ================= */
   var CLUBS=[
     {id:'',n:'Putter en bois',d:'Le classique du parc',p:0,kind:'putter',sh:0xb0b0b6,hd:0x6a4a2a,grip:0x2a2a2e,pw:1,gs:1,lf:.3,pv:.4,tr:0xffffff},
     {id:'chrome',n:'Putter chromé',d:'Jauge plus lente, visée plus longue',p:150,kind:'putter',sh:0xd8dce4,hd:0xc8ccd4,grip:0x141210,pw:1.05,gs:.8,lf:.3,pv:.6,tr:0xbfe3ff,metal:1},
@@ -50,7 +50,6 @@
     {id:'dragon',n:'Club du dragon',d:'Écailles rouges et balle de feu',p:2500,kind:'wedge',sh:0x2a1010,hd:0xc81e10,grip:0x141210,pw:1.35,gs:.65,lf:.9,pv:1,tr:0xff7a1a,glow:0xff5a1a,fire:1}];
   var CLUB_BY={};CLUBS.forEach(function(c){CLUB_BY[c.id]=c});
   function clubData(){var o=null;try{o=JSON.parse(PP.text('gf-clubs'))}catch(e){}if(!o||typeof o!=='object')o={};if(!Array.isArray(o.o))o.o=[];o.o=o.o.filter(function(id){return CLUB_BY[id]&&id});if(o.e&&o.o.indexOf(o.e)<0)o.e='';return o}
-  function clubSave(o){PP.text('gf-clubs',JSON.stringify({o:o.o,e:o.e||''}))}
   function clubOwns(id){return !id||clubData().o.indexOf(id)>=0}
   function clubEq(){return clubData().e||''}
   function coins(){return Math.max(0,Math.round(PP.zg?PP.zg.coins():(+PP.store('zg')||0)))}
@@ -197,7 +196,7 @@
     for(i=0;i<nr;i++)for(j=0;j<nt;j++){var a=i*(nt+1)+j,b=a+1,d=a+nt+1,e=d+1;idx.push(a,b,d,b,e,d)}
     var g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('color',new T.Float32BufferAttribute(cl,3));g.setIndex(idx);g.computeVertexNormals();
     return new T.Mesh(g,new T.MeshStandardMaterial({vertexColors:true,roughness:.95}))}
-  /* un endroit libre pour un arbre : pas sur un parcours, un chemin, la place ou la boutique */
+  /* un endroit libre pour un arbre : pas sur un parcours, un chemin, la place ou le club-house */
   function okSpot(x,z,pad){var r=Math.hypot(x,z);if(r<15+pad||r>LIM+8)return false;if(Math.abs(r-RING)<2.6+pad)return false;
     if(Math.abs(x-SH.x)<7+pad&&Math.abs(z-SH.z)<6+pad)return false;if(Math.hypot(x-POND.x,z-POND.z)<POND.r+2+pad)return false;
     for(var i=0;i<HOLES.length;i++){var H=HOLES[i],l=toL(H,x,z);if(inBB(H,l[0],l[1],3+pad))return false;
@@ -284,15 +283,15 @@
     for(var k=0;k<8;k++){var a=k/8*6.283+.2;if(k%2)lamp(B,Math.cos(a)*11.4,Math.sin(a)*11.4);else{bench(B,Math.cos(a)*10.6,Math.sin(a)*10.6,Math.atan2(-Math.cos(a),-Math.sin(a))+Math.PI)}flowers(B,Math.cos(a+.39)*6,Math.sin(a+.39)*6,10,.9)}
     for(k=0;k<18;k++){var a2=k/18*6.283;lamp(B,Math.cos(a2)*(RING+2.3),Math.sin(a2)*(RING+2.3))}
     /* panneau d'accueil */
-    B.frame(0,10.5,0);B.box('wood',0x6a4a2a,.14,2.6,.14,-1.6,1.3,0);B.box('wood',0x6a4a2a,.14,2.6,.14,1.6,1.3,0);var ws=new T.Mesh(new T.PlaneGeometry(3.6,.9),new T.MeshBasicMaterial({map:TX.sign('PIXEL GOLF PARK','9 trous · boutique de clubs',GRN)}));ws.position.set(0,2.3,10.42);ws.rotation.y=Math.PI;S.scene.add(ws);var ws2=ws.clone();ws2.rotation.y=0;ws2.position.z=10.58;S.scene.add(ws2);
-    /* boutique de clubs (club-house) */
+    B.frame(0,10.5,0);B.box('wood',0x6a4a2a,.14,2.6,.14,-1.6,1.3,0);B.box('wood',0x6a4a2a,.14,2.6,.14,1.6,1.3,0);var ws=new T.Mesh(new T.PlaneGeometry(3.6,.9),new T.MeshBasicMaterial({map:TX.sign('PIXEL GOLF PARK','9 trous autour de la place',GRN)}));ws.position.set(0,2.3,10.42);ws.rotation.y=Math.PI;S.scene.add(ws);var ws2=ws.clone();ws2.rotation.y=0;ws2.position.z=10.58;S.scene.add(ws2);
+    /* club-house */
     B.frame(SH.x,SH.z,SH.a);B.box('cn',0x8a8378,9.4,.5,6.4,0,.25,0);B.box('wall',0xf4ead6,9,3.6,6,0,2.3,0);
     var sh=new T.Shape();sh.moveTo(-3.6,0);sh.lineTo(3.6,0);sh.lineTo(0,2.2);sh.closePath();var rgeo=new T.ExtrudeGeometry(sh,{depth:9.8,bevelEnabled:false});rgeo.rotateY(Math.PI/2);rgeo.translate(-4.9,0,0);B.geo('roof',rgeo,0x2f6b4a,0,4.1,0);
     B.box('glass',0x2b3e55,2.4,1.5,.1,-2.8,2.3,3.02);B.box('glass',0x2b3e55,2.4,1.5,.1,2.8,2.3,3.02);B.box('wood',0x6a3a22,1.4,2.4,.1,0,1.7,3.02);B.box('aw',null,9.4,.12,1.8,0,3.85,3.8,-.25);
     B.box('wood',0xa87a4a,3.2,.95,.8,3,.95,4.2);B.box('cn',0xf1ece2,3.3,.06,.9,3,1.45,4.2);for(k=0;k<5;k++){B.cyl('metal',[0xb0b0b6,0xd8dce4,0x3fe0ff,0xe8b923,0xc81e10][k],.02,.9,2.1+k*.45,1.9,4.2,6,1,0,0,.25);B.box('metal',[0x6a4a2a,0xc8ccd4,0x3fe0ff,0xf3c623,0xc81e10][k],.14,.05,.06,2.0+k*.45,1.47,4.2)}
     B.cyl('c',0xe2361b,.3,1.1,-3.2,1.05,4.3,10);B.cyl('c',0x141210,.32,.08,-3.2,1.62,4.3,10);for(k=0;k<3;k++)B.cyl('metal',0xd8dce4,.03,.6,-3.3+k*.1,1.9,4.3,6);
-    col(S,SH.x,SH.z,SH.a,4.7,3.2,6);var ss=new T.Mesh(new T.PlaneGeometry(4.6,1.15),new T.MeshBasicMaterial({map:TX.sign('BOUTIQUE','clubs de golf · E pour entrer',YEL)}));ss.position.set(SH.x,4.6,SH.z+3.35);S.scene.add(ss);
-    /* étang au nord, derrière la boutique */
+    col(S,SH.x,SH.z,SH.a,4.7,3.2,6);var ss=new T.Mesh(new T.PlaneGeometry(4.6,1.15),new T.MeshBasicMaterial({map:TX.sign('CLUB-HOUSE','Pixel Golf Park',GRN)}));ss.position.set(SH.x,4.6,SH.z+3.35);S.scene.add(ss);
+    /* étang au nord, derrière le club-house */
     var pw=new T.Mesh(new T.CircleGeometry(POND.r,40),new T.MeshStandardMaterial({color:0x3f8fc8,roughness:.08,metalness:.35,transparent:true,opacity:.92}));pw.rotation.x=-Math.PI/2;pw.position.set(POND.x,.06,POND.z);S.scene.add(pw);S.waters.push(pw);
     var sh2=new T.RingGeometry(POND.r-.5,POND.r+2,40,1);sh2.rotateX(-Math.PI/2);B.world().geo('sand',sh2,0xffffff,POND.x,.03,POND.z);for(k=0;k<22;k++){var pa=k/22*6.283;B.cyl('c',0x5a8a3a,.04,r(.8,1.4),POND.x+Math.cos(pa)*(POND.r+r(.3,1.6)),.5,POND.z+Math.sin(pa)*(POND.r+r(.3,1.6)),4)}
     col(S,POND.x,POND.z,0,POND.r*.8,POND.r*.8,.5);
@@ -353,33 +352,11 @@
   function drawMap(S){var u=UI,g=u.mp.getContext('2d'),W=150,me=S.camPos||S.me.p.g.position,s=MS*.75,yaw=S.ph==='walk'?S.yaw:S.ayaw;g.save();g.clearRect(0,0,W,W);g.beginPath();g.arc(W/2,W/2,W/2,0,7);g.clip();g.fillStyle='#5f9646';g.fillRect(0,0,W,W);
     g.translate(W/2,W/2);g.rotate(yaw);g.scale(.75,.75);g.translate(-(me.x+MW/2)*MS,-(me.z+MW/2)*MS);g.drawImage(S.mapBase,0,0);
     function pin(x,z,col,txt,r){g.save();g.translate((x+MW/2)*MS,(z+MW/2)*MS);g.rotate(-yaw);g.scale(1/.75,1/.75);g.fillStyle=col;g.beginPath();g.arc(0,0,r||7,0,7);g.fill();g.lineWidth=2;g.strokeStyle='#141210';g.stroke();if(txt){g.fillStyle='#fff';g.font='700 10px "IBM Plex Mono",monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(txt,0,.5)}g.restore()}
-    HOLES.forEach(function(H,i){pin(H.tw.x,H.tw.z,S.card[i]!=null?'#3fbf6a':hx(H.col===0x8a8378?RED:H.col),String(i+1))});pin(SH.x,SH.z+4,'#f3c623','$');
+    HOLES.forEach(function(H,i){pin(H.tw.x,H.tw.z,S.card[i]!=null?'#3fbf6a':hx(H.col===0x8a8378?RED:H.col),String(i+1))});
     (S.rem||[]).forEach(function(r){var q=r.pl.p.g.position;pin(q.x,q.z,'#3fa9ff','',4.5)});
     g.restore();g.save();g.translate(W/2,W/2);var mp=S.me.p.g.position;if(S.ph!=='walk'){g.restore();g.save();g.translate(W/2,W/2)}g.fillStyle='#e2361b';g.strokeStyle='#fff';g.lineWidth=1.5;g.beginPath();g.moveTo(0,-8);g.lineTo(6,6);g.lineTo(0,3);g.lineTo(-6,6);g.closePath();g.fill();g.stroke();g.restore()}
 
-  /* ================= boutique de clubs ================= */
-  var bg=null,sure='',shopCb=null,THUMB={};
-  function thumb(def){if(THUMB[def.id])return THUMB[def.id];var c=document.createElement('canvas');c.width=160;c.height=100;var g=c.getContext('2d');g.fillStyle='#e9e2d3';g.fillRect(0,0,160,100);
-    g.save();g.translate(110,10);g.rotate(.5);g.fillStyle=hx(def.grip);g.fillRect(-4,0,8,22);g.fillStyle=hx(def.sh);g.fillRect(-2.5,22,5,70);g.fillStyle=hx(def.hd);if(def.kind==='putter')g.fillRect(-2,88,30,9);else if(def.kind==='mallet'){g.beginPath();g.ellipse(10,92,16,9,0,0,7);g.fill()}else{g.beginPath();g.moveTo(-3,86);g.lineTo(18,90);g.lineTo(16,104);g.lineTo(-4,100);g.closePath();g.fill()}
-    if(def.glow){g.fillStyle='rgba('+[(def.glow>>16)&255,(def.glow>>8)&255,def.glow&255].join(',')+',.35)';g.beginPath();g.arc(8,92,20,0,7);g.fill()}g.restore();
-    g.fillStyle='#fff';g.strokeStyle='#141210';g.lineWidth=1.5;g.beginPath();g.arc(52,78,9,0,7);g.fill();g.stroke();g.strokeStyle=hx(def.tr===0xffffff?0x9a948a:def.tr);g.lineWidth=3;g.setLineDash([5,4]);g.beginPath();g.moveTo(42,78);g.lineTo(8,78);g.stroke();return THUMB[def.id]=c.toDataURL()}
-  function dots(v){v=Math.max(1,Math.min(5,Math.round(v)));return '●'.repeat(v)+'○'.repeat(5-v)}
-  function stat(def){return 'Puissance '+dots((def.pw-.9)/.45*5)+' · Précision '+dots((1.15-def.gs)/.5*5)+' · Coup levé '+dots(def.lf/.9*5)}
-  function shopRender(){if(!bg)return;var eq=clubEq(),c=coins(),h='<div class="kts" role="dialog" aria-modal="true" aria-label="Boutique de clubs"><div class="kts-h"><h3>Boutique de clubs<small>Mini-golf 3D</small></h3><span class="kts-bal">'+c.toLocaleString('fr-FR')+' zgegcoins</span><button type="button" class="kts-x" data-x aria-label="Fermer">×</button></div><div class="kts-sec"><h4>Clubs <i>achetés une fois, gardés pour toujours</i></h4><div class="kts-g">';
-    CLUBS.forEach(function(b){var own=clubOwns(b.id),on=b.id===eq,btn;if(on)btn='<button type="button" class="eq" disabled>Équipé ✓</button>';else if(own)btn='<button type="button" data-eq="'+b.id+'">Équiper</button>';else if(sure===b.id)btn='<button type="button" class="sure" data-buy="'+b.id+'">Confirmer : −'+b.p.toLocaleString('fr-FR')+' ?</button>';else btn='<button type="button" class="buy" data-ask="'+b.id+'"'+(c<b.p?' disabled':'')+'>'+(c<b.p?'Il faut ':'Acheter · ')+b.p.toLocaleString('fr-FR')+' zgeg</button>';
-      h+='<div class="kts-c'+(on?' on':'')+'"><div class="im"><img alt="" src="'+thumb(b)+'"></div><div class="tx"><b>'+PP.esc(b.n)+'</b><small>'+PP.esc(b.d)+'<br>'+stat(b)+'</small></div>'+btn+'</div>'});
-    var CL=PP.cloud;h+='</div></div><p class="kts-f">'+(CL&&CL.user?'Tes clubs sont enregistrés sur ton compte.':'Connecte-toi à ton compte pour garder tes clubs sur tous tes appareils.')+' Les zgegcoins se gagnent en finissant les trous (moins tu fais de coups, plus tu gagnes ; un trou en un rapporte gros). En salon, les autres voient ton club.</p></div>';
-    var sc=bg.firstChild?bg.firstChild.scrollTop:0;bg.innerHTML=h;bg.firstChild.scrollTop=sc}
-  function shopOpen(cb){try{PP.ktSkins&&PP.ktSkins.css()}catch(e){}if(bg)return;sure='';shopCb=cb||null;bg=document.createElement('div');bg.className='kts-bg';document.body.appendChild(bg);shopRender();var x=bg.querySelector('[data-x]');if(x)x.focus();try{PP.sfx&&PP.sfx.play('ui')}catch(e){}
-    bg.addEventListener('click',function(e){if(e.target===bg||e.target.closest('[data-x]'))return shopClose();var t=e.target.closest('button');if(!t||t.disabled)return;
-      if(t.dataset.eq!=null){var o=clubData();o.e=t.dataset.eq;clubSave(o);sure='';shopRender();snd('coin');changed()}
-      else if(t.dataset.ask!=null){sure=t.dataset.ask;shopRender()}
-      else if(t.dataset.buy!=null){var b=CLUB_BY[t.dataset.buy];sure='';if(b&&!clubOwns(b.id)){var cc=coins();if(cc<b.p){PP.toast('Pas assez de zgegcoins ('+cc+' / '+b.p+')','warn')}else{PP.store('zg',cc-b.p);try{PP.zg&&PP.zg.refresh()}catch(_){}var o2=clubData();o2.o.push(b.id);o2.e=b.id;clubSave(o2);PP.toast(b.n+' acheté (−'+b.p+' zgegcoins) et équipé !','ok');snd('ding');changed()}}shopRender()}});
-    bg.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')shopClose()})}
-  function shopClose(){if(bg){bg.remove();bg=null;var f=shopCb;shopCb=null;if(f)f()}}
-  function changed(){var S=A.cur;if(S&&S.me){S.clubId=clubEq();setClub(S.me,S.clubId)}}
-  document.addEventListener('pp-go',function(){shopClose()});
-  PP.golfClubs={open:shopOpen,list:CLUBS,equipped:clubEq};
+  PP.golfClubs={list:CLUBS,equipped:clubEq,mesh:clubMesh};
 
   /* ================= en salon : les autres joueurs ================= */
   function remoteGet(S,id){var r=(S.rem||[]).filter(function(q){return q.id===id})[0];if(r)return r;var pi=(net.players||[]).filter(function(q){return q.id===id})[0];if(!pi)return null;
@@ -456,8 +433,8 @@
   /* ================= le jeu ================= */
   PP.mini({id:'golf',three:true,ownOnline:true,fov:60,rec:false,endTitle:function(S){return S.card.filter(function(v){return v!=null}).length===HOLES.length?'Parcours terminé':'Balade terminée'},
     intro:function(m){return m==='online'?'<b>Tournoi en salon</b> : tout le salon dans le même parc. Joue les 9 trous dans l\'ordre que tu veux, le moins de coups au total gagne. Tu vois tes potes marcher et leurs balles rouler en direct.<br><i>Clique dans le jeu pour capturer la souris, Échap pour la libérer.</i>'
-      :(m==='duel'||m==='trio'||m==='quad'?'<b>Chacun son tour</b> sur le même écran : sur chaque trou, c\'est le plus loin du drapeau qui joue. Le moins de coups sur les trous joués gagne.<br>':'')+'Bienvenue au <b>Pixel Golf Park</b> ! Balade-toi librement : <b>9 parcours</b> à thème t\'attendent autour de la place (moulin, lac, flipper, tremplin, château…) et une <b>boutique de clubs</b>. Va sur un départ (les numéros flottants) et appuie sur <b>E</b>.<br>Vise avec la souris, la caméra tourne autour de la balle ; maintiens le clic pour la puissance. Une caméra de côté suit la balle jusqu\'au bout.<br><i>Clique dans le jeu pour capturer la souris, Échap pour la libérer.</i>'},
-    keys:function(m){return '<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : marcher · <kbd>Maj</kbd> : courir · <kbd>E</kbd> : jouer le trou / boutique · <kbd>N</kbd> : aller au prochain trou · sur la balle : souris = viser, clic maintenu ou <kbd>Espace</kbd> = puissance, <kbd>Z</kbd>/<kbd>S</kbd> = coup levé, molette = zoom, <kbd>V</kbd> = vue du dessus, <kbd>C</kbd> = caméra de côté, <kbd>X</kbd> = quitter le trou'},
+      :(m==='duel'||m==='trio'||m==='quad'?'<b>Chacun son tour</b> sur le même écran : sur chaque trou, c\'est le plus loin du drapeau qui joue. Le moins de coups sur les trous joués gagne.<br>':'')+'Bienvenue au <b>Pixel Golf Park</b> ! Balade-toi librement : <b>9 parcours</b> à thème t\'attendent autour de la place (moulin, lac, flipper, tremplin, château…). Va sur un départ (les numéros flottants) et appuie sur <b>E</b>.<br>Vise avec la souris, la caméra tourne autour de la balle ; maintiens le clic pour la puissance. Une caméra de côté suit la balle jusqu\'au bout.<br><i>Clique dans le jeu pour capturer la souris, Échap pour la libérer.</i>'},
+    keys:function(m){return '<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : marcher · <kbd>Maj</kbd> : courir · <kbd>E</kbd> : jouer le trou · <kbd>N</kbd> : aller au prochain trou · sur la balle : souris = viser, clic maintenu ou <kbd>Espace</kbd> = puissance, <kbd>Z</kbd>/<kbd>S</kbd> = coup levé, molette = zoom, <kbd>V</kbd> = vue du dessus, <kbd>C</kbd> = caméra de côté, <kbd>X</kbd> = quitter le trou'},
     init:function(S,C){
       M3.world(S,{sky:0xa9d6ef,ground:false,near:140,far:560,shadow:30});C.cam.far=800;C.cam.updateProjectionMatrix();S.sun.shadow.mapSize.set(2048,2048);S.sun.shadow.camera.far=80;S.sun.intensity=2.1;S.scene.fog.color.setHex(0xbfdff2);S.scene.background=new T.Color(0xa9d6ef);
       S.tx={grass:TX.grass(),felt:TX.felt(),cobble:TX.cobble(),dirt:TX.dirt(),sand:TX.sand(),wood:TX.wood(),stone:TX.stone(),plaster:TX.plaster(),roof:TX.roof(),stripe:TX.stripe('#f1ece2','#e2361b'),stripeY:TX.stripe('#f3c623','#141210')};
@@ -525,10 +502,9 @@
       S.parts=S.parts.filter(function(o){o.t-=dt;o.v.y-=9.8*dt;o.m.position.addScaledVector(o.v,dt);if(o.t<=0){S.scene.remove(o.m);return false}return true});
       M3.follow(S,cam.position.x,cam.position.z);S.camPos=S.play?ballW(S.play.H,golfer(S).b).clone():null;
       /* interface */
-      var pr='',lbH='';S.near=-1;S.nearShop=false;
-      if(S.ph==='walk'&&!S.paused){for(var hi=0;hi<HOLES.length;hi++){var Hh=HOLES[hi];if(Math.hypot(g.x-Hh.tw.x,g.z-Hh.tw.z)<2.6){S.near=hi;break}}S.nearShop=Math.hypot(g.x-SH.x,g.z-(SH.z+4.6))<3.4;
-        if(S.near>=0){var Hn=HOLES[S.near];pr='<b>E</b> : jouer le trou '+(S.near+1)+' · '+Hn.n+' (par '+Hn.par+')'+(S.best[S.near]?' · record <b>'+S.best[S.near]+'</b>':'')+(S.card[S.near]!=null?' · déjà joué : '+S.card[S.near]:'')}
-        else if(S.nearShop)pr='<b>E</b> : ouvrir la boutique de clubs · '+coins().toLocaleString('fr-FR')+' zgegcoins'}
+      var pr='',lbH='';S.near=-1;
+      if(S.ph==='walk'&&!S.paused){for(var hi=0;hi<HOLES.length;hi++){var Hh=HOLES[hi];if(Math.hypot(g.x-Hh.tw.x,g.z-Hh.tw.z)<2.6){S.near=hi;break}}
+        if(S.near>=0){var Hn=HOLES[S.near];pr='<b>E</b> : jouer le trou '+(S.near+1)+' · '+Hn.n+' (par '+Hn.par+')'+(S.best[S.near]?' · record <b>'+S.best[S.near]+'</b>':'')+(S.card[S.near]!=null?' · déjà joué : '+S.card[S.near]:'')}}
       else if(S.ph==='aim'&&!S.swing&&!S.paused){var cq=curClubOf(S,golfer(S));pr=DESK?'Souris : viser · <b>clic maintenu</b> (ou Espace) : puissance, relâche pour tirer'+(cq.lf>0?' · <b>Z</b>/<b>S</b> : lever la balle':'')+' · molette : zoom · <b>V</b> : vue du dessus · <b>X</b> : quitter':'Glisse : viser · <b>appui long</b> : puissance, relâche pour tirer · ▲▼ : lever la balle';
         var Hc=S.play.H,bq=golfer(S).b;lbH=cq.n+'<br>Coup levé : <b>'+Math.round(S.loft/(cq.lf||1)*100)+' %</b><br>Drapeau : <b>'+Math.hypot(bq.x-Hc.cup[0],bq.z-Hc.cup[1]).toFixed(1)+' m</b>'}
       if(u){if(S.ph==='roll'||S.paused)pr='';if(u.prH!==pr){u.prH=pr;u.pr.innerHTML=pr;u.pr.style.display=pr?'':'none'}if(u.lbH!==lbH){u.lbH=lbH;u.lb.innerHTML=lbH;u.lb.style.display=lbH?'':'none'}
@@ -544,8 +520,7 @@
       if(!down)return;
       if(S.ph==='walk'&&!S.paused){
         if(k==='Space'&&S.me.y===0){S.me.vy=6.3;S.me.y=.001;S.me.p.st.jump=1}
-        if(k==='KeyE'){if(S.near>=0)startHole(S,C,S.near);else if(S.nearShop)openShop(S,C)}
-        if(k==='KeyB')openShop(S,C);
+        if(k==='KeyE'&&S.near>=0)startHole(S,C,S.near);
         if(k==='KeyN'){var ni=nextHoleIdx(S,S.lastGo);if(ni>=0)goTo(S,ni)}
         if(k==='KeyX'&&!S.room)endRound(S,C)}
       else if(S.ph==='aim'&&!S.paused){if(k==='KeyX')quitHole(S,C);if(k==='KeyV'){S.top=!S.top}}
@@ -557,11 +532,10 @@
       if(!lk)return;if(e&&e.button===2&&t==='down'&&S.charge){S.charge=false;S.g=0;return}if(e&&e.button!=null&&e.button!==0&&t==='down')return;
       if(S.ph!=='aim'||S.swing)return;
       if(t==='down'&&!S.charge){S.charge=true;S.g=0;S.gd=1}if(t==='up'&&S.charge){if(S.g>.02)shoot(S,C);else S.charge=false}},
-    close:function(S,C){A.cur=null;uiHide();shopClose();try{C.cam.far=400;C.cam.updateProjectionMatrix()}catch(e){}}});
+    close:function(S,C){A.cur=null;uiHide();try{C.cam.far=400;C.cam.updateProjectionMatrix()}catch(e){}}});
   /* caméra qui glisse vers sa place et regarde un point */
   function camTo(S,pos,look,dt,rate){var C=S.C,cam=C.cam,k=1-Math.exp(-dt*rate);if(!S.camD){S.camD=pos.clone();S.lookD=look.clone()}else{S.camD.lerp(pos,k);S.lookD.lerp(look,Math.min(1,k*1.4))}cam.position.copy(S.camD);cam.lookAt(S.lookD)}
   function splash(S,p){for(var i=0;i<14;i++){var m=new T.Mesh(S.pGeo,S.pMat);m.position.copy(p);S.scene.add(m);S.parts.push({m:m,t:.8,v:new T.Vector3(K.rnd(-1.2,1.2),K.rnd(2,4),K.rnd(-1.2,1.2))})}}
-  function openShop(S,C){S.paused=true;S.charge=false;try{C.unlock&&C.unlock()}catch(e){}C.keys={};shopOpen(function(){S.paused=false;S.clubId=clubEq();setClub(S.me,S.clubId);var tr=S.balls[0]&&S.balls[0].userData.tr;if(tr)tr.material.color.setHex(curClub(S).tr)})}
   /* touches courantes : le jeu en cours, pour les outils de test */
   A.fn={holes:HOLES,stepBall:stepBall,groundL:groundL,launchV:launchV,clubs:CLUBS,startHole:startHole,goTo:goTo,toW:toW};
   document.addEventListener('mousemove',function(e){var S=A.cur;if(!S||!S.C||!S.C.running||S.over||S.paused||PP.cur()!=='golf'||document.pointerLockElement!==S.C.cv)return;

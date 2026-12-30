@@ -7,16 +7,6 @@
   function act(k){return k==='Space'||k==='Enter'||k==='ArrowUp'||k==='KeyW'||k==='KeyZ'}
   function star(g,x,y,r,c){g.beginPath();for(var i=0;i<10;i++){var a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke()}
 
-  /* ===== 46. JONGLES ===== */
-  PP.mini({id:'mjjongle',intro:'Garde le ballon en l\'air ! Clique sous le ballon pour le frapper : plus tu tapes sur le côté, plus il part de travers. Le vent se lève au fil des touches.',keys:'Clic ou toucher sur le ballon',
-    init:function(S){S.b={x:W/2,y:200,vx:0,vy:0,a:0};S.wind=0},
-    hud:function(S){return '<span>Jongles <b>'+S.score+'</b></span>'+(S.wind?'<span>Vent <b>'+(S.wind>0?'→':'←')+'</b></span>':'')},
-    step:function(S,C,dt){var b=S.b;if(S.t<1&&!S.cdn)return;b.vy+=900*dt;b.vx+=S.wind*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.a+=b.vx*dt*.02;if(b.x<40){b.x=40;b.vx=Math.abs(b.vx)*.8}if(b.x>W-40){b.x=W-40;b.vx=-Math.abs(b.vx)*.8}if(b.y<40){b.y=40;b.vy=Math.abs(b.vy)*.5}
-      if(b.y>H+40){K.sfx('lose');S.end('Le ballon est tombé après <b>'+S.score+'</b> jongles.')}},
-    mouse:function(S,t,x,y){if(t!=='down')return;var b=S.b;if(K.dist(x,y,b.x,b.y)<62){b.vy=-640-Math.min(200,S.score*6);b.vx=(b.x-x)*9+K.rnd(-40,40);S.add(1);K.sfx('hit');K.burst(S,x,y,YEL,8);if(S.score>=10&&S.score%5===0)S.wind=K.rnd(-1,1)*Math.min(260,S.score*6)}},
-    draw:function(S,g){K.bg(g,'#a9d6ef');K.box(g,0,470,W,70,'#6c9a4a');var b=S.b;g.save();g.translate(b.x,b.y);g.rotate(b.a);K.circ(g,0,0,40,'#fff',INK,3);for(var i=0;i<5;i++){var a=i*1.2566;g.beginPath();for(var j=0;j<5;j++){var q=j*1.2566;g.lineTo(Math.cos(a)*24+Math.cos(q)*9,Math.sin(a)*24+Math.sin(q)*9)}g.fillStyle=INK;g.fill()}g.restore();
-      if(S.t<1&&!S.cdn)K.txt(g,'Prêt ?',W/2,120,60,INK);g.beginPath();g.ellipse(b.x,470,40*Math.max(.2,1-(470-b.y)/600),8,0,0,6.283);g.fillStyle='rgba(0,0,0,.2)';g.fill()}});
-
   /* ===== 47. SQUASH ===== */
   PP.mini({id:'mjsquash',intro:'Renvoie la balle contre le mur avec ta raquette. Chaque renvoi rapporte 1 point, la cible jaune sur le mur du fond en rapporte 3. La balle accélère.',keys:'Souris ou <kbd>←</kbd> <kbd>→</kbd>',
     init:function(S){S.px=W/2;S.b={x:W/2,y:300,vx:180,vy:-320};S.tg={x:W/2,v:120};S.mx=null},
@@ -71,18 +61,6 @@
     mouse:function(S,t,x){if(t==='move'||t==='down')S.mx=x},
     draw:function(S,g){K.bg(g,'#f1ece2');K.box(g,0,0,240,H,'#e9e2d3',INK,3);K.txt(g,'COMMANDE',120,34,30,INK);S.ord.slice().reverse().forEach(function(k,i){var idx=S.ord.length-1-i,y=80+i*46;K.box(g,30,y,180,36,ING[k][1],INK,2,10);K.mono(g,ING[k][0],120,y+18,15,k===1?CR:INK);if(idx<S.st)K.line(g,24,y+18,216,y+18,INK,3);if(idx===S.st)K.box(g,22,y-4,196,44,null,RED,3,12)});
       S.f.forEach(function(f){K.box(g,f.x-50,f.y-14,100,28,ING[f.k][1],INK,3,12)});K.box(g,S.px-75,470,150,12,'#fff',INK,3,6);for(var i=0;i<S.st;i++)K.box(g,S.px-55,456-i*14,110,14,ING[S.ord[i]][1],INK,2,6)}});
-
-  /* ===== 54. FUSÉE ===== */
-  PP.mini({id:'mjfusee',intro:'Monte le plus haut possible ! Esquive les astéroïdes et attrape les bidons d\'essence : sans carburant, la fusée retombe.',keys:'Souris ou <kbd>←</kbd> <kbd>→</kbd>',
-    init:function(S){S.x=W/2;S.fuel=100;S.o=[];S.sp=0;S.h=0;S.mx=null},
-    hud:function(S){return '<span>Altitude <b>'+Math.round(S.h)+' m</b></span><span>Carburant <b'+(S.fuel<25?' style="color:#e2361b"':'')+'>'+Math.round(S.fuel)+' %</b></span>'},
-    step:function(S,C,dt){var v=lr(C);if(v){S.mx=null;S.x+=v*480*dt}else if(S.mx!=null)S.x+=K.clamp(S.mx-S.x,-600*dt,600*dt);S.x=K.clamp(S.x,30,W-30);var spd=240+S.h*.05;S.h+=spd*dt*.1;S.score=Math.round(S.h);S.fuel-=dt*(6+S.h*.002);
-      if(S.fuel<=0){K.sfx('lose');S.end('Panne sèche à <b>'+Math.round(S.h)+' m</b>.');return}S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.18,.6-S.h/8000);var f=Math.random()<.16;S.o.push({x:K.rnd(30,W-30),y:-40,r:f?18:K.rnd(16,40),f:f,a:K.rnd(6),va:K.rnd(-2,2)})}
-      S.o.forEach(function(o){o.y+=spd*dt*(o.f?.8:1);o.a+=o.va*dt;if(K.dist(o.x,o.y,S.x,440)<o.r+18){if(o.f){o.dead=true;S.fuel=Math.min(100,S.fuel+30);K.sfx('pickup')}else{K.sfx('crash');K.burst(S,S.x,440,ORA,30);S.end('Boum ! Altitude <b>'+Math.round(S.h)+' m</b>.')}}if(o.y>H+50)o.dead=true});S.o=S.o.filter(function(o){return !o.dead})},
-    mouse:function(S,t,x){if(t==='move'||t==='down')S.mx=x},
-    draw:function(S,g){var k=Math.min(1,S.h/3000);g.fillStyle='rgb('+Math.round(169*(1-k)+14*k)+','+Math.round(214*(1-k)+13*k)+','+Math.round(239*(1-k)+26*k)+')';g.fillRect(0,0,W,H);if(k<.7&&K.nuage)for(var n=0;n<7;n++){var yy=((n*173+S.h*2.2)%(H+160))-80;K.nuage(g,(n*271)%W-30,yy,.5+(n%3)*.25,'rgba(255,255,255,'+(.8*(1-k/.7)).toFixed(2)+')')}for(var i=0;i<60*k;i++){g.fillStyle='rgba(255,255,255,.7)';g.fillRect((i*197)%W,((i*83)+S.h*3)%H,2,2)}
-      S.o.forEach(function(o){if(o.f){K.box(g,o.x-12,o.y-16,24,32,RED,INK,2,4);K.mono(g,'E',o.x,o.y,14,CR)}else{g.save();g.translate(o.x,o.y);g.rotate(o.a);g.beginPath();for(var j=0;j<8;j++){var a=j*.785,r=o.r*(.8+(j%3)*.1);g.lineTo(Math.cos(a)*r,Math.sin(a)*r)}g.closePath();g.fillStyle='#7a6a5a';g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();g.restore()}});
-      var x=S.x;g.beginPath();g.moveTo(x-10,462);g.lineTo(x,480+Math.random()*16);g.lineTo(x+10,462);g.fillStyle=ORA;g.fill();K.box(g,x-14,420,28,44,CR,INK,3,6);g.beginPath();g.moveTo(x-14,422);g.lineTo(x,396);g.lineTo(x+14,422);g.fillStyle=RED;g.fill();g.stroke();K.circ(g,x,436,6,BLU,INK,2)}});
 
   /* ===== 55. LUGE ===== */
   PP.mini({id:'mjluge',intro:'Descends la piste en luge et passe entre les paires de drapeaux. Un drapeau raté coûte une vie, un sapin aussi. 3 vies. Ça accélère !',keys:'Souris ou <kbd>←</kbd> <kbd>→</kbd>',
