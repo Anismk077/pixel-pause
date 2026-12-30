@@ -64,7 +64,7 @@
   function pige(s){var l=s.g;if(!s.sac.length)s.sac=U.mel(s.q,l);var i=l.length>1&&s.sac[0]===s.der?1:0;if(i>=s.sac.length){s.sac=s.sac.concat(U.mel(s.q,l));i=s.sac[1]===s.der?2:1}return s.sac.splice(i,1)[0]}
   /* nouvelle manche d'épreuve */
   function manche(s,M){s.vieux=s.ph==='bilan'?image(s):null;s.n=M?M.n:s.n+1;var k=M?M.k:pige(s),d=M?M.d:s.mix?Math.min(1.2,s.d+(s.n-1)*.03):s.d,neuf=!s.vu[k];s.k=s.der=k;s.vu[k]=1;s.J=J[k];s.dec=s.J.dec;s.c=s.J.c;s.titre=s.J.n;s.regle=s.J.r(d);s.o=X.manche(k,M?M.s:Math.floor(s.q()*1e9),d);s.dep=M?!!M.dep:s.n===1;s.ct=M?M.ct:s.dep?3:!s.live?1.3:neuf?2.6:1.3;s.court=!neuf&&!s.dep;ph(s,'carte');s.res=null;s.fait=null;s.croix=null;s.R=null;if(s.live&&CC)CC.cv.style.cursor=curseur(maCouleur())}
-  function image(s){return {k:s.k,o:s.o,J:s.J,P:s.P,mot:s.mot,dec:s.dec,t:s.fige||0,O:s.O,salon:s.salon}}
+  function image(s){return {k:s.k,o:s.o,J:s.J,P:s.P,mot:s.mot,dec:s.dec,t:(s.fige||0)+(s.mot==='ep'&&s.ph==='bilan'?s.t:0),O:s.O,salon:s.salon}}
   function ph(s,p){s.ph=p;s.t=0}
   function note(ms,par){var q=ms/par;return q<.75?['FOUDROYANT','#3fe09a']:q<1?['ÉCLAIR','#7fd4ff']:q<1.35?['RAPIDE',CO.Y]:q<1.9?['BIEN',CO.P]:['UN PEU LENT','#ff9a5a']}
   function eclats(s,x,y,c,n){if(window.PP_LEGER)n=n>>1;for(var i=0;i<n;i++){var a=Math.random()*6.283,v=140+Math.random()*420;s.parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-80,t:1,c:c,s:3+Math.random()*6,k:Math.random()*6})}}
@@ -122,6 +122,7 @@
   function pas(s,dt){s.t+=dt;var i;for(i=s.parts.length-1;i>=0;i--){var p=s.parts[i];p.t-=dt*1.5;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;if(p.t<=0)s.parts.splice(i,1)}
     for(i=s.mots.length-1;i>=0;i--){s.mots[i].t-=dt;if(!s.mots[i].f)s.mots[i].y-=dt*14;if(s.mots[i].t<=0)s.mots.splice(i,1)}
     if(s.ph!=='carte'){if(s.O)s.O.forEach(function(P){T.pas(P,dt)});else if(s.P)T.pas(s.P,dt)}if(s.pv)for(i in s.pv)s.pv[i]+=((s.pts[i]||0)-s.pv[i])*Math.min(1,dt*8);
+    if(s.mot==='ep'&&s.o&&s.J.vis&&(s.ph==='jeu'||s.ph==='bilan'))s.J.vis(s.o,dt); /* les animations finissent même quand la manche est jouée */
     if(s.ph==='carte'){if(s.dep){var r=3-Math.floor(s.t);if(r!==s.cd&&r>0){s.cd=r;bruit(s,'count')}}if(s.t>=s.ct){s.cd=0;ph(s,'jeu');if(s.dep)bruit(s,'go')}return}
     if(s.ph==='jeu'){
       if(s.o&&s.mot==='ep'){if(s.J.pas&&!s.fait){var q=s.J.pas(s.o,dt,s.t);if(q)rendu(s,q,s.k==='pluie'?s.o.x:s.x,s.k==='pluie'?428:s.y)}if(s.ph==='jeu'&&!s.fait&&s.t>=s.o.lim)rendu(s,-1)}
@@ -164,7 +165,7 @@
     if(!s.salon||s.aide)return;
     s.O.forEach(function(P,k){if(!k||!PP.curseurs||!PP.curseurs.ou)return;var c=PP.curseurs.ou(P.id);if(!c)return;var t=P.tr,x=Math.max(P.z[0],Math.min(P.z[1]-8,c.x*W)),y=Math.max(76,Math.min(P.z[3]+30,c.y*H));x=t.x+x*t.k;y=t.y+y*t.k;if(c.clic>0)ring(g,x,y,(6+(1-c.clic)*26)*(t.c?.6:1),P.col,3);U.at(g,x,y,t.c?.8:1,function(){fleche(g,0,0,P.col,t.c?'':P.nom)})})}
   function peint(s,g){g.globalAlpha=1;if(!s||!s.o&&!s.P&&!s.O){X.decor(g,0);return}
-    var t=s.ph==='jeu'?s.t:s.fige||0,a=s.ph==='carte'?cl(s.t/.38):1;
+    var t=s.ph==='jeu'?s.t:(s.fige||0)+(s.mot==='ep'&&s.ph==='bilan'?s.t:0),a=s.ph==='carte'?cl(s.t/.38):1;
     if(s.ph==='carte'){if(a<1){g.save();if(s.vieux)scene(s.vieux,g,s.vieux.t);else{g.fillStyle=CO.K;g.fillRect(0,0,W,H)}g.restore()}carte(s,g,a)}
     else{g.save();scene(s,g,t);g.restore();dessus(s,g,t);if(s.ph==='jeu'&&s.t<.34){g.save();g.translate(0,-H*eo(s.t/.34));carte(s,g,1);g.restore()}}
     haut(s,g)}
@@ -372,8 +373,11 @@
   var EXPL={duel:'Mêmes fioles pour tous, chacun sa table : le plus rapide gagne la manche. Tu vois la table et la souris des autres, mais personne ne touche à la tienne.',aide:'Vous jouez les niveaux ensemble, sur la même table. Pour une épreuve, il suffit qu\'un de vous réussisse. Le niveau compte pour tous ceux qui y sont arrivés.',rang:'Vous rangez les fioles ensemble, sur la même table, et vous avancez dans le parcours. Le niveau compte pour tous ceux qui y sont arrivés.'};
   function salon(C){var v=vue();sansRegle();stopDemo();S=null;HO=null;panneau='salon';v.classList.remove('av-on','av-solo');retour(C,false);C.cv.style.cursor=curseur(couleur(net.me.id));cadre(C);C.keysText('Chacun sa table ou tous ensemble · tu vois la souris de tout le monde');
     C.listen(function(m,from){recoit(C,m,from)});attente(C);if(net.isHost)envoieReg();else{net.send({t:'po-q'});envoieAv()}}
-  function attente(C,t,h,b){C.stop();C.over(t||'Potions entre potes',(h||'<span class="po-exp">'+expl(net.isHost?REG:C._set)+'</span>')+(net.isHost?t?'<span class="av-lk"><button type="button" class="mm-link" data-po="regl">Changer les réglages</button></span>':'<span class="rx-regs">'+reglages()+'</span>':t?'<i class="rx-att">Le chef du salon lance la suite</i>':'<span class="rx-regs rx-set">'+regInvite(C._set)+'</span><i class="rx-att">Le chef du salon va lancer la partie</i>'),net.isHost?(b||(t?'Rejouer':'Lancer la partie')):false,net.isHost?function(){hote(C)}:null)}
-  function hote(C){if(REG.m==='aide'){var c=choix();REG.niv=c.niv;REG.de=c.de;envoieReg();HO={aide:1,niv:c.niv,c:c,L:niveauS(c),n:0,vies:3,log:[],sc:[0,0],par:{},noms:{},pts:{},q:PP_REFLEX.rng((Math.random()*1e9)|0)};aideManche(C);return}
+  /* entraide : le niveau suivant part tout seul, sauf si le chef rouvre les réglages ou quitte */
+  var AUTO=0;
+  function enchaine(C,n){var j=++AUTO;(function va(){if(j!==AUTO||S||panneau!=='salon'||PP.cur()!==ID||!net.inRoom())return;var e=vue().querySelector('.po-dans');if(e)e.innerHTML='<span>Niveau suivant dans '+n+'</span><i style="--p:'+n/5+'"></i>';if(n<=0){if(net.isHost)hote(C);return}n--;setTimeout(va,1000)})()}
+  function attente(C,t,h,b,au){AUTO++;C.stop();C.over(t||'Potions entre potes',(h||'<span class="po-exp">'+expl(net.isHost?REG:C._set)+'</span>')+(net.isHost?t?'<span class="av-lk"><button type="button" class="mm-link" data-po="regl">Changer les réglages</button></span>':'<span class="rx-regs">'+reglages()+'</span>':t?au?'':'<i class="rx-att">Le chef du salon lance la suite</i>':'<span class="rx-regs rx-set">'+regInvite(C._set)+'</span><i class="rx-att">Le chef du salon va lancer la partie</i>'),net.isHost?(b||(t?'Rejouer':'Lancer la partie')):false,net.isHost?function(){hote(C)}:null)}
+  function hote(C){AUTO++;if(REG.m==='aide'){var c=choix();REG.niv=c.niv;REG.de=c.de;envoieReg();HO={aide:1,niv:c.niv,c:c,L:niveauS(c),n:0,vies:3,log:[],sc:[0,0],par:{},noms:{},pts:{},q:PP_REFLEX.rng((Math.random()*1e9)|0)};aideManche(C);return}
     HO={n:0,N:REG.N,d:REG.d,l:SAL.filter(function(x){return !REG.off[x]}),pts:{},noms:{},vu:{},der:'',sac:[],q:PP_REFLEX.rng((Math.random()*1e9)|0)};hoteManche(C)}
   function hoteManche(C){var h=HO,k;h.n++;
     /* la course revient une manche sur deux */
@@ -440,7 +444,7 @@
   function finAide(C,m){var L=niveauS(m),st=m.st,n=m.niv,rg=m.p==='rang',suite=st&&(rg||n<NB-1),av=rg?lvR(m.k)-1:etoiles().length,ow=joueur(m.de),neuf;S=null;panneau='salon';neuf=rg?noteR(C,m.k,n+1,st):noteNiv(C,n,st);if(net.isHost){HO=null;REG.niv=suite?n+1:n;OU[m.de]=OU[m.de]||avNet();if(rg)OU[m.de].r[m.k]=m.e;else OU[m.de].p=m.e;envoieReg()}else envoieAv();
     var l=Object.keys(m.par).sort(function(a,b){return m.par[b]-m.par[a]}),u=L.t==='ep'?['manche','manches']:['coup','coups'];
     attente(C,st?L.boss?'Vous battez '+ROB[L.w]+' !':'Niveau '+(n+1)+' réussi !':'Niveau '+(n+1)+' raté',(st?bandeDe(m,m.e,true):'')+'<span class="po-fin">'+etl(st)+(L.t==='tri'?stats([[m.m,'coups'],[m.l3,'pour 3 étoiles']]):L.t==='duel'?'<span class="po-sc">Vous <b class="rx-gd">'+m.sc[0]+'</b> – <b class="rx-gd">'+m.sc[1]+'</b> '+ROB[L.w]+'</span>':barres({log:m.log}))+'</span>'+
-      '<span class="po-eq">'+l.map(function(i){return '<span style="--c:'+couleur(i)+'"><b translate="no">'+esc(m.noms[i]||'?')+'</b> <i>'+m.par[i]+' '+u[m.par[i]>1?1:0]+'</i></span>'}).join('')+'</span>'+(st&&ow&&m.de!==net.me.id?'<small class="po-av"><span>Parcours de</span> <b translate="no">'+esc(ow.name)+'</b> · <span>'+(neuf?'ton perso avance aussi':av>n?'tu avais déjà fait ce niveau':'tu n\'es pas encore à ce niveau')+'</span></small>':''),suite?'Niveau suivant':'Réessayer');
+      '<span class="po-eq">'+l.map(function(i){return '<span style="--c:'+couleur(i)+'"><b translate="no">'+esc(m.noms[i]||'?')+'</b> <i>'+m.par[i]+' '+u[m.par[i]>1?1:0]+'</i></span>'}).join('')+'</span>'+(st&&ow&&m.de!==net.me.id?'<small class="po-av"><span>Parcours de</span> <b translate="no">'+esc(ow.name)+'</b> · <span>'+(neuf?'ton perso avance aussi':av>n?'tu avais déjà fait ce niveau':'tu n\'es pas encore à ce niveau')+'</span></small>':'')+(suite?'<span class="po-dans"></span>':''),suite?'Niveau suivant':'Réessayer',suite);if(suite)enchaine(C,5);
     if(st)fete(C);sfx(st?'win':'lose')}
 
   /* ---------- souris, doigt, clavier ---------- */

@@ -47,3 +47,6 @@
 /* fin d'un niveau en salon : étoiles et résultat sur une ligne, pour que le bouton reste visible */
 #potion-ov .po-fin{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 34px}#potion-ov .po-fin>*{margin:4px 0}#potion-ov:has(.po-fin) h3{font-size:clamp(28px,4.4vw,46px);margin:0}#potion-ov:has(.po-fin) p{margin:4px 0}#potion-ov:has(.po-fin) .av-lk{margin:6px 0}#potion-ov:has(.po-fin) .prc-b{padding-top:46px}
 #potion-ov:has(.po-fin){gap:4px!important;padding-top:8px!important;padding-bottom:8px!important}#potion-ov .po-fin .av-st{line-height:1}#potion-ov:has(.po-fin) .po-eq{margin:4px 0 0}#potion-ov:has(.po-fin) .av-lk{margin:2px 0}
+/* entraide : compte à rebours avant le niveau suivant */
+#potion-ov .po-dans{display:grid;gap:6px;justify-items:center;margin:8px auto 0;font:600 16px/1.2 var(--font);color:#f3c623}#potion-ov .po-dans i{display:block;width:180px;height:5px;border-radius:3px;background:linear-gradient(#f3c623,#f3c623) 0/calc(var(--p)*100%) 100% no-repeat rgba(255,255,255,.18)}
+#potion-ov:has(.po-fin) p{max-width:min(640px,100%);width:100%}#potion-ov .po-fin .rx-bar{flex:0 1 230px;height:54px}#potion-ov:has(.po-dans) .prc-b{padding-top:42px}#potion-ov .po-dans{margin-top:5px;gap:4px}#potion-ov:has(.po-dans) .av-lk{margin:0}
