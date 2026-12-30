@@ -213,7 +213,7 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
 
   /* ---------- Présence : en ligne, dans quel salon ---------- */
   var presT=null,roomJ='null',avJ='';C.room=null;
-  var PAGES={menu:1,room:1,join:1,perso:1,friends:1,account:1,settings:1,admin:1};
+  var PAGES={defi:1,menu:1,room:1,join:1,perso:1,friends:1,account:1,settings:1,admin:1};
   function curGame(){var v=PP.cur&&PP.cur();return v&&!PAGES[v]?v:null}
   /* stats publiques (mini profil) : parties, victoires, temps de jeu, jeu préféré */
   function pubStats(){var pre=prefix(C.local||''),p=0,w=0,fav='',fm=0;Object.keys(localStorage).forEach(function(k){if(k.indexOf(pre+'st-')!==0)return;var m=/^st-(.+)-(parties|win)$/.exec(k.slice(pre.length));if(!m)return;var v=+localStorage.getItem(k)||0;if(m[2]==='parties'){p+=v;if(v>fm){fm=v;fav=m[1]}}else w+=v});

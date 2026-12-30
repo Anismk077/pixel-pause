@@ -36,6 +36,7 @@
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
 <link rel="stylesheet" href="lite.css?v=1.2m1">
 <link rel="stylesheet" href="propre.css?v=220">
+<link rel="stylesheet" href="defi.css?v=1">
 </head>
 <body>
 <header><div class="wrap">
@@ -305,9 +306,9 @@
 <footer><div class="wrap"><span>Pixel Pause — fait à Arcueil, 2026. <a href="#soutien" data-go="soutien">Soutenir le site · proposer un jeu</a></span><span>Les records restent dans ton navigateur · cartes © OpenStreetMap / OpenFreeMap · vues de rue © contributeurs Panoramax · <a href="confidentialite.html">Confidentialité</a></span></div></footer>
 
 <script src="langs.js?v=1.0"></script>
-<script src="i18n-jeux.js?v=222"></script>
+<script src="i18n-jeux.js?v=223"></script>
 <script src="reflex-en.js?v=1"></script>
-<script src="langue.js?v=2"></script>
+<script src="langue.js?v=3"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mqtt/5.10.1/mqtt.min.js"></script>
@@ -323,18 +324,18 @@
 <script src="mp.js?v=7.0"></script>
 <script src="garderobe.js?v=1"></script>
 <script src="perso.js?v=220"></script>
-<script src="cloud.js?v=11.0"></script>
-<script src="stats.js?v=1.4"></script>
+<script src="cloud.js?v=11.1"></script>
+<script src="stats.js?v=1.5"></script>
 <script src="scores.js?v=222"></script>
-<script src="classement.js?v=221"></script>
+<script src="classement.js?v=223"></script>
 <script src="duel.js?v=1.2"></script>
 <script src="pouvoirs.js?v=1"></script>
 <script src="room.js?v=107.23"></script>
 <script src="account.js?v=10.4m1"></script>
 <script src="friends.js?v=2.0"></script>
-<script src="hub.js?v=211"></script>
-<script src="track.js?v=2.0"></script>
-<script src="admin.js?v=212.1"></script>
+<script src="hub.js?v=212"></script>
+<script src="track.js?v=2.1"></script>
+<script src="admin.js?v=213"></script>
 <script src="soutien.js?v=3.1"></script>
 <script src="touch.js?v=1.18.1"></script>
 <script src="settings.js?v=221"></script>
@@ -388,7 +389,7 @@
 <script src="tennis.js?v=91.2"></script>
 <script src="baton.js?v=91"></script>
 <script src="garde.js?v=113"></script>
-<script src="mini.js?v=220"></script>
+<script src="mini.js?v=221"></script>
 <script src="skins.js?v=3"></script>
 <script src="fonds.js?v=1"></script>
 <script src="aventure.js?v=222"></script>
@@ -420,11 +421,12 @@
 <script src="basket3d.js?v=220"></script>
 <script src="shop.js?v=214"></script>
 <script>PP.arcadeRun()</script>
+<script src="defi.js?v=1"></script>
 <script src="potes.js?v=220"></script>
 <script src="regarde.js?v=1"></script>
 <script src="souris.js?v=1"></script>
 <script src="anim.js?v=211"></script>
-<script src="survol.js?v=1.1"></script>
+<script src="survol.js?v=2"></script>
 <script src="boot.js?v=7.1"></script>
 <script src="gamepad.js?v=1.10.1"></script>
 <script src="duo.js?v=1.0"></script>
