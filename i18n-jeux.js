@@ -1599,4 +1599,10 @@ Object.assign(window.PP_EN_JEUX,{"Entre potes":"With friends",
 "débloqués":"unlocked",
 "Touches remises par défaut":"Keys reset to default",
 "Tu es seul pour l'instant":"You're alone for now",
-"pour l'inviter ou le rejoindre.":"to invite or join them."});
+"pour l'inviter ou le rejoindre.":"to invite or join them.",
+". Fais la figure demandée pour un gros bonus, et attrape les ballons !":". Do the requested trick for a big bonus, and catch the balloons!",
+". ↓ pour esquiver quand le sac revient. Enchaîne pour multiplier tes points, puis tape comme un fou pendant la":". ↓ to dodge when the bag swings back. Chain hits to multiply your points, then punch like crazy during the",
+"ballons et améliorations":"balls and upgrades",
+"équipement":"gear",
+"Objectif : Termine en # centièmes ou moins":"Goal: finish within # hundredths or less",
+"centièmes ou moins":"hundredths or less"});

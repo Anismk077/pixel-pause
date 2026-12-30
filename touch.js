@@ -127,6 +127,6 @@
     document.addEventListener('click',function(e){if(PP.cur()==='typing'&&e.target.closest('#v-typing .overlay button'))setTimeout(function(){inp.value='';last='';inp.focus()},120)});
   })();
   /* longues listes de touches du clavier : inutiles sur téléphone */
-  function tidyKeys(){document.querySelectorAll('.keys').forEach(function(k){k.classList.toggle('kb-hint',k.querySelectorAll('kbd').length>=3&&!/toucher|doigt|touch|tap|finger/i.test(k.textContent))})}
+  function tidyKeys(){document.querySelectorAll('.keys').forEach(function(k){k.classList.toggle('kb-hint',k.querySelectorAll('kbd').length>=3&&!/toucher|doigt|\b(?:touch|tap|finger)\b/i.test(k.textContent))})}
   document.addEventListener('pp-go',function(){tidyModes();setTimeout(tidyKeys,300)});document.addEventListener('click',function(){setTimeout(tidyKeys,300)});setTimeout(tidyKeys,500);
 })();
