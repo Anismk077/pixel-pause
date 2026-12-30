@@ -9,16 +9,20 @@
   'use strict';var setTimeout=PP.apres; /* s'arrête pendant la pause d'un salon */
   var X=PP_MEMORY,J=X.J,R=X.E,T=X.T,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,ring=U.ring,cl=U.cl,bo=U.bo,eo=U.eo,$=PP.$,esc=PP.esc,net=PP.net,ID='memory',W=960,H=540;
   var DIF=[{id:'easy',n:'Facile',d:.08,c:'#1f9d5a',t:'8 paires, tu vois les cartes au début',o:{n:8,ap:2.2,garde:.4},rk:'coups-facile',bot:.35},{id:'mid',n:'Moyen',d:.4,c:'#2b6fb8',t:'12 paires, sans aide',o:{n:12},rk:'coups',bot:.55},{id:'hard',n:'Difficile',d:.7,c:'#b8690c',t:'18 paires, une grande table',o:{n:18},rk:'coups-dur',bot:.7},{id:'exp',n:'Expert',d:1,c:'#c42a12',t:'24 paires, et deux cartes échangent leur place après 2 erreurs',o:{n:24,sw:1},rk:'coups-extreme',bot:.88}];
-  var BOT=['Bidule','Turbine','Méga-Bit','Le Patron'],ROB=['Bidule','Zinzin','Turbine','Cobalt','Méga-Bit','Le Patron'];
+  var BOT=['Bidule','Turbine','Méga-Bit','Le Patron'],ROB=['Bidule','Zinzin','Boulon','Zigzag','Turbine','Cobalt','Octet','Titan','Méga-Bit','Le Patron'];
   var CJ=['#e2361b','#2f7fe0','#1f9d5a','#c98a00','#8a4bd8','#d6458c','#0d8f98','#5b6270'];
-  /* les 6 mondes : deux épreuves, trois tables, et ce qu'il y a de nouveau */
-  var WO=[{j:['place','eclair'],o:[{n:4,ap:1.6,garde:.5},{n:6,ap:2,garde:.45},{n:8,ap:2.2,garde:.4}],t:'Retourne deux cartes pareilles pour gagner la paire'},
-    {j:['suite','bonneteau'],o:[{n:3,g:3},{n:4,g:3},{n:6,g:3}],t:'Nouveau : il faut trouver trois cartes pareilles'},
-    {j:['disparue','nouvelle'],o:[{n:8,om:1},{n:9,om:1},{n:10,om:1}],t:'Nouveau : chaque dessin va avec son ombre'},
-    {j:['change','suite'],o:[{n:8,sw:1},{n:10,sw:1},{n:12,sw:1}],t:'Nouveau : après 2 erreurs de suite, deux cartes échangent leur place'},
-    {j:['grille','place'],o:[{n:9,gl:5},{n:10,gl:7},{n:12,gl:9}],t:'Nouveau : trouve une paire à côté d\'une carte gelée pour la libérer'},
-    {j:['bonneteau','change'],o:[{n:10,pi:2},{n:12,pi:2,sw:1},{n:15,pi:3,om:1,gl:6}],t:'Nouveau : une bombe coûte 2 coups'}];
-  var DECO=['ville','mer','foret','nuit','neige','chateau'],PMON=WO.map(function(w,i){return {n:X.DEC[i].n,c:X.DEC[i].c,s:DECO[i],t:w.t}});
+  /* les 10 mondes de 12 niveaux : dec = le décor de la table, s = celui du parcours, j = quatre épreuves, o = six tables, t = ce qu'il y a de nouveau */
+  var PM=12,WO=[{dec:0,s:'ville',j:['place','eclair','grille','place'],o:[{n:4,ap:1.6,garde:0.5},{n:5,ap:1.7200000000000002,garde:0.48},{n:6,ap:1.84,garde:0.46},{n:7,ap:1.96,garde:0.44},{n:8,ap:2.08,garde:0.42},{n:9,ap:2.2,garde:0.4}],t:'Retourne deux cartes pareilles pour gagner la paire'},
+    {dec:1,s:'mer',j:['suite','nouvelle','eclair','suite'],o:[{n:6},{n:7},{n:8},{n:9},{n:10},{n:11}],t:'Nouveau : tu ne vois plus les cartes au début'},
+    {dec:2,s:'foret',j:['disparue','place','nouvelle','disparue'],o:[{n:7,om:1},{n:8,om:1},{n:9,om:1},{n:10,om:1},{n:11,om:1},{n:12,om:1}],t:'Nouveau : chaque dessin va avec son ombre'},
+    {dec:8,s:'bonbon',j:['change','eclair','bonneteau','grille'],o:[{n:3,g:3},{n:4,g:3},{n:5,g:3},{n:6,g:3},{n:7,g:3},{n:8,g:3}],t:'Nouveau : il faut trouver trois cartes pareilles'},
+    {dec:3,s:'nuit',j:['change','suite','disparue','change'],o:[{n:8,sw:1},{n:9,sw:1},{n:10,sw:1},{n:11,sw:1},{n:12,sw:1},{n:13,sw:1}],t:'Nouveau : après 2 erreurs de suite, deux cartes échangent leur place'},
+    {dec:7,s:'desert',j:['bonneteau','nouvelle','place','bonneteau'],o:[{n:8,pi:2},{n:9,pi:2},{n:10,pi:3},{n:11,pi:3},{n:12,pi:4},{n:14,pi:4}],t:'Nouveau : une bombe coûte 2 coups'},
+    {dec:4,s:'neige',j:['grille','suite','change','grille'],o:[{n:9,gl:5},{n:10,gl:6},{n:11,gl:7},{n:12,gl:8},{n:13,gl:9},{n:14,gl:10}],t:'Nouveau : trouve une paire à côté d\'une carte gelée pour la libérer'},
+    {dec:6,s:'ville',j:['eclair','disparue','nouvelle','place'],o:[{n:14},{n:15},{n:16},{n:17},{n:18},{n:19}],t:'Nouveau : de très grandes tables'},
+    {dec:9,s:'volcan',j:['bonneteau','suite','grille','eclair'],o:[{n:7,g:3,sw:1},{n:8,g:3,pi:2},{n:8,g:3,gl:6},{n:9,g:3,sw:1},{n:9,g:3,pi:3},{n:10,g:3,sw:1,pi:2}],t:'Nouveau : des trios avec des bombes et de la glace'},
+    {dec:5,s:'chateau',j:['change','bonneteau','disparue','suite'],o:[{n:12,om:1,sw:1},{n:14,om:1,gl:7},{n:14,pi:3,gl:8},{n:16,om:1,pi:3},{n:17,sw:1,pi:3,gl:8},{n:20,om:1,sw:1,pi:4}],t:'Tout à la fois : ombres, bombes, glace et échanges'}],NB=WO.length*PM;
+  var PMON=WO.map(function(w){return {n:X.DEC[w.dec].n,c:X.DEC[w.dec].c,s:w.s,t:w.t}});
   var SAL=['table'].concat(X.ordre),TBL={n:'Les paires',c:'#b8560c'},MOD=[['course','Course'],['tour','Chacun son tour'],['eq','En équipe']];
   var S=null,CC=null,diff=Math.max(0,Math.min(3,+PP.store('me-dif')||0)),panneau='menu',HO=null,REG={m:'course',N:3,d:1,off:{},niv:Math.max(1,+PP.store('me-eq')||1)},demo=null,derniere=null;
   function sfx(n){PP.sfx.play(n)}
@@ -38,12 +42,14 @@
   /* ---------- niveaux ---------- */
   /* le nombre de coups pour 3 étoiles : un peu plus que quelqu'un qui n'oublie rien */
   function limite(o){return Math.ceil(o.n*(o.g===3?2.5:o.ap?1.5:1.9)+(o.pi||0)+(o.sw?1:0))}
-  function niveau(n){var w=Math.floor(n/6),i=n%6,M=WO[w],L={w:w,i:i,d:.05+w*.15+i*.02,dec:w,c:X.DEC[w].c,g:500+n*37};
-    if(i%2===0){L.t='seul';L.o=M.o[i>>1];L.lim=limite(L.o);L.n=i===4?'La grande table':L.o.g===3?'Les trios':L.o.om?'Les ombres':'Les paires';L.but=L.o.n+(L.o.g===3?' trios':' paires')+' à trouver';L.e3='finis en '+L.lim+' coups ou moins'}
-    else if(i<5){L.t='ep';L.k=M.j[i>>1];L.n=J[L.k].n;L.N=5;L.but='5 manches, 3 vies';L.e3='aucune manche ratée'}
-    else{L.t='vs';L.boss=1;L.n='Duel : '+ROB[w];L.o={n:[7,9,9,11,13,15][w]};L.bot=[.3,.42,.52,.6,.68,.76][w];L.but='Trouve plus de paires que lui';L.e3='gagne avec 4 paires d\'avance'}
+  /* un monde : table, épreuve, table, épreuve, table, petit duel, table, épreuve, table, épreuve, grande table, puis le grand duel */
+  var SUITE=['t0','e0','t1','e1','t2','v0','t3','e2','t4','e3','t5','v1'];
+  function niveau(n){var w=Math.floor(n/PM),i=n%PM,M=WO[w],x=SUITE[i],z=+x[1],c=X.DEC[M.dec].c,L={w:w,i:i,d:.04+n/(NB-1)*1.02,dec:M.dec,c:c};
+    if(x[0]==='t'){L.t='seul';L.o=M.o[z];L.lim=limite(L.o);L.n=z===5?'La grande table':L.o.g===3?'Les trios':L.o.om?'Les ombres':'Les paires';L.but=L.o.n+(L.o.g===3?' trios':' paires')+' à trouver'+(L.o.pi?', '+L.o.pi+' bombes':'');L.e3='finis en '+L.lim+' coups ou moins'}
+    else if(x[0]==='e'){L.t='ep';L.k=M.j[z];L.n=J[L.k].n;L.N=w<3?5:w<7?6:7;L.but=L.N+' manches, 3 vies';L.e3='aucune manche ratée'}
+    else{L.t='vs';L.boss=1;L.rob=ROB[w];L.gr=z;L.n=(z?'Grand duel : ':'Duel : ')+L.rob;L.o={n:Math.floor(z?8+w*.8:6+w*.6)};if(z&&w>1&&w!==3)for(var k in M.o[0])if(k==='om'||k==='sw')L.o[k]=1;L.bot=.27+w*.045+z*.06;L.but='Trouve plus de paires que lui';L.e3='gagne avec 4 paires d\'avance'}
     return L}
-  function etoiles(){var s=PP.text('me-p');return /^[1-3]{0,36}$/.test(s)?s:''}
+  function etoiles(){var s=PP.text('me-p');return /^[1-3]*$/.test(s)&&s.length<=NB?s:''}
   function total(){var t=0;etoiles().split('').forEach(function(x){t+=+x});return t}
 
   /* ---------- une partie ---------- */
@@ -187,24 +193,24 @@
   function jouerNiveau(C,n){var L=niveau(n),b={niv:n,titre:'Niveau '+(n+1),c:L.c,dec:L.dec,d:L.d},mk;
     if(L.t==='seul')mk=function(){return mkSeul(L.o,Math.floor(Math.random()*1e9),b)};
     if(L.t==='ep')mk=function(){return partie({mot:'ep',niv:n,g:[L.k],N:L.N,d:L.d})};
-    if(L.t==='vs')mk=function(){b.titre=L.n;b.rn=ROB[L.w];b.rg=L.bot;return mkVs(L.o,b)};
+    if(L.t==='vs')mk=function(){b.titre=L.n;b.rn=L.rob;b.rg=L.bot;return mkVs(L.o,b)};
     lance(C,mk,function(s){var st=0,h='';
       if(L.t==='seul'){st=etSeul(s);h=stats([[s.P.E.coups,'coups'],[s.lim3,'pour 3 étoiles']])}
       if(L.t==='ep'){st=Math.max(0,s.vies);h=barres(s)}
       if(L.t==='vs'){var e=s.pts[0]-s.pts[1];st=e>=4?3:e>=2?2:e>0?1:0;h=score(s,s.bot.n)}
       var p=etoiles(),neuf=st&&n===p.length;if(st&&(neuf||st>+p.charAt(n))){PP.text('me-p',neuf?p+st:p.slice(0,n)+st+p.slice(n+1));C.best('et',total())}
-      if(neuf)gagne(3+L.w*2+(L.boss?10:0),'niveau réussi à Memory');if(st&&(L.boss||n%6===4))C.win();
-      h=(st?PP.parcours.bande({mondes:PMON,etoiles:etoiles(),n:n,gagne:true}):'')+etl(st)+h+'<small>'+(st===3?'Parfait, tu ne peux pas faire mieux':'3 étoiles : '+L.e3)+'</small>';var suiv=st&&n<35;
-      ecran(C,st?(n===35&&neuf?'Parcours terminé !':L.boss?'Tu bats '+ROB[L.w]+' !':'Niveau '+(n+1)+' réussi !'):'Niveau '+(n+1)+' raté',h+liens([['niveaux','Voir le parcours']].concat(suiv?[['encore','Rejouer']]:[])),suiv?'Niveau suivant':'Réessayer',function(){jouerNiveau(C,suiv?n+1:n)},st>0)})}
+      if(neuf)gagne(3+L.w+(L.gr?10:L.boss?4:0),'niveau réussi à Memory');if(st&&(L.boss||L.i===10))C.win();
+      h=(st?PP.parcours.bande({mondes:PMON,pm:PM,etoiles:etoiles(),n:n,gagne:true}):'')+etl(st)+h+'<small>'+(st===3?'Parfait, tu ne peux pas faire mieux':'3 étoiles : '+L.e3)+'</small>';var suiv=st&&n<NB-1;
+      ecran(C,st?(n===NB-1&&neuf?'Parcours terminé !':L.boss?'Tu bats '+L.rob+' !':'Niveau '+(n+1)+' réussi !'):'Niveau '+(n+1)+' raté',h+liens([['niveaux','Voir le parcours']].concat(suiv?[['encore','Rejouer']]:[])),suiv?'Niveau suivant':'Réessayer',function(){jouerNiveau(C,suiv?n+1:n)},st>0)})}
 
   function rapide(C,m){var D=DIF[diff],k=diff,re=function(){rapide(C,m)};
-    if(m==='grand')lance(C,function(){return mkSeul(D.o,Math.floor(Math.random()*1e9),{titre:'Le grand jeu',c:D.c,dec:Math.floor(Math.random()*6),d:D.d})},function(s){var c=s.P.E.coups,nb=C.best(D.rk,c,true),st=etSeul(s);if(st>1)C.win();if(nb)gagne(3+k*2,'record à Memory');
+    if(m==='grand')lance(C,function(){return mkSeul(D.o,Math.floor(Math.random()*1e9),{titre:'Le grand jeu',c:D.c,dec:Math.floor(Math.random()*X.DEC.length),d:D.d})},function(s){var c=s.P.E.coups,nb=C.best(D.rk,c,true),st=etSeul(s);if(st>1)C.win();if(nb)gagne(3+k*2,'record à Memory');
       ecran(C,'Bravo !',etl(st)+stats([[c,'coups'],[s.lim3,'pour 3 étoiles']])+rec(nb,D.n,(C.best(D.rk)||'—')+' coups')+liens(),'Rejouer',re,true)});
     if(m==='mix')lance(C,function(){return partie({mot:'ep',mix:1,g:X.ordre,N:8,d:D.d})},function(s){var c=chrono(s),ok=s.vies>0,pts=Math.round(c.ok*100*Math.max(.4,Math.min(1.6,c.par/(c.ms||1)))),nb=ok&&C.best('mix-'+D.id,pts);if(ok&&c.ko<=1)C.win();if(nb)gagne(3+k*2,'record à Memory');
       ecran(C,ok?'Bien joué !':'Perdu à la manche '+s.n,barres(s)+stats([[pts,'points'],[c.ok+' / '+s.N,'réussies']])+rec(nb,D.n,C.best('mix-'+D.id))+liens(),'Rejouer',re,ok)});
-    if(m==='bot')lance(C,function(){return mkVs({n:[7,9,11,15][k]},{titre:BOT[k],c:D.c,dec:Math.floor(Math.random()*6),d:D.d,rn:BOT[k],rg:D.bot})},function(s){var ok=s.pts[0]>s.pts[1];if(ok){C.win();gagne([2,4,6,10][k],BOT[k]+' battu à Memory')}
+    if(m==='bot')lance(C,function(){return mkVs({n:[7,9,11,15][k]},{titre:BOT[k],c:D.c,dec:Math.floor(Math.random()*X.DEC.length),d:D.d,rn:BOT[k],rg:D.bot})},function(s){var ok=s.pts[0]>s.pts[1];if(ok){C.win();gagne([2,4,6,10][k],BOT[k]+' battu à Memory')}
       ecran(C,ok?'Tu bats '+BOT[k]+' !':BOT[k]+' gagne',score(s,BOT[k])+liens(),'Revanche',re,ok)});
-    if(m==='duo')lance(C,function(){return mkVs({n:[7,11,15,21][k]},{titre:'2 joueurs',c:D.c,dec:Math.floor(Math.random()*6),d:D.d})},function(s){var w=s.pts[0]>s.pts[1]?0:1;ecran(C,'J'+(w+1)+' gagne !',score(s,'J2')+liens(),'Revanche',re,true)})}
+    if(m==='duo')lance(C,function(){return mkVs({n:[7,11,15,21][k]},{titre:'2 joueurs',c:D.c,dec:Math.floor(Math.random()*X.DEC.length),d:D.d})},function(s){var w=s.pts[0]>s.pts[1]?0:1;ecran(C,'J'+(w+1)+' gagne !',score(s,'J2')+liens(),'Revanche',re,true)})}
   function seul(C,g){var D=DIF[diff];lance(C,function(){return partie({mot:'ep',essai:1,g:[g],N:3,d:D.d})},function(s){var c=chrono(s),ok=c.ok===3,moy=Math.round(c.ms/Math.max(1,c.ok)),nb=ok&&C.best('m-'+g+'-'+D.id,moy,true),r=C.best('m-'+g+'-'+D.id);if(nb)gagne(2+diff,'record à '+J[g].n);
     ecran(C,ok?sec(moy)+' de moyenne':'Il en manque '+(3-c.ok),barres(s)+(ok?'':'<small>Réussis les 3 manches pour marquer un temps</small><br>')+rec(nb,D.n,r?sec(r):'')+liens(),'Rejouer',function(){seul(C,g)},ok)})}
 
@@ -224,8 +230,8 @@
     duo:'<svg class="ic-duo" viewBox="0 0 32 28" aria-hidden="true"><g><circle cx="9.500" cy="9" r="4"/><path d="M4 25v-4.500a5.500 5.500 0 0 1 11 0V25z"/></g><g><circle cx="22.500" cy="9" r="4"/><path d="M17 25v-4.500a5.500 5.500 0 0 1 11 0V25z"/></g></svg>'};
   function carteM(k,n,d,x){return '<button type="button" class="av-c rx-m" data-me="r:'+k+'"><span class="av-i">'+ICO[k]+'</span><span class="av-n">'+n+'</span><span class="av-d">'+d+'</span><span class="av-x" data-x="'+k+'">'+(x||'')+'</span></button>'}
   function recs(C){var D=DIF[diff],a=C.best('mix-'+D.id),g=C.best(D.rk);return {grand:g?'Record '+g+' coups':'',mix:a?'Record '+fr(a)+' points':'',bot:diff===3?'Face au Patron':'Face à '+BOT[diff],duo:''}}
-  function menu(C){ouvre(C);panneau='menu';var p=etoiles(),n=Math.min(35,p.length),L=niveau(n),R0=recs(C),h;
-    h='<div class="av-hero rx-hero"><div class="rx-demo"><canvas width="960" height="540" aria-hidden="true"></canvas></div><div class="av-gt"><small>Parcours · monde '+(L.w+1)+' · '+X.DEC[L.w].n+'</small><b>Niveau '+(n+1)+'</b><i>'+esc(L.n)+', '+L.but.charAt(0).toLowerCase()+L.but.slice(1)+'</i>'+PP.parcours.bande({mondes:PMON,etoiles:p})+'<div class="av-pg"><em>'+p.length+' / 36 niveaux · '+total()+' ★</em></div><div class="av-hb"><button type="button" class="av-big" data-me="n:'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>'+(p.length?'Continuer':'Commencer')+'</span></button><button type="button" class="av-line" data-me="niveaux">Voir le parcours</button></div></div></div>';
+  function menu(C){ouvre(C);panneau='menu';var p=etoiles(),n=Math.min(NB-1,p.length),L=niveau(n),R0=recs(C),h;
+    h='<div class="av-hero rx-hero"><div class="rx-demo"><canvas width="960" height="540" aria-hidden="true"></canvas></div><div class="av-gt"><small>Parcours · monde '+(L.w+1)+' · '+PMON[L.w].n+'</small><b>Niveau '+(n+1)+'</b><i>'+esc(L.n)+', '+L.but.charAt(0).toLowerCase()+L.but.slice(1)+'</i>'+PP.parcours.bande({mondes:PMON,pm:PM,etoiles:p})+'<div class="av-pg"><em>'+p.length+' / '+NB+' niveaux · '+total()+' ★</em></div><div class="av-hb"><button type="button" class="av-big" data-me="n:'+n+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><span>'+(p.length?'Continuer':'Commencer')+'</span></button><button type="button" class="av-line" data-me="niveaux">Voir le parcours</button></div></div></div>';
     h+='<section class="av-sec rx-sec"><h3>Partie rapide</h3><div class="rx-dif" role="radiogroup" aria-label="Difficulté"><i class="rx-pil" aria-hidden="true"></i>'+DIF.map(function(D,i){return '<button type="button" role="radio" aria-checked="'+(i===diff)+'" data-me="d:'+i+'">'+D.n+'</button>'}).join('')+'</div><p class="rx-dt" aria-live="polite"><span>'+DIF[diff].t+'</span></p>'+
       '<div class="av-g rx-rap">'+carteM('grand','Le grand jeu','Toutes les paires, en peu de coups',R0.grand)+carteM('mix','8 épreuves','Toutes les épreuves mélangées, 3 vies',R0.mix)+carteM('bot','Contre le robot','Chacun son tour, tu vois sa souris',R0.bot)+carteM('duo','2 joueurs','Même écran, chacun son tour','')+'</div></section>';
     h+='<section class="av-sec rx-sec"><h3>Les 8 épreuves</h3><div class="rx-g">'+X.ordre.map(function(g,i){return '<button type="button" class="rx-j" data-me="j:'+g+'" data-g="'+g+'" style="--i:'+i+'"><canvas width="480" height="270" aria-hidden="true"></canvas><b>'+J[g].n+'</b><small></small></button>'}).join('')+'</div></section>';
@@ -244,7 +250,7 @@
   /* l'image d'une table de niveau : quelques cartes déjà retournées */
   function apercuTable(L,n){var P=T.table(R.genere(L.o,L.g),{z:[70,890,84,516],dos:L.dec,vite:1}),E=P.E,q=PP_REFLEX.rng(n+3),m={},i,k;E.v.forEach(function(v,i){m[i]=1});for(i=0;i<(E.g===3?3:4);i++){k=R.choix(E,m,0,q);if(k>=0)R.joue(E,k,0)}k=R.choix(E,{},0,q);if(k>=0)R.joue(E,k,0);E.v.forEach(function(v,i){if(E.pi||v<0&&!m.b){m.b=1;E.e[i]=3}P.c[i].a=E.e[i]?1:0});return P}
   var AV={place:1,suite:.8,disparue:4,bonneteau:2.3,change:1,grille:1,nouvelle:5.2,eclair:6};
-  function peintNiveau(c,n){var L=niveau(n);if(L.t==='seul'){var P=c._P||(c._P=apercuTable(L,n));dansTuile(c,function(x){X.decor(x,L.dec);T.dessine(P,x)})}else if(L.t==='ep')fixe(c,L.k,.2+L.w*.1)}
+  function peintNiveau(c,n){var L=niveau(n);if(L.t==='seul'){var P=c._P||(c._P=apercuTable(L,n));dansTuile(c,function(x){X.decor(x,L.dec);T.dessine(P,x)})}else if(L.t==='ep')fixe(c,L.k,Math.min(.6,L.d))}
   function fixe(c,k,d){var s=apercu(k,d,X.ordre.indexOf(k)*13+4);for(var i=0;i<AV[k]*30&&s.ph==='jeu';i++){pilote(s,1/30);if(s.ph==='jeu')pas(s,1/30)}s.cx=null;dansTuile(c,function(x){x.save();s.J.draw(x,s.o,s.ph==='jeu'?s.t:s.fige);x.restore()})}
   function tuile(C,b){var k=b.dataset.g,D=DIF[diff],sm=b.querySelector('small'),r=C.best('m-'+k+'-'+D.id);sm.textContent=r?'Record '+sec(r):'Pas encore de record';fixe(b.querySelector('canvas'),k,D.d)}
   var survol=null,sr=0;
@@ -253,14 +259,14 @@
   var dr=0;
   function stopDemo(){cancelAnimationFrame(dr);cancelAnimationFrame(sr);dr=0;demo=null;survol=null}
   function demoTable(o,dec,z){var s=partie({live:false,mot:'vs',titre:'Memory',c:'#b8560c',dec:dec,ct:.9});s.dep=0;s.tour=1;s.bot={n:'',garde:.9,m:{},x:480,y:480,dx:0,dy:0,at:0,i:null};mettre(s,R.genere(o,Math.floor(Math.random()*1e9)),{z:z||[50,910,72,516]});return s}
-  function neufDemo(n){var D=DIF[diff];if(n%2===0)return demoTable({n:6},(Math.min(35,etoiles().length)/6+n/2|0)%6,[122,838,72,520]);
+  function neufDemo(n){var D=DIF[diff];if(n%2===0)return demoTable({n:6},WO[(Math.floor(Math.min(NB-1,etoiles().length)/PM)+(n>>1))%WO.length].dec,[122,838,72,520]);
     var s=partie({live:false,mot:'ep',g:X.ordre.filter(function(k){return k!=='eclair'}),N:1e9,d:Math.min(.4,D.d)});s.der=neufDemo.d;manche(s);neufDemo.d=s.k;s.ct=.9;s.cx=480;s.cy=480;return s}
   function pasDemo(s,dt){if(s.mot==='ep')pilote(s,dt);pas(s,dt);if(s.mot==='vs'&&s.tour===0&&!s.passe){s.tour=1}if(s.mot==='vs'&&s.ph==='finit'){s.res={ok:1};ph(s,'bilan');s.dur=99;s.fige=0}return s.ph==='bilan'&&s.t>1.2||s.ph==='fini'}
   function lanceDemo(C){stopDemo();var c=pan(C).querySelector('.rx-demo canvas');if(!c)return;var g=toile(c),calme=matchMedia('(prefers-reduced-motion:reduce)').matches,n=0,l=0;demo=neufDemo(n);if(calme)for(var i=0;i<170;i++)pasDemo(demo,1/30);
     (function f(t){if(!demo||!c.isConnected||PP.cur()!==ID)return;var dt=l?Math.min(.05,(t-l)/1000):0;l=t;var r=c.getBoundingClientRect();if(r.bottom>0&&r.top<innerHeight){if(!calme&&pasDemo(demo,dt)){var v=image(demo);demo=neufDemo(++n);demo.vieux=v}peint(demo,g)}if(calme)return;dr=requestAnimationFrame(f)})(performance.now())}
 
   /* les niveaux : le parcours commun à tous les jeux (parcours.js), avec une image du vrai jeu qui bouge */
-  function carteN(C,sel){ouvre(C);stopDemo();panneau='niveaux';PP.parcours.ouvre(pan(C),{id:ID,mondes:PMON,etoiles:etoiles(),ico:ICO.bot,vif:true,apercu:apercuN,sel:sel,jouer:function(n){jouerNiveau(C,n)},retour:function(){menu(C)},
+  function carteN(C,sel){ouvre(C);stopDemo();panneau='niveaux';PP.parcours.ouvre(pan(C),{id:ID,mondes:PMON,pm:PM,etoiles:etoiles(),ico:ICO.bot,vif:true,apercu:apercuN,sel:sel,jouer:function(n){jouerNiveau(C,n)},retour:function(){menu(C)},
       niveau:function(n){var L=niveau(n);return {n:L.n,but:L.but,boss:L.boss,e:L.t==='seul'?['Finis la table','Finis en '+Math.ceil(L.lim*1.4)+' coups au plus','Finis en '+L.lim+' coups au plus']:L.t==='ep'?['Garde au moins une vie','Une erreur au plus','Aucune erreur']:['Gagne le duel','Gagne avec 2 paires d\'avance','Gagne avec 4 paires d\'avance']}}});
     window.scrollTo(0,0)}
   /* l'image d'un niveau : un robot joue la vraie table ou la vraie épreuve ; elle reste fixe pour un niveau bloqué */
@@ -273,8 +279,8 @@
 
   /* ---------- salon ---------- */
   var EXP={course:'Chacun sa table : tu vois celles des autres en petit, avec leur souris. Le premier qui finit marque 3 points, le deuxième 2, le troisième 1.',tour:'La même table pour tous. Chacun son tour, et une paire trouvée te fait rejouer.',eq:'Tous ensemble sur la même table, et tout le monde joue en même temps. Finissez les niveaux sans perdre tous vos cœurs !'};
-  /* en équipe : 6 mondes de 3 niveaux, puis on recommence avec plus de cartes */
-  function bandeEq(niv,ga){var i=(niv-1)%18;return '<span class="me-bande">'+PP.parcours.bande({mondes:PMON,pm:3,etoiles:'3'.repeat(i+(ga?1:0)),n:i,gagne:!!ga})+'</span>'}
+  /* en équipe : 10 mondes de 6 niveaux, puis on recommence avec plus de cartes */
+  function bandeEq(niv,ga){var i=(niv-1)%60;return '<span class="me-bande">'+PP.parcours.bande({mondes:PMON,pm:6,etoiles:'3'.repeat(i+(ga?1:0)),n:i,gagne:!!ga})+'</span>'}
   function reglages(){function r(k,l,v){return '<span class="rx-rg"><em>'+l+'</em><span>'+v.map(function(x){return '<button type="button" data-me="rg:'+k+':'+x[0]+'" aria-pressed="'+(REG[k]===x[0])+'">'+x[1]+'</button>'}).join('')+'</span></span>'}
     var h=r('m','Mode',MOD);if(REG.m==='eq')return h+bandeEq(REG.niv)+'<span class="rx-rg"><em>Niveau</em><span><span class="rx-dit">Vous êtes au niveau '+REG.niv+'</span>'+(REG.niv>1?'<button type="button" data-me="rg:niv">Repartir du niveau 1</button>':'')+'</span></span>';
     h+=r('N','Manches',[[1,'1'],[3,'3'],[5,'5'],[10,'10']])+r('d','Difficulté',DIF.map(function(D,i){return [i,D.n]}));if(REG.m==='course')h+='<span class="rx-rg jx"><em>Épreuves</em><span>'+SAL.map(function(k){return '<button type="button" style="--c:'+coulE(k)+'" data-me="rg:j:'+k+'" aria-pressed="'+!REG.off[k]+'">'+nomE(k)+'</button>'}).join('')+'</span></span>';return h}
@@ -284,14 +290,14 @@
     C.listen(function(m,from){recoit(C,m,from)});attente(C);if(net.isHost)envoieReg();else net.send({t:'me-q'})}
   function attente(C,t,h,b){C.stop();var m=net.isHost?REG.m:C._set?C._set.m:'course';C.over(t||'Memory entre potes',(h||'<span class="me-exp">'+EXP[m]+'</span>')+(net.isHost?t?'<span class="av-lk"><button type="button" class="mm-link" data-me="regl">Changer les réglages</button></span>':'<span class="rx-regs">'+reglages()+'</span>':t?'<i class="rx-att">Le chef du salon lance la suite</i>':'<span class="rx-regs rx-set">'+regInvite(C._set)+'</span><i class="rx-att">Le chef du salon va lancer la partie</i>'),net.isHost?(b||(t?'Rejouer':'Lancer la partie')):false,net.isHost?function(){hote(C)}:null)}
   function hote(C){HO={m:REG.m,n:0,N:REG.m==='eq'?1:REG.N,d:REG.d,l:SAL.filter(function(x){return !REG.off[x]}),pts:{},noms:{},vu:{},der:'',sac:[],q:PP_REFLEX.rng((Math.random()*1e9)|0),prem:0};hoteManche(C)}
-  /* en équipe : les règles des 6 mondes, avec de plus en plus de cartes */
-  function tableEq(niv){var w=Math.floor((niv-1)/3)%6,i=(niv-1)%3,b=WO[w].o[i],o={co:1};for(var k in b)if(k!=='ap'&&k!=='garde')o[k]=b[k];o.n=Math.min(o.g===3?10:22,o.n+3+Math.floor((niv-1)/18)*3);return {o:o,dec:w,max:Math.ceil(o.n*(o.g===3?2:1.4))+2+(o.pi||0)*2}}
+  /* en équipe : les règles des 10 mondes, avec de plus en plus de cartes */
+  function tableEq(niv){var w=Math.floor((niv-1)/6)%WO.length,i=(niv-1)%6,b=WO[w].o[i],o={co:1};for(var k in b)if(k!=='ap'&&k!=='garde')o[k]=b[k];o.n=Math.min(o.g===3?10:22,o.n+3+Math.floor((niv-1)/60)*3);return {o:o,dec:WO[w].dec,max:Math.ceil(o.n*(o.g===3?2:1.4))+2+(o.pi||0)*2}}
   function hoteManche(C){var h=HO,k;h.n++;
     if(h.m==='course'){var ta=h.l[0]==='table',ep=h.l.filter(function(x){return x!=='table'});if(ta&&(!ep.length||h.n%2===1))k='table';else{if(!h.sac.length)h.sac=U.mel(h.q,ep);k=h.sac[0]===h.der&&h.sac.length>1?h.sac.splice(1,1)[0]:h.sac.shift()}}else k=h.m;
     net.players.forEach(function(p){if(h.pts[p.id]==null)h.pts[p.id]=0;h.noms[p.id]=p.name});
     var D=DIF[h.d],np=net.players.length,m={t:'me-r',n:h.n,N:h.N,k:k,s:Math.floor(h.q()*1e9),d:Math.round(Math.min(1.1,D.d+h.n/h.N*.1)*100)/100,pts:h.pts,noms:h.noms,dep:h.n===1?1:0,ct:h.n===1?3:h.vu[k]?1.4:2.8,vu:h.vu[k]?1:0};h.vu[k]=1;h.der=k;h.k=k;h.r={};h.ids=net.players.map(function(p){return p.id});h.un=0;h.tb={};h.E=null;h.tf=0;h.passe=0;
-    if(k==='table'){m.o={n:[6,8,10,12][h.d]};m.ids=h.ids;m.lim=25+m.o.n*9;m.dec=m.s%6;h.lim=m.lim}
-    else if(k==='tour'){m.o={n:Math.min(24,[8,10,14,18][h.d]+Math.max(0,np-2)*2)};m.dec=m.s%6;h.E=R.genere(m.o,m.s);m.tr=h.ids[h.prem++%h.ids.length];h.tr=m.tr}
+    if(k==='table'){m.o={n:[6,8,10,12][h.d]};m.ids=h.ids;m.lim=25+m.o.n*9;m.dec=m.s%X.DEC.length;h.lim=m.lim}
+    else if(k==='tour'){m.o={n:Math.min(24,[8,10,14,18][h.d]+Math.max(0,np-2)*2)};m.dec=m.s%X.DEC.length;h.E=R.genere(m.o,m.s);m.tr=h.ids[h.prem++%h.ids.length];h.tr=m.tr}
     else if(k==='eq'){var q=tableEq(REG.niv);m.o=q.o;m.dec=q.dec;m.max=h.max=q.max;m.niv=REG.niv;h.E=R.genere(m.o,m.s)}
     else h.lim=X.manche(k,m.s,m.d).lim;
     h.ph='r';h.t0=PP.temps()+m.ct*1000;h.tt=h.t0+900;h.last=PP.temps();net.all(m)}

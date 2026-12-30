@@ -13,7 +13,7 @@
   var COL=['#e2361b','#2f7fe0','#1f9d5a','#c98a00','#8a4bd8','#d6458c','#0d8f98','#5b6270'];
   var R={},couche=null,jeu=null,raf=0,av=0,dernier=0,mis=null;
   /* classe sr-non sur la page du jeu : pas de souris partagées pour l'instant (course de Memory) */
-  function id(){var v=PP.cur();return LISTE[v]&&!document.getElementById('v-'+v).classList.contains('sr-non')&&net.inRoom()&&(net.players||[]).length>1?v:null}
+  function id(){var v=PP.cur();if(v==='debouche'&&PP.debouche&&PP.debouche.sansSouris())return null;return LISTE[v]&&!document.getElementById('v-'+v).classList.contains('sr-non')&&net.inRoom()&&(net.players||[]).length>1?v:null}
   function toile(v){return document.getElementById(v+'-cv')}
   function enJeu(v){var o=document.getElementById(v+'-ov');return !o||o.hidden}
   /* dans un duel, seuls ceux qui jouent montrent leur souris */
@@ -29,7 +29,7 @@
     dernier=t;mis=1;net.relay({t:'sr',g:v,x:Math.round(x*1000),y:Math.round(y*1000),c:clic?1:0,d:e.pointerType==='touch'?1:0});
   }
   /* Réflexes, Potions et Memory : mon pseudo suit aussi ma souris, et une souris qui ne bouge pas reste visible chez les autres */
-  var MOI={reflex:1,potion:1,memory:1},moi=null,ici=null;
+  var MOI={reflex:1,potion:1,debouche:1,memory:1},moi=null,ici=null;
   function maSouris(){var v=id();
     if(!v||!MOI[v]||!ici||ici.pointerType==='touch'||!enJeu(v)||!joue(v,net.me.id)||!pose(v)){if(moi){moi.remove();moi=null}return}
     var r=toile(v).getBoundingClientRect(),x=(ici.clientX-r.left)/r.width,y=(ici.clientY-r.top)/r.height;
@@ -73,11 +73,13 @@
     if(!pose(v))return;var c=R[m.from];if(d.o){if(c)c.hors=true;return}
     if(!c){c=R[m.from]=cree(m.from);couche.appendChild(c.e)}
     c.tx=d.x/1000;c.ty=d.y/1000;if(c.neuf||c.hors||c.doigt&&performance.now()-c.t>900){c.x=c.tx;c.y=c.ty;c.neuf=false}c.hors=false;c.doigt=!!d.d;c.t=performance.now();c.e.classList.toggle('doigt',c.doigt);
-    if(d.c){c.x=c.tx;c.y=c.ty;bulle(c,'sr-o')}
+    if(d.c){c.cl=performance.now();c.x=c.tx;c.y=c.ty;bulle(c,'sr-o')}
     if(!raf){av=performance.now();raf=requestAnimationFrame(tour)}});
 
   document.addEventListener('pp-go',function(){mis=null;if(PP.cur()!==jeu){range();jeu=null}});
 
   /* points gagnés par un pote : ils montent à côté de sa souris */
-  PP.souris={plus:function(p,n){var c=R[p];if(c&&n>0&&!c.hors)bulle(c,'sr-p','+'+n)},liste:LISTE};
+  PP.curseurs={plus:function(p,n){var c=R[p];if(c&&n>0&&!c.hors)bulle(c,'sr-p','+'+n)},liste:LISTE,
+    /* où est la souris d'un joueur (0 à 1), pour un jeu qui la dessine lui-même */
+    ou:function(p){var c=R[p],t=performance.now();if(!c||c.hors||c.doigt&&t-c.t>900)return null;return {x:c.x,y:c.y,clic:c.cl?Math.max(0,1-(t-c.cl)/450):0}}};
 })();

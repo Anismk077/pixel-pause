@@ -132,7 +132,6 @@
   var RACE={bowl:{m:'solo',u:' pts'},
     pool:{m:'solo',low:1,u:' coups'},mines:{m:'mid',low:1,u:' s'},
     bricks:{m:'solo',u:' pts'},stack:{m:'solo',u:' étages'},flap:{m:'solo',u:' cheminées'},snakeio:{m:'solo',u:' de taille'},maze:{m:'mid',low:1,u:' s'},wire:{m:'solo',u:' panneaux'},marz:{m:'solo',u:' kg'},
-    debouche:{m:'mid',low:1,u:' coups',cb:1},
     term:{m:'chrono',u:' commandes'},cisco:{m:'missions',low:1,u:' s',cb:1},roue:{m:'solo',u:' jetons'}};
   PP.arcRace=RACE;
   function raceIntro(C){var h=net.isHost;

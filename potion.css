@@ -30,3 +30,13 @@
 @media(min-width:761px){#v-potion .rx-hero{border-bottom-left-radius:0}}
 /* téléphone couché : l'écran de fin tient en entier, bouton compris */
 @media (max-height:430px){#potion-ov:not(:has(.rx-regs)) h3{font-size:30px;margin:0}#potion-ov:not(:has(.rx-regs)) p{margin:4px 0;line-height:1.25}#potion-ov .av-st{font-size:30px;line-height:1;margin:2px 0}#potion-ov .rx-st{margin:4px 0;gap:26px}#potion-ov .rx-st b{font-size:24px;line-height:1.1}#potion-ov .av-lk{margin:4px 0 6px}}
+/* course en salon : les souris des autres sont dessinées par le jeu, sur leur table à eux */
+#v-potion.po-ch .sr-c .sr:not(.moi){visibility:hidden}
+.po-exp{display:block;margin-bottom:14px}
+#v-potion .po-nv{display:flex;align-items:center;gap:10px;color:#f1ece2;font:600 16px var(--font)}#v-potion .po-nv>b{min-width:46px;height:42px;padding:0 8px;display:grid;place-items:center;background:var(--c);border-radius:var(--r);font:400 24px/1 var(--display)}#v-potion .po-nv>button{width:42px;height:42px;padding:0;font-size:22px}#v-potion .po-nv>button:disabled{opacity:.35;cursor:default}
+.po-nt{min-width:210px;text-align:left}.po-nt small{display:block;margin-top:2px;font:500 13px var(--font);color:#bdb4a5}
+.po-eq{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 4px}.po-eq>span{padding:7px 12px;border-radius:var(--r);background:var(--c);color:#fff;font:500 15px var(--font)}.po-eq i{font-style:normal;opacity:.9}
+@media (max-height:430px){#potion-ov .prc-b{display:none!important}}
+/* parcours du rangement : les difficultés au-dessus */
+#v-potion .po-rd{margin:14px 0}.av .po-rd button{padding:11px 8px;font-size:18px}
+#potion-ov .mm-link:hover{background:none;color:#fff}
