@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-30 16:41", "quoi": "L'icône du site est maintenant un vrai fichier image que Google peut afficher dans ses résultats, à la place du globe gris.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-icone-google.jpg", "commit": ""},
     {"date": "2026-12-30 16:34", "quoi": "21 jeux de plus ont leur page pour Google, avec leurs règles et leurs modes : Pixel Kart, Zone Morte, Mot imposteur, Bataille navale, Mini-golf… Ça fait 26 jeux en tout.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-pages-google-suite.jpg", "commit": ""},
     {"date": "2026-12-30 16:26", "quoi": "Google peut maintenant trouver les jeux : une vraie page pour Réflexes, Course de frappe, Potions, Débouche moi et Memory, en français et en anglais, et un plan du site.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-pages-google.jpg", "commit": ""},
     {"date": "2026-12-30 16:20", "quoi": "Defend Montreuil : toute l'interface est refaite. Il y a maintenant un parcours de 480 niveaux, quatre parties rapides, quatre mini-jeux, et le 1 contre 1 en salon. Les 80 vagues, les sauvegardes et les records restent.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-defend-montreuil.jpg", "commit": ""},

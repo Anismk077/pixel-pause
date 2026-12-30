@@ -35,7 +35,6 @@ def langues(j): return [l for l in ("fr", "en") if l in j]
 
 # garde la provenance (Google, un autre site…) pour les statistiques : track.js la lit quand le joueur lance un jeu
 PROV = "<script>try{var r=document.referrer;if(r&&new URL(r).hostname!==location.hostname)sessionStorage.setItem('pp-ref',r)}catch(e){}</script>"
-ICONE = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%235b8cff'/%3E%3Cpath d='M10 9h5a4 4 0 010 8h-2v6h-3z' fill='%23fff'/%3E%3C/svg%3E"
 
 def page(l, chemins, titre, desc, img, alt, donnees, corps, dim=(1200, 675)):
     t = T[l]; o = "en" if l == "fr" else "fr"
@@ -62,7 +61,9 @@ def page(l, chemins, titre, desc, img, alt, donnees, corps, dim=(1200, 675)):
 <meta property="og:image:alt" content="{h(alt)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f1ece2">
-<link rel="icon" href="{ICONE}">
+<link rel="icon" type="image/png" sizes="192x192" href="/icone-192.png">
+<link rel="icon" sizes="16x16 32x32 48x48" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&amp;family=Inter+Tight:wght@400;600;700&amp;display=swap" rel="stylesheet">
