@@ -1,4 +1,4 @@
-/* Pixel Pause — Réflexes : les 12 mini-jeux (30/12/2026).
+/* Pixel Pause — Réflexes : les 13 mini-jeux (30/12/2026).
    Un mini-jeu = {n: nom, c: couleur, r(d): la règle en une phrase, mk(r,d): prépare une manche, draw, hit, but}.
    - d : difficulté, de 0 (très facile) à 1 et un peu plus (survie). r : hasard à graine, donc la même manche chez tous les joueurs d'un salon.
    - une manche o a toujours : t0 (le moment où il faut réagir, en secondes), lim (le temps laissé ensuite), par (un bon temps, en ms).
@@ -63,6 +63,34 @@ window.PP_REFLEX=(function(){
       var z=this,s=bo((t-o.t0)/.18);o.l.forEach(function(p){var q=z.pos(o,t,p);z.un(g,q.x,q.y,o.R*s,B,t)});var q=z.pos(o,t,o.p);z.un(g,q.x,q.y,o.R*s,R,t)},
     hit:function(o,t,x,y){if(t<o.t0)return 0;var z=this,q=z.pos(o,t,o.p);if(Math.hypot(x-q.x,y-q.y)<=o.R+8+(A.marge||0))return 1;return o.l.some(function(p){var u=z.pos(o,t,p);return Math.hypot(x-u.x,y-u.y)<=o.R})?-1:-2},
     but:function(o,t){var q=this.pos(o,t,o.p);return {x:q.x,y:q.y,r:o.R}}};
+
+  /* 13. Dans le mille (c'était un jeu à part) : une cible de fête foraine se relève, il faut viser son centre.
+     Facile : à côté du centre, on peut recommencer. Plus dur : une seule fléchette, et la cible glisse sur son rail et rétrécit. */
+  J.mille={n:'Dans le mille',c:'#b3261a',r:function(d){return d<.3?'Clique en plein centre de la cible':'En plein centre du premier coup, sinon c\'est raté'},
+    mk:function(r,d){var R=lerp(128,92,d),o={t0:.7+r()*1.4,lim:lerp(3.4,1.7,d),par:Math.round(lerp(720,900,d)),R:R,x:R+50+r()*(W-2*R-100),y:R+118+r()*Math.max(1,H-R*2-190),a:d<.22?0:lerp(50,210,d)*(.75+r()*.4),w:lerp(1,2.5,d),p:r()*TAU,z:d>.5?lerp(0,.3,d):0,q:r()*TAU};return o},
+    /* où est la cible, sa taille r et celle du centre rouge m */
+    pos:function(o,t){var e=o.zt!=null?o.zt-o.t0:t-o.t0,k,x;if(e<0)e=0;k=1-o.z*(.5-.5*Math.cos(e*2.6));x=o.x+o.a*(Math.sin(o.w*e+o.p)-Math.sin(o.p));return {x:va(x,o.R+30,W-o.R-30),y:o.y,r:o.R*k,m:o.R*k*.27}},
+    flechette:function(g,x,y,k){/* k : 0 = encore loin, 1 = plantée */var z=1+2.6*(1-k);g.save();g.translate(x,y);g.fillStyle='rgba(20,18,16,.28)';g.beginPath();g.moveTo(0,0);g.lineTo(30,34);g.lineTo(40,30);g.closePath();g.fill();g.scale(z,z);g.rotate(-.62);
+      g.strokeStyle='#d9d3c6';g.lineWidth=4;g.lineCap='round';g.beginPath();g.moveTo(0,0);g.lineTo(0,20);g.stroke();box(g,-5,18,10,30,4,K);g.fillStyle=Y;g.fillRect(-5,30,10,5);g.fillStyle=B;g.beginPath();g.moveTo(0,46);g.lineTo(-17,60);g.lineTo(-17,82);g.lineTo(0,70);g.lineTo(17,82);g.lineTo(17,60);g.closePath();g.fill();g.fillStyle='rgba(255,255,255,.3)';g.beginPath();g.moveTo(0,46);g.lineTo(-17,60);g.lineTo(-17,82);g.lineTo(0,70);g.closePath();g.fill();g.restore()},
+    disque:function(g,q,t,z){/* la cible elle-même, centrée en 0,0 */var i,c=['#f7f3ea',K,'#f7f3ea',B,'#f7f3ea',R],s=[1,.95,.79,.63,.46,.27];circ(g,0,9,q,'rgba(60,8,4,.28)');for(i=0;i<6;i++)circ(g,0,0,q*s[i],c[i]);ring(g,0,0,q*.27,'#fff',Math.max(2,q*.022));circ(g,0,0,q*.05,'#fff');
+      g.save();g.beginPath();g.arc(0,0,q,0,TAU);g.clip();g.fillStyle='rgba(255,255,255,.1)';g.beginPath();g.moveTo(-q,-q);g.lineTo(q*.35,-q);g.lineTo(-q*.55,q);g.lineTo(-q,q);g.fill();g.restore();if(z)ring(g,0,0,q*(.27+.05*Math.sin(t*9)),'rgba(255,255,255,.55)',3)},
+    draw:function(g,o,t){var i,k=o.zk,p=this.pos(o,t),e=t-o.t0,x,l=eo(e/.05)*bo(e/.24),n=16;
+      /* le stand : des planches rouges et crème, une rampe d'ampoules, le comptoir */
+      g.fillStyle='#d8503f';g.fillRect(0,0,W,H);for(i=0;i<n;i+=2){g.fillStyle='#cf4636';g.fillRect(i*W/n,56,W/n,H)}var h=g.createRadialGradient(480,290,60,480,290,620);h.addColorStop(0,'rgba(255,214,170,.28)');h.addColorStop(1,'rgba(90,10,4,.3)');g.fillStyle=h;g.fillRect(0,56,W,H);
+      box(g,-10,54,W+20,30,0,'#8c1d13');for(i=0;i<20;i++){var a=.5+.5*Math.sin(t*4-i*.9);circ(g,24+i*48,69,11,'rgba(255,226,138,'+(.1+.25*a).toFixed(3)+')');circ(g,24+i*48,69,6,a>.5?'#ffe9a0':'#f3c623')}
+      for(i=0;i<8;i++){g.fillStyle=i%2?'#f7f3ea':'#8c1d13';g.beginPath();g.moveTo(i*120,84);g.lineTo(i*120+120,84);g.arc(i*120+60,84,60,0,Math.PI);g.globalAlpha=.16;g.fill();g.globalAlpha=1}
+      /* le rail et le pied de la cible */
+      box(g,0,H-34,W,34,0,'#8c1d13');g.fillStyle='#a92c1f';g.fillRect(0,H-34,W,6);box(g,30,H-48,W-60,10,5,'#5e130c');x=p.x;
+      box(g,x-34,H-58,68,18,6,'#2c2420');circ(g,x-20,H-41,8,K);circ(g,x+20,H-41,8,K);g.fillStyle='#4a3a30';g.fillRect(x-7,p.y,14,H-56-p.y);
+      if(e<0){/* en attente : la cible est couchée, on ne voit que sa tranche qui tremble */var tr=Math.sin(t*38)*(t%.9<.22?2.5:0);g.save();g.translate(x+tr,p.y);box(g,-o.R,-7,o.R*2,14,7,'#f7f3ea');box(g,-o.R*.27,-7,o.R*.54,14,3,R);g.restore();return}
+      var b=k!=null?Math.sin(k*34)*.09*Math.exp(-k*5):0;g.save();g.translate(p.x,p.y);g.rotate(b);g.scale(1,Math.max(.05,l));this.disque(g,p.r,t,k==null&&o.zf==null);
+      /* la fléchette reste plantée là où on a cliqué */
+      if(o.hx!=null&&(k!=null||o.zf!=null||t-o.ht<.5)){var f=k!=null?k:o.zf!=null?o.zf:t-o.ht;this.flechette(g,o.hx*p.r,o.hy*p.r,eo(f/.11))}else if(k!=null)this.flechette(g,0,0,eo(k/.11));
+      g.restore();
+      if(k!=null&&k>.08){var u=cl((k-.08)/.5);ring(g,p.x,p.y,p.r*(.3+u*1.5),'rgba(255,255,255,'+(1-u)+')',14*(1-u)+1);ring(g,p.x,p.y,p.r*(.2+u),'rgba(243,198,35,'+(1-u)+')',10*(1-u)+1);for(i=0;i<12;i++){var an=i*TAU/12,q1=p.r*(1.08+u*.25),q2=q1+34*Math.sin(u*Math.PI);g.strokeStyle='rgba(255,233,160,'+(1-u)+')';g.lineWidth=7;g.lineCap='round';g.beginPath();g.moveTo(p.x+Math.cos(an)*q1,p.y+Math.sin(an)*q1);g.lineTo(p.x+Math.cos(an)*q2,p.y+Math.sin(an)*q2);g.stroke()}
+        var ty=p.y-p.r-34;if(ty<118)ty=p.y+p.r+30;at(g,p.x,ty,bo((k-.08)/.22),function(){big(g,'DANS LE MILLE !',2,4,46,'rgba(60,8,4,.45)');big(g,'DANS LE MILLE !',0,0,46,'#fff')})}},
+    hit:function(o,t,x,y){if(t<o.t0)return 0;var p=this.pos(o,t),q=Math.hypot(x-p.x,y-p.y);if(q>p.r+4)return -2;o.hx=(x-p.x)/p.r;o.hy=(y-p.y)/p.r;o.ht=t;return q<=p.m+3+(A.marge||0)*.4?1:o.d<.3?-2:-1},
+    but:function(o,t){var p=this.pos(o,t);return {x:p.x,y:p.y,r:p.m}}};
 
   /* 3. L'intrus */
   J.intrus={n:'L\'intrus',c:V,r:function(){return 'Trouve celui qui est différent des autres'},

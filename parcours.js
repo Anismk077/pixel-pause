@@ -3,10 +3,10 @@
 
    PP.parcours.ouvre(el, o) dessine l'écran complet dans el (il remplace son contenu). o :
      id      : identifiant du jeu (pour faire avancer le perso quand un niveau vient d'être fini)
-     mondes  : [{n:'Forêt', c:'#1f9d5a', t:'ce qu'on y trouve', s:'foret'}, …]  s = décor : foret ville desert neige mer volcan nuit champi bonbon chateau
+     mondes  : [{n:'Forêt', c:'#1f9d5a', t:'ce qu'on y trouve', s:'foret'}, …]  s = décor : foret ville desert neige mer volcan nuit champi bonbon chateau fete usine
      pm      : niveaux par monde (6 si absent), aussi grand que voulu
      etoiles : '3213…', un chiffre de 1 à 3 par niveau fini ; le niveau en cours est donc etoiles.length
-     niveau  : function(n){ return {n:'nom', but:'objectif', e:['1 étoile si…','2…','3…'], boss:true} }  (n commence à 0 ; e et boss facultatifs)
+     niveau  : function(n){ return {n:'nom', but:'objectif', e:['1 étoile si…','2…','3…'], boss:true} }  (n commence à 0 ; e et boss facultatifs, plus:'…' = une ligne en jaune sous l'objectif)
      jouer   : function(n){…}          appelé avec un niveau ouvert
      retour  : function(){…}           bouton « ← Menu »
      apercu  : function(canvas,n,t){…} facultatif : l'image du niveau, toile de 480 × 270, t = secondes depuis le choix (appelé à chaque image si vif:true)
@@ -71,10 +71,16 @@ PP.parcours=(function(){
     gateau:[70,60,function(k){return re(k.D,-30,-30,60,30,4)+po(k.C,'M-32-32a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v8a8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0 8 8 0 0 1-16 0z')+ro(k.E,0,-47,7)}],
     chateau:[92,104,function(k){return re(k.D,-26,-52,52,52)+re(k.E,-40,-70,22,70)+re(k.E,18,-70,22,70)+po(k.D,'M-44-68L-29-94-14-68zM14-68L29-94 44-68z')+po(k.C,'M-9 0v-20a9 9 0 0 1 18 0V0z')+'<path class="prc-dra" fill="'+k.C+'" d="M-29-104l18 6-18 6z"/>'+re(k.E,-30,-104,2.500,14)}],
     mur:[76,34,function(k){return re(k.D,-36,-24,72,24)+po(k.D,'M-36-34h14v12h-14zM-7-34H7v12H-7zM22-34h14v12H22z')+re(k.E,-26,-14,14,6)+re(k.E,6,-10,14,6)}],
+    roue:[96,112,function(k){var s=po(k.E,'M-4-58L-30 0H-21L0-44 21 0H30L4-58z'),i,a;for(i=0;i<4;i++){a=i*Math.PI/4;s+='<path d="M'+f(Math.cos(a)*38)+' '+f(-60+Math.sin(a)*38)+'L'+f(-Math.cos(a)*38)+' '+f(-60-Math.sin(a)*38)+'" stroke="'+k.L+'" stroke-width="2.500"/>'}s+='<circle cx="0" cy="-60" r="38" fill="none" stroke="'+k.D+'" stroke-width="6"/>';for(i=0;i<8;i++){a=i*Math.PI/4;s+=ro(i%2?k.C:k.E,f(Math.cos(a)*38),f(-60+Math.sin(a)*38),7)}return s+ro(k.C,0,-60,6)}],
+    chapiteau:[88,84,function(k){return po(k.C,'M-36-36H36V0H-36z')+po(k.D,'M-36-36h14V0h-14zM-7-36H7V0H-7zM22-36h14V0H22z')+po(k.D,'M-42-34Q-14-46 0-76 14-46 42-34z')+po(k.C,'M-14-34Q-4-50 0-76 4-50 14-34z')+'<path class="prc-dra" fill="'+k.E+'" d="M0-84l16 5-16 5z"/>'+re(k.E,-1.2,-84,2.4,10)}],
+    ballons:[46,86,function(k){return '<g class="prc-bat"><path d="M0 0L-11-44M0 0L12-50M0 0L0-62" stroke="'+k.E+'" stroke-width="2"/>'+ro(k.C,-11,-54,11)+ro(k.L,12,-60,11)+ro(k.D,0,-73,12)+'</g>'}],
+    cheminee:[90,104,function(k){return '<g class="prc-fum">'+ro(k.L,18,-98,8)+ro(k.L,28,-108,6)+'</g>'+re(k.E,10,-88,16,88,2)+re(k.C,10,-80,16,7)+po(k.D,'M-40 0V-46L-22-58V-46L-4-58V-46L14-58V0z')+re(k.C,-32,-32,10,12,2)+re(k.C,-14,-32,10,12,2)+re(k.E,-26,-14,14,14,2)}],
+    engren:[58,60,function(k){var s='',i;for(i=0;i<8;i++)s+='<rect fill="'+k.D+'" x="-6" y="-28" width="12" height="12" rx="2" transform="translate(0 -28) rotate('+i*45+')"/>';return s+ro(k.D,0,-28,20)+ro(k.L,0,-28,8)}],
+    caisse:[52,40,function(k){return re(k.D,-22,-36,44,36,3)+'<path d="M-18-32H18V-4H-18zM-18-32L18-4M18-32L-18-4" fill="none" stroke="'+k.E+'" stroke-width="4"/>'}],
     nuage:[96,40,function(k){return '<g class="prc-nua">'+po(k.C,'M-40 0a14 14 0 0 1 2-28 22 22 0 0 1 40-6 17 17 0 0 1 28 10A13 13 0 0 1 36 0z')+'</g>'}]
   };
   var DE={foret:['arbre','sapin','arbre','buisson','fleurs','buisson'],ville:['tour','maison','tour','lampad','arbre','maison'],desert:['cactus','dune','rocher','cactus','dune'],neige:['mont','sapin','igloo','sapin','bonhomme'],mer:['vague','ile','bateau','vague','vague','rocher'],
-    volcan:['volcan','rocher','cristal','rocher'],nuit:['etoile','planete','etoile','fusee','etoile','cristal'],champi:['champi','arbre','champi','buisson','fleurs'],bonbon:['sucette','gateau','sucette','fleurs'],chateau:['chateau','mur','sapin','lampad','mur']},ORD=['foret','ville','desert','neige','mer','volcan','nuit','champi','bonbon','chateau'];
+    volcan:['volcan','rocher','cristal','rocher'],nuit:['etoile','planete','etoile','fusee','etoile','cristal'],champi:['champi','arbre','champi','buisson','fleurs'],bonbon:['sucette','gateau','sucette','fleurs'],chateau:['chateau','mur','sapin','lampad','mur'],fete:['roue','ballons','chapiteau','lampad','ballons'],usine:['cheminee','engren','caisse','lampad','engren']},ORD=['foret','ville','desert','neige','mer','volcan','nuit','champi','bonbon','chateau','fete','usine'];
   /* un monde : le sol, les formes posées loin du chemin, puis le morceau de route */
   function sol(o,w){var pm=o.pm,L=large(pm),x0=w*L,M=o.mondes[w%o.mondes.length],a=o.etoiles.length,ferme=a<w*pm,c=ferme?mix(mix(M.c,'#8d857a',.8),CR,.12):M.c,q=rng(w*977+13),i,k={D:mix(c,INK,.3),E:mix(c,INK,.58),L:mix(c,'#ffffff',.3),C:ferme?mix(CR,c,.35):CR};
     var bord=w?'M0-2C-46 50 34 95 -8 160S-44 270 4 310 -14 350-6 '+(H+2):'M0-2V'+(H+2),s='<path fill="'+c+'" d="'+bord+'H'+(L+(w===o.nw-1?900:60))+'V-2z"/>',P=[];
@@ -121,7 +127,7 @@ PP.parcours=(function(){
       var nb=Math.abs(a2-de),du=Math.min(1500,380+nb*230),t0=0,s=a2>de?1:-1;Q.classList.add('va');Q.classList.toggle('ar',s<0);
       (function pas(t){if(moi0!==num||!Q.isConnected)return;if(!t0)t0=t;var u=Math.min(1,(t-t0)/du),k=(u<.5?2*u*u:1-2*(1-u)*(1-u))*nb,i=Math.min(nb-1,Math.floor(k)),r=k-i,p=s>0?sur(bez(de+i+1,pm),r):sur(bez(de-i,pm),1-r);place(p);if(u<1)anim=requestAnimationFrame(pas);else{Q.classList.remove('va');if(fin)fin()}})(performance.now())}
     function fiche(n){var V=o.niveau(n),e=+(o.etoiles.charAt(n)||0),op=ouvert(n),M=o.mondes[Math.floor(n/pm)],et=V.e||[];
-      F.style.setProperty('--c',op?M.c:'#8d857a');F.innerHTML='<div class="prc-v">'+(V.boss&&o.ico?'<span class="prc-bo">'+o.ico+'</span>':o.apercu?'<canvas width="480" height="270" aria-hidden="true"></canvas>':'<span class="prc-bo num">'+(n+1)+'</span>')+(op?'':'<span class="prc-ca">'+CAD+'</span>')+'</div><div class="prc-x"><small>'+(op?e?'Déjà réussi':'À jouer maintenant':'Bloqué')+'</small><b>Niveau '+(n+1)+'</b><i><span>'+esc(V.n)+'</span>'+(op?V.but?'<br><span>'+esc(V.but)+'</span>':'':'<br><span>Finis le niveau '+n+' pour l\'ouvrir</span>')+'</i></div>'+
+      F.style.setProperty('--c',op?M.c:'#8d857a');F.innerHTML='<div class="prc-v">'+(V.boss&&o.ico?'<span class="prc-bo">'+o.ico+'</span>':o.apercu?'<canvas width="480" height="270" aria-hidden="true"></canvas>':'<span class="prc-bo num">'+(n+1)+'</span>')+(op?'':'<span class="prc-ca">'+CAD+'</span>')+'</div><div class="prc-x"><small>'+(op?e?'Déjà réussi':'À jouer maintenant':'Bloqué')+'</small><b>Niveau '+(n+1)+'</b><i><span>'+esc(V.n)+'</span>'+(op?V.but?'<br><span>'+esc(V.but)+'</span>'+(V.plus?'<br><span class="prc-p">'+esc(V.plus)+'</span>':''):'':'<br><span>Finis le niveau '+n+' pour l\'ouvrir</span>')+'</i></div>'+
         (et.length?'<ul class="prc-o">'+et.map(function(x,i){return '<li class="'+(i<e?'ok':'')+'"><span>'+ETO.repeat(i+1)+'</span><em>'+esc(x)+'</em></li>'}).join('')+'</ul>':trois(e))+'<button type="button" class="av-big prc-j" data-pc="jouer"'+(op?'':' disabled')+'>'+(op?JOU:CAD)+'<span>'+(op?e?'Rejouer':'Jouer':'Bloqué')+'</span></button>';
       F.classList.toggle('off',!op);F.classList.remove('in');void F.offsetWidth;F.classList.add('in');image(n)}
     function image(n){var c=F.querySelector('canvas');if(!c)return;var t0=0,moiN=n,fige=calme()||!o.vif||!ouvert(n);function d(t){try{o.apercu(c,moiN,t)}catch(e){if(window.console)console.error(e)}}
