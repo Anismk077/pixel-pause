@@ -178,64 +178,6 @@
   function build(id,b,M){var s=BY[id];if(!s||!s.m||!MODELS[s.m])return null;return MODELS[s.m](b,s,M)}
   function bodyMat(id){var s=BY[id];if(!s||s.r==='c')return null;if(s.r==='m')return gradBody();return s.r==='l'?phong(s.c,{shininess:120,specular:0x888888}):new THREE.MeshLambertMaterial({color:s.c})}
 
-  /* ---------- boutique ---------- */
-  function css(){if($('kts-css'))return;var st=document.createElement('style');st.id='kts-css';st.textContent=
-    '.kts-btn{position:absolute;top:14px;right:196px;width:46px;height:46px;border-radius:50%;border:2px solid #141210;background:radial-gradient(circle at 35% 30%,#ffe9a0,var(--gold,#e0a91b) 60%,#a87408);box-shadow:3px 3px 0 #141210;display:grid;place-items:center;cursor:pointer;padding:0;z-index:3;animation:ktsglint 3s ease-in-out infinite}'+
-    '.kts-btn svg{width:26px;height:26px}.kts-btn:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 #141210}.kts-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}'+
-    '@keyframes ktsglint{0%,80%,100%{filter:none}88%{filter:brightness(1.35)}}'+
-    '.kts-bg{position:fixed;inset:0;background:rgba(11,13,18,.72);z-index:9000;display:flex;align-items:center;justify-content:center;padding:14px}'+
-    '.kts{background:#f1ece2;color:#141210;border:3px solid #141210;box-shadow:8px 8px 0 #141210;width:min(920px,100%);max-height:calc(100vh - 28px);overflow:auto;font:500 13px "IBM Plex Mono",monospace;text-align:left}'+
-    '.kts-h{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 16px;background:var(--gold,#e0a91b);border-bottom:3px solid #141210}'+
-    '.kts-h h3{margin:0;font:400 28px/1 Anton,Impact,sans-serif;letter-spacing:.02em;flex:1}.kts-h h3 small{display:block;font:600 11px "IBM Plex Mono",monospace;letter-spacing:.06em;text-transform:uppercase;margin-top:4px}'+
-    '.kts-bal{background:#141210;color:var(--gold2,#f4cf5a);padding:6px 10px;font:700 14px "IBM Plex Mono",monospace;white-space:nowrap}.kts-x{width:36px;height:36px;border:2px solid #141210;background:#f1ece2;font:700 20px/1 sans-serif;cursor:pointer;padding:0}'+
-    '.kts-sec{padding:12px 16px 4px}.kts-sec h4{margin:4px 0 10px;font:400 20px Anton,Impact,sans-serif;display:flex;align-items:center;gap:10px}.kts-sec h4 i{font:700 11px "IBM Plex Mono",monospace;font-style:normal;padding:3px 7px;border:2px solid #141210}'+
-    '.kts-sec.r-c h4 i{background:#fff}.kts-sec.r-e h4 i{background:#7c46c8;color:#fff}.kts-sec.r-l h4 i{background:var(--gold,#e0a91b)}'+
-    '.kts-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px}.kts-sec.r-l .kts-g{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}'+
-    '.kts-c{border:2px solid #141210;background:#fff;display:flex;flex-direction:column;box-shadow:3px 3px 0 #141210}.kts-c.on{outline:3px solid #3fbf6a;outline-offset:-1px}'+
-    '.kts-c .im{aspect-ratio:13/8;background:linear-gradient(#e9e3d6,#cfc7b6);display:grid;place-items:center;border-bottom:2px solid #141210;overflow:hidden}.kts-c .im img{width:100%;height:100%;object-fit:cover;display:block}'+
-    '.r-e .kts-c .im{background:linear-gradient(#e7dcf7,#b9a3e0)}.r-l .kts-c .im{background:radial-gradient(circle at 50% 70%,#fff4c8,#e0b84a 70%,#9a6a10)}'+
-    '.kts-c .tx{padding:8px 10px 4px;flex:1}.kts-c b{display:block;font-size:14px}.kts-c small{color:#6a645a}.kts-c button{margin:6px 10px 10px;border:2px solid #141210;background:#f1ece2;font:700 12px "IBM Plex Mono",monospace;padding:7px;cursor:pointer;color:#141210}'+
-    '.kts-c button.buy{background:var(--gold,#e0a91b)}.kts-c button.sure{background:#141210;color:var(--gold2,#f4cf5a)}.kts-c button.eq{background:#3fbf6a}.kts-c button:disabled{opacity:.5;cursor:not-allowed}'+
-    '.kts-sw{width:58%;aspect-ratio:2;border:2px solid #141210;border-radius:10px 10px 4px 4px}'+
-    '.kts-sec.r-m h4 i{background:linear-gradient(90deg,#ff4fb4,#8c40f2,#ff8c1f,#ff4fb4);background-size:300% 100%;color:#fff;animation:ktsgr 4s linear infinite}'+
-    '.kts-sec.r-m .kts-g{grid-template-columns:minmax(0,440px)}.r-m .kts-c{border-width:3px}.r-m .kts-c .im{aspect-ratio:13/8;background:linear-gradient(120deg,#ff4fb4,#8c40f2,#ff8c1f,#ff4fb4);background-size:300% 300%;animation:ktsgr 6s linear infinite}.r-m .kts-c .im img{object-fit:contain}'+
-    '@keyframes ktsgr{to{background-position:300% 0}}'+
-    '.kts-pv{display:flex;align-items:center;gap:16px;padding:10px 16px;border-bottom:3px solid #141210;background:radial-gradient(ellipse at 35% 60%,#fffaf0,#e6dcc8)}.kts-pvc{flex:none;width:min(390px,55%);aspect-ratio:390/240}.kts-pvc canvas{width:100%;height:100%;display:block}'+
-    '.kts-pvt{display:flex;flex-direction:column;gap:6px}.kts-pvt b{font:400 30px/1 Anton,Impact,sans-serif}.kts-pvt i{align-self:flex-start;font:700 11px "IBM Plex Mono",monospace;font-style:normal;padding:3px 7px;border:2px solid #141210;background:#fff}.kts-pvt i.rr-e{background:#7c46c8;color:#fff}.kts-pvt i.rr-l{background:var(--gold,#e0a91b)}.kts-pvt i.rr-m{background:linear-gradient(90deg,#ff4fb4,#8c40f2,#ff8c1f);color:#fff}'+
-    '@media (max-width:560px){.kts-pv{flex-direction:column;align-items:stretch}.kts-pvc{width:100%}}'+
-    '.kts-f{padding:8px 16px 16px;color:#6a645a;font-size:12px}';document.head.appendChild(st)}
-  var ICON='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 15.5v-2.2c0-.7.4-1.2 1-1.4l3-1 2.6-3.1c.3-.4.8-.6 1.3-.6h4.2c.5 0 1 .2 1.3.6l2.4 3 2.3.6c.7.2 1.2.8 1.2 1.5v2.6z" fill="#141210"/><circle cx="7" cy="16.3" r="2.3" fill="#141210" stroke="#f4cf5a" stroke-width="1.4"/><circle cx="17" cy="16.3" r="2.3" fill="#141210" stroke="#f4cf5a" stroke-width="1.4"/><path d="M10.4 8.3h2.3v2.6H8.3zM13.8 8.3h1.2l1.9 2.6h-3.1z" fill="#f4cf5a"/><path d="M19.5 2.5l.6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6z" fill="#141210"/></svg>';
-  function addButton(){var ov=$('kt-ov');if(!ov||ov.querySelector('.kts-btn'))return;css();var b=document.createElement('button');b.type='button';b.className='kts-btn';b.title='Boutique de skins';b.setAttribute('aria-label','Boutique de skins');b.innerHTML=ICON;
-    b.addEventListener('click',function(e){e.stopPropagation();open()});ov.appendChild(b)}
-  var THUMB={};function thumb(id){if(THUMB[id]!==undefined)return THUMB[id];var u='';try{u=PP.ktThumb?PP.ktThumb(id):''}catch(e){u=''}THUMB[id]=u;return u}
-  var bg=null,sure='';
-  function card(s){var own=!s||owns(s.id),on=(s?s.id:'')===equipped(),p=s?PRICE[s.r]:0,id=s?s.id:'',im=thumb(id),btn;
-    if(on)btn='<button type="button" class="eq" disabled>Équipé ✓</button>';
-    else if(own)btn='<button type="button" data-eq="'+id+'">Équiper</button>';
-    else if(sure===id)btn='<button type="button" class="sure" data-buy="'+id+'">Confirmer : −'+p.toLocaleString('fr-FR')+' ?</button>';
-    else btn='<button type="button" class="buy" data-ask="'+id+'"'+(coins()<p?' disabled':'')+'>'+(coins()<p?'Il faut ':'Acheter · ')+p.toLocaleString('fr-FR')+' zgeg</button>';
-    var sw=s&&s.r==='c'?'<span class="kts-sw" style="background:#'+('00000'+s.c.toString(16)).slice(-6)+'"></span>':'';
-    return '<div class="kts-c'+(on?' on':'')+'" data-pv="'+id+'"><div class="im">'+(im?'<img alt="" src="'+im+'">':sw)+'</div><div class="tx"><b>'+esc(s?s.n:'Kart de base')+'</b><small>'+esc(s?(s.d||'Kart de base, couleur '+s.n.toLowerCase()):'Gratuit · ta couleur de départ')+'</small></div>'+btn+'</div>'}
-  function render(){if(!bg)return;var h='<div class="kts" role="dialog" aria-modal="true" aria-label="Boutique de skins Pixel Kart"><div class="kts-h"><h3>Garage Pixel Kart<small>Boutique de skins</small></h3><span class="kts-bal">'+coins().toLocaleString('fr-FR')+' zgegcoins</span><button type="button" class="kts-x" data-x aria-label="Fermer">×</button></div><div class="kts-pv"><div class="kts-pvc"></div><div class="kts-pvt"></div></div>';
-    ['m','c','e','l'].forEach(function(r){var l=SKINS.filter(function(s){return s.r===r});h+='<div class="kts-sec r-'+r+'"><h4>'+(r==='c'?'Couleurs':r==='e'?'Modèles épiques':r==='m'?'Voiture mythique':'Légendaires')+' <i>'+RAR[r]+' · '+PRICE[r].toLocaleString('fr-FR')+' zgegcoins'+(r==='m'?' · offerte aux admins':'')+'</i></h4><div class="kts-g">'+(r==='c'?card(null):'')+l.map(card).join('')+'</div></div>'});
-    var C=PP.cloud;h+='<p class="kts-f">'+(C&&C.user?'Tes skins sont enregistrés sur ton compte.':'Connecte-toi à ton compte pour retrouver tes skins sur tous tes appareils.')+' En salon, les autres joueurs voient ton skin pendant la course. Les noms et modèles sont inventés.</p></div>';
-    var sc=bg.firstChild?bg.firstChild.scrollTop:0;bg.innerHTML=h;bg.firstChild.scrollTop=sc;pvText()}
-  /* aperçu 3D qui tourne : le skin survolé, sinon celui équipé */
-  var pv=null,pvRaf=0;function pvId(){return pv!=null?pv:equipped()}
-  function pvText(){var t=bg&&bg.querySelector('.kts-pvt');if(!t)return;var s=BY[pvId()];t.innerHTML='<i class="rr-'+(s?s.r:'c')+'">'+(s?RAR[s.r]:'Gratuit')+'</i><b>'+esc(s?s.n:'Kart de base')+'</b><small>'+esc(s?(s.d||'Kart de base, couleur '+s.n.toLowerCase()):'Ta couleur de départ')+'</small>'+(s&&s.r==='m'?'<small>Offerte aux admins</small>':'')}
-  function pvLoop(t){if(!bg){pvRaf=0;return}var box=bg.querySelector('.kts-pvc'),c=PP.ktTurn?PP.ktTurn(pvId(),t/1000):null;if(c&&box&&c.parentNode!==box){box.innerHTML='';box.appendChild(c)}pvRaf=requestAnimationFrame(pvLoop)}
-  function open(){css();if(bg)return;sure='';pv=null;bg=document.createElement('div');bg.className='kts-bg';document.body.appendChild(bg);render();var x=bg.querySelector('[data-x]');if(x)x.focus();try{PP.sfx&&PP.sfx.play('ui')}catch(e){}
-    bg.addEventListener('click',function(e){if(e.target===bg||e.target.closest('[data-x]'))return close();var t=e.target.closest('button');if(!t||t.disabled)return;
-      if(t.dataset.eq!=null){equip(t.dataset.eq);sure='';pv=null;render();try{PP.sfx&&PP.sfx.play('pickup')}catch(_){}}
-      else if(t.dataset.ask!=null){sure=t.dataset.ask;render()}
-      else if(t.dataset.buy!=null){sure='';buy(t.dataset.buy);render()}});
-    bg.addEventListener('mouseover',function(e){var c=e.target.closest('[data-pv]');if(c&&c.dataset.pv!==pv){pv=c.dataset.pv;pvText()}});
-    pvRaf=requestAnimationFrame(pvLoop);
-    bg.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Escape')close()})}
-  function close(){if(bg){bg.remove();bg=null}}
-  document.addEventListener('pp-go',function(){close()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&bg)close()});
-
-  PP.ktSkins={buy:buy,price:PRICE,rar:RAR,tick:function(t){uT.value=t},isAdmin:isAdmin,css:css,list:SKINS,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,build:build,bodyMat:bodyMat,addButton:addButton,open:open,onChange:function(f){subs.push(f)},
+  PP.ktSkins={buy:buy,price:PRICE,rar:RAR,tick:function(t){uT.value=t},isAdmin:isAdmin,list:SKINS,get:function(id){return BY[id]||null},equipped:equipped,owns:owns,equip:equip,build:build,bodyMat:bodyMat,onChange:function(f){subs.push(f)},
     color:function(id){var s=BY[id];return s?s.c:null}};
 })();

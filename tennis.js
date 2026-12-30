@@ -17,14 +17,14 @@
   var HW=HW0*K,HL=HL0*K,SL=SL0*K,NET=.914,G=9.8,BR=.11,RUN=7*K,SW=.34,CHT=.85,RED=.9;
   var DIF={facile:{sp:4.6*K,miss:.14,out:.12,reach:2.3,aim:2.2,auto:1,name:'Facile'},moyen:{sp:6*K,miss:.06,out:.07,reach:1.95,aim:2.9,auto:0,name:'Moyen'},difficile:{sp:7.4*K,miss:.02,out:.035,reach:1.7,aim:3.4,auto:0,name:'Difficile'}};
   var FOES=[['facile','Léo',25],['moyen','Inès',50],['difficile','Max',90]];
-  /* le parc : 4 courts, une place avec la boutique */
+  /* le parc : 4 courts et une place */
   var COURTS=[{n:'Court central',x:0,z:0,s:'central'},{n:'Court de terre battue',x:-54,z:0,s:'terre'},{n:'Court en gazon',x:54,z:0,s:'gazon'},{n:'Salle couverte',x:0,z:-84,s:'salle',indoor:1}];
-  var HALL={x0:-16,x1:16,z0:-116,z1:-52},SHOP={x:18,z:50},PLAZA={x:0,z:52};
+  var HALL={x0:-16,x1:16,z0:-116,z1:-52},PLAZA={x:0,z:52};
   var S=null,CC=null,WORLD=null,MD=false,UI=null;
   var W={parc:false,mode:'match',court:0,p:{x:0,y:0,z:44,h:0,vy:0,run:0,mv:0,jl:0},cy:0,cp:.3,mcam:0,look:0,ui:null,near:null};
   var PTS=['0','15','30','40'];
 
-  /* ---------- boutique : raquettes et balles (cosmétiques, sauvegardés) ---------- */
+  /* ---------- raquettes et balles de l'onglet Boutique (cosmétiques, sauvegardés) ---------- */
   var PRICE={c:100,e:300,l:1000},RAR={c:'Classique',e:'Épique',l:'Légendaire'};
   var RACKETS=[{id:'base',n:'Raquette rouge',f:0xe2361b,s:0xffffff,t:0xffffff},{id:'carbone',n:'Carbone noir',r:'c',f:0x1b1a1e,s:0xd8d8d8,t:0xcfd6e0},{id:'bleu',n:'Bleu électrique',r:'c',f:0x2f7fd6,s:0xbfe2ff,t:0x7fc4ff},{id:'menthe',n:'Menthe',r:'c',f:0x3fe09a,s:0xffffff,t:0x9ff5cf},
     {id:'or',n:'Or massif',r:'e',f:0xf3c623,s:0xfff3b0,t:0xffd84a,em:0x4a3500},{id:'corail',n:'Corail',r:'c',f:0xff6a5a,s:0xffe2dc,t:0xffb0a4},{id:'blanc',n:'Tout en blanc',r:'c',f:0xf4f1ea,s:0xd8d8d8,t:0xffffff},{id:'neon',n:'Néon violet',r:'e',f:0xb565ff,s:0xf0d8ff,t:0xd29bff,em:0x3a0a66},{id:'emeraude',n:'Émeraude',r:'e',f:0x12a86a,s:0xb8ffe0,t:0x5affb0,em:0x03402a},{id:'bonbon',n:'Barbe à papa',r:'e',f:0xff7ac0,s:0xa8e8ff,t:0xffb8e0,em:0x5a1238},
@@ -33,7 +33,6 @@
     {id:'comete',n:'Comète',r:'e',c:0x7fe6ff,em:0x1a6a88,tr:1},{id:'braise',n:'Braise',r:'e',c:0xff6a2a,em:0x6a1800,tr:1},{id:'arc',n:'Arc-en-ciel',r:'l',c:0xff3a3a,tr:1,rb:1},{id:'or',n:'Balle en or',r:'l',c:0xf3c623,em:0x7a5000,tr:1}];
   function byId(L,id){for(var i=0;i<L.length;i++)if(L[i].id===id)return L[i];return L[0]}
   function shop(){var o=null;try{o=JSON.parse(PP.text('tennis-shop'))}catch(e){}if(!o||typeof o!=='object')o={};if(!Array.isArray(o.o))o.o=[];if(!o.r||(o.r!=='base'&&o.o.indexOf('r-'+o.r)<0))o.r='base';if(!o.b||(o.b!=='base'&&o.o.indexOf('b-'+o.b)<0))o.b='base';return o}
-  function saveShop(o){PP.text('tennis-shop',JSON.stringify({o:o.o,r:o.r,b:o.b}))}
   function coins(){return Math.max(0,Math.round(PP.zg?PP.zg.coins():PP.store('zg')))}
   function earn(n,why){try{if(PP.zg&&PP.zg.earn)PP.zg.earn(n,why,true)}catch(e){}}
 
@@ -112,19 +111,9 @@
     M(new THREE.CylinderGeometry(.35,.5,2.4,10),0xbdb4a2,PLAZA.x,1.2,PLAZA.z);M(new THREE.SphereGeometry(.55,14,10),0xd9f24a,PLAZA.x,2.7,PLAZA.z);box.push([PLAZA.x-4.2,PLAZA.z-4.2,PLAZA.x+4.2,PLAZA.z+4.2]);
     var bench=function(x,z,ry){var g=new THREE.Group();[[0,.45,0,2,.1,.6],[0,.8,.27,2,.45,.08]].forEach(function(b){var me=new THREE.Mesh(new THREE.BoxGeometry(b[3],b[4],b[5]),lam(0x8a5a3a));me.position.set(b[0],b[1],b[2]);me.castShadow=true;g.add(me)});[-.85,.85].forEach(function(px){var l=new THREE.Mesh(new THREE.BoxGeometry(.08,.45,.5),lam(0x2b2b2b));l.position.set(px,.22,0);g.add(l)});g.position.set(x,0,z);g.rotation.y=ry;sc.add(g)};
     for(var bi=0;bi<6;bi++){var ba=bi/6*Math.PI*2+.5;bench(PLAZA.x+Math.cos(ba)*9,PLAZA.z+Math.sin(ba)*9,-ba-Math.PI/2)}
-    var FL=[0xe2361b,0xf3c623,0xff6fb5,0xb565ff,0xffffff];for(var fi=0;fi<8;fi++){var fa=fi/8*Math.PI*2,fx=PLAZA.x+Math.cos(fa)*15,fz=PLAZA.z+Math.sin(fa)*15;if(Math.hypot(fx-SHOP.x,fz-SHOP.z)<6||Math.abs(fx)<4)continue;M(new THREE.CylinderGeometry(1.2,1.3,.35,14),0x7a5a3a,fx,.17,fz);for(var fj=0;fj<9;fj++)M(new THREE.SphereGeometry(.18,6,5),FL[(Math.random()*FL.length)|0],fx+rnd()*1.8,.45,fz+rnd()*1.8,{ns:1});box.push([fx-1.3,fz-1.3,fx+1.3,fz+1.3])}
+    var FL=[0xe2361b,0xf3c623,0xff6fb5,0xb565ff,0xffffff];for(var fi=0;fi<8;fi++){var fa=fi/8*Math.PI*2,fx=PLAZA.x+Math.cos(fa)*15,fz=PLAZA.z+Math.sin(fa)*15;if(Math.abs(fx)<4)continue;M(new THREE.CylinderGeometry(1.2,1.3,.35,14),0x7a5a3a,fx,.17,fz);for(var fj=0;fj<9;fj++)M(new THREE.SphereGeometry(.18,6,5),FL[(Math.random()*FL.length)|0],fx+rnd()*1.8,.45,fz+rnd()*1.8,{ns:1});box.push([fx-1.3,fz-1.3,fx+1.3,fz+1.3])}
     var lamp=function(x,z){M(new THREE.CylinderGeometry(.07,.1,4,8),0x2b2b2b,x,2,z);M(new THREE.SphereGeometry(.28,10,8),new THREE.MeshBasicMaterial({color:0xfff2c0}),x,4.1,z,{ns:1});box.push([x-.2,z-.2,x+.2,z+.2])};
     [-60,-40,-20,20,40,60].forEach(function(x){lamp(x,37.5)});[-20,10,-10,-30].forEach(function(z){lamp(-34.5,z);lamp(34.5,z)});
-    /* boutique */
-    var sh=new THREE.Group();sh.position.set(SHOP.x,0,SHOP.z);sh.rotation.y=-Math.PI/2+.35;sc.add(sh);var shm=function(geo,col,x,y,z){var me=new THREE.Mesh(geo,lam(col));me.position.set(x,y,z);me.castShadow=true;me.receiveShadow=true;sh.add(me);return me};
-    shm(new THREE.BoxGeometry(5,2.8,3),0xf1ece2,0,1.4,-.6);shm(new THREE.BoxGeometry(5.2,1.1,.6),0x8a5a3a,0,.55,1.1);
-    var aw=cvTex(256,64,function(g,w,h){for(var i=0;i<8;i++){g.fillStyle=i%2?'#f1ece2':'#e2361b';g.fillRect(i*w/8,0,w/8,h)}});var awn=new THREE.Mesh(new THREE.BoxGeometry(5.6,.12,2.4),[lam(0xe2361b),lam(0xe2361b),new THREE.MeshLambertMaterial({map:aw}),lam(0xe2361b),lam(0xe2361b),lam(0xe2361b)]);awn.position.set(0,3,.7);awn.rotation.x=.18;awn.castShadow=true;sh.add(awn);
-    [-2.4,2.4].forEach(function(px){shm(new THREE.CylinderGeometry(.06,.06,3,6),0x2b2b2b,px,1.5,1.7)});
-    for(var ri=0;ri<5;ri++){var rr=RACKETS[ri+1],rkm=new THREE.Mesh(new THREE.TorusGeometry(.22,.03,6,18),lam(rr.f));rkm.scale.y=1.3;rkm.position.set(-1.8+ri*.9,1.9,.92);sh.add(rkm);var hd=new THREE.Mesh(new THREE.CylinderGeometry(.025,.03,.4,6),lam(0x222222));hd.position.set(-1.8+ri*.9,1.42,.92);sh.add(hd)}
-    for(var bj=0;bj<6;bj++){var bm=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),lam(BALLS[bj].c));bm.position.set(-1.5+bj*.6,1.2,1.15);sh.add(bm)}
-    var sign=cvTex(512,96,function(g,w,h){g.fillStyle='#141210';g.fillRect(0,0,w,h);g.font='400 58px Anton, Impact, sans-serif';g.textAlign='center';g.fillStyle='#f3c623';g.fillText('BOUTIQUE',w/2,64)});var sgm=new THREE.Mesh(new THREE.PlaneGeometry(4,.75),new THREE.MeshBasicMaterial({map:sign}));sgm.position.set(0,3.6,.95);sgm.rotation.x=.1;sh.add(sgm);
-    var vend=person(0xf3c623,0x141210,0xd8a070,0x3a2a1a);sh.add(vend);vend.rotation.y=Math.PI;
-    box.push([SHOP.x-3,SHOP.z-3,SHOP.x+3,SHOP.z+3]);
     /* les courts */
     var NW=12.8*K,NP=6.4*K;
     var nt=cvTex(256,32,function(g,w,h){g.clearRect(0,0,w,h);g.strokeStyle='rgba(20,20,20,.85)';g.lineWidth=1;for(var x=0;x<w;x+=6){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}for(var y=0;y<h;y+=6){g.beginPath();g.moveTo(0,y);g.lineTo(w,y);g.stroke()}});nt.wrapS=THREE.RepeatWrapping;nt.repeat.x=8;
@@ -282,35 +271,26 @@
       var them=S.duo?'J2':W.parc&&S.foe?S.foe:'Ordi';
       C.hud('<span>'+(S.duo?'J1':'Toi')+' <b>'+S.games[0]+'</b> jeux</span><span><b>'+scoreText()+'</b></span><span>'+them+' <b>'+S.games[1]+'</b> jeux</span><span>'+(S.state==='serve'?(S.fault?'2e balle · ':'')+(S.duo?'Service de '+(S.server===0?'J1':'J2')+' (maintiens puis lâche)':S.server===0?'À toi de servir : maintiens Espace puis lâche':'Service '+them):S.state==='point'?S.msg:'Échange '+S.rally)+(W.parc?' · Échap : quitter':'')+'</span>')}
 
-  /* ---------- parc : balade, défis, boutique ---------- */
+  /* ---------- parc : balade, défis ---------- */
   function resetWorld(){W.mode='world';W.p={x:0,y:0,z:34,h:0,vy:0,run:0,mv:0,jl:0};W.cy=0;W.cp=.3;S=null;closeUI()}
   function backToWorld(){var c=COURTS[W.court];W.mode='world';W.p.x=c.x;W.p.z=c.z+(c.indoor?24:28.5);W.p.y=0;W.p.vy=0;W.p.h=0;W.cy=0;S=null;MD=false}
   function startParcMatch(C,ci,fi){var f=FOES[fi];W.court=ci;W.mode='match';W.mcam=0;newMatch(f[0],false);S.foe=f[1];closeUI();hint(null);C.pop(f[1]+' · '+DIF[f[0]].name,'#f3c623','44px')}
-  function nearWhat(){var P=W.p;if(Math.hypot(P.x-SHOP.x,P.z-SHOP.z)<5.5)return {t:'shop'};for(var i=0;i<COURTS.length;i++){var c=COURTS[i];if(Math.abs(P.x-c.x)<12.8&&Math.abs(P.z-c.z)<(c.indoor?29:29.5))return {t:'court',c:i}}return null}
+  function nearWhat(){var P=W.p;for(var i=0;i<COURTS.length;i++){var c=COURTS[i];if(Math.abs(P.x-c.x)<12.8&&Math.abs(P.z-c.z)<(c.indoor?29:29.5))return {t:'court',c:i}}return null}
   function css(){if(document.getElementById('tns-css'))return;var s=document.createElement('style');s.id='tns-css';s.textContent=
     '.tns-hint{position:absolute;left:50%;bottom:5%;transform:translateX(-50%);background:rgba(20,18,16,.86);color:#f1ece2;font:600 14px/1.35 monospace;padding:8px 14px;border:2px solid #f3c623;pointer-events:none;z-index:5;white-space:nowrap}'+
     '.tns-ui{position:absolute;inset:0;background:rgba(20,18,16,.92);color:#f1ece2;z-index:7;overflow:auto;padding:16px 20px;font:500 14px/1.4 monospace}'+
     '.tns-ui h3{font:400 30px/1 Anton,Impact,sans-serif;margin:0 0 6px;color:#f3c623;letter-spacing:.02em}.tns-ui h4{margin:14px 0 6px;font:400 20px Anton,Impact,sans-serif;color:#f1ece2}'+
     '.tns-x{position:absolute;right:14px;top:12px;background:#e2361b;color:#fff;border:0;font:700 13px monospace;padding:6px 10px;cursor:pointer}'+
-    '.tns-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.tns-it{background:#24211e;border:2px solid #3a3630;padding:8px;display:flex;flex-direction:column;gap:5px}.tns-it.on{border-color:#3fe09a}'+
-    '.tns-sw{height:34px;border:2px solid #141210}.tns-it b{font-size:13px}.tns-it i{font-style:normal;font-size:11px;opacity:.75}.tns-it button,.tns-foe button{background:#f3c623;border:0;color:#141210;font:700 13px monospace;padding:6px;cursor:pointer}.tns-it button:disabled{opacity:.45;cursor:default}'+
+    '.tns-foe button{background:#f3c623;border:0;color:#141210;font:700 13px monospace;padding:6px;cursor:pointer}'+
     '.tns-foe{display:flex;flex-direction:column;gap:10px;max-width:440px;margin:24px auto}.tns-foe button{font-size:16px;padding:12px;text-align:left}.tns-foe small{display:block;font-weight:500;font-size:12px;margin-top:3px}';document.head.appendChild(s)}
   function hint(t){if(!CC)return;var st=CC.cv.parentNode,h=st.querySelector('.tns-hint');if(!t){if(h)h.hidden=true;return}if(!h){css();h=document.createElement('div');h.className='tns-hint';st.appendChild(h)}if(h.textContent!==t)h.textContent=t;h.hidden=false}
   function closeUI(){if(UI){UI.remove();UI=null}W.ui=null}
   function openUI(html){closeUI();css();try{if(document.pointerLockElement)document.exitPointerLock()}catch(e){}var d=document.createElement('div');d.className='tns-ui';d.innerHTML='<button type="button" class="tns-x" data-x="1">Fermer (Échap)</button>'+html;CC.cv.parentNode.appendChild(d);UI=d;CC.keys={};MD=false;
     d.addEventListener('pointerdown',function(e){e.stopPropagation()});
-    d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.x){closeUI();return}if(b.dataset.foe!=null){startParcMatch(CC,W.ui.c,+b.dataset.foe);return}if(b.dataset.buy){buy(b.dataset.buy);return}if(b.dataset.eq)equip(b.dataset.eq)});return d}
+    d.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;if(b.dataset.x){closeUI();return}if(b.dataset.foe!=null){startParcMatch(CC,W.ui.c,+b.dataset.foe);return}});return d}
   function openFoes(ci){var c=COURTS[ci];openUI('<div class="tns-foe"><h3>'+c.n+'</h3><div>Choisis ton adversaire (touches 1, 2, 3). Un set en 3 jeux gagnants.</div>'+FOES.map(function(f,i){return '<button type="button" data-foe="'+i+'">'+(i+1)+' · '+f[1]+' — '+DIF[f[0]].name+'<small>Victoire : +'+f[2]+' zgegcoins · battu '+(PP.store('tennis-w-'+f[0])|0)+' fois</small></button>'}).join('')+'</div>');W.ui={t:'foe',c:ci}}
-  function hex(c){return '#'+('00000'+c.toString(16)).slice(-6)}
-  function openShop(){var o=shop(),c=coins();var item=function(kind,it){var id=kind+'-'+it.id,own=it.id==='base'||o.o.indexOf(id)>=0,eq=(kind==='r'?o.r:o.b)===it.id,p=PRICE[it.r]||0;
-      var sw=kind==='r'?'background:linear-gradient(90deg,'+hex(it.f)+' 60%,'+hex(it.s)+' 60%)':it.rb?'background:linear-gradient(90deg,#e2361b,#f3c623,#3fe09a,#3fa9ff,#b565ff)':'background:'+hex(it.c);
-      return '<div class="tns-it'+(eq?' on':'')+'"><div class="tns-sw" style="'+sw+'"></div><b>'+it.n+'</b><i>'+(it.r?RAR[it.r]+' · '+p+' zgeg':'De base')+(it.tr?' · traînée':'')+(it.em?' · brille':'')+'</i>'+(eq?'<button type="button" disabled>Équipée</button>':own?'<button type="button" data-eq="'+id+'">Équiper</button>':'<button type="button" data-buy="'+id+'"'+(c<p?' disabled':'')+'>'+(c<p?'Il faut '+p+' zgeg':'Acheter · '+p+' zgeg')+'</button>')+'</div>'};
-    openUI('<h3>Boutique du parc</h3><div>Tu as <b>'+c.toLocaleString('fr-FR')+'</b> zgegcoins. Gagne des matchs dans le parc pour en avoir plus. Tes achats sont gardés pour les prochaines parties.</div><h4>Raquettes</h4><div class="tns-g">'+RACKETS.map(function(r){return item('r',r)}).join('')+'</div><h4>Balles</h4><div class="tns-g">'+BALLS.map(function(b){return item('b',b)}).join('')+'</div>');W.ui={t:'shop'}}
-  function buy(id){var kind=id[0],it=byId(kind==='r'?RACKETS:BALLS,id.slice(2)),p=PRICE[it.r]||0,c=coins(),o=shop();if(o.o.indexOf(id)>=0)return;if(c<p){PP.toast('Pas assez de zgegcoins ('+c+' / '+p+')','warn');return}
-    PP.store('zg',c-p);if(PP.zg)PP.zg.refresh();o.o.push(id);if(kind==='r')o.r=it.id;else o.b=it.id;saveShop(o);applySkins();PP.toast(it.n+' : achetée et équipée (−'+p+' zgegcoins)','ok');sfx.play('win');openShop()}
-  function equip(id){var o=shop(),kind=id[0];if(kind==='r')o.r=id.slice(2);else o.b=id.slice(2);saveShop(o);applySkins();sfx.play('pickup');openShop()}
   function applySkins(){if(!WORLD)return;var o=shop(),mine=CC&&CC.mode==='online'&&!PP.net.isHost?WORLD.ai:WORLD.me,other=mine===WORLD.me?WORLD.ai:WORLD.me;skinRacket(mine,o.r);skinRacket(other,'base');W.bs=byId(BALLS,o.b);WORLD.ball.material.color.setHex(W.bs.c);WORLD.ball.material.emissive.setHex(W.bs.em||0x2a3300);WORLD.ghosts.forEach(function(g){g.material.color.setHex(W.bs.c)})}
-  function interact(C){if(W.mode!=='world'||W.ui)return;var n=W.near;if(!n)return;if(n.t==='shop')openShop();else openFoes(n.c)}
+  function interact(C){if(W.mode!=='world'||W.ui)return;var n=W.near;if(!n)return;openFoes(n.c)}
   function worldStep(C,dt){var k=C.keys,P=W.p;
     if(!W.ui){var f=(k.ArrowUp||k.KeyW?1:0)-(k.ArrowDown||k.KeyS?1:0),s=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),L=Math.hypot(f,s),run=k.ShiftLeft||k.ShiftRight,sp=run?10.5:5.6;
       var cy=W.cy,fx=-Math.sin(cy),fz=-Math.cos(cy),rx=Math.cos(cy),rz=-Math.sin(cy),vx=0,vz=0;
@@ -320,8 +300,8 @@
     else P.mv=0;
     P.vy-=18*dt;P.y=Math.max(0,P.y+P.vy*dt);if(P.y<=0)P.vy=0;
     W.near=nearWhat();var c=coins();
-    hint(W.ui?null:W.near?(W.near.t==='shop'?'E (ou clic) : ouvrir la boutique':'E (ou clic) : défier un joueur · '+COURTS[W.near.c].n):null);
-    C.hud('<span>Parc de tennis</span><span><b>'+c.toLocaleString('fr-FR')+'</b> zgegcoins</span><span>'+(W.near?(W.near.t==='shop'?'Boutique':COURTS[W.near.c].n):inHall(P.x,P.z)?'Salle couverte':'Balade')+'</span><span>Victoires : <b>'+((PP.store('tennis-w-facile')|0)+(PP.store('tennis-w-moyen')|0)+(PP.store('tennis-w-difficile')|0))+'</b></span>')}
+    hint(W.ui?null:W.near?('E (ou clic) : défier un joueur · '+COURTS[W.near.c].n):null);
+    C.hud('<span>Parc de tennis</span><span><b>'+c.toLocaleString('fr-FR')+'</b> zgegcoins</span><span>'+(W.near?COURTS[W.near.c].n:inHall(P.x,P.z)?'Salle couverte':'Balade')+'</span><span>Victoires : <b>'+((PP.store('tennis-w-facile')|0)+(PP.store('tennis-w-moyen')|0)+(PP.store('tennis-w-difficile')|0))+'</b></span>')}
   /* les joueurs qui s'entraînent et les promeneurs */
   function lifeStep(dt,t){var w=WORLD;
     w.rally.forEach(function(r,i){var c=COURTS[i],busy=W.mode==='match'&&(S?S.court:W.court)===i;r.a.visible=r.b.visible=r.ball.visible=!busy;if(busy)return;
@@ -345,10 +325,10 @@
     setup:function(C){CC=C;PP.ag.three(C);if(!WORLD){WORLD=buildWorld(C);C.cam.fov=58;C.cam.near=.3;C.cam.far=420;C.cam.updateProjectionMatrix();document.addEventListener('mousemove',onLook)}
       W.parc=C.mode==='parc';closeUI();hint(null);
       if(W.parc)resetWorld();else{W.mode='match';W.court=0;W.mcam=0;fresh(C)}applySkins();this.draw(C,0);
-      if(W.parc){C.keysText('<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches se déplacer · <kbd>Maj</kbd> sprint · <kbd>Espace</kbd> sauter · souris : tourner la caméra (clic pour la capturer) · <kbd>E</kbd> défier un joueur / boutique · en match : <b>maintiens</b> <kbd>Espace</kbd> pour charger, <b>lâche</b> pour frapper, <kbd>Échap</kbd> abandonner');
-        C.over('Parc de tennis','Balade-toi dans le parc : <b>4 courts</b> (central, terre battue, gazon, salle couverte), des joueurs qui s\'entraînent et une <b>boutique</b> de raquettes et de balles.<br>Approche-toi d\'un court et appuie sur <b>E</b> pour défier Léo, Inès ou Max. Chaque victoire rapporte des zgegcoins.<br>En match, <b>maintiens</b> Espace pour charger ta frappe et <b>lâche</b> quand la balle arrive.','Entrer dans le parc')}
+      if(W.parc){C.keysText('<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches se déplacer · <kbd>Maj</kbd> sprint · <kbd>Espace</kbd> sauter · souris : tourner la caméra (clic pour la capturer) · <kbd>E</kbd> défier un joueur · en match : <b>maintiens</b> <kbd>Espace</kbd> pour charger, <b>lâche</b> pour frapper, <kbd>Échap</kbd> abandonner');
+        C.over('Parc de tennis','Balade-toi dans le parc : <b>4 courts</b> (central, terre battue, gazon, salle couverte) et des joueurs qui s\'entraînent.<br>Approche-toi d\'un court et appuie sur <b>E</b> pour défier Léo, Inès ou Max. Chaque victoire rapporte des zgegcoins.<br>En match, <b>maintiens</b> Espace pour charger ta frappe et <b>lâche</b> quand la balle arrive.','Entrer dans le parc')}
       else{C.keysText('<kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> se déplacer · <b>maintiens</b> <kbd>Espace</kbd> (ou le clic) pour charger la frappe, <b>lâche</b> pour frapper / servir · zone rouge de la jauge = très fort mais risqué · la direction tenue en lâchant : côté = vers la ligne, avant = plus long, arrière = amorti');
-        C.over('Tennis · '+S.D.name,'Un set contre l\'ordi sur le court central : le premier à <b>4 jeux</b> (avec 2 d\'écart) gagne.<br><b>Maintiens</b> Espace pour charger ta frappe (jauge au-dessus de ta tête) et <b>lâche</b> quand la balle arrive. Plus c\'est chargé, plus c\'est long et rapide ; dans la zone rouge, ça part souvent dehors.'+(S.D.auto?'<br>En Facile, ton perso frappe tout seul : tu peux quand même charger pour taper plus fort.':'')+'<br>Pour te balader, choisir ton court et passer à la boutique : mode <b>Parc</b>.<br>Victoires : <b>'+(PP.store('tennis-w-'+C.mode)|0)+'</b>','Jouer')}},
+        C.over('Tennis · '+S.D.name,'Un set contre l\'ordi sur le court central : le premier à <b>4 jeux</b> (avec 2 d\'écart) gagne.<br><b>Maintiens</b> Espace pour charger ta frappe (jauge au-dessus de ta tête) et <b>lâche</b> quand la balle arrive. Plus c\'est chargé, plus c\'est long et rapide ; dans la zone rouge, ça part souvent dehors.'+(S.D.auto?'<br>En Facile, ton perso frappe tout seul : tu peux quand même charger pour taper plus fort.':'')+'<br>Pour te balader et choisir ton court : mode <b>Parc</b>.<br>Victoires : <b>'+(PP.store('tennis-w-'+C.mode)|0)+'</b>','Jouer')}},
     start:function(C){if(W.parc)resetWorld();else{W.mode='match';fresh(C)}applySkins()},
     close:function(){closeUI();hint(null)},
     duo:{j1:{U:['KeyW','KeyZ','ArrowUp'],D:['KeyS','ArrowDown'],L:['KeyA','KeyQ','ArrowLeft'],R:['KeyD','ArrowRight'],F:['Space']},j2:{F:['KeyP']},sides:['côté proche','côté du fond'],get:function(){return S},set:function(s){S=s}},duoSolo:'moyen',

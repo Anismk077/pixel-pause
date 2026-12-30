@@ -76,21 +76,6 @@
   function cp(S,i){var p=S.p[i];if(p.s!==1&&p.s!==2)return;var good=p.c>=.6&&p.c<=.85;if(!good){p.s=4;p.burn=.8;S.miss++;K.sfx('hurt');if(S.miss>=3)S.end('<b>'+S.score+'</b> crêpes servies.');return}
     if(p.s===1){p.s=5;p.fl=.4;K.sfx('ui')}else{p.s=0;p.w=0;S.add(1);K.sfx('pickup');K.burst(S,160+i*320,300,YEL,14)}}
 
-  /* ===== 36. TRI SÉLECTIF ===== */
-  var TR=[['Bouteille','verre',GRN],['Journal','papier',BLU],['Canette','plastique',YEL],['Pot','verre',GRN],['Carton','papier',BLU],['Flacon','plastique',YEL],['Brique','plastique',YEL],['Bocal','verre',GRN],['Enveloppe','papier',BLU]];
-  var BINS=[['verre',GRN],['papier',BLU],['plastique',YEL]];
-  PP.mini({id:'mjtri',intro:'Les déchets arrivent sur le tapis. Envoie chacun dans la bonne poubelle : verre (vert), papier (bleu), emballages (jaune). 3 erreurs et c\'est fini.',keys:'<kbd>1</kbd> verre · <kbd>2</kbd> papier · <kbd>3</kbd> emballages · ou clic sur la poubelle',
-    init:function(S){S.q=[];S.sp=0;S.err=0;S.x=0},
-    hud:function(S){return '<span>Triés <b>'+S.score+'</b></span><span>Erreurs <b>'+S.err+' / 3</b></span>'},
-    step:function(S,C,dt){var v=60+S.score*3;S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.8,2.4-S.score*.05);S.q.push({x:-60,o:K.pick(TR)})}S.q.forEach(function(q){q.x+=v*dt});if(S.q[0]&&S.q[0].x>W-120){S.q.shift();terr(S)}},
-    key:function(S,k,down){var m=/^(Digit|Numpad)([1-3])$/.exec(k);if(down&&m)tsort(S,+m[2]-1)},
-    mouse:function(S,t,x,y){if(t==='down'&&y>330)tsort(S,K.clamp(Math.floor((x-120)/240),0,2))},
-    draw:function(S,g){K.bg(g,'#2b2622');K.box(g,0,190,W,30,'#4a4540',INK,3);for(var i=0;i<16;i++){var xx=((i*64+S.t*(60+S.score*3))%1024)-32;K.line(g,xx,195,xx,215,'#3a3630',3)}
-      S.q.forEach(function(q,i){var o=q.o;K.box(g,q.x-40,110,80,80,o[2],INK,3,10);K.mono(g,o[0],q.x,150,13,INK);if(i===0)K.mono(g,'▼',q.x,95,18,CR)});
-      BINS.forEach(function(b,i){var x=240+i*240;K.box(g,x-80,350,160,150,b[1],INK,4,12);K.box(g,x-90,335,180,24,b[1],INK,4,6);K.txt(g,b[0].toUpperCase(),x,430,26,INK);K.mono(g,String(i+1),x,470,16,INK)})}});
-  function tsort(S,i){var q=S.q.shift();if(!q)return;if(q.o[1]===BINS[i][0]){S.add(1);K.sfx('pickup');K.burst(S,240+i*240,350,BINS[i][1],10)}else terr(S)}
-  function terr(S){S.err++;K.sfx('hurt');S.C.shake(6);if(S.err>=3)S.end('<b>'+S.score+'</b> déchets bien triés.')}
-
   /* ===== 37. BOUCLIER : protège les villes ===== */
   PP.mini({id:'mjbouclier',intro:'Des missiles tombent sur tes 6 villes. Clique pour faire exploser un bouclier sur leur chemin. Tes tirs sont limités par vague.',keys:'Clic ou toucher pour tirer',
     init:function(S){S.city=[0,1,2,3,4,5].map(function(i){return {x:100+i*150+(i>2?60:0),alive:true}});S.m=[];S.ex=[];S.sh=[];S.wave=0;S.left=0;S.ammo=0;S.wt=1},
