@@ -103,22 +103,28 @@
   function trTree(root){if(LANG==='fr'||!root)return;if(root.nodeType===3){trText(root);return}
     if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE'||root.tagName==='CANVAS')return;
     if(root.tagName==='KBD')qwerty(root);else if(root.firstElementChild)root.querySelectorAll('kbd').forEach(qwerty);
-    var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))trText(n);
+    var w=(root.ownerDocument||document).createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))trText(n);
     ATT.forEach(function(a){trAtt(root,a)});
     root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(function(i){ATT.forEach(function(a){trAtt(i,a)})})}
-  if(LANG!=='fr'){document.documentElement.lang=LANG;document.title='Pixel Pause — solo games and games with friends';if(XL[LANG]&&XL[LANG].rtl)document.documentElement.classList.add('pp-rtl');trTree(document.body);
-    new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAtt(m.target,m.attributeName);else m.addedNodes.forEach(trTree)})}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATT});
+  /* branche la traduction sur une page : le site, et les jeux libres ouverts dans un cadre (libres/pp-pont.js) */
+  function brancher(win){if(LANG==='fr')return;var doc=win.document;doc.documentElement.lang=LANG;
     /* texte dessiné dans les jeux (canvas 2D, et textures des jeux 3D) */
-    if(window.CanvasRenderingContext2D){var CP=CanvasRenderingContext2D.prototype;['fillText','strokeText','measureText'].forEach(function(m){var o=CP[m];if(typeof o!=='function')return;
+    if(win.CanvasRenderingContext2D){var CP=win.CanvasRenderingContext2D.prototype;['fillText','strokeText','measureText'].forEach(function(m){var o=CP[m];if(typeof o!=='function')return;
       CP[m]=function(t){if(typeof t==='string'&&t.length>1){var r=tr(t,1);if(r!==t){var a=Array.prototype.slice.call(arguments);a[0]=r;return o.apply(this,a)}}return o.apply(this,arguments)}})}
     /* nombres et dates : « 12 500 » et « 28 déc. » s'écrivent à la façon de la langue choisie */
-    [[Number,['toLocaleString']],[Date,['toLocaleString','toLocaleDateString','toLocaleTimeString']]].forEach(function(x){x[1].forEach(function(m){var o=x[0].prototype[m];
+    [[win.Number||Number,['toLocaleString']],[win.Date||Date,['toLocaleString','toLocaleDateString','toLocaleTimeString']]].forEach(function(x){x[1].forEach(function(m){var o=x[0].prototype[m];
       x[0].prototype[m]=function(l,opt){return o.call(this,l==='fr-FR'||l==='fr'?LANG:l,opt)}})});
     /* messages des fenêtres du navigateur */
-    ['alert','confirm','prompt'].forEach(function(f){var o=window[f];if(typeof o!=='function')return;window[f]=function(msg){var a=Array.prototype.slice.call(arguments);if(typeof msg==='string')a[0]=tr(msg,0);return o.apply(window,a)}})}
+    ['alert','confirm','prompt'].forEach(function(f){var o=win[f];if(typeof o!=='function')return;win[f]=function(msg){var a=Array.prototype.slice.call(arguments);if(typeof msg==='string')a[0]=tr(msg,0);return o.apply(win,a)}});
+    function page(){trTree(doc.body);
+      new win.MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAtt(m.target,m.attributeName);else m.addedNodes.forEach(trTree)})}).observe(doc.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATT})}
+    if(doc.body)page();else doc.addEventListener('DOMContentLoaded',page)}
+  if(LANG!=='fr'){document.title='Pixel Pause — solo games and games with friends';if(XL[LANG]&&XL[LANG].rtl)document.documentElement.classList.add('pp-rtl')}
+  brancher(window);
+
   /* mots à taper ou à chercher (jeux de lettres) : jamais traduits dans un canvas */
   function libre(listes){listes.forEach(function(l){l.forEach(function(w){NOCV.add(nrm(w))})})}
-  window.PP_LANGUE={lang:LANG,t:t,xl:XL,libre:libre};
+  window.PP_LANGUE={lang:LANG,t:t,xl:XL,libre:libre,brancher:brancher};
   /* la page est traduite : on l'affiche (voir le petit script en haut d'index.html) */
   document.documentElement.classList.remove('pp-tr');
 })();
