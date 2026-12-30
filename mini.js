@@ -70,7 +70,7 @@
     function present(){q=q.filter(here);(net.players||[]).forEach(function(p){if(q.indexOf(p.id)<0)q.push(p.id)})}
     function tally(){var a=Object.keys(V.wins).filter(here).sort(function(x,y){return V.wins[y]-V.wins[x]});return a.length?'<br><br><b>Victoires</b><br>'+a.map(function(i){return PP.esc(nameOf(i))+' : <b>'+V.wins[i]+'</b>'}).join('<br>'):''}
     V.need=2;
-    V.launch=function(){if(!net.isHost)return;present();if(q.length<V.need){PP.toast('Il faut un pote dans le salon pour ce duel','warn');if(PP.potes)PP.potes.invite();return}
+    V.launch=function(){if(!net.isHost)return;present();if(q.length<V.need){PP.toast('Il faut un pote dans le salon pour ce duel','warn');return}
       net.all({t:'vs-go',g:d.id,seats:q.slice(0,d.vs.n).map(function(i){return {id:i,n:nameOf(i)}})})};
     V.begin=function(C,seats){C._vs={seats:seats,me:-1,host:net.isHost,t:0,last:''};seats.forEach(function(s,i){if(s.id===net.me.id)C._vs.me=i});C.hide();var st=PP.$(C.id+'-start');if(st)st.hidden=false;C.cd=true;try{C.d.start(C);C.go()}finally{C.cd=false}
       var S=get();if(S.duel.me<0)PP.toast('Tu regardes ce match, tu joues au prochain','ok')};
@@ -88,7 +88,7 @@
       if(S.duel.host){v.step(S,C,dt);if(S.over)return;S.duel.t-=dt;if(S.duel.t<=0){S.duel.t=1/(v.hz||8);push(S)}}else if(v.anim)v.anim(S,C,dt)};
     V.input=function(S,e){if(S.duel.me<0||!d.vs.input)return;var a=d.vs.input(S,e);if(a!=null)S.vsSend(a)};
     V.intro=function(C){present();var n=q.length,h=net.isHost,who=n>=2?PP.esc(nameOf(q[0]))+' contre '+PP.esc(nameOf(q[1])):'';
-      C.over((d.title||C.L.n)+' · entre potes',d.vs.regle+'<br><br>'+(n>2?'<b>Le gagnant reste</b>, le suivant du salon prend sa revanche. Les autres regardent en direct.':n===2?'<b>'+who+'</b>':'<b>Il faut un pote</b> : envoie-lui le lien du salon.')+(h?'':'<br><i>Le chef du salon lance la partie.</i>'),n<V.need?'Inviter un pote':h?'Lancer':'Demander le départ',function(){if(n<V.need&&(net.players||[]).length<V.need){if(PP.potes)PP.potes.invite();return}if(h)V.launch();else askHost(d,C)})};
+      C.over((d.title||C.L.n)+' · entre potes',d.vs.regle+'<br><br>'+(n>2?'<b>Le gagnant reste</b>, le suivant du salon prend sa revanche. Les autres regardent en direct.':n===2?'<b>'+who+'</b>':'<b>Il faut un pote</b> : envoie-lui le lien du salon.')+(h?'':'<br><i>Le chef du salon lance la partie.</i>'),n<V.need?'Aller au salon':h?'Lancer':'Demander le départ',function(){if(n<V.need&&(net.players||[]).length<V.need){PP.go('room');return}if(h)V.launch();else askHost(d,C)})};
     V.msg=function(m,from,S,C){if(m.t==='players'){present();
         if(S.duel&&S.duel.host&&!S.over){S.duel.seats.forEach(function(s,i){if(here(s.id)||s.gone)return;s.gone=1;S.vsEnd(1-i,PP.esc(s.n)+' a quitté la partie.')})}
         else if(!C.running&&!V.ended&&!S.duel)V.intro(C);return}

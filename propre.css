@@ -2,7 +2,9 @@
    avec des traits fins, pas d'ombre décalée, une seule police pour les textes et rien qui bouge au défilement.
    L'encre pleine est réservée à ce qui est sélectionné ou à l'action principale. */
 /* la police « machine à écrire » ne sert plus que pour les scores et l'intérieur des jeux */
-:root{--mono:var(--font)}
+:root{--mono:var(--font);
+  /* largeur de la page d'un jeu : aussi grande que possible sans que le jeu dépasse de l'écran en hauteur */
+  --pw:min(1050px,max(880px,(100vh - 190px)*1.778))}
 .stage,.geo-stage,.hud,kbd,.pad{--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
 [hidden]{display:none!important}
 .wrap{max-width:1180px}
@@ -115,7 +117,7 @@ header nav .nl{line-height:1.25}header nav .nl::first-letter{text-transform:uppe
 .pp-ingame .view.on>.back button{font-size:14px;padding:9px 13px}
 .pp-ingame .view.on>h2{padding-right:170px}
 .view:not(:has(>.stage)) .potes-bar{max-width:none}
-@media (min-width:1010px){.view:not(#v-tours):has(>.stage.wide)>h2{max-width:960px;margin-left:auto;margin-right:auto}.pp-ingame .view.on:not(#v-tours):has(>.stage.wide)>.back{right:calc((100% - 960px)/2)}}
+@media (min-width:1010px){.view:not(#v-tours):has(>.stage.wide)>h2{max-width:var(--pw);margin-left:auto;margin-right:auto}.pp-ingame .view.on:not(#v-tours):has(>.stage.wide)>.back{right:max(0px,calc((100% - var(--pw))/2))}}
 @media (max-width:720px){.pp-ingame .view.on{padding-top:50px}.pp-ingame .view.on>.back{top:10px;right:auto;left:0}.pp-ingame .view.on>h2{margin-top:12px;padding:0}}
 .stage,.geo-stage{border:0;border-radius:var(--r2);box-shadow:none}
 .stage.fs-on,.stage.ft-full{border-radius:0!important}
@@ -125,27 +127,38 @@ header nav .nl{line-height:1.25}header nav .nl::first-letter{text-transform:uppe
 .overlay button.ink{background:var(--acc);border-color:var(--acc);color:#fff}
 .overlay button.ghost,.overlay button.line,.overlay>button:not([class]),.overlay .row>button:not([class]){background:transparent;border-color:rgba(241,236,226,.55);color:#f1ece2}
 .overlay button.ghost:hover,.overlay button.line:hover,.overlay button.ink:hover,.overlay>button:not([class]):hover,.overlay .row>button:not([class]):hover{background:#f1ece2;border-color:#f1ece2;color:var(--text)}
-.modes{gap:8px}
-.mode,.pp-anim .modes .mode{border:1px solid var(--line);border-radius:var(--r2);animation:none}
-.mode:hover,.pp-anim .mode:hover{border-color:var(--text);box-shadow:none;background:var(--panel)}
-.mode.on,.mode.on:hover{background:var(--text);color:#fff;border-color:var(--text)}
-.mode span{font:400 13.5px/1.35 var(--font)}.mode.on span{color:#bdb4a5}
+.modes,.hud,.keys,.pad,.stage-bar,.potes-bar,.pl-p,.av,.view.pl-on .stage:has(>.overlay),.stage.wide{max-width:var(--pw)}
+/* choix du mode au-dessus du jeu : une seule barre, le mode choisi en noir */
+.modes{gap:4px;padding:4px;background:var(--bg2);border-radius:var(--r2);margin-bottom:16px}
+.mode,.pp-anim .modes .mode{border:0;background:transparent;border-radius:var(--r);animation:none;padding:14px 18px;flex:1 1 180px}
+.mode:hover,.pp-anim .mode:hover{border:0;box-shadow:none;background:var(--panel)}
+.modes .mode.on,.modes .mode.on:hover,.pp-anim .modes .mode.on,.pp-anim .modes .mode.on:hover{background:var(--text);color:#fff}
+.mode b{font-size:21px}
+.mode span{font:400 14.5px/1.35 var(--font)}.mode.on span{color:#cfc7b8}
+@media (max-width:720px){.mode,.pp-anim .modes .mode{flex-basis:calc(50% - 2px);box-sizing:border-box;padding:12px}.mode b{font-size:18px}.mode span{font-size:13px}}
 .hud span{border:1px solid var(--line);border-radius:var(--r);font:600 13px var(--mono)}
 .stage-bar button{font:600 14px var(--font)}
 .potes-bar{margin-bottom:14px}
-.pb-go,.pb-inv{font:600 15px/1 var(--font);text-transform:none;letter-spacing:0;border-radius:var(--r);box-shadow:none!important;padding:12px 16px}
-.pb-go:hover,.pb-inv:hover{transform:none;background:#b92812}
-.av .av-go,.av .av-c{border-radius:var(--r2);overflow:hidden}
-.av .av-c{border:1px solid var(--line)}
-.av .av-go:hover,.av .av-go:active,.av .av-c:hover,.av .av-c:active{transform:none;box-shadow:none}
-.av .av-c:hover{border-color:var(--text)}
-.av-i{border-radius:var(--r)}
 .kt-car .kt-arr{border:1px solid var(--line)!important;box-shadow:none!important;border-radius:var(--r)!important}
 .kt-car [data-map]{border:2px solid var(--line)!important;box-shadow:none!important;border-radius:var(--r2)!important;overflow:hidden}
 .kt-car [data-map].on{border-color:var(--acc)!important}
 .ptv,.auth-box,.card-box{border:0;border-radius:var(--r2);box-shadow:0 20px 60px rgba(20,18,16,.35)}
 #imp-go{background:var(--text);color:#fff;border-color:var(--text)}#imp-go:hover{background:var(--acc);border-color:var(--acc)}
 @media (max-width:720px){.view.on>.stage:not(.fs-on):has(>.overlay:not([hidden])){min-height:400px}.stage>.overlay{z-index:7}}
+
+/* le classement sous chaque jeu : le podium à gauche, la suite à droite */
+.lb{margin:30px auto 6px;padding:20px 22px;border-radius:var(--r2);background:var(--panel)}
+.lb h3{font-size:26px;text-transform:uppercase}
+.lb-tabs button{font:600 14px/1 var(--font);padding:9px 13px;border-radius:99px}
+.lb-ppic,.lb-nopic,.lb-step.p1 .lb-nopic{border:0}
+.lb-pn{font:600 15px var(--font)}.lb-step b{font:600 14px var(--font);color:var(--mute);opacity:1}
+.lb-block{border:0;border-radius:var(--r) var(--r) 0 0;padding-top:10px}.lb-step.p1 .lb-block{background:#f0c64a}.lb-step.p2 .lb-block{background:#d3d4d3}.lb-step.p3 .lb-block{background:#dba878}
+.lb-podium{max-width:520px;margin:18px auto 0}.lb-step.p1 .lb-block{height:104px}.lb-step.p2 .lb-block{height:76px}.lb-step.p3 .lb-block{height:56px}.lb-block{box-sizing:border-box}
+.lb-list li{padding:9px 6px;font:500 16px var(--font)}.lb-list li.me{background:var(--text);border-radius:var(--r)}
+.lb-list li.lb-wait{border:0;padding:26px 6px;opacity:1;color:var(--mute)}
+.lb-me{font:400 15px/1.5 var(--font);color:var(--mute);opacity:1;margin-top:14px}.lb-me b{color:var(--text)}
+.lb-name label{font:400 14px var(--font)}.lb-name button{font:600 15px var(--font)}
+@media (min-width:900px){.lb:has(.lb-podium):has(.lb-list li:not(.lb-wait)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}.lb:has(.lb-podium)>.lb-head,.lb>.lb-me,.lb>.lb-name{grid-column:1/-1}.lb:has(.lb-podium) .lb-list{border-top:0;margin-top:14px}.lb-podium{width:100%;align-self:end}}
 
 /* « Duel de zgeg » : pendant une partie il se range dans la barre du haut, pour ne rien cacher du jeu */
 .zd-btn{border:0;border-radius:var(--r)}.zd-pan{box-shadow:0 12px 40px rgba(20,18,16,.22)}
@@ -161,7 +174,6 @@ header nav .nl{line-height:1.25}header nav .nl::first-letter{text-transform:uppe
 .view.pl-on .overlay>button.primary{border-radius:var(--r)}
 .pl-p li{border:1px solid var(--line);border-radius:var(--r2);background:var(--panel)}
 .pl-p li small,.pl-p li i{font-family:var(--font)}
-.pl-p li.pl-add{border:1px dashed var(--line2)}.pl-add button,.pl-add button:hover{font:600 14px var(--font);color:var(--text);background:transparent}.pl-add button:hover{background:var(--panel)}
 .ri,.ri:hover{border:0;border-radius:var(--r);overflow:clip}
 .rp-card:hover{transform:none;border-color:var(--text)}
 .rl-live,.rm-meta i,.rp-tags i{border-radius:99px;text-transform:none}
@@ -175,14 +187,12 @@ body .sr-b .ag-emo-btn,body .sr-b .ag-emo-btn:hover{border:1px solid var(--line2
 /* ---------- Autres pages ---------- */
 .acc-st,.acc-g,.acc-box2,.acc-card{border-radius:var(--r2);animation:none;box-shadow:none}
 .acc-st span{font:400 14px/1.3 var(--font);text-transform:none;letter-spacing:0}
-.acc-card,.cl-card,.cl-modes,.st2-nav,.bq-stage,.perso-stage{overflow:hidden}
+.acc-card,.bq-stage,.perso-stage{overflow:hidden}
 .acc-cta{border:0;border-radius:var(--r2);box-shadow:none}
-.cl-wrap,.bq-wrap{max-width:none}.cl-modes button.on{color:#fff}
-.cl-modes button,.f2-v button{border-radius:0}
-.cl-head,.bq-head{border-bottom:0}
-.cl-wallet{border:0;border-radius:var(--r2);background:#f0c64a}
-.cl-kick,.bq-kick{color:var(--mute);font:500 14px var(--font);text-transform:none;letter-spacing:0}
-.st2-b .st-row{border-bottom-style:solid}
+.bq-wrap{max-width:none}
+.f2-v button{border-radius:0}
+.bq-head{border-bottom:0}
+.bq-kick{color:var(--mute);font:500 14px var(--font);text-transform:none;letter-spacing:0}
 footer{border-top:1px solid var(--line);font:400 13px var(--font);margin-top:48px}
 
 /* ---------- « Au hasard » ---------- */
@@ -244,14 +254,12 @@ html:has(:fullscreen){scrollbar-gutter:auto}
   .pp-anim .gridv .row-game:hover::after{transform:none}
   .pp-anim .pp-nav2 header nav button .ni,.pp-anim header nav button .ni{transition:transform .25s cubic-bezier(.3,1.6,.5,1)}
   .pp-anim header nav button:hover .ni{transform:translateY(-2px) rotate(-6deg)}
-  .pp-anim .av .av-ga{transition:padding .2s}.pp-anim .av .av-go:hover .av-ga{padding-left:10px}
-  .pp-anim .av-gi{transition:transform .5s cubic-bezier(.2,.8,.2,1)}.pp-anim .av .av-go:hover .av-gi{transform:scale(1.05)}
+  .pp-anim .av .av-big svg,.pp-anim .av .av-c::after{transition:transform .2s cubic-bezier(.2,.8,.2,1)}.pp-anim .av .av-big:hover svg{transform:translateX(3px)}.pp-anim .av .av-c:hover::after{transform:translate(4px,-50%) rotate(45deg)}
 }
 .pp-anim .gridv .row-game:active{transform:scale(.985)!important}
 .pp-anim .rg-fav.on{animation:etoile .35s cubic-bezier(.3,1.7,.5,1)}
 @keyframes etoile{0%{transform:scale(.4) rotate(-40deg)}100%{transform:none}}
 .pp-anim .mode{transition:background-color .18s,color .18s,border-color .18s,transform .12s}
-.pp-anim .st2-b .st-row input[type=checkbox]::after{transition:left .18s cubic-bezier(.3,1.3,.5,1),transform .18s,background-color .18s}
 .pp-anim img.pp-la,.pp-anim .bq-ic>*{animation:fondu .25s ease both}
 @keyframes fondu{from{opacity:0}}
 

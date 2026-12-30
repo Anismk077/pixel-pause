@@ -9,7 +9,7 @@
   /* le visage 3D du perso, mis en cache */
   var FACES={};
   function me(){try{return PP.perso.get()}catch(e){return null}}
-  function face(a,size){if(!a||!PP.perso||!PP.perso.portrait)return null;var k=JSON.stringify(a)+size;if(!FACES[k]){try{FACES[k]=PP.perso.portrait(a,size)}catch(e){FACES[k]=null}}return FACES[k]}
+  function face(a,size){if(!a||!PP.perso||!PP.perso.portrait)return null;var k=JSON.stringify(a)+size;if(!FACES[k]){try{FACES[k]=PP.perso.portraitLent(a,size)}catch(e){FACES[k]=null}}return FACES[k]}
   function randPerso(){var O=PP.perso&&PP.perso.OPT,a={};if(!O)return null;Object.keys(O).forEach(function(k){a[k]=O[k][Math.floor(Math.random()*O[k].length)]});a.acc=Math.random()<.6?'aucun':a.acc;a.back='aucun';return a}
   function drawFace(g,f,x,y,r,fallback){g.save();g.beginPath();g.arc(x,y,r,0,7);g.closePath();g.fillStyle=fallback||'#d9a07a';g.fill();g.clip();if(f)g.drawImage(f,x-r*1.25,y-r*1.18,r*2.5,r*2.5);g.restore()}
 
@@ -290,7 +290,7 @@
     var nb=C.mode==='big'?20:13;for(var j=0;j<nb;j++)Z.snakes.push(mkSnake(true,randPerso(),NAMES[j%NAMES.length]));Z.mx=W/2+100;Z.my=H/2}
   function GOAL(C){return C.mode==='big'?1500:1000}
   /* un nouveau bot apparaît loin du joueur et n'est pas touchable 2 s (avant, il pouvait naître sur un corps et mourir aussitôt) */
-  function spawnBot(){var b,k=0;do{b=mkSnake(true,randPerso(),NAMES[Math.floor(Math.random()*NAMES.length)]);k++}while(k<12&&Z.me&&Math.hypot(b.x-Z.me.x,b.y-Z.me.y)<700);b.safe=2;return b}
+  function spawnBot(){var b,k=0,a=randPerso();do{b=mkSnake(true,a,NAMES[Math.floor(Math.random()*NAMES.length)]);k++}while(k<12&&Z.me&&Math.hypot(b.x-Z.me.x,b.y-Z.me.y)<700);b.safe=2;return b}
   function pvZ(k){return !!PP.pouv&&PP.pouv.on('snakeio',k)}
   if(PP.pouv)PP.pouv.act('snakeio',{grand:function(){if(!Z||!Z.me||!Z.me.alive||Z.over||!(Z.t>0))return 'Lance d\'abord une partie';Z.me.m+=200}});
   function kill(s,by){if(!s.alive)return;if(s===Z.me&&pvZ('god')){/* le bord retient le joueur */var bd=Math.hypot(s.x,s.y),mx=R0-sRad(s)-2;if(bd>mx){s.x*=mx/bd;s.y*=mx/bd}return}s.alive=false;for(var i=0;i<s.pts.length;i+=2){var p=s.pts[i];food(p.x+(Math.random()-.5)*10,p.y+(Math.random()-.5)*10,Math.max(1,s.m/s.pts.length*1.6),s.pal[i%4<2?0:1])}

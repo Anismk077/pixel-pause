@@ -79,8 +79,8 @@ window.LIBRES=[
   function ovSet(g,t,h,b,fn){var ov=document.getElementById(g.id+'-ov');ov.hidden=false;ov.querySelector('h3').textContent=t;ov.querySelector('p').innerHTML=h;var x=document.getElementById(g.id+'-start');x.textContent=b;x._salon=fn||null}
   function intro(g){if(!salon(g)){ovSet(g,g.n,g.desc,'Jouer');return}
     var h=PP.net.isHost,n=PP.net.players.length;
-    ovSet(g,g.n+' · entre potes',g.salon+'.<br>Tout le salon joue en même temps, chacun sur son écran.<br>'+(n>1?'<b>'+n+' joueurs</b> dans le salon.':'<b>Il faut un pote</b> : envoie-lui le lien du salon.')+(h?'':'<br><i>Le chef du salon lance la partie.</i>'),n<2?'Inviter un pote':h?'Lancer pour tout le salon':'Demander le départ',function(){ask(g)})}
-  function ask(g){if(PP.net.players.length<2){PP.potes&&PP.potes.invite();return}
+    ovSet(g,g.n+' · entre potes',g.salon+'.<br>Tout le salon joue en même temps, chacun sur son écran.<br>'+(n>1?'<b>'+n+' joueurs</b> dans le salon.':'<b>Il faut un pote</b> : envoie-lui le lien du salon.')+(h?'':'<br><i>Le chef du salon lance la partie.</i>'),n<2?'Aller au salon':h?'Lancer pour tout le salon':'Demander le départ',function(){ask(g)})}
+  function ask(g){if(PP.net.players.length<2){PP.go('room');return}
     if(PP.net.isHost)PP.net.all({t:'lb-go',g:g.id});else{PP.net.send({t:'lb-ask',g:g.id});PP.toast('Demande envoyée au chef du salon','ok')}}
   function begin(g){stop(g);var b={};PP.net.players.forEach(function(p){b[p.id]={n:p.name,v:null,o:false}});T={id:g.id,on:true,b:b,n:0,left:g.id==='edelweiss'?EDEL:null};start(g);pousser(g)}
   /* en concours, le bouton « Lancer » du salon suffit : on passe tout seul le menu du jeu dans son cadre */
@@ -117,7 +117,7 @@ window.LIBRES=[
     info:function(){var n=PP.net;return JSON.stringify(n&&n.inRoom()?{me:n.me.id,host:n.isHost,l:n.players.map(function(p){return {id:p.id,n:p.name}})}:null)},
     envoyer:function(j){var m=JSON.parse(j);if(PP.net.isHost)PP.net.broadcast(m);else PP.net.send(m)},
     points:function(n){if(PP.soiree)PP.soiree.add([String(n)])},
-    inviter:function(){if(PP.potes)PP.potes.invite()}};
+    inviter:function(){PP.go('room')}};
   function frame(g){return document.getElementById(g.id+'-frame')}
   function start(g){
     var f=frame(g),ov=document.getElementById(g.id+'-ov');
