@@ -38,7 +38,7 @@ PP.pouv=(function(){
   function st(id){var s=load();return s[id]||{}}
   function room(){var n=PP.net;return !!(n&&n.inRoom&&n.inRoom())}
   /* Réflexes, Course de frappe et Potions n'ont pas de pouvoirs : ni bouton éclair, ni vitesse (demande d'Anis, 30/12/2026) */
-  var SANS={reflex:1,typing:1,potion:1};
+  var SANS={reflex:1,typing:1,potion:1,debouche:1};
   function arcade(id){return !SANS[id]&&!!(PP.arcade&&PP.arcade.defs&&PP.arcade.defs[id])}
 
   /* ---------- ce que les jeux appellent ---------- */

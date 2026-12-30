@@ -17,7 +17,7 @@
     plane:[['ag-plane-pts','Score',0,' pts']],maze:[['ag-maze-t-easy','Facile',1,' s'],['ag-maze-t-mid','Moyen',1,' s'],['ag-maze-t-hard','Difficile',1,' s'],['ag-maze-lvl','Aventure',0,'niv']],hoops:[['ag-hoops-pts','Points',0,' pts']],pool:[['ag-pool-coups','Coups',1,' coups']],
     marz:[['ag-marz-kg','Poids',0,' kg']],flap:[['ag-flap-pts','Cheminées',0,'']],snakeio:[['ag-snakeio-m','Taille',0,'']],
     potion:[['ag-potion-lvl-easy','Facile',0,'niv'],['ag-potion-lvl-mid','Moyen',0,'niv'],['ag-potion-lvl-hard','Difficile',0,'niv'],['ag-potion-lvl-exp','Expert',0,'niv'],['ag-potion-et','Étoiles',0,' ★']],
-    wire:[['ag-wire-pts','Panneaux',0,'']],debouche:[['ag-debouche-lvl-easy','Facile',0,'niv'],['ag-debouche-lvl-mid','Moyen',0,'niv'],['ag-debouche-lvl-hard','Difficile',0,'niv'],['ag-debouche-lvl-exp','Expert',0,'niv']],
+    wire:[['ag-wire-pts','Panneaux',0,'']],debouche:[['ag-debouche-lvl-easy','Facile',0,'niv'],['ag-debouche-lvl-mid','Moyen',0,'niv'],['ag-debouche-lvl-hard','Difficile',0,'niv'],['ag-debouche-lvl-exp','Expert',0,'niv'],['ag-debouche-et','Étoiles',0,' ★']],
     garde:[['ag-garde-vague','Vague max',0,'']],
     shuggers:[['ag-shuggers-lvl','Niveau',0,'niv']],edelweiss:[['ag-edelweiss-fleurs','Edelweiss',0,'']],hexgl:[['ag-hexgl-t','Chrono',1,'dec']],briques:[['ag-briques-h','Étages',0,'']],radius:[['ag-radius-pts','Score',0,' pts']],hextris:[['ag-hextris-pts','Score',0,' pts']],
     tours:[['ag-tours-cr','Tours détruites',0,'']],

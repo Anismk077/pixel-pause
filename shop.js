@@ -99,7 +99,7 @@
       buy:function(id){var b=PP.golfClubs.list.filter(function(x){return x.id===id})[0];if(!b||!pay(b.p))return false;var o=clubs();if(o.o.indexOf(id)<0)o.o.push(id);PP.text('gf-clubs',JSON.stringify({o:o.o,e:id}));ok(b.n+' acheté (−'+fmt(b.p)+' zgegcoins) et équipé !');return true},
       equip:function(id){var o=clubs();PP.text('gf-clubs',JSON.stringify({o:o.o,e:id==='_base'?'':id}))}},
     /* apparaît quand debouche.js expose ses voitures (PP.dbGarage) */
-    {id:'debouche',tab:'Débouche-moi',n:'Garage Débouche-moi',sub:'Voitures',game:'debouche',play:'Jouer à Débouche-moi',img:'thumb-debouche.jpg?v=10',
+    {id:'debouche',tab:'Débouche-moi',n:'Garage Débouche-moi',sub:'Voitures',game:'debouche',play:'Jouer à Débouche-moi',img:'thumb-debouche.jpg?v=14',
       ok:function(){return !!(PP.dbGarage&&PP.dbGarage.list)},
       items:function(){var G=PP.dbGarage,eq=G.equipped();return G.list.map(function(c){return {id:c.id,n:c.n,d:c.d||'',p:c.p||0,r:!c.p?'':c.p<300?'c':c.p<800?'e':'l',own:!c.p||G.owns(c.id),on:eq===c.id,icon:function(){return G.icon(c.id)}}})},
       buy:function(id){return PP.dbGarage.buy(id)},equip:function(id){PP.dbGarage.equip(id)}},
