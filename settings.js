@@ -23,32 +23,42 @@
   function binds(){return PP.fpsBinds?PP.fpsBinds.get():{}}
   function setBind(a,code){var b=Object.assign({},binds()),old=b[a];Object.keys(b).forEach(function(k){if(k!==a&&b[k]===code)b[k]=old});b[a]=code;PP.setSetting('binds',b)}
   function syncPauseOv(){document.querySelectorAll('.pause-ov [data-set]').forEach(function(i){var k=i.dataset.set;if(i.type==='checkbox')i.checked=!!SET[k];else i.value=SET[k]});document.querySelectorAll('.pause-ov [data-val]').forEach(function(e){var k=e.dataset.val,v=SET[k];e.textContent=k==='fov'?v+'°':v+' %'})}
-  function rng(k,l,min,max,step,unit){return '<label class="st-row"><span>'+PP.t(l)+'</span><input type="range" data-st="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+SET[k]+'"><em>'+SET[k]+unit+'</em></label>'}
-  function chk(k,l){return '<label class="st-row chk"><span>'+PP.t(l)+'</span><input type="checkbox" data-st="'+k+'"'+(SET[k]?' checked':'')+'><em></em></label>'}
+  /* une rubrique à la fois ; un réglage changé met à jour sa ligne, jamais toute la page */
+  var IC={son:'M4 9v6h4l5 4V5L8 9zM16.500 8.500a5 5 0 0 1 0 7M19 6a8.500 8.500 0 0 1 0 12',vue:'M12 3a6 6 0 0 1 6 6v6a6 6 0 0 1-12 0V9a6 6 0 0 1 6-6zM12 7v4',gfx:'M3 5h18v11H3zM8 20h8M12 16v4',lang:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18',keys:'M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8'};
+  var NAV=[['son','Son'],['vue','Souris et vue'],['gfx','Graphismes'],['lang','Langue'],['keys','Touches de Zone Morte']],tab='son';
+  function lig(l,d,c,cls){return '<label class="se-l '+(cls||'')+'"><span><b>'+PP.t(l)+'</b>'+(d?'<small>'+PP.t(d)+'</small>':'')+'</span>'+c+'</label>'}
+  function unite(k){return k==='fov'?'°':' %'}
+  function plein(i){i.style.setProperty('--p',(i.value-i.min)/(i.max-i.min)*100+'%')}
+  function rng(k,l,min,max,step,d){return lig(l,d,'<span class="se-r"><input type="range" data-st="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+SET[k]+'"><em>'+SET[k]+unite(k)+'</em></span>')}
+  function chk(k,l,d){return lig(l,d,'<input type="checkbox" class="se-c" data-st="'+k+'"'+(SET[k]?' checked':'')+'>','c')}
+  function seg(k,l,d,o){return '<div class="se-l"><span><b>'+PP.t(l)+'</b>'+(d?'<small>'+PP.t(d)+'</small>':'')+'</span><div class="se-s" role="group" aria-label="'+esc(PP.t(l))+'">'+o.map(function(x){var on=(SET[k]||o[0][0])===x[0];return '<button type="button" data-seg="'+k+'" data-v="'+x[0]+'" aria-pressed="'+on+'">'+esc(PP.t(x[1]))+'</button>'}).join('')+'</div></div>'}
+  function touches(){var b=binds();return ACT.map(function(a){var w=listening===a[0];return '<button type="button" class="se-k'+(w?' wait':'')+'" data-bind="'+a[0]+'"><span>'+PP.t(a[1])+'</span><kbd>'+(w?PP.t('Appuie sur une touche…'):esc(keyLabel(b[a[0]])))+'</kbd></button>'}).join('')}
+  function corps(){
+    if(tab==='son')return lig('Son','Bruitages et musique de tous les jeux','<input type="checkbox" class="se-c" data-mute'+(PP.sfx.muted?'':' checked')+'>','c')+rng('vol','Volume',0,100,5);
+    if(tab==='vue')return rng('sens','Sensibilité souris',30,250,5,'Plus haut, la vue tourne plus vite')+rng('fov','Champ de vision (3D)',60,100,1,'Plus haut, tu vois plus large')+chk('invY','Inverser la souris (haut/bas)')+chk('zHp','Zone Morte : afficher la vie des ennemis')+
+      '<div class="se-l"><span><b>'+PP.t('Caméra du Foot 2v2')+'</b></span><select data-st="footCam">'+(PP.footCams||[['tv','Télé']]).map(function(c){return '<option value="'+c[0]+'"'+(SET.footCam===c[0]?' selected':'')+'>'+esc(PP.t(c[1]))+'</option>'}).join('')+'</select></div>';
+    if(tab==='gfx')return seg('q','Qualité (3D)','Si un jeu rame, choisis Basse',[['auto','Auto'],['haute','Haute'],['basse','Basse']])+chk('fpsMeter','Afficher les images par seconde');
+    if(tab==='lang')return '<div class="se-g">'+[['fr','Français'],['en','English']].concat(Object.keys(XL).map(function(k){return [k,XL[k].n]})).map(function(l){return '<button type="button" class="se-o" data-lang="'+l[0]+'" lang="'+l[0]+'" translate="no" aria-pressed="'+(LANG===l[0])+'"><b>'+l[1]+'</b><small>'+l[0].toUpperCase()+'</small></button>'}).join('')+'</div><p class="se-n">'+PP.t('La page se recharge pour changer de langue.')+'</p>';
+    return '<p class="se-n">'+PP.t('Clique sur une touche, puis appuie sur la nouvelle.')+' '+PP.t('Les armes se choisissent aussi avec 1 à 4 et la molette.')+'</p><div class="se-ks">'+touches()+'</div><button type="button" class="ghost" id="st-reset">'+PP.t('Remettre par défaut')+'</button>'}
   function render(){
-    var box=$('set-box');if(!box)return;var b=binds();
-    /* v2 : page rangée en sections avec un sommaire (à gauche sur PC, en haut sur téléphone) */
-    function sec(id,t,sub,body){return '<section class="panel st2-sec" id="st-'+id+'"><div class="st2-h"><h3 class="t">'+PP.t(t)+'</h3>'+(sub?'<p class="muted">'+sub+'</p>':'')+'</div><div class="st2-b">'+body+'</div></section>'}
-    var NAV=[['son','Son'],['vue','Souris et vue'],['gfx','Graphismes'],['lang','Langue'],['keys','Touches de Zone Morte']];
-    var h='<p class="lead">'+PP.t('Tes réglages sont gardés dans ce navigateur (et en ligne si tu es connecté).')+'</p><div class="st2"><nav class="st2-nav" aria-label="Sections">'+NAV.map(function(n,i){return '<a href="#st-'+n[0]+'" data-stnav="'+n[0]+'"'+(i?'':' class="on"')+'>'+PP.t(n[1])+'</a>'}).join('')+'</nav><div class="st2-main">';
-    h+=sec('son','Son','','<label class="st-row chk"><span>'+PP.t('Son')+'</span><input type="checkbox" data-mute'+(PP.sfx.muted?'':' checked')+'><em></em></label>'+rng('vol','Volume',0,100,5,' %'));
-    h+=sec('vue','Souris et vue','',rng('sens','Sensibilité souris',30,250,5,' %')+rng('fov','Champ de vision (3D)',60,100,1,'°')+chk('invY','Inverser la souris (haut/bas)')+chk('zHp','Zone Morte : afficher la vie des ennemis')+'<label class="st-row"><span>'+PP.t('Caméra du Foot 2v2')+'</span><select data-st="footCam">'+(PP.footCams||[['tv','Télé']]).map(function(c){return '<option value="'+c[0]+'">'+esc(PP.t(c[1]))+'</option>'}).join('')+'</select><em></em></label>');
-    h+=sec('gfx','Graphismes','','<label class="st-row"><span>'+PP.t('Qualité (3D)')+'</span><select data-st="q"><option value="auto">Auto</option><option value="haute">'+PP.t('Haute')+'</option><option value="basse">'+PP.t('Basse (plus fluide)')+'</option></select><em></em></label>'+chk('fpsMeter','Afficher les images par seconde'));
-    h+=sec('lang','Langue',PP.t('La page se recharge pour changer de langue.'),'<div class="st-lang">'+[['fr','Français'],['en','English']].concat(Object.keys(XL).map(function(k){return [k,XL[k].n]})).map(function(l){return '<button type="button" class="mode'+(LANG===l[0]?' on':'')+'" data-lang="'+l[0]+'"><b>'+l[1]+'</b><span>'+l[0].toUpperCase()+'</span></button>'}).join('')+'</div>');
-    h+=sec('keys','Touches de Zone Morte',PP.t('Clique sur une touche, puis appuie sur la nouvelle.')+' '+PP.t('Les armes se choisissent aussi avec 1 à 4 et la molette.'),'<div class="st-kgrid">'+
-      ACT.map(function(a){return '<div class="st-k"><span>'+PP.t(a[1])+'</span><button type="button" class="st-key'+(listening===a[0]?' wait':'')+'" data-bind="'+a[0]+'">'+(listening===a[0]?PP.t('Appuie sur une touche…'):esc(keyLabel(b[a[0]])))+'</button></div>'}).join('')+
-      '</div><button type="button" class="ghost st2-reset" id="st-reset">'+PP.t('Remettre par défaut')+'</button>');
-    h+='</div></div>';
-    box.innerHTML=h;
-    box.querySelectorAll('select[data-st]').forEach(function(sel){var v=SET[sel.dataset.st];if(v!=null)sel.value=v});
-    box.querySelectorAll('[data-st]').forEach(function(i){var k=i.dataset.st;function upd(){var v=i.type==='checkbox'?i.checked:i.type==='range'?+i.value:i.value;PP.setSetting(k,v);var em=i.parentNode.querySelector('em');if(em&&i.type==='range')em.textContent=v+(k==='fov'?'°':' %');syncPauseOv()}i.addEventListener('input',upd);i.addEventListener('change',upd)});
-    box.querySelectorAll('[data-stnav]').forEach(function(a){a.onclick=function(e){e.preventDefault();var t=$('st-'+a.dataset.stnav);if(!t)return;var hd=document.querySelector('body>header');window.scrollTo({top:t.getBoundingClientRect().top+scrollY-((hd?hd.offsetHeight:0)+14),behavior:'smooth'});box.querySelectorAll('[data-stnav]').forEach(function(x){x.classList.toggle('on',x===a)})}});
-    box.querySelectorAll('[data-lang]').forEach(function(x){x.onclick=function(){var l=x.dataset.lang;if(l===LANG)return;try{localStorage.setItem('pp-lang',l)}catch(e){}location.hash='settings';location.reload()}});
-    box.querySelectorAll('[data-bind]').forEach(function(x){x.onclick=function(){listening=listening===x.dataset.bind?null:x.dataset.bind;render()}});
-    $('st-reset').onclick=function(){PP.setSetting('binds',{});listening=null;render();PP.toast(PP.t('Remettre par défaut'),'ok')};
-  }
-  document.addEventListener('keydown',function(e){if(!listening||PP.cur()!=='settings')return;e.preventDefault();e.stopImmediatePropagation();if(e.key!=='Escape'&&e.code)setBind(listening,e.code);listening=null;render()},true);
-  document.addEventListener('click',function(e){if(e.target.closest('[data-mute]')&&PP.cur()==='settings')setTimeout(render,0)});
+    var box=$('set-box');if(!box)return;
+    if(!box.firstChild){
+      box.innerHTML='<div class="se"><nav class="se-nav" role="tablist">'+NAV.map(function(n){return '<button type="button" role="tab" id="se-t-'+n[0]+'" aria-controls="se-body" data-se="'+n[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+IC[n[0]]+'"/></svg><span>'+PP.t(n[1])+'</span></button>'}).join('')+'</nav><div class="se-m"><h3 id="se-h"></h3><div id="se-body" role="tabpanel"></div></div></div><p class="se-n">'+PP.t('Tes réglages sont gardés dans ce navigateur (et en ligne si tu es connecté).')+'</p>'}
+    box.querySelectorAll('[data-se]').forEach(function(b){b.setAttribute('aria-selected',b.dataset.se===tab)});
+    $('se-h').textContent=PP.t(NAV.filter(function(n){return n[0]===tab})[0][1]);$('se-body').setAttribute('aria-labelledby','se-t-'+tab);$('se-body').innerHTML=corps();$('se-body').querySelectorAll('input[type=range]').forEach(plein)}
+  function clavier(){var k=document.querySelector('.se-ks');if(k)k.innerHTML=touches()}
+  (function(){var box=$('set-box');if(!box)return;
+    function change(e){var i=e.target,k=i.dataset.st;if(!k)return;var v=i.type==='checkbox'?i.checked:i.type==='range'?+i.value:i.value;
+      if(i.type==='range'){plein(i);i.parentNode.querySelector('em').textContent=v+unite(k)}
+      if(SET[k]===v)return;PP.setSetting(k,v);syncPauseOv()}
+    box.addEventListener('input',change);box.addEventListener('change',change);
+    box.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;var d=b.dataset;
+      if(d.se){if(d.se===tab)return;tab=d.se;listening=null;render();var c=$('se-body');if(c.animate&&document.documentElement.classList.contains('pp-anim'))c.animate([{opacity:0,transform:'translateY(8px)'},{opacity:1,transform:'none'}],{duration:180,easing:'ease-out'});b.scrollIntoView({block:'nearest',inline:'center'})}
+      else if(d.seg){PP.setSetting(d.seg,d.v);syncPauseOv();b.parentNode.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b)})}
+      else if(d.lang){if(d.lang===LANG)return;try{localStorage.setItem('pp-lang',d.lang)}catch(x){}location.hash='settings';location.reload()}
+      else if(d.bind){listening=listening===d.bind?null:d.bind;clavier()}
+      else if(b.id==='st-reset'){PP.setSetting('binds',{});listening=null;clavier();PP.toast(PP.t('Touches remises par défaut'),'ok')}})})();
+  document.addEventListener('keydown',function(e){if(!listening||PP.cur()!=='settings')return;e.preventDefault();e.stopImmediatePropagation();if(e.key!=='Escape'&&e.code)setBind(listening,e.code);listening=null;clavier()},true);
   PP.games.settings={open:function(){listening=null;render()},close:function(){listening=null}};
 
   /* ================= Avis des joueurs (étoiles) ================= */

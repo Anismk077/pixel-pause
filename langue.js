@@ -104,6 +104,7 @@
     if(root.nodeType!==1||root.tagName==='SCRIPT'||root.tagName==='STYLE'||root.tagName==='CANVAS')return;
     if(root.tagName==='KBD')qwerty(root);else if(root.firstElementChild)root.querySelectorAll('kbd').forEach(qwerty);
     var w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT),n;while((n=w.nextNode()))trText(n);
+    ATT.forEach(function(a){trAtt(root,a)});
     root.querySelectorAll&&root.querySelectorAll('[placeholder],[title],[aria-label],[alt]').forEach(function(i){ATT.forEach(function(a){trAtt(i,a)})})}
   if(LANG!=='fr'){document.documentElement.lang=LANG;document.title='Pixel Pause — solo games and games with friends';if(XL[LANG]&&XL[LANG].rtl)document.documentElement.classList.add('pp-rtl');trTree(document.body);
     new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAtt(m.target,m.attributeName);else m.addedNodes.forEach(trTree)})}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATT});
