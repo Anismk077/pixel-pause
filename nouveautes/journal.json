@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-30 12:17", "quoi": "Réflexes : après une erreur, la croix rouge disparaît tout de suite. Elle pouvait rester affichée pendant les manches suivantes.", "qui": "Anis", "avec": "Claude", "capture": "reflexes-croix.jpg", "commit": ""},
     {"date": "2026-12-30 12:01", "quoi": "Réflexes : Éteins tout, La flèche, Pile dedans et La bonne couleur redessinés et animés, icônes des modes qui bougent, « Comment jouer » tout en bas de la page.", "qui": "Anis", "avec": "Claude", "capture": "reflexes-finitions.jpg", "commit": ""},
     {"date": "2026-12-30 11:41", "quoi": "En salon, le chef met le jeu en pause pour tout le monde, les invités proposent des jeux avec leurs images et les gagnants montent sur un podium. Le bouton Emotes est retiré. Dans Réflexes : écran des niveaux refait, Les jumeaux et Attrape mieux animés, et la taupe a mal quand on la tape.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-salon-pause-podium.jpg", "commit": ""},
     {"date": "2026-12-30 11:23", "quoi": "Le défi du jour est retiré du site : plus de carte sur l'accueil, plus de page, plus de rubrique dans l'admin.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-sans-defi.jpg", "commit": ""},
