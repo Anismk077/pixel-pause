@@ -40,3 +40,10 @@
 /* parcours du rangement : les difficultés au-dessus */
 #v-potion .po-rd{margin:14px 0}.av .po-rd button{padding:11px 8px;font-size:18px}
 #potion-ov .mm-link:hover{background:none;color:#fff}
+/* entraide : de qui on suit le parcours */
+#v-potion .po-de button{display:flex;align-items:center;gap:9px;padding:5px 14px 5px 6px;text-align:left}#v-potion .po-de img,#v-potion .po-de svg,#v-potion .po-de canvas{width:34px;height:34px;border-radius:50%;background:#f1ece2;flex:none}
+#v-potion .po-de b{display:block;font:600 15px/1.2 var(--font);color:inherit;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#v-potion .po-de small{display:block;font:500 13px/1.3 var(--font);color:inherit}
+#potion-ov .po-av{display:block;margin-top:8px}#potion-ov .po-av b{color:#fff}
+/* fin d'un niveau en salon : étoiles et résultat sur une ligne, pour que le bouton reste visible */
+#potion-ov .po-fin{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 34px}#potion-ov .po-fin>*{margin:4px 0}#potion-ov:has(.po-fin) h3{font-size:clamp(28px,4.4vw,46px);margin:0}#potion-ov:has(.po-fin) p{margin:4px 0}#potion-ov:has(.po-fin) .av-lk{margin:6px 0}#potion-ov:has(.po-fin) .prc-b{padding-top:46px}
+#potion-ov:has(.po-fin){gap:4px!important;padding-top:8px!important;padding-bottom:8px!important}#potion-ov .po-fin .av-st{line-height:1}#potion-ov:has(.po-fin) .po-eq{margin:4px 0 0}#potion-ov:has(.po-fin) .av-lk{margin:2px 0}
