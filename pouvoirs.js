@@ -37,8 +37,8 @@ PP.pouv=(function(){
   function save(){PP.text('adm-pouv',JSON.stringify(set))}
   function st(id){var s=load();return s[id]||{}}
   function room(){var n=PP.net;return !!(n&&n.inRoom&&n.inRoom())}
-  /* Réflexes et Course de frappe n'ont pas de pouvoirs : ni bouton éclair, ni vitesse (demande d'Anis, 30/12/2026) */
-  var SANS={reflex:1,typing:1};
+  /* Réflexes, Course de frappe et Potions n'ont pas de pouvoirs : ni bouton éclair, ni vitesse (demande d'Anis, 30/12/2026) */
+  var SANS={reflex:1,typing:1,potion:1};
   function arcade(id){return !SANS[id]&&!!(PP.arcade&&PP.arcade.defs&&PP.arcade.defs[id])}
 
   /* ---------- ce que les jeux appellent ---------- */
