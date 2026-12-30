@@ -21,7 +21,7 @@
     var left=((7-wd)*24+(23-p.hour))*60+(60-p.minute);return {mon:mon,sun:sun,left:left}}
   var MOIS=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
   function dfmt(d){return d.getUTCDate()+' '+MOIS[d.getUTCMonth()]}
-  function leftTxt(min){var j=Math.floor(min/1440),h=Math.floor(min%1440/60),m=min%60;return j?j+' j '+h+' h':h?h+' h '+('0'+m).slice(-2):m+' min'}
+  function leftTxt(min){var j=Math.floor(min/1440),h=Math.floor(min%1440/60),m=min%60;return j?j+(PP.lang&&PP.lang!=='fr'?' d ':' j ')+h+' h':h?h+' h '+('0'+m).slice(-2):m+' min'}
 
   /* ---------- Les classements de chaque jeu (repris de scores.js, sans les « Victoires ») ---------- */
   var B=(PP.lb&&PP.lb.boards)||{},IDX={},GAMES=[];

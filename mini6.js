@@ -71,6 +71,7 @@
 
   /* ===== 81. MOTS MÊLÉS ===== */
   var MW=['CHAT','ROBOT','PLANETE','FUSEE','BALLON','MANETTE','ECRAN','CLAVIER','SOURIS','NUAGE','SOLEIL','PIRATE','DRAGON','CHATEAU','TRESOR','ETOILE','GALAXIE','NINJA','ZOMBIE','PIZZA','BURGER','FROMAGE','BANANE','CITRON','FRAISE','ORANGE','TIGRE','ZEBRE','GIRAFE','REQUIN','BALEINE','PINGOUIN','MONTAGNE','RIVIERE','FORET','VOLCAN','TORNADE','PIXEL','PAUSE','MUSIQUE','GUITARE','PIANO','CAMION','VELO','BATEAU','AVION'];
+  if(PP.lang&&PP.lang!=='fr'){MW=['CAT','ROBOT','PLANET','ROCKET','BALLOON','GAMEPAD','SCREEN','KEYBOARD','MOUSE','CLOUD','SUNSHINE','PIRATE','DRAGON','CASTLE','TREASURE','STAR','GALAXY','NINJA','ZOMBIE','PIZZA','BURGER','CHEESE','BANANA','LEMON','CHERRY','ORANGE','TIGER','ZEBRA','GIRAFFE','SHARK','WHALE','PENGUIN','MOUNTAIN','RIVER','FOREST','VOLCANO','TORNADO','PIXEL','PAUSE','MUSIC','GUITAR','PIANO','TRUCK','BICYCLE','BOAT','PLANE'];if(window.PP_LANGUE)PP_LANGUE.libre([MW])}
   var MG=10;
   function mmgen(S){for(;;){var g=[],ws=[],pool=K.shuffle(MW.slice()),D=[[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1]];for(var i=0;i<MG*MG;i++)g.push('');
     pool.forEach(function(w){if(ws.length>=8)return;for(var t=0;t<60;t++){var d=K.pick(D),x=K.ri(0,MG-1),y=K.ri(0,MG-1),ex=x+d[0]*(w.length-1),ey=y+d[1]*(w.length-1);if(ex<0||ex>=MG||ey<0||ey>=MG)continue;var ok=true;for(var j=0;j<w.length;j++){var c=g[(y+d[1]*j)*MG+x+d[0]*j];if(c&&c!==w[j]){ok=false;break}}if(!ok)continue;for(j=0;j<w.length;j++)g[(y+d[1]*j)*MG+x+d[0]*j]=w[j];ws.push({w:w,a:[x,y],b:[ex,ey],f:false});return}});

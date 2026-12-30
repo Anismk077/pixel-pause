@@ -9,7 +9,7 @@
   document.body.classList.add('pp-touch');
 
   /* modes « même clavier » : inutiles sur téléphone */
-  function tidyModes(){document.querySelectorAll('.mode').forEach(function(b){var t=b.textContent;if(/ZQSD|IJKL|pavé|même clavier|A contre L|contre flèches|écran partagé/i.test(t)&&!/en ligne/i.test(t))b.classList.add('kb-only')})}
+  function tidyModes(){document.querySelectorAll('.mode').forEach(function(b){var t=b.textContent;if(/ZQSD|WASD|IJKL|pavé|numpad|m[êe]me clavier|same keyboard|A contre L|A vs\.? L|A against L|contre flèches|(vs\.?|against) arrows|écran partagé|split.screen/i.test(t)&&!/en ligne|online/i.test(t))b.classList.add('kb-only')})}
   tidyModes();
 
   /* manettes pour les jeux arcade qui se jouaient au clavier */
@@ -112,7 +112,7 @@
   /* une partie qui démarre passe en plein écran (sauf Zone Morte, qui a déjà son mode téléphone) */
   document.addEventListener('click',function(e){
     var b=e.target.closest('.stage.wide .overlay button');if(!b||b.disabled)return;
-    if(!(/-start$/.test(b.id)||b.classList.contains('primary')||b.classList.contains('ink'))||/salon/i.test(b.textContent))return;
+    if(!(/-start$/.test(b.id)||b.classList.contains('primary')||b.classList.contains('ink'))||/salon|\broom\b/i.test(b.textContent))return;
     var st=b.closest('.stage.wide');if(!st||st.closest('#v-fps,#v-typing')||!window.PP_fs||PP_fs.isOn(st))return;
     setTimeout(function(){if(!PP_fs.isOn(st))PP_fs.toggle(st)},30);
   },true);
@@ -127,6 +127,6 @@
     document.addEventListener('click',function(e){if(PP.cur()==='typing'&&e.target.closest('#v-typing .overlay button'))setTimeout(function(){inp.value='';last='';inp.focus()},120)});
   })();
   /* longues listes de touches du clavier : inutiles sur téléphone */
-  function tidyKeys(){document.querySelectorAll('.keys').forEach(function(k){k.classList.toggle('kb-hint',k.querySelectorAll('kbd').length>=3&&!/toucher|doigt/i.test(k.textContent))})}
+  function tidyKeys(){document.querySelectorAll('.keys').forEach(function(k){k.classList.toggle('kb-hint',k.querySelectorAll('kbd').length>=3&&!/toucher|doigt|\b(?:touch|tap|finger)\b/i.test(k.textContent))})}
   document.addEventListener('pp-go',function(){tidyModes();setTimeout(tidyKeys,300)});document.addEventListener('click',function(){setTimeout(tidyKeys,300)});setTimeout(tidyKeys,500);
 })();
