@@ -117,15 +117,6 @@
     setTimeout(function(){if(!PP_fs.isOn(st))PP_fs.toggle(st)},30);
   },true);
   /* en quittant un jeu, on sort du plein écran */
-  /* Course de frappe : une zone de texte pour ouvrir le clavier du téléphone */
-  (function(){var v=document.getElementById('v-typing'),st=v&&v.querySelector('.stage');if(!st)return;
-    var inp=document.createElement('input');inp.className='ty-mob';inp.type='text';inp.autocomplete='off';inp.spellcheck=false;inp.setAttribute('autocapitalize','off');inp.setAttribute('autocorrect','off');inp.placeholder='Touche ici pour ouvrir le clavier';
-    st.parentNode.insertBefore(inp,st.nextSibling);var last='';
-    inp.addEventListener('input',function(){var val=inp.value,add=val.length>last.length&&val.indexOf(last)===0?val.slice(last.length):'';
-      for(var i=0;i<add.length;i++){var ch=add[i];try{document.dispatchEvent(new KeyboardEvent('keydown',{key:ch,code:/[a-z]/i.test(ch)?'Key'+ch.toUpperCase():'',bubbles:true,cancelable:true}));document.dispatchEvent(new KeyboardEvent('keyup',{key:ch,code:/[a-z]/i.test(ch)?'Key'+ch.toUpperCase():'',bubbles:true}))}catch(e){}}
-      last=val;if(val.length>30){inp.value='';last=''}});
-    document.addEventListener('click',function(e){if(PP.cur()==='typing'&&e.target.closest('#v-typing .overlay button'))setTimeout(function(){inp.value='';last='';inp.focus()},120)});
-  })();
   /* longues listes de touches du clavier : inutiles sur téléphone */
   function tidyKeys(){document.querySelectorAll('.keys').forEach(function(k){k.classList.toggle('kb-hint',k.querySelectorAll('kbd').length>=3&&!/toucher|doigt|\b(?:touch|tap|finger)\b/i.test(k.textContent))})}
   document.addEventListener('pp-go',function(){tidyModes();setTimeout(tidyKeys,300)});document.addEventListener('click',function(){setTimeout(tidyKeys,300)});setTimeout(tidyKeys,500);

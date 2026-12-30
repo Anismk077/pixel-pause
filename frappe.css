@@ -1,0 +1,34 @@
+/* Pixel Pause — Course de frappe : ce qui s'ajoute aux classes rx-* de Réflexes (reflex.css). Voir frappe.js */
+#v-typing .hud:empty,#v-typing .ag-who{display:none!important}
+#v-typing .stage canvas{touch-action:manipulation}#v-typing .stage{scroll-margin-top:72px}
+#v-typing .rx-g{grid-template-columns:repeat(4,1fr)}
+/* icônes des modes, toujours en mouvement */
+.ic-car .l path,.ic-car .r path,.ic-chr .a,.ic-plu .f{fill:none;stroke:currentColor;stroke-width:1.700;stroke-linecap:round}
+.ic-car .n,.ic-chr .n{fill:var(--rx)}
+.ic-car .r path{stroke:var(--rx)}.ic-car .r circle{stroke:var(--rx);stroke-width:1.500}.ic-car .r{transform-box:fill-box;transform-origin:center;animation:tyRoue calc(.8s*var(--v,1)) linear infinite}@keyframes tyRoue{to{transform:rotate(360deg)}}
+.ic-car .b{animation:tyBond calc(.36s*var(--v,1)) ease-in-out infinite alternate}@keyframes tyBond{to{transform:translateY(-1.200px)}}
+.ic-car .l path{stroke-dasharray:14 14;animation:tyVent calc(.7s*var(--v,1)) linear infinite}@keyframes tyVent{from{stroke-dashoffset:-14}to{stroke-dashoffset:14}}
+.ic-chr .a{stroke-width:2.400;transform-origin:16px 15.500px;animation:tyTour calc(2.4s*var(--v,1)) linear infinite}@keyframes tyTour{to{transform:rotate(360deg)}}
+.ic-chr .t{transform-origin:16px 15px;animation:tySonne calc(2.4s*var(--v,1)) linear infinite}@keyframes tySonne{0%,84%,100%{transform:none}87%,93%{transform:rotate(9deg)}90%,96%{transform:rotate(-9deg)}}
+.ic-plu{overflow:hidden!important}.ic-plu g{animation:tyPluie calc(2.6s*var(--v,1)) linear infinite}.ic-plu g+g{animation-delay:calc(-.9s*var(--v,1))}.ic-plu g+g+g{animation-delay:calc(-1.75s*var(--v,1))}.ic-plu .f{stroke-width:1.100}@keyframes tyPluie{from{transform:translateY(-18px)}to{transform:translateY(30px)}}
+/* fin de partie */
+#typing-ov{background:rgba(20,18,16,.955)}#typing-ov .mm-link{font:500 15px var(--font);color:#d8d0c1}#typing-ov p{max-width:64ch}#typing-ov p small{font-size:14px;color:#bdb4a5}
+.ty-rat{display:block;margin:8px 0 2px}.ty-rat kbd{display:inline-grid;place-items:center;min-width:28px;height:28px;padding:0 6px;border-radius:6px;background:#f1ece2;color:#141210;border:0;border-bottom:3px solid #a79c88;font:600 15px/1 var(--mono);box-sizing:border-box}
+/* salon : un seul grand panneau, comme Réflexes */
+#v-typing .rx-rg button{min-height:34px;padding:6px 12px;font:600 14px/1 var(--font);background:transparent;border:1px solid #6a6257;color:#cfc7b8;border-radius:var(--r);transition:background-color .16s,color .16s,border-color .16s}
+#v-typing .rx-rg button:hover{border-color:#f1ece2;color:#fff}#v-typing .rx-rg button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}#v-typing .rx-rg button:disabled{cursor:default}
+.view.pl-on#v-typing .overlay>.pl-i{display:none}
+.view.pl-on#v-typing .stage>.overlay{grid-template-columns:minmax(0,1fr);padding:6px 36px!important;min-height:420px;background:repeating-linear-gradient(117deg,#141210 0 70px,#1b1815 70px 140px)}
+.view.pl-on#v-typing .overlay>*{grid-column:1}.view.pl-on#v-typing .overlay>p{max-width:none;width:100%}
+#typing-ov .rx-regs{gap:12px;width:100%}#typing-ov .rx-rg.jx>span{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+#v-typing .rx-rg.jx button{min-height:46px;padding:6px 4px;text-align:center;white-space:normal;line-height:1.15}
+#v-typing .rx-rg.jx button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}#v-typing .rx-rg.jx button[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+#typing-ov:has(.rx-regs) p{max-width:none;width:min(860px,100%)}
+#typing-ov .rx-att{display:block;margin-top:16px;font:500 16px var(--font);font-style:normal;color:#d8d0c1}
+.view.av-on .ty-mob,.view.pl-on .ty-mob{display:none!important}
+@media (max-width:900px){#v-typing .rx-g{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:720px){.view.pl-on#v-typing .stage>.overlay{padding:0!important}#typing-ov .rx-rg.jx>span{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.ic-plu g{transform:translateY(calc(var(--n,0)*1px))}.ic-plu g+g{--n:11}.ic-plu g+g+g{--n:-9}}
+#v-typing .rx-rg.jx button:disabled[aria-pressed=true]{opacity:1}
+/* pas de trait sombre dans le coin bas de l'aperçu, qui a la couleur de la page */
+@media(min-width:761px){#v-typing .rx-hero{border-bottom-left-radius:0}}
