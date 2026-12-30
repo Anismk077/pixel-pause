@@ -42,7 +42,7 @@ window.PP_POTION=(function(){
   function genere(o,graine){var q=X.rng(graine),nc=o.nc,i,E;
     for(var e=0;e<80;e++){var s=[];for(i=0;i<nc*4;i++)s.push(i>>2);s=mel(q,s);E={t:[],cap:[],hid:[],gl:[],sc:[],f:0,cf:[],nc:nc};
       function met(t,c){E.t.push(t);E.cap.push(c);E.hid.push(0);E.gl.push(0);E.sc.push(-1)}
-      for(i=0;i<nc;i++)met(s.slice(i*4,i*4+4),4);if(E.t.some(uni))continue;met([],4);if(o.pe){met([],2);met([],2)}else met([],4);
+      for(i=0;i<nc;i++)met(s.slice(i*4,i*4+4),4);if(E.t.some(uni))continue;met([],4);if(o.pe){met([],2);met([],2)}else met([],o.un?2:4);
       var l=mel(q,E.t.map(function(t,i){return i}).slice(0,nc));
       if(o.gl)for(i=0;i<o.gl;i++)E.gl[l.pop()]=1+(i%2);
       if(o.sc)for(i=0;i<o.sc;i++){var f=l.pop(),c=[];for(var z=0;z<nc;z++)if(E.t[f].indexOf(z)<0)c.push(z);if(c.length)E.sc[f]=c[Math.floor(q()*c.length)]}
