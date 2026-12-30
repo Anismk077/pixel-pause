@@ -20,7 +20,7 @@ body.pp-inroom #v-roue:has(.mode.on[data-m="online"]) .cs-cur,body.pp-inroom #v-
 .view.pl-room>.ag-modes .mode:not(.pl-ok),.view.pl-room .av-ret,.view.pl-room:not(.pl-chef)>.ag-modes,.view.pl-room .mm-tomenu,.view.pl-room .ty-tomenu,.view.pl-room #sn-back,.view.pl-on .dw-box,.view.pl-room .db-back{display:none!important}
 .view.pl-room:not(:has(>.ag-modes .pl-ok))>.ag-modes{display:none!important}
 #sn-game .pl-p{margin-top:28px}
-.view.pl-chef.pl-room:has(>.ag-modes .pl-ok)>.ag-modes,#v-memory.pl-chef.pl-room>.ag-modes{display:flex!important}
+.view.pl-chef.pl-room:has(>.ag-modes .pl-ok)>.ag-modes{display:flex!important}
 .view.pl-on .hud,.view.pl-on>.ag-hud,.view.pl-on>.stage-bar,.view.pl-on>.pad{display:none!important}
 .view.pl-on .stage:has(>.overlay){aspect-ratio:auto;overflow:visible;max-width:960px;background:#141210;border:2px solid #141210;box-shadow:none;border-radius:var(--r)}
 .view.pl-on .stage:has(>.overlay)>:not(.overlay){position:absolute!important;visibility:hidden!important;pointer-events:none}

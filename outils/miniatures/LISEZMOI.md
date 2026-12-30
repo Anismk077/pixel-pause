@@ -19,6 +19,6 @@ Les miniatures sont maintenant de vraies images des jeux, et `survol.js` lance `
 3. La même commande avec `--ecrire` écrit la miniature et la vidéo. `--zoom=geo,time` : ces deux jeux dépendent de cartes et de photos en ligne, leur miniature dessinée bouge doucement.
 4. Change le `?v=` des miniatures (`arcade-list.js`, `shop.js`, `index.html`) et des vidéos (`survol.js`).
 
-Réflexes se dessine lui-même : `node outils/miniatures/reflex.js http://localhost:8123 /tmp/reflex` refait sa miniature et sa vidéo. Course de frappe aussi, avec `outils/miniatures/frappe.js`, Potions avec `outils/miniatures/potion.js` et Débouche moi avec `outils/miniatures/debouche.js`.
+Réflexes se dessine lui-même : `node outils/miniatures/reflex.js http://localhost:8123 /tmp/reflex` refait sa miniature et sa vidéo. Course de frappe aussi, avec `outils/miniatures/frappe.js`, Potions avec `outils/miniatures/potion.js`, Débouche moi avec `outils/miniatures/debouche.js` et Memory avec `outils/miniatures/memory.js`.
 
 Nouveau jeu : écris son robot, filme, monte. Sans vidéo, la carte garde simplement sa miniature. Les vidéos ne sont pas mises dans l'appli Android.

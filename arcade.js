@@ -64,7 +64,7 @@
       function pt(e){var r=cv.getBoundingClientRect();if(locked())return [vp[0],vp[1]];var p=[(e.clientX-r.left)/r.width*C.W,(e.clientY-r.top)/r.height*C.H];vp=[Math.max(0,Math.min(C.W,p[0])),Math.max(0,Math.min(C.H,p[1]))];return p}
       cv.addEventListener('pointermove',function(e){if(!locked())return;var r=cv.getBoundingClientRect();vp[0]=Math.max(0,Math.min(C.W,vp[0]+e.movementX/r.width*C.W));vp[1]=Math.max(0,Math.min(C.H,vp[1]+e.movementY/r.height*C.H))},true);
       /* pas de flèche de souris dans les jeux : un viseur dessiné quand le jeu en a besoin */
-      var CUR={c4:'dot',memory:'dot',mines:'dot',navale:'dot',quiz:'dot',draw:'brush',pool:'aim'}[L.id]||'none';if(LOCK)cv.classList.add('nocur');else{if(CUR==='aim')cv.style.cursor='crosshair';if(CUR==='dot'||CUR==='aim')CUR='none'}
+      var CUR={c4:'dot',mines:'dot',navale:'dot',quiz:'dot',draw:'brush',pool:'aim'}[L.id]||'none';if(LOCK)cv.classList.add('nocur');else{if(CUR==='aim')cv.style.cursor='crosshair';if(CUR==='dot'||CUR==='aim')CUR='none'}
       var cur=document.createElement('div');cur.className='ag-cur '+CUR;cur.hidden=true;cv.parentNode.appendChild(cur);
       function curShow(e){if(CUR==='none'||!C.running){cur.hidden=true;return}cur.hidden=false;if(CUR==='center'){cur.style.left='50%';cur.style.top='50%';return}if(locked()){cur.style.left=(vp[0]/C.W*100)+'%';cur.style.top=(vp[1]/C.H*100)+'%';return}var r=cv.getBoundingClientRect();cur.style.left=((e.clientX-r.left)/r.width*100)+'%';cur.style.top=((e.clientY-r.top)/r.height*100)+'%'}
       cv.addEventListener('pointermove',curShow);cv.addEventListener('pointerenter',curShow);cv.addEventListener('pointerleave',function(){if(CUR!=='center')cur.hidden=true});
@@ -82,7 +82,7 @@
       function release(){var k=C.keys;C.keys={};Object.keys(k).forEach(function(code){if(k[code]&&d.key)try{d.key(C,code,false,{code:code,key:'',repeat:false,preventDefault:function(){},stopPropagation:function(){}})}catch(e){}})}
       window.addEventListener('blur',release);document.addEventListener('visibilitychange',function(){if(document.hidden)release()});
       if(RACE[L.id])raceNet(C);
-      PP.games[L.id]={open:function(){var on=net.inRoom()&&L.modes.some(function(m){return m[0]==='online'});if(on){C.mode=L.id==='memory'&&net.players.length===2?'v1':'online';/* à deux : le vrai duel sur le même plateau */view.querySelectorAll('.ag-modes .mode').forEach(function(x){x.classList.toggle('on',x.dataset.m===C.mode)})}d.setup(C);C.loop()},
+      PP.games[L.id]={open:function(){var on=net.inRoom()&&L.modes.some(function(m){return m[0]==='online'});if(on){C.mode='online';view.querySelectorAll('.ag-modes .mode').forEach(function(x){x.classList.toggle('on',x.dataset.m===C.mode)})}d.setup(C);C.loop()},
         close:function(){cdTok++;var wb=cv.parentNode.querySelector('.ag-who');if(wb)wb.hidden=true;unlock();hint.hidden=true;C.running=false;cancelAnimationFrame(C.raf);C.subs.forEach(function(u){u()});C.subs=[];C.keys={};if(d.close)d.close(C)}};
     });
   };
@@ -126,11 +126,11 @@
     over0(L0(C)+' · entre potes',who+'<br>'+(host()?'Lance quand ton adversaire est prêt.':'L\'hôte lance la partie.'),host()?'Lancer':i===1?'Je suis prêt':false)}
   function L0(C){return C.L.n}
 
-  /* ---------- Course au score en ligne (Bowling, Mini-golf, Billard, Memory…) ----------
+  /* ---------- Course au score en ligne (Bowling, Mini-golf, Billard…) ----------
      Tout le salon joue la même épreuve en même temps, chacun sur son appareil ; à la fin, classement et victoire au meilleur.
      m = mode de jeu utilisé, low = le plus petit score gagne. Le score est lu dans l'écran de fin du jeu. */
   var RACE={bowl:{m:'solo',u:' pts'},
-    pool:{m:'solo',low:1,u:' coups'},memory:{m:'solo',low:1,u:' coups'},mines:{m:'mid',low:1,u:' s'},
+    pool:{m:'solo',low:1,u:' coups'},mines:{m:'mid',low:1,u:' s'},
     bricks:{m:'solo',u:' pts'},stack:{m:'solo',u:' étages'},flap:{m:'solo',u:' cheminées'},snakeio:{m:'solo',u:' de taille'},maze:{m:'mid',low:1,u:' s'},wire:{m:'solo',u:' panneaux'},marz:{m:'solo',u:' kg'},
     term:{m:'chrono',u:' commandes'},cisco:{m:'missions',low:1,u:' s',cb:1},roue:{m:'solo',u:' jetons'}};
   PP.arcRace=RACE;

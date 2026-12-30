@@ -1,0 +1,34 @@
+/* Pixel Pause — Memory : ce qui s'ajoute aux classes rx-* de Réflexes (reflex.css). Voir memory.js */
+#v-memory .stage canvas{touch-action:none}#v-memory .stage{scroll-margin-top:72px}
+#v-memory .hud:empty,#v-memory .ag-who{display:none!important}
+#v-memory .rx-g{grid-template-columns:repeat(4,1fr)}
+/* icône du grand jeu : deux cartes qui se retournent */
+.ic-pai .n{fill:var(--rx)}.ic-pai g{transform-box:fill-box;transform-origin:center;animation:meTour calc(2.8s*var(--v,1)) cubic-bezier(.45,0,.3,1) infinite}.ic-pai .b{animation-delay:calc(.22s*var(--v,1))}
+@keyframes meTour{0%,8%{transform:none}22%{transform:scaleX(.04) translateY(-2px)}36%,64%{transform:none}78%{transform:scaleX(.04) translateY(-2px)}92%,100%{transform:none}}
+.ic-pai .n{animation:meFace calc(2.8s*var(--v,1)) step-end infinite}.ic-pai .b .n{animation-delay:calc(.22s*var(--v,1))}
+@keyframes meFace{0%{opacity:0}22%{opacity:1}78%,100%{opacity:0}}
+#v-memory .po-sc{display:block;margin:6px 0 10px;font:600 18px var(--font);color:#f1ece2}
+/* fin de partie */
+#memory-ov{background:rgba(20,18,16,.955)}#memory-ov .mm-link{font:500 15px var(--font);color:#d8d0c1}#memory-ov p{max-width:64ch}#memory-ov p small{font-size:14px;color:#bdb4a5}
+/* salon : un seul grand panneau, comme Réflexes */
+#v-memory .rx-rg button{min-height:34px;padding:6px 12px;font:600 14px/1 var(--font);background:transparent;border:1px solid #6a6257;color:#cfc7b8;border-radius:var(--r);transition:background-color .16s,color .16s,border-color .16s}
+#v-memory .rx-rg button:hover{border-color:#f1ece2;color:#fff}#v-memory .rx-rg button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}#v-memory .rx-rg button:disabled{cursor:default}
+.view.pl-on#v-memory .overlay>.pl-i{display:none}
+.view.pl-on#v-memory .stage>.overlay{grid-template-columns:minmax(0,1fr);padding:6px 36px!important;min-height:420px;background:repeating-linear-gradient(117deg,#141210 0 70px,#1b1815 70px 140px)}
+.view.pl-on#v-memory .overlay>*{grid-column:1}.view.pl-on#v-memory .overlay>p{max-width:none;width:100%}
+#memory-ov .rx-regs{gap:12px;width:100%}#memory-ov .rx-rg.jx>span{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+#v-memory .rx-rg.jx button{min-height:46px;padding:6px 4px;text-align:center;white-space:normal;line-height:1.15}
+#v-memory .rx-rg.jx button[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}#v-memory .rx-rg.jx button[aria-pressed=false]{opacity:.6;text-decoration:line-through}
+#v-memory .rx-rg.jx button:disabled[aria-pressed=true]{opacity:1}
+#memory-ov:has(.rx-regs) p{max-width:none;width:min(860px,100%)}
+#memory-ov .rx-att{display:block;margin-top:16px;font:500 16px var(--font);font-style:normal;color:#d8d0c1}
+.me-exp{display:block;min-height:2.900em;line-height:1.45}
+.me-eq{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px auto 4px}.me-eq span{display:grid;gap:2px;padding:9px 16px 10px;border-radius:var(--r2);background:var(--c);color:#fff;font:500 15px var(--font)}.me-eq b{font-size:16px}
+@media (max-width:900px){#v-memory .rx-g{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:720px){.view.pl-on#v-memory .stage>.overlay{padding:0!important}#memory-ov .rx-rg.jx>span{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (prefers-reduced-motion:reduce){.ic-pai .n{opacity:1}}
+/* pas de trait sombre dans le coin bas de l'aperçu, qui a la couleur de la page */
+@media(min-width:761px){#v-memory .rx-hero{border-bottom-left-radius:0}}
+/* téléphone couché : l'écran de fin tient en entier, bouton compris */
+@media (max-height:430px){#memory-ov:not(:has(.rx-regs)) h3{font-size:30px;margin:0}#memory-ov:not(:has(.rx-regs)) p{margin:4px 0;line-height:1.25}#memory-ov .av-st{font-size:30px;line-height:1;margin:2px 0}#memory-ov .rx-st{margin:4px 0;gap:26px}#memory-ov .rx-st b{font-size:24px;line-height:1.1}#memory-ov .av-lk{margin:4px 0 6px}}
+.me-bande{display:block;margin-top:12px;max-width:330px}.me-bande .prc-b em{display:none}
