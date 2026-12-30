@@ -10,7 +10,7 @@ PP.site=(function(){
   S.day=day;
   function sid(){var s=null;try{s=localStorage.getItem('pp-sid');if(!s){s=Math.random().toString(36).slice(2)+Date.now().toString(36);localStorage.setItem('pp-sid',s)}}catch(e){s='x'+Math.random().toString(36).slice(2)}return s}
   var mobile=/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<900);
-  function ref(){var r=document.referrer||'';if(!r)return 'direct';var h='';try{h=new URL(r).hostname.replace(/^www\./,'')}catch(e){return 'autre'}
+  function ref(){var r=document.referrer||'';try{if(r&&new URL(r).hostname===location.hostname)r=sessionStorage.getItem('pp-ref')||r}catch(e){}if(!r)return 'direct';var h='';try{h=new URL(r).hostname.replace(/^www\./,'')}catch(e){return 'autre'}
     if(h===location.hostname)return null;if(/google\./.test(h))return 'google';if(/bing\./.test(h))return 'bing';if(/duckduckgo/.test(h))return 'duckduckgo';if(/instagram/.test(h))return 'instagram';if(/tiktok/.test(h))return 'tiktok';
     if(/snapchat/.test(h))return 'snapchat';if(/youtube|youtu\.be/.test(h))return 'youtube';if(/discord/.test(h))return 'discord';if(/whatsapp/.test(h))return 'whatsapp';if(/facebook|fb\./.test(h))return 'facebook';if(/(^|\.)t\.co$|twitter|x\.com/.test(h))return 'twitter';if(/github/.test(h))return 'github';return h.replace(/[.\/]/g,'_').slice(0,30)}
   function bump(db,o){var FV=C.FV,data={};Object.keys(o).forEach(function(k){var v=o[k];if(v==null)return;if(typeof v==='object'){data[k]={};Object.keys(v).forEach(function(s){data[k][s]=FV.increment(v[s])})}else data[k]=FV.increment(v)});
