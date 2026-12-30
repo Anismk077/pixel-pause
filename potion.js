@@ -113,10 +113,12 @@
     P.sel[s.O?0:1]=-1;var c=b.ch;b.ch=null;b.at=b.f*(.1+s.q()*.2);if(!R.peut(E,c[0],c[1]))return;if(!s.O)verser(s,c,1);else if(s.salon){T.joue(P,c[0],c[1],0);dit_({v:c,e:P.E});if(R.gagne(P.E))aideMarque(1)}else s.duo.joue(1,c)}
   function choix(P){var E=P.E,a,b,k;for(a=0;a<E.t.length;a++)for(b=0;b<E.t.length;b++){k=R.utile(E,a,b);if(k&&E.t[b].length+k===4&&R.uni(E.t[b]))return [a,b]}return T.conseil(P,1)||R.coup(E)}
   /* pilote : joue une épreuve à la souris tout seul (démonstration, images du menu) */
-  function pilote(s,dt){if(s.ph!=='jeu'||s.fait)return;var o=s.o,j=s.J,b=j.but(o,s.t),k=1-Math.exp(-dt*(b.libre||s.k==='pluie'?30:9));s.cx=(s.cx==null?480:s.cx)+(b.x-(s.cx==null?480:s.cx))*k;s.cy=(s.cy==null?320:s.cy)+(b.y-(s.cy==null?320:s.cy))*k;s.wait=(s.wait||0)-dt;s.ap=Math.max(0,(s.ap||0)-dt*4);
+  /* la démonstration joue comme quelqu'un : pour la bonne fiole, elle en regarde quelques-unes avant de trouver */
+  function cherche(s){var o=s.o,i,p;if(s.vuO!==o){s.vuO=o;var l=[],ok=0;o.l.forEach(function(f,i){if(f.ok)ok=i;else l.push(i)});s.vuL=U.mel(Math.random,l).slice(0,3).concat([ok])}i=Math.max(0,Math.min(3,Math.floor((s.t-.35)/.75)));p=s.J.xy(o,s.vuL[i]);return {x:p.x,y:p.y,r:p.h*.44,a:i===3&&s.t>3.3}}
+  function pilote(s,dt){if(s.ph!=='jeu'||s.fait)return;var o=s.o,j=s.J,b=s.k==='jumelle'?cherche(s):j.but(o,s.t),k=1-Math.exp(-dt*(b.libre?30:s.k==='pluie'?13:s.k==='jumelle'?6:s.k==='bulles'?8:7));s.cx=(s.cx==null?480:s.cx)+(b.x-(s.cx==null?480:s.cx))*k;s.cy=(s.cy==null?320:s.cy)+(b.y-(s.cy==null?320:s.cy))*k;s.wait=(s.wait||0)-dt;s.ap=Math.max(0,(s.ap||0)-dt*4);
     if(j.mv)rendu(s,j.mv(o,s.t,s.cx,s.cy),s.cx,s.cy);if(s.ph!=='jeu')return;var pres=Math.hypot(s.cx-b.x,s.cy-b.y)<(b.r||40)*.55;
     if(s.k==='dose'){if(b.a&&!o.p&&s.wait<=0){j.dn(o,s.t,480,330)}if(!b.a&&o.p){s.wait=.5;rendu(s,j.up(o,s.t),480,330)}s.ap=o.p?1:0;return}
-    if(b.a&&pres&&s.wait<=0&&j.dn&&s.k!=='remue'&&s.k!=='pluie'){s.wait=s.k==='tri'?.34:s.k==='bulles'?.2:.42;s.ap=1;rendu(s,j.dn(o,s.t,b.x,b.y),b.x,b.y)}}
+    if(b.a&&pres&&s.wait<=0&&j.dn&&s.k!=='remue'&&s.k!=='pluie'){s.wait={tri:.55,bulles:.5,melange:.85,recette:.6}[s.k]||.5;s.ap=1;rendu(s,j.dn(o,s.t,b.x,b.y),b.x,b.y)}}
 
   function tard(s){s.tard=1;s.P.sel={};bruit(s,'lose');ph(s,'finit')}
   function pas(s,dt){s.t+=dt;var i;for(i=s.parts.length-1;i>=0;i--){var p=s.parts[i];p.t-=dt*1.5;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=700*dt;if(p.t<=0)s.parts.splice(i,1)}
@@ -324,7 +326,7 @@
     var D=DIF[diff],s=apercu(k,D.d,X.ordre.indexOf(k)*13+4),sm=b.querySelector('small');if(sm){var r=C.best('m-'+k+'-'+D.id);sm.textContent=r?'Record '+sec(r):'Pas encore de record'}
     for(var i=0;i<AV[k]*30&&s.ph==='jeu';i++){pilote(s,1/30);if(s.ph==='jeu')pas(s,1/30)}s.parts=[];s.cx=null;dansTuile(c,function(x){x.save();s.J.draw(x,s.o,s.fige||s.t);x.restore()})}
   var survol=null,sr=0;
-  function anime(b){cancelAnimationFrame(sr);if(survol&&survol.isConnected&&CC)tuile(CC,survol);survol=b;if(!b)return;var s=null,l=0;(function f(t){if(survol!==b||!b.isConnected||panneau!=='menu')return;var dt=l?Math.min(.05,(t-l)/1000):0;l=t;if(!s||s.ph!=='jeu')s=apercu(b.dataset.g,DIF[diff].d,1+Math.floor(Math.random()*1e6));pilote(s,dt);if(s.ph==='jeu')pas(s,dt);dansTuile(b.querySelector('canvas'),function(x){x.save();s.J.draw(x,s.o,s.ph==='jeu'?s.t:s.fige);x.restore();dessus(s,x,s.t)});sr=requestAnimationFrame(f)})(performance.now())}
+  function anime(b){cancelAnimationFrame(sr);if(survol&&survol.isConnected&&CC)tuile(CC,survol);survol=b;if(!b)return;var s=null,l=0;(function f(t){if(survol!==b||!b.isConnected||panneau!=='menu')return;var dt=l?Math.max(0,Math.min(.05,(t-l)/1000)):0;l=t;if(!s||s.ph!=='jeu'&&s.t>1.15){var cx=s&&s.cx,cy=s&&s.cy;s=apercu(b.dataset.g,DIF[diff].d,1+Math.floor(Math.random()*1e6));if(cx!=null){s.cx=cx;s.cy=cy}}pilote(s,dt);pas(s,dt);dansTuile(b.querySelector('canvas'),function(x){x.save();s.J.draw(x,s.o,s.ph==='jeu'?s.t:(s.fige||0)+s.t);x.restore();dessus(s,x,s.t)});sr=requestAnimationFrame(f)})(performance.now())}
   /* la démonstration : un rangement, puis des épreuves, à tour de rôle */
   var dr=0;
   function stopDemo(){cancelAnimationFrame(dr);cancelAnimationFrame(sr);dr=0;demo=null;survol=null}
