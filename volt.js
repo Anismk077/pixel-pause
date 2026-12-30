@@ -2,7 +2,7 @@
    glissade, grappin, escalade des rebords. Trois armes (inventaire 1-2-3), des cibles à exploser ou des zombies.
    Grande ville avec mini-carte. Pas de barre de vie : un zombie qui te touche te fait perdre des points. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,V=null,BOX=[],RND;
   function rng(s){return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
   /* v95 : les armes de Zone Morte (mêmes modèles, mêmes dégâts) */

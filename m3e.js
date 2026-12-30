@@ -1,6 +1,6 @@
 /* Pixel Pause — mini-jeux 3D refaits à la demande d'Anis : Parachute (3e personne, grande carte) */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var K=PP.MJ,M3=PP.M3,T=window.THREE;if(!M3||!T)return;
   var RED=0xe2361b,YEL=0xf3c623,BLU=0x3fa9ff,GRN=0x3fe09a,CR=0xf1ece2,INK=0x141210,WOOD=0x8a5a3a,WHITE=0xffffff;
   function lrk(C){return (C.keys.ArrowRight||C.keys.KeyD?1:0)-(C.keys.ArrowLeft||C.keys.KeyA||C.keys.KeyQ?1:0)}

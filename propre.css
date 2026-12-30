@@ -182,7 +182,6 @@ header nav .nl{line-height:1.25}header nav .nl::first-letter{text-transform:uppe
 .rl-code{border-top:1px solid var(--line)}
 .rd-panel,.emo-pop{border:1px solid var(--line);border-radius:var(--r2);box-shadow:0 10px 34px rgba(20,18,16,.16)}
 .ch-msg span{border-radius:10px}
-body .sr-b .ag-emo-btn,body .sr-b .ag-emo-btn:hover{border:1px solid var(--line2);font:600 14px var(--font);text-transform:none}
 
 /* ---------- Autres pages ---------- */
 .acc-st,.acc-g,.acc-box2,.acc-card{border-radius:var(--r2);animation:none;box-shadow:none}

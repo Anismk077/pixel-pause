@@ -73,10 +73,35 @@
     window.requestAnimationFrame=function(f){q.set(++n,f);arm();return n};
     window.cancelAnimationFrame=function(i){q.delete(i)};
     function relay(){var on=document.hidden&&net.inRoom();
-      if(on&&!W){try{W=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},33)'],{type:'text/javascript'})));W.onmessage=function(){if(document.hidden)flush(performance.now())}}catch(e){W=null}}
+      if(on&&!W){try{W=new Worker(URL.createObjectURL(new Blob(['setInterval(function(){postMessage(0)},33)'],{type:'text/javascript'})));W.onmessage=function(){if(document.hidden&&!PP.isPaused())flush(performance.now())}}catch(e){W=null}}
       else if(!on&&W){W.terminate();W=null}}
     document.addEventListener('visibilitychange',relay);
   })();
+
+  /* ---------- Pause du salon : le chef met en pause et relance pour tout le monde (voir setPause dans core.js) ---------- */
+  var pauseDe=null;
+  function invite(){document.body.classList.toggle('pz-invite',net.inRoom()&&!net.isHost);if(PP.pauseSalon()&&!net.inRoom()){pauseDe=null;PP.pauseChef(false)}}
+  net.on(function(m){if(!m)return;
+    if(/^(players|closed|kicked|migrated|migrating)$/.test(m.t))setTimeout(invite,0);
+    if(/^(closed|kicked|migrating|migrated)$/.test(m.t)){pauseDe=null;if(PP.pauseSalon())PP.pauseChef(false)}
+    if(net.isHost){/* quelqu'un arrive pendant la pause : il attend avec les autres */
+      if(m.t==='players'&&PP.pauseSalon())setTimeout(function(){if(PP.pauseSalon())net.broadcast({t:'pz',g:PP.cur(),on:1})},900);return}
+    if(m.t==='launch')pauseDe=null;
+    if(m.t==='pz'){pauseDe=m.on?m.g:null;if(PP.cur()===m.g)PP.pauseChef(!!m.on)}});
+  document.addEventListener('pp-go',function(e){invite();if(pauseDe&&e.detail===pauseDe&&net.inRoom()&&!net.isHost)PP.pauseChef(true)});
+
+  /* ---------- Les gagnants, sur un podium (fin de partie en salon) ----------
+     l : du premier au dernier, {id, n : pseudo, t : résultat écrit, k : valeur (les ex aequo partagent la marche)} */
+  var CP=['#e2361b','#2f7fe0','#1f9d5a','#c98a00','#8a4bd8','#d6458c','#0d8f98','#5b6270'];
+  PP.podium=function(l){
+    var rang=0;l=l.map(function(x,i){if(!i||x.k==null||x.k!==l[i-1].k)rang=i+1;return {x:x,r:rang}});
+    function tete(x,t){var p=(net.players||[]).filter(function(q){return q.id===x.id})[0];return p&&PP.perso?PP.perso.img(p.av,t,'perso-pic'):'<span class="perso-pic"></span>'}
+    function col(x){return CP[Math.max(0,net.slot(x.id))%CP.length]}
+    function moi(x){return x.id===net.me.id?' moi':''}
+    var h=[1,0,2].filter(function(i){return l[i]}).map(function(i){var q=l[i],x=q.x;
+      return '<span class="pw m'+q.r+moi(x)+'" style="--c:'+col(x)+';--d:'+[.5,.25,0][i]+'s">'+(q.r===1?'<svg class="pw-c" viewBox="0 0 32 22" aria-hidden="true"><path d="M2 5l7 6 7-10 7 10 7-6-3 15H5z"/></svg>':'')+
+        '<span class="pw-a">'+tete(x,96)+'</span><b>'+esc(x.n)+'</b><i>'+x.t+'</i><em>'+q.r+'</em></span>'}).join('');
+    return '<span class="pw-l">'+h+'</span>'+(l.length>3?'<span class="pw-s">'+l.slice(3).map(function(q){return '<span class="'+moi(q.x)+'" style="--c:'+col(q.x)+'"><em>'+q.r+'</em>'+tete(q.x,28)+'<b>'+esc(q.x.n)+'</b><i>'+q.x.t+'</i></span>'}).join('')+'</span>':'')};
 
   /* une barre par jeu de l'accueil (et pour les épreuves de Dernier Debout) */
   var ids={};document.querySelectorAll('#tiles .row-game').forEach(function(r){ids[r.dataset.go]=1});

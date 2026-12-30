@@ -101,7 +101,7 @@ window.LIBRES=[
   function live(){if(!T||T.id!=='edelweiss'||!T.on)return;var m=Math.floor(T.left/60),s=Math.floor(T.left%60);hud(T.id,'<b>'+m+':'+(s<10?'0':'')+s+'</b> · '+order().slice(0,4).map(function(x){return PP.esc(x.n)+' <b>'+(x.v||0)+'</b>'}).join(' · '))}
   function show(){var g=G(T.id),r=order(),all=r.every(function(x){return x.o}),w=r[0]&&r[0].v!=null&&r[0].v>0?r[0]:null,tie=w&&r[1]&&r[1].v===w.v,me=PP.net.me.id;
     if(all&&!T.done){T.done=1;if(w&&r.length>1){if(w.id===me&&!tie){try{PP.sfx.play('win')}catch(e){}if(PP.stat)PP.stat(T.id,'win')}if(PP.net.isHost&&PP.soiree){var ok=r.filter(function(x){return x.v!=null});PP.soiree.add(ok.map(function(x){return x.n}),ok.map(function(x){return x.v}))}}}
-    ovSet(g,all?(tie?'Égalité !':w?(w.id===me?'Tu gagnes !':w.n+' gagne !'):'Personne ne gagne'):'Fin de partie','<b>Classement du salon</b>'+(all?'':' <i>(on attend les autres)</i>')+'<br>'+r.map(function(x,i){return (i+1)+'. '+PP.esc(x.n)+' : '+(x.o?(x.v==null?'pas arrivé':'<b>'+REC[T.id].t(x.v)+'</b>'):'<i>joue encore…</i>')}).join('<br>'),PP.net.isHost?'Rejouer pour tout le salon':'Demander une revanche',function(){ask(g)});
+    ovSet(g,all?(tie?'Égalité !':w?(w.id===me?'Tu gagnes !':w.n+' gagne !'):'Personne ne gagne'):'Fin de partie',all&&r.length>1?PP.podium(r.map(function(x){return {id:x.id,n:x.n,k:x.v,t:x.v==null?'pas arrivé':REC[T.id].t(x.v)}})):'<b>Classement du salon</b>'+(all?'':' <i>(on attend les autres)</i>')+'<br>'+r.map(function(x,i){return (i+1)+'. '+PP.esc(x.n)+' : '+(x.o?(x.v==null?'pas arrivé':'<b>'+REC[T.id].t(x.v)+'</b>'):'<i>joue encore…</i>')}).join('<br>'),PP.net.isHost?'Rejouer pour tout le salon':'Demander une revanche',function(){ask(g)});
     var t0=T;if(!all&&PP.regarde)PP.regarde(g.id,function(){return T===t0&&T&&!T.on?order().filter(function(x){return !x.o}).map(function(x){return x.id}):[]})}
   function ecouter(){var net=PP.net;if(!net||!net.on)return;
     net.on(function(m,from){if(!m)return;
@@ -112,7 +112,7 @@ window.LIBRES=[
       /* échecs : la page du jeu parle au salon par ici (texte JSON, car un objet venu d'un cadre ne passe pas dans le réseau) */
       if(/^ch-/.test(m.t)||m.t==='players'){var f=document.getElementById('chess-frame');try{if(PP.cur()==='chess'&&f.contentWindow.PPCH)f.contentWindow.PPCH(JSON.stringify(m.t==='players'?{t:'players'}:m),from||'')}catch(e){console.warn(e)}}
     });
-    setInterval(function(){if(!T||!T.on||T.left==null||PP.isPaused&&PP.isPaused()&&!net.inRoom())return;T.left--;live();if(T.left<=0)finish(T.n)},1000)}
+    setInterval(function(){if(!T||!T.on||T.left==null||PP.isPaused&&PP.isPaused())return;T.left--;live();if(T.left<=0)finish(T.n)},1000)}
   window.PP_libres.salon={
     info:function(){var n=PP.net;return JSON.stringify(n&&n.inRoom()?{me:n.me.id,host:n.isHost,l:n.players.map(function(p){return {id:p.id,n:p.name}})}:null)},
     envoyer:function(j){var m=JSON.parse(j);if(PP.net.isHost)PP.net.broadcast(m);else PP.net.send(m)},

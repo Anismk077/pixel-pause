@@ -140,17 +140,41 @@ window.PP=(function(){
   /* ---------- Barre sous chaque jeu : plein écran et pause (solo) ---------- */
   function fsEl(){return document.fullscreenElement||document.webkitFullscreenElement}
   var paused=false,rafQ=[],RAF=window.requestAnimationFrame.bind(window);
+  /* Pause d'un salon : le temps du jeu s'arrête chez tout le monde. performance.now(), les images et les minuteurs des jeux
+     (PP.apres, PP.chaque, PP.temps) reprennent exactement où ils en étaient. Le réseau garde ses vrais minuteurs. */
+  var gel=0,decal=0,horloge=performance.now.bind(performance),gelees=[],suivis=new Map(),efface=window.clearTimeout.bind(window),nPause=0;
+  performance.now=function(){return (gel||horloge())-decal};
+  function image(cb){return RAF(decal?function(t){cb(t-decal)}:cb)}
+  function apres(f,d){var a=[].slice.call(arguments,2),r={fin:performance.now()+(+d||0),p:nPause};
+    function go(){if(r.mort)return;if(gel){gelees.push(go);return}
+      var reste=r.fin-performance.now();if(r.p!==nPause){r.p=nPause;if(reste>4){r.n=setTimeout(go,reste);return}}
+      suivis.delete(r.id);f.apply(null,a)}
+    r.id=r.n=setTimeout(go,d);suivis.set(r.id,r);return r.id}
+  function chaque(f,d){return setInterval(function(){if(!gel)f()},d)}
+  window.clearTimeout=function(id){var r=suivis.get(id);if(r){r.mort=1;suivis.delete(id);efface(r.n)}efface(id)};
+  function geler(on){if(on===!!gel)return;if(on){gel=horloge();return}decal+=horloge()-gel;gel=0;nPause++;var l=gelees;gelees=[];l.forEach(function(f){try{f()}catch(e){console.error(e)}})}
   /* Pause globale : tant que c'est en pause, les boucles des jeux attendent (requestAnimationFrame gelé) */
-  window.requestAnimationFrame=function(cb){if(paused){rafQ.push(cb);return -1}return RAF(cb)};
-  function setPause(on){
-    if(on===paused)return;
-    if(on&&PP.net&&PP.net.inRoom()){toast('Pas de pause en salon : les autres jouent encore','warn');return}
-    paused=on;
-    document.querySelectorAll('.pause-ov').forEach(function(o){o.hidden=!paused||!o.closest('.view.on')});
+  window.requestAnimationFrame=function(cb){if(paused){rafQ.push(cb);return -1}return image(cb)};
+  function enSalon(){return !!(PP.net&&PP.net.inRoom())}
+  /* En salon, seul le chef met en pause, et c'est pour tout le monde. deChef : ordre reçu du chef (potes.js) */
+  function setPause(on,deChef){
+    on=!!on;if(on===paused)return;
+    var salon=enSalon(),chef=salon&&PP.net.isHost;
+    if(on&&salon&&!chef&&!deChef){toast('Seul le chef du salon peut mettre en pause','warn');return}
+    paused=on;if(on?salon:gel)geler(on);
+    document.querySelectorAll('.pause-ov').forEach(function(o){o.hidden=!paused||!o.closest('.view.on');
+      o.classList.toggle('pz-salon',salon);o.classList.toggle('pz-pote',salon&&!chef);
+      o.querySelector('.pz-hint').textContent=!salon?'Clique sur Reprendre pour rejouer':chef?'Le jeu est en pause pour tout le monde':'Le chef du salon a mis le jeu en pause. Il reprend dès qu\'il le relance.'});
     document.querySelectorAll('[data-pause]').forEach(function(b){b.textContent=paused?'Reprendre':'Pause';b.classList.toggle('on',paused)});
     if(paused){if(document.pointerLockElement&&document.exitPointerLock)document.exitPointerLock()}
-    else{var q=rafQ;rafQ=[];q.forEach(function(cb){RAF(cb)})}
+    else{var q=rafQ;rafQ=[];q.forEach(function(cb){image(cb)})}
+    if(chef)PP.net.broadcast({t:'pz',g:current,on:paused?1:0});
   }
+  function bascule(){if(paused)reprend();else setPause(true)}
+  /* reprendre demandé par le joueur (bouton, Échap, manette) : dans un salon, c'est le chef qui relance */
+  function reprend(){if(paused&&gel&&enSalon()&&!PP.net.isHost)return false;setPause(false);return true}
+  /* pendant la pause d'un salon, les touches ne vont plus au jeu (le chat et les boutons marchent toujours) */
+  window.addEventListener('keydown',function(e){if(!gel||/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')||/^(Escape|Pause|Tab)$/.test(e.key)||e.target.closest&&e.target.closest('button,a'))return;e.stopImmediatePropagation();if(e.key===' '||/^Arrow/.test(e.key))e.preventDefault()},true);
   function pauseHtml(){
     function rng(k,l,min,max,step,unit){return '<label class="pz-row"><span>'+l+'</span><input type="range" data-set="'+k+'" min="'+min+'" max="'+max+'" step="'+step+'"><em data-val="'+k+'"></em></label>'}
     return '<div class="pz"><div class="pz-l"><b>PAUSE</b><div class="pz-btns"><button type="button" class="primary" data-resume>Reprendre</button><button type="button" class="ink pz-restart" data-restart>Recommencer</button><button type="button" class="pz-quit" data-quit>Quitter le jeu</button></div><p class="pz-hint">Clique sur Reprendre pour rejouer</p></div>'+
@@ -177,7 +201,7 @@ window.PP=(function(){
   document.addEventListener('keydown',function(e){if(e.key!=='Escape'||/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||''))return;
     /* dans les jeux qui capturent la souris, on reprend avec un clic (le navigateur refuse de recapturer la souris avec Échap) */
     if(paused&&LOOK[current]){e.preventDefault();document.querySelectorAll('.view.on .pause-ov [data-resume]').forEach(function(b){b.classList.remove('nudge');void b.offsetWidth;b.classList.add('nudge')});return}
-    if(paused){e.preventDefault();setPause(false);document.dispatchEvent(new CustomEvent('pp-resume'));return}
+    if(paused){e.preventDefault();if(reprend())document.dispatchEvent(new CustomEvent('pp-resume'));return}
     if(canPause()){e.preventDefault();e.stopImmediatePropagation();setPause(true)}},true);
   window.PP_pauseGuard=function(view,fn){pauseGuards[view]=fn};window.PP_canPause=canPause;
   /* Dernier Debout et Labyrinthe : si la souris est relâchée en pleine partie, on met en pause au lieu de laisser la souris filer */
@@ -191,18 +215,18 @@ window.PP=(function(){
     bar.innerHTML='<button type="button" class="ghost" data-pause>Pause</button><button type="button" class="ghost" data-fs>Plein écran</button>';
     st.parentNode.insertBefore(bar,st.nextSibling);
     var ov=document.createElement('div');ov.className='pause-ov';ov.hidden=true;ov.innerHTML=pauseHtml();st.appendChild(ov);
-    ov.addEventListener('mousedown',function(e){e.stopPropagation()});ov.addEventListener('click',function(e){e.stopPropagation()});
-    ov.querySelector('[data-resume]').addEventListener('click',function(e){e.stopPropagation();setPause(false);document.dispatchEvent(new CustomEvent('pp-resume'))});
+    ['mousedown','pointerdown','touchstart'].forEach(function(t){ov.addEventListener(t,function(e){e.stopPropagation()},{passive:true})});ov.addEventListener('click',function(e){e.stopPropagation()});
+    ov.querySelector('[data-resume]').addEventListener('click',function(e){e.stopPropagation();if(reprend())document.dispatchEvent(new CustomEvent('pp-resume'))});
     ov.querySelector('[data-quit]').addEventListener('click',function(e){e.stopPropagation();setPause(false);go('menu')});
     ov.querySelector('[data-restart]').addEventListener('click',function(e){e.stopPropagation();restartGame()});
     bindSettings(ov);
     bar.querySelector('[data-fs]').addEventListener('click',function(){toggleFs(st)});
     var tb=document.createElement('div');tb.className='fs-tools';tb.innerHTML='<button type="button" data-pause>Pause</button><button type="button" data-fsx>Quitter le plein écran</button>';st.appendChild(tb);
-    tb.querySelector('[data-pause]').addEventListener('click',function(e){e.stopPropagation();setPause(!paused)});tb.querySelector('[data-fsx]').addEventListener('click',function(e){e.stopPropagation();exitFs()});
-    bar.querySelector('[data-pause]').addEventListener('click',function(){setPause(!paused)});
+    tb.querySelector('[data-pause]').addEventListener('click',function(e){e.stopPropagation();bascule()});tb.querySelector('[data-fsx]').addEventListener('click',function(e){e.stopPropagation();exitFs()});
+    bar.querySelector('[data-pause]').addEventListener('click',bascule);
   });
   /* v50 : la lettre P ne met plus en pause (demande d'Anis). Il reste le bouton Pause et la touche Pause du clavier. */
-  document.addEventListener('keydown',function(e){if(e.key==='Pause'){if(document.querySelector('.view.on .stage.wide'))setPause(!paused)}});
+  document.addEventListener('keydown',function(e){if(e.key==='Pause'){if(document.querySelector('.view.on .stage.wide'))bascule()}});
   /* Plein écran fiable : la scène passe en position fixe par-dessus tout (marche aussi sur iPhone),
      et on demande en plus le vrai plein écran du navigateur quand il est disponible. */
   var fsStage=null,fsReal=false;
@@ -244,5 +268,5 @@ window.PP=(function(){
   }
 
 
-  return {settings:SET,setSetting:setSetting,pause:function(on){setPause(on)},isPaused:function(){return paused},pauseGuard:function(v,f){pauseGuards[v]=f},canPause:canPause,fs:function(){return PP_fs},key:key,stat:stat,profile:function(){return PROF},toast:toast,avatar:avatar,$:$,esc:esc,store:store,text:text,shuffle:shuffle,pick:pick,pad6:pad6,fmtTime:fmtTime,go:go,games:games,icon:icon,refreshHi:refreshHi,myName:myName,setName:setName,held:held,cur:function(){return current}};
+  return {settings:SET,setSetting:setSetting,pause:function(on){if(on)setPause(true);else reprend()},pauseChef:function(on){setPause(on,true)},pauseSalon:function(){return !!gel},apres:apres,chaque:chaque,temps:function(){return Date.now()-decal-(gel?horloge()-gel:0)},isPaused:function(){return paused},pauseGuard:function(v,f){pauseGuards[v]=f},canPause:canPause,fs:function(){return PP_fs},key:key,stat:stat,profile:function(){return PROF},toast:toast,avatar:avatar,$:$,esc:esc,store:store,text:text,shuffle:shuffle,pick:pick,pad6:pad6,fmtTime:fmtTime,go:go,games:games,icon:icon,refreshHi:refreshHi,myName:myName,setName:setName,held:held,cur:function(){return current}};
 })();

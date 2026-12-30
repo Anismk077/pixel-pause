@@ -7,7 +7,7 @@
          - crampons de la boutique (foot-skins.js), visibles par tout le salon
    v10.1 : le ballon reste collé aux pieds du porteur (holder) ; touche de tir et touche de passe séparées (E, M, U, + ; bouton PASSE sur mobile) */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var $=PP.$,sfx=PP.sfx,net=PP.net,mp=PP.mp,cv=$('foot-cv'),remote={},guestRaf=0,state=null,sendT=0,SET=PP.settings||window.PP_settings||{};
   var FW=30,FH=18,GW=8,DUR=120,CHARGE=.9;
   var renderer,scene,camera,ball,players=[],keys={},humans=1,running=false,raf=0,last=0,ready=false,time,score,pause=0,msgT=0,msgTxt='',msgEl=null;

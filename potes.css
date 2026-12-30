@@ -75,3 +75,29 @@ body.room-side .rd-lance{flex:1.7 1 0;min-height:260px}body.room-side .rd-im{fle
 /* changement de chef : l'écran du salon reste là, grisé, avec un mot au milieu */
 .rm-wait{position:relative;min-height:220px}.rm-wait>*{opacity:.35;pointer-events:none;transition:opacity .2s}
 .rm-wait::after{content:attr(data-wait);position:absolute;left:50%;top:110px;transform:translateX(-50%);background:var(--text);color:var(--bg);font:600 15px var(--font);padding:12px 18px;border-radius:var(--r,0);z-index:2;white-space:nowrap}
+
+/* pause : dans un salon, seul le chef a le bouton */
+body.pz-invite [data-pause],.pz-salon [data-restart],.pz-pote [data-resume]{display:none!important}
+.pz-salon .pz-hint{max-width:26ch;font:500 14px/1.45 var(--font)}
+/* proposer un jeu : les mêmes images que le chef, un liseré quand j'ai voté */
+.ri.mien{box-shadow:0 0 0 3px #f3c623}
+/* podium de fin de partie */
+.overlay p:has(>.pw-l){max-width:none;width:100%}
+.overlay:has(.pw-l) h3{font-size:clamp(28px,4vw,46px)}.overlay:has(.pw-l){background:radial-gradient(ellipse at 50% 100%,#3a3128 0,#1b1815 55%,#141210 100%)!important;gap:10px;padding:14px}
+.pw-l{display:flex;justify-content:center;align-items:flex-end;gap:10px;width:min(560px,100%);margin:0 auto}
+.pw{flex:1 1 0;max-width:180px;min-width:0;display:grid;justify-items:center;color:#f1ece2;animation:pwE .35s var(--d) ease-out both}
+.pw-c{width:38px;height:26px;fill:#f3c623;margin-bottom:4px;animation:pwC .5s calc(var(--d) + .45s) cubic-bezier(.3,1.7,.5,1) both}
+.pw-a{display:block;width:60px;height:60px;border-radius:var(--r2);overflow:hidden;background:#f1ece2;box-shadow:0 0 0 4px var(--c)}
+.pw.m1 .pw-a{width:80px;height:80px}.pw-a>*{display:block;width:100%!important;height:100%!important;object-fit:cover}
+.pw b{max-width:100%;margin-top:8px;font:400 21px/1.15 var(--display);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pw.m1 b{font-size:28px}
+.pw i{display:grid;margin:1px 0 7px;font:500 14px/1.3 var(--font);font-style:normal;color:#d8d0c1}.pw i small{font-size:12.5px;color:#b3a998}
+.pw em{display:grid;place-items:start center;width:100%;height:38px;padding-top:7px;box-sizing:border-box;font:400 28px/1 var(--display);font-style:normal;color:#fff;background:var(--c);border-radius:var(--r) var(--r) 0 0;transform-origin:bottom;animation:pwM .5s var(--d) cubic-bezier(.2,1.1,.3,1) both}
+.pw.m1 em{height:78px;font-size:46px;padding-top:12px}.pw.m2 em{height:54px}
+.pw.moi b{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px;text-decoration-color:var(--c)}
+.pw-s{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px auto 0;max-width:640px}
+.pw-s>span{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 9px;background:#2a2622;border-left:4px solid var(--c);border-radius:var(--r);color:#f1ece2;font:500 14px var(--font)}
+.pw-s em{font-style:normal;color:#b3a998}.pw-s i{display:flex;gap:6px;font-style:normal;color:#d8d0c1}.pw-s b{font-weight:600;max-width:12ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pw-s .perso-pic{width:26px;height:26px}.pw-s small{display:none}.pw-s .moi{background:var(--c)}.pw-s .moi *{color:#fff}
+@keyframes pwE{from{opacity:0;transform:translateY(14px)}}@keyframes pwM{from{transform:scaleY(0)}}@keyframes pwC{from{opacity:0;transform:translateY(-22px) rotate(-14deg)}}
+@media (max-width:720px){.pw-l{gap:7px}.pw-a{width:50px;height:50px}.pw.m1 .pw-a{width:62px;height:62px}.pw b{font-size:17px;margin-top:7px}.pw.m1 b{font-size:20px}.pw i{font-size:12.5px;margin-bottom:6px}.pw em{height:30px;font-size:22px;padding-top:5px}.pw.m1 em{height:62px;font-size:34px;padding-top:9px}.pw.m2 em{height:45px}.pw-c{width:28px;height:19px}}
+@media (prefers-reduced-motion:reduce){.pw,.pw em,.pw-c{animation:none}}
+@media (max-width:720px){.view.on>.stage:not(.fs-on):has(>.overlay .pw-l){min-height:470px!important}}

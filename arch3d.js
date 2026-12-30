@@ -5,7 +5,7 @@
    - Boutique d'arcs payée en zgegcoins : PP.text('ar-bows') = {o:[ids achetés], e:id équipé} (sauvegardé sur le compte).
    Le décor fixe est fusionné en quelques gros maillages (une poignée d'appels de dessin) pour rester léger. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var K=PP.MJ,M3=PP.M3,T=window.THREE;if(!M3||!T)return;
   var net=PP.net,DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,A={cur:null};PP._arch=A;
   var G=9.8,QUOTA=5,CONC=180,LIM=128,EDGE=133,PC={x:0,z:42},LK={x:98,z:18,r:19},MILL={x:-8,z:108},PVP=false; /* PC = centre de la place */

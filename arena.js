@@ -4,7 +4,7 @@
    Réglages : condition de victoire, nombre de kills, durée, nombre de joueurs, bots, armes, carte.
    En salon : chaque joueur gère sa propre vie et ses tirs ; le chef du salon fait vivre les bots, tient le chrono et annonce la fin. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   if(!window.PP||!PP.arcade)return;
   var sfx=PP.sfx,ag=PP.ag,esc=PP.esc,A=null,BOX=[],NAV=null;
   var GRAV=22,JV=7.6,WALK=6,SPRINT=8.8,CROUCH=3.2,R=.36,EYE=1.62,EYEC=1.12,FOV=78,LIM=31;

@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-30 11:41", "quoi": "En salon, le chef met le jeu en pause pour tout le monde, les invités proposent des jeux avec leurs images et les gagnants montent sur un podium. Le bouton Emotes est retiré. Dans Réflexes : écran des niveaux refait, Les jumeaux et Attrape mieux animés, et la taupe a mal quand on la tape.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-salon-pause-podium.jpg", "commit": ""},
     {"date": "2026-12-30 11:23", "quoi": "Le défi du jour est retiré du site : plus de carte sur l'accueil, plus de page, plus de rubrique dans l'admin.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-sans-defi.jpg", "commit": ""},
     {"date": "2026-12-30 11:15", "quoi": "Réflexes : plus de temps pour lire la consigne de chaque mini-jeu (en solo, un clic la passe), et en salon le pseudo de chaque joueur suit sa souris, la tienne aussi.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-reflexes-pseudos.jpg", "commit": ""},
     {"date": "2026-12-30 11:03", "quoi": "Le jeu Réflexes est entièrement refait : 12 mini-jeux, 36 niveaux, un vrai départ 3, 2, 1 et une nouvelle interface animée. En salon, tout le monde joue sur le même écran avec sa souris et le plus rapide gagne la manche.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-reflexes.jpg", "commit": ""},

@@ -6,7 +6,7 @@
    La direction tenue en lâchant choisit le coup : côté = vers la ligne, avant = plus long, arrière = amorti.
    Modes rapides (Facile / Moyen / Difficile) et duel en ligne : un set directement sur le court central. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx;
   function lam(c,o){return new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}))}
   function cl(v,a,b){return v<a?a:v>b?b:v}

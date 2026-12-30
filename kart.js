@@ -12,7 +12,7 @@
    dérapage avec mini-turbo, caisses à objets (turbo, flaque d'huile, boule chercheuse), 3 tours.
    Solo contre 5 karts, duel en écran partagé, ou en salon (chacun sur son appareil). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var $=PP.$,sfx=PP.sfx,net=PP.net,mp=PP.mp,cv=$('kt-cv');cv.width=960;cv.height=540;
   var R=null,scene,cams=[],K=[],S=null,raf=0,last=0,running=false,humans=1,mapId=PP.store('kt-map')||'ville',KEYS={},TOUCH={};
   var LAPS=3,W=16,NS=1400;

@@ -7,7 +7,7 @@
    En salon (mode 'online') cet écran ne s'affiche pas : c'est mini.js et potes.js qui mènent.
    Réglages d'un jeu : la table T ci-dessous. Skins propres à un jeu : d.shop={n:'Garage',l:[{id,n,p,c}]} dans PP.mini, lus par S.skin. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var K=PP.MJ,esc=PP.esc,base=PP.mini,INFO={},ST={};
   /* id : [score d'une bonne partie, durée en secondes, unité, réglages]
      réglages : n = pas d'accélération (jeu de réflexion), max = score maximum possible, low = le plus petit gagne, win = il faut gagner le match */

@@ -7,7 +7,7 @@
    Ennemis : gluants, chauves-souris, hérissons (on ne peut pas les écraser), scarabées (carapace qu'on peut lancer), flammèches des fosses.
    Mode 2 joueurs sur le même clavier. Les niveaux sont les mêmes pour tout le monde (classement juste). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',W=960,H=540,T=40,RH=14,OY=H-RH*T,S;
   var TH=[
     {n:'Prairie',sky:['#8fd0f5','#e3f4ff'],far:'#a9d8c0',hill:'#6fbf55',hill2:'#9ed784',dirt:'#8a5a34',dirt2:'#6f4628',top:'#4fae4a',top2:'#7fd36a',fric:1,pit:'#3f8fd0',boss:'Gros Gluant'},

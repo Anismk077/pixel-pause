@@ -37,12 +37,14 @@ PP.pouv=(function(){
   function save(){PP.text('adm-pouv',JSON.stringify(set))}
   function st(id){var s=load();return s[id]||{}}
   function room(){var n=PP.net;return !!(n&&n.inRoom&&n.inRoom())}
-  function arcade(id){return !!(PP.arcade&&PP.arcade.defs&&PP.arcade.defs[id])}
+  /* Réflexes n'a pas de pouvoirs : ni bouton éclair, ni vitesse (demande d'Anis, 30/12/2026) */
+  var SANS={reflex:1};
+  function arcade(id){return !SANS[id]&&!!(PP.arcade&&PP.arcade.defs&&PP.arcade.defs[id])}
 
   /* ---------- ce que les jeux appellent ---------- */
   V.on=function(id,k){if(!V.admin||!st(id)[k])return false;used[id]=1;return true};
   /* vitesse du jeu (moteur arcade) ; dans un salon tout le monde doit aller à la même vitesse */
-  V.vit=function(id){if(!V.admin)return 1;var v=+st(id)._v||1;if(v===1||room())return 1;used[id]=1;return v};
+  V.vit=function(id){if(!V.admin||SANS[id])return 1;var v=+st(id)._v||1;if(v===1||room())return 1;used[id]=1;return v};
   V.act=function(id,o){F[id]=Object.assign(F[id]||{},o)};
   /* mini-jeux : mini.js dit ce que le jeu sait faire */
   V.mini=function(id,o,acts){var l=L[id]||(L[id]={t:[],a:[]});function add(t,x){if(t.indexOf(x)<0)t.push(x)}if(o.vies)add(l.t,VIES);if(o.pts)add(l.a,PTS);if(o.gagner)add(l.a,GAGNER);if(acts)V.act(id,acts)};

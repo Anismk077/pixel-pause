@@ -3,7 +3,7 @@
    20 ronds : normaux, qui bougent, qui rétrécissent, en or (points x2) et des pièges noirs à ne pas toucher.
    En duel contre un robot (3 niveaux, on voit sa souris) ou contre ses potes du salon (même suite de ronds pour tous). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var K=PP.MJ,net=PP.net,W=960,H=540,ID='mille',N=20;
   var LV={facile:{n:'Robot facile',rt:[.6,.95],err:30,spd:5,trap:.7},solo:{n:'Robot moyen',rt:[.42,.68],err:17,spd:8,trap:.88},dur:{n:'Robot expert',rt:[.3,.46],err:8,spd:12,trap:.97}};
   function rng(s){return function(){s|=0;s=s+0x6D2B79F5|0;var t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}

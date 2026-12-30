@@ -4,7 +4,7 @@
    tours-persos.js contient les personnages et leurs animations, tours3d.js dessine l'arène, les effets et les émotes.
    Solo contre l'ordi, 1 contre 1 et 2 contre 2 entre amis dans un salon (bots à la place des absents). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',BLU='#3a8cff',PUR='#b072e0',GOLD='#ffd23f',W=960,H=540,R3=window.TW3,CO=window.TWC,SN=window.TWS||{p:function(){},music:function(){},toggle:function(){}},snd=SN.p;
   var RX=480,LANES=[140,340],TOPY=46,BOTY=434,EZ=[66,894];
   var RAR={c:{n:'Commune',col:'#b9c2cc'},r:{n:'Rare',col:'#ff9a3a'},e:{n:'Épique',col:'#c98bff'},l:{n:'Légendaire',col:GOLD}};

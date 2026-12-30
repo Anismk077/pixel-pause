@@ -10,7 +10,7 @@
    - Chacun son tour à 2, 3 ou 4 sur le même écran ; en salon, tout le monde dans le même parc, le moins de coups sur
      les 9 trous gagne, on voit les potes et leurs balles. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var K=PP.MJ,M3=PP.M3,T=window.THREE;if(!K||!M3||!T)return;
   var net=PP.net,DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,A={cur:null};PP._golf=A;
   var GY=.22,WH=.28,BR=.085,HR=.15,G=9.8,VMAX=12,LIM=100,EDGE=112,RING=24.5,MAXST=8;

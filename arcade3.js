@@ -1,6 +1,6 @@
 /* Pixel Pause — jeux arcade, lot 3 : Course de frappe, Quiz, Memory, Démineur, Pong néon */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,esc=PP.esc,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',BLU='#3fa9ff',GRN='#3fe09a';
 
   /* ================= COURSE DE FRAPPE =================
@@ -333,29 +333,6 @@
       g.restore()}
   })();
 
-  /* ================= EMOTES EN JEU (Quiz, Dessine et devine…) =================
-     Bouton « 😀 » dans le coin du jeu : une grille d'emotes s'ouvre, un clic l'envoie à tout le salon.
-     Chacun voit l'emote monter sur l'écran avec le pseudo de celui qui l'a envoyée. */
-  PP.agEmotes=(function(){
-    var LIST=['😂','🤣','😮','😎','🔥','👏','😭','🤔','😡','🥶','💀','🎉','👀','🤯','🙏','😴','🤡','🫡','❤️','💩','🐐','🧠','🍀','⚡',
-      'GG','Trop facile','Aïe !','Chanceux !','Allez !','Hein ?!','Bien vu','Raté !'];
-    function show(st,e,name){if(!st)return;var d=document.createElement('div');d.className='ag-emo'+(e.length>2?' txt':'');d.style.left=(12+Math.random()*70)+'%';
-      d.innerHTML='<b>'+esc(e)+'</b>'+(name?'<span>'+esc(name)+'</span>':'');st.appendChild(d);setTimeout(function(){d.remove()},2600)}
-    function attach(C){var st=C.cv.parentNode,last=0;if(st.querySelector('.ag-emo-btn'))return;
-      var btn=document.createElement('button');btn.type='button';btn.className='ag-emo-btn';btn.title='Emotes';btn.innerHTML='😀<span>Emotes</span>';
-      var grid=document.createElement('div');grid.className='ag-emo-grid';grid.hidden=true;
-      LIST.forEach(function(e,i){var b=document.createElement('button');b.type='button';b.textContent=e;if(e.length>2)b.className='txt';
-        b.onclick=function(ev){ev.stopPropagation();var now=Date.now();if(now-last<700)return;last=now;grid.hidden=true;var nm=C.net.inRoom()?C.net.me.name:'';show(st,e,nm);sfx.play('ui');
-          if(C.net.inRoom())C.net.relay({t:'emo',g:C.id,e:i,n:nm})};grid.appendChild(b)});
-      btn.onclick=function(ev){ev.stopPropagation();grid.hidden=!grid.hidden};
-      ['pointerdown','mousedown','touchstart'].forEach(function(t){btn.addEventListener(t,function(e){e.stopPropagation()});grid.addEventListener(t,function(e){e.stopPropagation()})});
-      st.appendChild(btn);st.appendChild(grid);C.emoBtn=btn;C.emoGrid=grid}
-    /* à appeler depuis C.listen : renvoie true si le message était une emote */
-    function onMsg(C,m){if(m.t==='rel'&&m.d&&m.d.t==='emo'&&m.d.g===C.id){var e=LIST[m.d.e];if(e)show(C.cv.parentNode,e,m.d.n);return true}return false}
-    function toggle(C,on){if(C.emoBtn)C.emoBtn.hidden=!on;if(C.emoGrid&&!on)C.emoGrid.hidden=true}
-    return {attach:attach,onMsg:onMsg,show:show,toggle:toggle,LIST:LIST};
-  })();
-
   /* ================= QUIZ =================
      Les questions sont dans quiz-data.js (window.QUIZ_THEMES), rangées par thème.
      Avant la partie on choisit un ou plusieurs thèmes, le nombre de questions et le chrono.
@@ -422,10 +399,8 @@
 
     PP.arcade({id:'quiz',
       setup:function(C){S={score:0,good:0,n:0,list:[],phase:'idle',tot:{},cfg:loadCfg(),streak:0,bestStreak:0};
-        PP.agEmotes.attach(C);PP.agEmotes.toggle(C,C.mode==='online'&&C.net.inRoom());
         C.keysText('Clique la bonne réponse ou tape <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd> · plus tu réponds vite, plus tu marques · 3 bonnes réponses d\'affilée = bonus');
         if(C.mode==='online'){C.listen(function(m,from){
-            if(PP.agEmotes.onMsg(C,m))return;
             if(m.t==='rel'&&m.d&&m.d.t==='qz-cfg'&&!C.net.isHost){S.hostCfg=m.d.c;if(!C.running)picker(C,false);return}
             if(C.net.isHost&&m.t==='qz-a'&&S.answers&&S.answers[from]==null){S.answers[from]=m;C.net.all({t:'qz-n',k:Object.keys(S.answers).length,of:C.net.players.length})}
             if(m.t==='qz-n'){S.cnt=m.k;S.of=m.of}

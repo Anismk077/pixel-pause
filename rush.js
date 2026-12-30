@@ -4,7 +4,7 @@
    Le parcours est tiré d'une graine : dans un salon tout le monde court la même course, on voit les autres courir à côté de soi,
    et une fois tombé on suit en direct ceux qui courent encore (leur course est redessinée ici, aucune image n'est envoyée). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var $=PP.$,sfx=PP.sfx,net=PP.net,mp=PP.mp,T=window.THREE,cv=$('rn-cv'),stage=cv.parentNode;
   var LX=[-2.2,0,2.2],PI=Math.PI,ROOF=2.6,VIEW=112;
   var running=false,raf=0,last=0,ready=false,others={},me=null,watch=null,seed=1,ending=0,clock=0;

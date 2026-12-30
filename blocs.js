@@ -3,7 +3,7 @@
    pièce fantôme, T-spins, dos-à-dos, enchaînements, grille nette, niveaux de vitesse, animations de lignes.
    Modes : Marathon, Sprint (30 lignes), 2 minutes, et En ligne (les lignes effacées montent chez les autres). */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,W=960,H=540,COLS=10,ROWS=20,HID=2,TOT=ROWS+HID,CS=25,GX=355,GY=20,S,
     INK='#141210',CR='#f1ece2',PAPER='#ece5d8',CARD='#f8f4ec',RED='#e2361b',YEL='#f3c623',WELL='#211f1c',GREY='#8a8580',
     DAS=.15,ARR=.033,LOCK=.5,RESETS=15,CLR=.36;

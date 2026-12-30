@@ -2,7 +2,7 @@
    Chrono : 60 secondes, un maximum de panneaux (chaque panneau réparé rend du temps, chaque erreur en enlève).
    Zen : sans chrono. Plus on avance, plus il y a de câbles, et à partir du panneau 5 les prises se mélangent toutes seules. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',W=960,H=540;
   var COL=['#e2361b','#3a8cff','#f3c623','#3fbf6a','#a46cf0','#ff8a1e','#f08bb0','#4ad0d8'],NAME=['Rouge','Bleu','Jaune','Vert','Violet','Orange','Rose','Cyan'];
   var LX=236,RX=724,S;

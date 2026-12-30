@@ -1,6 +1,6 @@
 /* Pixel Pause — jeux arcade, lot 4 : Labyrinthe 3D, Basket 3D, Dessine et devine, Billard */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,esc=PP.esc,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',BLU='#3fa9ff',GRN='#3fe09a';
   function lam(c,o){return new THREE.MeshLambertMaterial(Object.assign({color:c},o||{}))}
   function clearScene(C){while(C.scene.children.length)C.scene.remove(C.scene.children[0]);C.scene.fog=null}
@@ -288,7 +288,7 @@
     /* ---------- CLASSIQUE (hôte) ---------- */
     function drawerId(C){var pl=C.net.players;return pl.length?pl[S.ri%pl.length].id:null}
     function hostNext(C){S.ri++;var pl=C.net.players;if(S.ri>=pl.length*S.laps){C.net.all({t:'dw-end',sc:S.sc});return}var d=pl[S.ri%pl.length];S.word=null;S.picked=0;S.found={};clearTimeout(S.tm);clearTimeout(S.hintT);
-      C.net.all({t:'dw-round',drawer:d.id,dn:d.name,ri:S.ri,tot:pl.length*S.laps});S.end=Date.now()+(RT+15)*1000;S.tm=setTimeout(function(){hostReveal(C)},(RT+15)*1000)}
+      C.net.all({t:'dw-round',drawer:d.id,dn:d.name,ri:S.ri,tot:pl.length*S.laps});S.end=PP.temps()+(RT+15)*1000;S.tm=setTimeout(function(){hostReveal(C)},(RT+15)*1000)}
     function hostReveal(C){clearTimeout(S.tm);clearTimeout(S.hintT);C.net.all({t:'dw-reveal',w:S.word||'?',sc:S.sc});S.tm=setTimeout(function(){hostNext(C)},4000)}
     function hostHints(C){var w=S.word,shown={},n=0,letters=[];for(var i=0;i<w.length;i++)if(/[a-zà-ÿ0-9]/i.test(w[i]))letters.push(i);var max=Math.floor(letters.length/3);
       function mask(){return w.split('').map(function(ch,i){return shown[i]?ch:/[ '\-%]/.test(ch)?ch:'_'}).join('')}
@@ -332,18 +332,16 @@
 
     PP.arcade({id:'draw',
       setup:function(C){if(S&&S.H){S.H.tok=-1;clearTimeout(S.H.tm)}if(S){clearTimeout(S.tm);clearTimeout(S.hintT)}
-        S={strokes:[],col:'#141210',w:7,drawer:null,word:null,sc:{},ri:-1,laps:1,t:0,hint:'',ms:null,sid:0};ui(C);PP.agEmotes&&PP.agEmotes.attach(C);
-        if(!C.net.inRoom()){PP.agEmotes&&PP.agEmotes.toggle(C,false);C.over('Dessine et devine','Ce jeu se joue à plusieurs : crée ou rejoins un salon, puis reviens ici.','Aller au salon',function(){PP.go('room')});return}
-        PP.agEmotes&&PP.agEmotes.toggle(C,true);
-        C.keysText('Dessine à la souris ou au doigt · couleurs, tailles, gomme et <b>Annuler</b> sous le dessin · les autres tapent leurs réponses en dessous · bouton 😀 pour les emotes');
+        S={strokes:[],col:'#141210',w:7,drawer:null,word:null,sc:{},ri:-1,laps:1,t:0,hint:'',ms:null,sid:0};ui(C);
+        if(!C.net.inRoom()){C.over('Dessine et devine','Ce jeu se joue à plusieurs : crée ou rejoins un salon, puis reviens ici.','Aller au salon',function(){PP.go('room')});return}
+        C.keysText('Dessine à la souris ou au doigt · couleurs, tailles, gomme et <b>Annuler</b> sous le dessin · les autres tapent leurs réponses en dessous');
         C.listen(function(m,from){
-          if(PP.agEmotes&&PP.agEmotes.onMsg(C,m))return;
           if(m.t==='rel'){var d=m.d;if(d.t==='dw-s')S.strokes.push(d.s);if(d.t==='dw-clr')S.strokes=[];if(d.t==='dw-undo')S.strokes=S.strokes.filter(function(s){return s.id!==d.id});return}
           /* --- hôte : classique --- */
           if(C.net.isHost&&!S.H){
-            if(m.t==='dw-word'&&from===drawerId(C)&&!S.picked){S.picked=1;S.word=m.w;S.mult=m.m||1;S.end=Date.now()+RT*1000;clearTimeout(S.tm);S.tm=setTimeout(function(){hostReveal(C)},RT*1000);C.net.all({t:'dw-go',len:m.w.length,hint:hostHints(C),lv:m.lv})}
+            if(m.t==='dw-word'&&from===drawerId(C)&&!S.picked){S.picked=1;S.word=m.w;S.mult=m.m||1;S.end=PP.temps()+RT*1000;clearTimeout(S.tm);S.tm=setTimeout(function(){hostReveal(C)},RT*1000);C.net.all({t:'dw-go',len:m.w.length,hint:hostHints(C),lv:m.lv})}
             if(m.t==='dw-g'){var pl=C.net.players.filter(function(p){return p.id===from})[0];if(!pl)return;var dId=drawerId(C);
-              if(S.word&&from!==dId&&!S.found[from]&&match(m.txt,S.word)){var nf=Object.keys(S.found).length;S.found[from]=1;var left=Math.max(0,(S.end-Date.now())/1000),pts=Math.round((100+300*left/RT+(nf===0?50:0))*(S.mult||1));S.sc[pl.name]=(S.sc[pl.name]||0)+pts;var dn=C.net.players.filter(function(p){return p.id===dId})[0];if(dn)S.sc[dn.name]=(S.sc[dn.name]||0)+Math.round(60*(S.mult||1));
+              if(S.word&&from!==dId&&!S.found[from]&&match(m.txt,S.word)){var nf=Object.keys(S.found).length;S.found[from]=1;var left=Math.max(0,(S.end-PP.temps())/1000),pts=Math.round((100+300*left/RT+(nf===0?50:0))*(S.mult||1));S.sc[pl.name]=(S.sc[pl.name]||0)+pts;var dn=C.net.players.filter(function(p){return p.id===dId})[0];if(dn)S.sc[dn.name]=(S.sc[dn.name]||0)+Math.round(60*(S.mult||1));
                 C.net.all({t:'dw-chat',html:'<b style="color:#2f8a3a">'+esc(pl.name)+' a trouvé ! +'+pts+'</b>',sc:S.sc,ok:1});
                 if(Object.keys(S.found).length>=C.net.players.length-1)hostReveal(C)}
               else if(from!==dId&&!S.found[from]){if(S.word&&close(m.txt,S.word))C.net.to(from,{t:'dw-close',txt:m.txt});else C.net.all({t:'dw-chat',html:'<b>'+esc(pl.name)+'</b> : '+esc(m.txt)})}
@@ -357,7 +355,7 @@
           /* --- tout le monde : classique --- */
           if(m.t==='dw-round'){C.hide();C.running=true;S.ms=null;tools();S.drawer=m.drawer;S.strokes=[];S.word=null;S.hint='';S.end=0;S.dn=m.dn;S.ri=m.ri;S.tot=m.tot;S.choices=null;chat('<i>Manche '+(m.ri+1)+' / '+m.tot+' : '+esc(m.dn)+' dessine</i>');
             if(m.drawer===me(C)){S.choices=LV.map(function(l){return {w:pick(l[0]),l:l}})}}
-          if(m.t==='dw-go'){S.hint=m.hint;S.end=Date.now()+RT*1000;S.lv=m.lv}
+          if(m.t==='dw-go'){S.hint=m.hint;S.end=PP.temps()+RT*1000;S.lv=m.lv}
           if(m.t==='dw-hint'){S.hint=m.hint}
           if(m.t==='dw-close'){chat('<b style="color:#d47a00">« '+esc(m.txt)+' » : tu chauffes !</b>');sfx.play('tick')}
           if(m.t==='dw-chat'){chat(m.html);if(m.sc)S.sc=m.sc;sfx.play(m.ok?'win':'tick');if(m.ok)C.pop('TROUVÉ !','#3fe09a','60px')}
@@ -366,14 +364,14 @@
           /* --- tout le monde : mot secret --- */
           if(m.t==='ms-start'){C.hide();C.running=true;S.strokes=[];S.drawer=null;S.word=null;S.end=0;S.ms={phase:'write',end:Date.now()+m.dur*1000,pl:m.pl,k:0,of:m.pl.length,imgs:{},n:0};S.sc={};tools();chat('<i>Mot secret : écris un mot que quelqu\'un d\'autre devra dessiner !</i>');sfx.play('go');setTimeout(function(){var i=$i('dw-in');if(i)i.focus()},100)}
           if(m.t==='ms-wn'&&S.ms){S.ms.k=m.k;S.ms.of=m.of}
-          if(m.t==='ms-draw'&&S.ms){S.ms.phase='draw';S.ms.word=m.w;S.ms.end=Date.now()+m.dur*1000;S.ms.done=false;S.ms.k=0;S.strokes=[];tools();chat('<i>À toi de dessiner : <b>'+esc(m.w)+'</b></i>');sfx.play('go');C.pop('DESSINE !','#e2361b','70px')}
+          if(m.t==='ms-draw'&&S.ms){S.ms.phase='draw';S.ms.word=m.w;S.ms.end=PP.temps()+m.dur*1000;S.ms.done=false;S.ms.k=0;S.strokes=[];tools();chat('<i>À toi de dessiner : <b>'+esc(m.w)+'</b></i>');sfx.play('go');C.pop('DESSINE !','#e2361b','70px')}
           if(m.t==='ms-dn'&&S.ms){S.ms.k=m.k;S.ms.of=m.of}
-          if(m.t==='ms-show'&&S.ms){if(S.ms.phase==='draw'&&!S.ms.done)msSendImg(C);var ms=S.ms;ms.phase='guess';ms.k=m.k;ms.n=m.n;ms.img=m.img;ms.imgs[m.k]=m.img;ms.did=m.did;ms.dn=m.dn;ms.opts=m.opts.filter(function(o){return o.id!==me(C)});ms.end=Date.now()+m.dur*1000;ms.myWho=null;ms.myTxt=null;ms.isDrawer=m.did===me(C);ms.gk=0;ms.gof=m.of;ms.rev=null;tools();
+          if(m.t==='ms-show'&&S.ms){if(S.ms.phase==='draw'&&!S.ms.done)msSendImg(C);var ms=S.ms;ms.phase='guess';ms.k=m.k;ms.n=m.n;ms.img=m.img;ms.imgs[m.k]=m.img;ms.did=m.did;ms.dn=m.dn;ms.opts=m.opts.filter(function(o){return o.id!==me(C)});ms.end=PP.temps()+m.dur*1000;ms.myWho=null;ms.myTxt=null;ms.isDrawer=m.did===me(C);ms.gk=0;ms.gof=m.of;ms.rev=null;tools();
             chat('<i>Dessin '+(m.k+1)+' / '+m.n+' : celui de <b>'+esc(m.dn)+'</b></i>');sfx.play('tick')}
           if(m.t==='ms-gn'&&S.ms){S.ms.gk=m.k;S.ms.gof=m.of}
           if(m.t==='ms-rev'&&S.ms){S.ms.phase='rev';S.ms.rev=m;S.sc=m.sc;S.ms.end=0;tools();chat('<i>C\'était <b>'+esc(m.w)+'</b>, proposé par <b>'+esc(m.an)+'</b>'+(m.ok.length?' · trouvé par '+m.ok.map(esc).join(', '):' · personne n\'a trouvé le mot')+'</i>');
             var mine=m.ok.indexOf(C.net.me.name)>=0||m.who.indexOf(C.net.me.name)>=0;sfx.play(mine?'win':'tick')}
-          if(m.t==='ms-vote'&&S.ms){S.ms.phase='vote';S.ms.dns=m.dns;S.ms.dids=m.dids;S.ms.end=Date.now()+m.dur*1000;S.ms.voted=null;S.ms.vk=0;tools();chat('<i>Vote pour le plus beau dessin (pas le tien) !</i>')}
+          if(m.t==='ms-vote'&&S.ms){S.ms.phase='vote';S.ms.dns=m.dns;S.ms.dids=m.dids;S.ms.end=PP.temps()+m.dur*1000;S.ms.voted=null;S.ms.vk=0;tools();chat('<i>Vote pour le plus beau dessin (pas le tien) !</i>')}
           if(m.t==='ms-vn'&&S.ms){S.ms.vk=m.k;S.ms.vof=m.of}
           if(m.t==='ms-end'){C.stop();S.ms&&(S.ms.phase='end');tools();var ar=rank(m.sc);if(ar[0]&&ar[0][0]===C.net.me.name)C.win();
             C.over('Classement',(m.best>=0?'🎨 Plus beau dessin : <b>'+esc(m.bn)+'</b> ('+m.bv+' vote'+(m.bv>1?'s':'')+')<br><br>':'')+ar.map(function(a,i){return (i===0?'🏆 ':(i+1)+'. ')+esc(a[0])+' — '+a[1]}).join('<br>'),C.net.isHost?'Rejouer':false,C.net.isHost?function(){lobby(C)}:null)}});
@@ -390,7 +388,7 @@
         if(t==='down'){S.sid++;S.cur={id:me(C)+':'+S.sid,c:S.col,w:S.col==='#ffffff'?Math.max(18,S.w*2):S.w,p:[[x|0,y|0]]};S.strokes.push(S.cur)}
         if(t==='move'&&S.cur){var lp=S.cur.p[S.cur.p.length-1];if(Math.abs(lp[0]-x)+Math.abs(lp[1]-y)<2)return;S.cur.p.push([x|0,y|0]);if(!ms&&S.cur.p.length%6===0){C.net.relay({t:'dw-s',s:{id:S.cur.id,c:S.cur.c,w:S.cur.w,p:S.cur.p.slice(-7)}})}}
         if(t==='up'&&S.cur){if(!ms)C.net.relay({t:'dw-s',s:{id:S.cur.id,c:S.cur.c,w:S.cur.w,p:S.cur.p.slice(-((S.cur.p.length%6)+1))}});S.cur=null}},
-      step:function(C){var ms=S.ms,now=Date.now();
+      step:function(C){var ms=S.ms,now=PP.temps();
         if(ms){var left=ms.end?Math.max(0,Math.ceil((ms.end-now)/1000)):0;
           if(ms.phase==='draw'&&ms.end&&now>ms.end&&!ms.done)msSendImg(C);
           var lab={write:'Écris ton mot secret',draw:'Dessine : <b>'+esc(ms.word||'')+'</b>',guess:'Devine le dessin <b>'+((ms.k||0)+1)+' / '+(ms.n||1)+'</b>',rev:'Réponse',vote:'Vote pour le plus beau dessin',end:'Fin'}[ms.phase]||'';
@@ -409,7 +407,7 @@
     function whoBoxes(){var o=S.ms.opts||[],n=o.length,w=Math.min(180,(900-(n-1)*8)/Math.max(1,n)),x0=480-(n*w+(n-1)*8)/2,r=[];for(var i=0;i<n;i++)r.push([x0+i*(w+8),478,w,48]);return r}
     function voteBoxes(n){var cols=n<=4?n:n<=9?3:4,rows=Math.ceil(n/cols),w=Math.min(280,(900-(cols-1)*12)/cols),h=w*9/16+22;if(rows*(h+12)>440){h=(440-(rows-1)*12)/rows;w=(h-22)*16/9}
       var x0=480-(cols*w+(cols-1)*12)/2,y0=80+(440-(rows*h+(rows-1)*12))/2,r=[];for(var i=0;i<n;i++)r.push([x0+(i%cols)*(w+12),y0+Math.floor(i/cols)*(h+12),w,h]);return r}
-    function drawMS(C,g,ms){var now=Date.now();
+    function drawMS(C,g,ms){var now=PP.temps();
       if(ms.phase==='write'){ag.txt(g,'MOT SECRET',480,120,72,INK);ag.mono(g,'Écris un mot ou une petite phrase dans le champ sous le dessin.',480,190,16,INK);ag.mono(g,'Quelqu\'un d\'autre devra le dessiner… sans savoir que c\'est toi !',480,216,16,INK);
         ag.mono(g,ms.sent?'Ton mot : « '+ms.sent+' » ✓':'(bouton 🎲 pour une idée au hasard)',480,290,18,ms.sent?'#2f8a3a':'rgba(20,18,16,.5)');
         dots(g,ms.k||0,ms.of||1,480,370);ag.mono(g,(ms.k||0)+' / '+(ms.of||1)+' ont écrit leur mot',480,410,14,INK);return}

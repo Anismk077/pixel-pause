@@ -3,7 +3,7 @@
    les bots complètent la partie, les joueurs qui arrivent prennent part à la manche, un joueur AFK est joué par un bot).
    4 armes, recharge, visée, munitions, soins, pièces, skins, 3 cartes, mini-carte, chat en ligne. */
 (function(){
-  'use strict';
+  'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var $=PP.$,esc=PP.esc,sfx=PP.sfx,net=PP.net,mp=PP.mp,cv=$('fps-cv'),T=function(s){return PP.t?PP.t(s):s};
   /* v104 : plafonds plus hauts (5,4 m au lieu de 4) et zones plus petites (10 cases au lieu de 13) : moins de marche entre les portes */
   var S=4,WH=5.4,ZS=11,EYE=1.65,W=0,H=0,G=null,OPEN=[];

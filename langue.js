@@ -8,6 +8,7 @@
   'use strict';
   var LANG=window.PP_LANG||'fr';
   var EN={
+    'Seul le chef du salon peut mettre en pause':'Only the room host can pause','Le jeu est en pause pour tout le monde':'The game is paused for everyone','Le chef du salon a mis le jeu en pause. Il reprend dès qu\'il le relance.':'The host paused the game. It resumes as soon as they restart it.','raté':'missed','pas arrivé':'did not finish','record':'best','Proposé ✓':'Suggested ✓',
     'Records de tous les temps':'All-time records','Les records':'The records','Le podium':'The podium','Cette semaine':'This week','Classement de la semaine':'This week\'s leaderboard','Les 3 meilleurs de chaque jeu, avec ou sans compte':'Top 3 for every game, with or without an account',
     'invité':'guest','Ton pseudo dans le classement':'Your name on the leaderboard','Changer':'Change','Sans compte, ton record reste lié à ce navigateur.':'Without an account, your record stays tied to this browser.','Crée un compte':'Create an account','pour le garder partout.':'to keep it everywhere.','pour toucher les zgegcoins du podium.':'to earn the podium zgegcoins.',
     'Pas encore de record. À toi de jouer !':'No record yet. Your turn!','Chercher un jeu':'Search for a game','Aucun jeu avec ce nom.':'No game with that name.','Le plus cité':'Most picked','Arrêts':'Saves','Jetons':'Chips',
