@@ -53,8 +53,7 @@
   function pigeon(S,par){var b=M3.sph(S,par,.2,0x8a94a6,0,.26,0,{seg:10});b.scale.set(.8,.85,1.25);M3.sph(S,par,.12,0x5f7a8a,0,.5,.2,{seg:8});M3.cone(S,par,.04,.12,YEL,0,.49,.34,{seg:6}).rotation.x=Math.PI/2;[-1,1].forEach(function(s){M3.sph(S,par,.028,INK,s*.07,.54,.29,{seg:6});M3.cyl(S,par,.015,.015,.14,RED,s*.06,.06,0,{seg:4})});
     var w=[-1,1].map(function(s){var q=M3.group(S,par,s*.14,.32,0),e=M3.sph(S,q,.17,0x6f7a8e,s*.08,0,-.02,{seg:8});e.scale.set(.5,.75,1.35);return q});par.w=w;return par}
 
-  function mood(S,n,k){var a=MOOD[(n+MOOD.length-1)%MOOD.length],b=MOOD[n%MOOD.length];if(n===0)a=b;var L=function(i){return new T.Color(a[i]).lerp(new T.Color(b[i]),k)},N=function(i){return a[i]+(b[i]-a[i])*k},hi=L(1),lo=L(2),g=S.dome.geometry,p=g.attributes.position,c=g.attributes.color,q=new T.Color();
-    for(var i=0;i<p.count;i++){q.copy(lo).lerp(hi,Math.pow(K.clamp((p.getY(i)+12)/110,0,1),.7));c.setXYZ(i,q.r,q.g,q.b)}c.needsUpdate=true;S.scene.background.copy(lo);S.scene.fog.color.copy(lo);S.sun.color.copy(L(3));S.sun.intensity=N(4);S.hemi.intensity=N(5);S.bm.emissiveIntensity=N(6)*1.1}
+  function mood(S,n,k){var a=MOOD[(n+MOOD.length-1)%MOOD.length],b=MOOD[n%MOOD.length];if(n===0)a=b;var L=function(i){return new T.Color(a[i]).lerp(new T.Color(b[i]),k)},N=function(i){return a[i]+(b[i]-a[i])*k},hi=L(1),lo=L(2);S.dome.teint(hi,lo);S.scene.background.copy(lo);S.scene.fog.color.copy(lo);S.sun.color.copy(L(3));S.sun.intensity=N(4);S.hemi.intensity=N(5);S.bm.emissiveIntensity=N(6)*1.1}
 
   function drop(S,C){if(S.fall>0)return;S.fall=1.25;S.vy=0;S.life--;K.sfx('lose');C.shake(8);K3.label(S,0,2.6,0,S.life?'OUPS !':'AÏE !','#ffffff',1.1);S.pp=null}
   function jump(S){if(S.fall>0||S.y>0||S.saf>0)return;S.vy=5.4;S.y=.001;K.sfx('tick')}
