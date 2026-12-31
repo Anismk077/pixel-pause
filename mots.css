@@ -1,0 +1,10 @@
+/* Pixel Pause — Mot mystère, Mots mêlés, Le compte est bon et Yams : icônes des modes et petits ajouts à grilles.css */
+.ic-mt rect{transform-box:fill-box;transform-origin:center;animation:mtTour calc(2.4s*var(--v,1)) calc(var(--i)*.18s) ease-in-out infinite}@keyframes mtTour{0%,60%,100%{transform:none}30%{transform:scaleY(.08)}}
+.ic-mj .n{fill:var(--rx)}.ic-mj .q{transform-box:fill-box;transform-origin:center;animation:grBon calc(1.4s*var(--v,1)) ease-in-out infinite}
+.ic-de .d{transform-box:fill-box;transform-origin:center;animation:deRoule calc(2s*var(--v,1)) calc(var(--i,0)*.22s) cubic-bezier(.5,0,.2,1) infinite}@keyframes deRoule{0%,20%{transform:none}55%{transform:rotate(180deg) translateY(3px)}80%,100%{transform:rotate(360deg)}}.ic-de .n{fill:var(--rx)}
+.ic-ml .t{fill:none;stroke:currentColor;stroke-width:6;stroke-linecap:round;stroke-dasharray:26 40;animation:mlTrace calc(2.2s*var(--v,1)) ease-in-out infinite}@keyframes mlTrace{0%{stroke-dashoffset:26}45%,75%{stroke-dashoffset:0}100%{stroke-dashoffset:-26}}.ic-ml circle{opacity:.45}
+.ic-cb g{animation:grBon calc(1.5s*var(--v,1)) calc(var(--i)*.2s) ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+.gr-ms .v{fill:#1f9d5a}.gr-ms .g{fill:#8a8073}
+.mt-mo{display:grid;gap:4px;justify-content:center;margin:12px 0}.mt-mo span{display:flex;gap:4px}.mt-mo i{width:22px;height:22px;border-radius:4px;background:#5a534a}.mt-mo i.o{background:#1f9d5a}.mt-mo i.m{background:#e0a800}
+@media (max-height:430px){.mt-mo i{width:12px;height:12px}.mt-mo,.mt-mo span{gap:2px}}
+@media (prefers-reduced-motion:reduce){:is(.ic-mt,.ic-mj,.ic-de,.ic-ml,.ic-cb) *{animation:none!important}}
