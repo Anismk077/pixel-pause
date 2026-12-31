@@ -92,7 +92,7 @@ window.PP_PLATEAU=function(d){
       if(nb!=null)lab(g,plur(nb,'manche'),x+w/2,y2,17,'#bdb4a5');else if(s.man>1)for(var k=0;k<s.man;k++)Q.etoile(g,x+w/2+(k-(s.man-1)/2)*32,y2,pt?11:14,k<s.sc[i]?CO.Y:'#4a443c')}
     g.globalAlpha=1}
   function statut(s){if(s.mot==='casse')return s.tour===1?(s.kt&&d.compte?'Plus que '+plur(s.kk,'coup'):'À toi de jouer'):'Le robot répond';if(s.mot==='solo')return d.soloT(s);var j=s.j[s.tour-1];if(!j)return '';
-    if(moi(s,s.tour))return !s.salon&&s.j.filter(function(x){return x.bot==null}).length>1?'Au tour de '+j.n:s.sel>=0&&d.selT?d.selT:'À toi de jouer';return j.bot!=null?j.n+' réfléchit':'Au tour de '+j.n}
+    if(moi(s,s.tour))return !s.salon&&s.j.filter(function(x){return x.bot==null}).length>1?('Au tour de '+j.n).replace('de Le ','du '):s.sel>=0&&d.selT?d.selT:'À toi de jouer';return j.bot!=null?j.n+' réfléchit':('Au tour de '+j.n).replace('de Le ','du ')}
   function peint(s,g,W,H,nu){g.globalAlpha=1;var P=s.P,v=H>W,L=zones(s,W,H,nu),i,mien=s.live&&!nu&&humain(s),vis=s.vis;d.motif(g,W,H,s.c,s.h);
     if(mien&&vis<0&&s.kb)vis=d.clavier(P,s);
     d.dessine(g,P,L,{ev:s.an?s.ev:null,k:s.an?cl(s.an.t/s.an.d):1,vis:mien?vis:-1,t:s.h,tf:s.ph==='finit'?s.t:-1,fin:s.ph==='finit'?P.fin:null,mien:mien,der:s.an?-1:s.der,indice:s.indice,rate:s.rate,s:s,nu:nu,kb:mien&&s.kb});
