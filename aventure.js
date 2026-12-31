@@ -12,26 +12,26 @@
   /* id : [score d'une bonne partie, durée en secondes, unité, réglages]
      réglages : n = pas d'accélération (jeu de réflexion), max = score maximum possible, low = le plus petit gagne, win = il faut gagner le match */
   var T={
-    mjpluie:[380,38,'pts'],mjpanier:[300,60,'pts'],mjcible:[380,30,'pts'],mjfusion:[2600,240,'pts',{n:1}],mjtaupe:[190,45,'pts'],mjecho:[8,80,'couleurs',{n:1}],mjinter:[4,180,'grilles',{n:1}],
-    mjtaquin:[170,170,'s',{low:1,n:1}],mjpfc:[4,40,'manches',{n:1,max:7}],mjpigeon:[210,75,'pts',{max:420}],mjrebond:[420,55,'m'],mjcaillasse:[1400,70,'pts'],mjhaies:[560,45,'m'],mjchrono:[150,60,'centièmes',{low:1,n:1}],
+    mjpluie:[380,38,'pts'],mjpanier:[300,60,'pts'],mjcible:[380,30,'pts'],mjfusion:[2600,240,'pts',{n:1}],mjinter:[4,180,'grilles',{n:1}],
+    mjtaquin:[170,170,'s',{low:1,n:1}],mjpfc:[4,40,'manches',{n:1,max:7}],mjcaillasse:[1400,70,'pts'],mjhaies:[560,45,'m'],mjchrono:[150,60,'centièmes',{low:1,n:1}],
     mjcouleur:[24,45,'bonnes'],mjcanon:[380,90,'pts',{n:1,max:950}],mjbarrage:[380,60,'pts'],mjfil:[60,80,'pts',{n:1}],mjequilibre:[1000,60,'pts'],mjbuche:[42,60,'pts'],mjsudoku:[600,600,'s',{low:1,n:1}],
-    mjmot:[2,200,'mots',{n:1}],mjglouton:[560,60,'pts'],mjlaser:[480,34,'pts'],mjpasserelle:[15,60,'pts'],mjcorde:[32,40,'sauts'],mjcrepes:[16,60,'crêpes'],mjbouclier:[750,70,'pts'],
-    mjtraversee:[300,60,'pts'],mjwestern:[4,40,'bandits',{n:1}],mjinondation:[2,100,'grilles',{n:1}],mjballons:[200,45,'pts'],mjrythme:[900,60,'pts'],mjalunissage:[420,80,'pts'],mjsquash:[28,45,'pts'],
-    mjparking:[420,90,'pts'],mjaiguillage:[16,60,'trains'],mjburger:[230,90,'pts'],mjluge:[26,45,'portes'],mjmouches:[34,45,'pts'],mjtuiles:[60,30,'tuiles'],mjzigzag:[320,40,'pts'],mjorbite:[320,45,'pts'],
-    mjvoies:[900,50,'pts'],mjgravite:[700,40,'m'],mjsolitaire:[25,200,'billes',{n:1,max:31}],mjothello:[33,200,'pions',{n:1,end:1,min:20,max:64}],mjpoints:[1,120,'',{win:1,n:1}],mjyams:[190,240,'pts',{n:1,max:340}],mjmotsmeles:[150,180,'pts',{n:1,max:300}],
-    mjcomptebon:[240,240,'pts',{n:1,max:490}],mjcouteaux:[55,60,'pts'],mjinvasion:[850,70,'pts'],mjcroque:[1700,80,'pts'],mjantiaerien:[750,70,'pts'],mjabeille:[380,90,'pts'],mjmontgolfiere:[1100,50,'pts'],mjsousmarin:[140,75,'pts'],
-    mjlongueur:[620,60,'cm',{n:1,max:900}],m3pieces:[26,60,'pièces'],m3soleil:[32,40,'s',{low:1}],m3sprint:[14,20,'s',{low:1}],m3prisonniers:[330,34,'pts'],m3sol:[300,30,'pts'],m3marteau:[150,45,'pts',{n:1}],
+    mjmot:[2,200,'mots',{n:1}],mjbouclier:[750,70,'pts'],
+    mjtraversee:[300,60,'pts'],mjinondation:[2,100,'grilles',{n:1}],mjrythme:[900,60,'pts'],mjalunissage:[420,80,'pts'],
+    mjaiguillage:[16,60,'trains'],mjtuiles:[60,30,'tuiles'],mjzigzag:[320,40,'pts'],
+    mjsolitaire:[25,200,'billes',{n:1,max:31}],mjothello:[33,200,'pions',{n:1,end:1,min:20,max:64}],mjpoints:[1,120,'',{win:1,n:1}],mjyams:[190,240,'pts',{n:1,max:340}],mjmotsmeles:[150,180,'pts',{n:1,max:300}],
+    mjcomptebon:[240,240,'pts',{n:1,max:490}],mjcouteaux:[55,60,'pts'],mjinvasion:[850,70,'pts'],mjcroque:[1700,80,'pts'],mjmontgolfiere:[1100,50,'pts'],
+    m3pieces:[26,60,'pièces'],m3soleil:[32,40,'s',{low:1}],m3sprint:[14,20,'s',{low:1}],m3prisonniers:[330,34,'pts'],m3sol:[300,30,'pts'],m3marteau:[150,45,'pts',{n:1}],
     m3flechettes:[190,60,'pts',{n:1,max:450}],m3curling:[18,120,'pts',{n:1,max:44}],m3plongeon:[120,60,'pts'],m3slalom:[260,60,'pts'],m3poules:[16,60,'poules'],m3tondeuse:[68,75,'%',{max:99}],m3livreur:[6,80,'pizzas'],
-    m3tour:[22,60,'plateformes'],m3patinoire:[16,60,'étoiles'],m3pinata:[55,30,'bonbons'],m3danse:[900,60,'pts'],m3cambriole:[2,80,'diamants'],m3parachute:[150,110,'pts'],
+    m3tour:[22,60,'plateformes'],m3patinoire:[16,60,'étoiles'],m3pinata:[55,30,'bonbons'],m3cambriole:[2,80,'diamants'],m3parachute:[150,110,'pts'],
     mjmorpion:[1,60,'',{win:1,n:1}],m3petanque:[1,90,'',{win:1,n:1}],m3volley:[1,70,'',{win:1}],
     mjpompiers:[280,120,'pts'],mjserveur:[170,120,'€'],mjbille:[480,120,'pts',{max:1300}],mjbarbouille:[28,75,'%',{max:62}],mjgrenouille:[260,60,'pts'],mjsurf:[800,60,'pts'],m3nuages:[420,60,'pts'],m3ricochets:[240,60,'pts',{n:1}],
     m3chamboule:[900,90,'pts',{max:1900}],m3boxe:[2400,75,'pts'],m3trampoline:[1700,75,'pts'],m3dalles:[230,90,'pts',{n:1}],
     /* grands jeux : g = nom du record donné à C.best (le score n'est connu qu'à la fin), m = modes joués par difficulté */
     stack:[26,60,'étages',{g:'h',m:['solo']}],bricks:[3200,120,'pts',{g:'pts',m:['solo']}],flap:[24,60,'cheminées',{g:'pts',m:['solo','solo','hard','hard']}],wire:[11,60,'panneaux',{g:'pts',m:['solo'],n:1}],marz:[260,90,'kg',{g:'kg',m:['solo']}],
     bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}],snakeio:[260,120,'points',{g:'m',m:['solo','solo','big','big']}],pool:[34,240,'coups',{g:'coups',low:1,n:1,m:['solo']}],mines:[70,120,'s',{g:'*',low:1,n:1,m:['easy','easy','mid','mid']}],
-    hockey:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}],pong:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}],tanks:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}]};
+    pong:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}]};
   /* grands jeux qui ont déjà leurs propres niveaux : même écran d'accueil, avec leurs modes */
-  var SOLO=['quiz','maze','bj','poker','roue','rr','navale','plane','baton','tennis'];
+  var SOLO=['maze','bj','poker','roue','rr','navale','plane','baton','tennis'];
   var DIF=[{n:'Facile',c:'#3fe09a',a:.12,b:.5,s0:.82,s1:.94,z:3},{n:'Moyen',c:'#3fa9ff',a:.3,b:.78,s0:.95,s1:1.06,z:5},{n:'Difficile',c:'#f3c623',a:.5,b:1.05,s0:1.05,s1:1.18,z:8},{n:'Expert',c:'#e2361b',a:.75,b:1.4,s0:1.16,s1:1.32,z:12}];
   var WO=[{n:'Échauffement',d:'Atteins l\'objectif, tranquille',c:'#7fbf5c',i:'★'},{n:'Turbo',d:'Tout va plus vite',c:'#ff8a3d',i:'»'},{n:'Contre la montre',d:'Le temps est limité',c:'#3fa9ff',i:'⏱'},{n:'Marathon',d:'Des objectifs plus hauts',c:'#a46bff',i:'∞'},{n:'Duel final',d:'Atteins l\'objectif avant le robot',c:'#e2361b',i:'VS'}];
   var WOG=['Pour se mettre en jambes','Tout va plus vite','Il faut être régulier','Des objectifs plus hauts','Réservé aux champions'],WOL=['On apprend','On accélère','On se concentre','On enchaîne','Le dernier effort'];
@@ -101,8 +101,8 @@
   function menu(C){var d=INFO[C.id],id=C.id,t=T[id],h='',o=data(id),k=o.k||0,dn=done(id,k),n=Math.min(TOT-1,dn),rec=d.grand?(t&&t[3].g!=='*'?C.best(t[3].g):0):d.rec===false?0:C.best(d.recKey?d.recKey({mode:C.L.modes[0][0]}):C.L.modes[0][0]);
     open(C);C.scr='menu';
     if(t)h+=hero(C,'Aventure · '+DIF[k].n+' · '+wnom(id,Math.floor(n/NL)),'Niveau '+(n+1),'Objectif : '+goalTxt(level(id,k,n)),'<div class="av-pg"><span><u style="width:'+(dn/TOT*100)+'%"></u></span><em>'+dn+' / '+TOT+' niveaux · '+sum(id)+' ★</em></div>',dn?'Continuer':'Commencer','suite','<button type="button" class="av-line" data-a="aventure">Choisir un niveau</button>');
-    var ex=C.L.modes.filter(function(m){return m[0]!=='online'&&m[0]!=='v1'});if(id==='quiz')ex=[['solo','Jouer',id==='quiz'?'14 thèmes au choix, défi du jour':'Seul, contre l\'ordi ou à deux']];
-    if(!t&&ex.length){var m0=ex[0],seul=ex.length===1;h+=hero(C,id==='quiz'?'Partie libre':seul?'Contre l\'ordi':esc(m0[1]),esc(C.L.n),esc(m0[2]),'','Jouer','m:'+m0[0],'');ex=ex.slice(1)}
+    var ex=C.L.modes.filter(function(m){return m[0]!=='online'&&m[0]!=='v1'});
+    if(!t&&ex.length){var m0=ex[0],seul=ex.length===1;h+=hero(C,seul?'Contre l\'ordi':esc(m0[1]),esc(C.L.n),esc(m0[2]),'','Jouer','m:'+m0[0],'');ex=ex.slice(1)}
     var niv=[],pl=[],au=[],l0=ex.filter(function(m){return NIV.test(m[1])}).length;
     if(t&&!(t[3]&&(t[3].low||t[3].win||t[3].end||t[3].g)))au.push(card('ordi',IC.robot,'Contre l\'ordi','4 robots à battre en direct',(o.b.filter(function(x){return x}).length)+' / 4 battus'));
     ex.forEach(function(m){var j=nbj(m),solo=m[0]==='solo'&&!l0&&ex.filter(function(x){return !nbj(x)}).length===1&&m[1]!=='Jouer'&&d.grand!==2;
@@ -216,7 +216,7 @@
   document.addEventListener('click',function(e){var b=e.target.closest('[data-av]');if(!b)return;var C=CT[PP.cur()];if(!C)return;e.preventDefault();K.sfx('ui');var a=b.dataset.av,R=C._last;C._av=null;strip(C,false);
     if(a==='map')map(C,R.L.k,R.L.w,R.L.n);else if(a==='again')play(C,{t:'n',L:R.L});else if(a==='ordi')ordi(C);else menu(C)});
   /* jeux concernés : tous les mini-jeux de l'accueil sauf les mondes ouverts et les manches de Dernier Debout */
-  var OFF={golf:1,arch:1,hoops:1,m3penalty:1,m3neige:1};
+  var OFF={golf:1,arch:1,hoops:1,m3penalty:1};
   function on(id){if(OFF[id])return false;var L=(window.ARCADE_LIST||[]).filter(function(g){return g.id===id})[0];return !!L&&!L.dd}
   Object.keys(T).forEach(function(id){if(T[id][3]&&T[id][3].g)grand(id,1)});SOLO.forEach(function(id){grand(id,2)});
   /* accès pour la Boutique centrale (shop.js) : ce qui sert partout, puis un rayon par famille de jeux */

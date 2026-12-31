@@ -46,23 +46,6 @@
     mouse:function(S,t){if(t==='down')phit(S)}});
   function phit(S){if(S.cd>0)return;S.cd=.35;S.sw=.25;K.sfx('ui');var x=-Math.sin(S.ang)*2;if(Math.abs(x)<.55){var n=Math.abs(x)<.2?5:3;S.add(n);S.C.pop('+'+n,n>3?'#e2361b':null);K.sfx('hit');S.C.shake(4);for(var i=0;i<n;i++){var c=M3.box(S,null,.12,.12,.12,K.pick([RED,YEL,BLU,GRN,PUR]),x,2.6,-2);c.userData={vx:K.rnd(-2,2),vy:K.rnd(1,4),vz:K.rnd(0,3)};S.candy.push(c)}}}
 
-  /* ===== 3D 36. DANSE ===== */
-  var DA=['←','↑','↓','→'],DK={ArrowLeft:0,KeyA:0,KeyQ:0,ArrowUp:1,KeyW:1,KeyZ:1,ArrowDown:2,KeyS:2,ArrowRight:3,KeyD:3},DP=[[-2.6,.3,-.3,-.3],[-2.9,-.2,-2.9,.2],[.5,0,.5,0],[.3,.3,-2.6,-.3]];
-  PP.mini({id:'m3danse',three:true,intro:'Ton perso danse ! Tape les flèches qui arrivent quand elles passent dans le cadre. Plus tu enchaînes, plus le combo monte. 12 erreurs et c\'est fini.',keys:'<kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd>, ou clic sur la colonne',
-    init:function(S,C){M3.world(S,{sky:0x1b0f2a,ground:0x2a1a3a,near:15,far:40,shadow:8});S.scene.add(new T.AmbientLight(0xffffff,.25));S.tiles=[];for(var i=0;i<25;i++){var m=M3.box(S,null,1.2,.1,1.2,new T.MeshStandardMaterial({color:0x444466,emissive:0x000000}),(i%5-2)*1.25,.05,(Math.floor(i/5)-2)*1.25);S.tiles.push(m)}
-      S.sp=[0xff4060,0x40a0ff,0xffd040].map(function(c,i){var l=new T.SpotLight(c,30,20,.5,.5);l.position.set(-4+i*4,7,3);l.target.position.set(0,0,0);S.scene.add(l);S.scene.add(l.target);return l});
-      S.p=M3.perso(S,{});S.p.yaw=Math.PI;S.n=[];S.next=1;S.miss=0;S.combo=0;S.pose=-1;S.pt=0;S.msg='';S.mt=0;S.bpm=110},
-    hud:function(S){var y0=0,cols=DA.map(function(a,i){var row='';return a});var line='';for(var c=0;c<4;c++){var near=S.n.filter(function(n){return n.c===c&&!n.done}).map(function(n){return n.y}).sort(function(a,b){return a-b})[0];var on=near!=null&&near<.25;line+='<span style="display:inline-block;width:34px;text-align:center;font-size:24px;font-weight:700;'+(on?'color:#e2361b':'opacity:'+(near!=null?Math.max(.15,1-near/3):.15))+'">'+DA[c]+'</span>'}
-      return '<span>Score <b>'+S.score+'</b></span><span>Combo <b>x'+S.combo+'</b></span><span>'+line+'</span><span>'+(S.mt>0?'<b>'+S.msg+'</b>':'Ratées '+S.miss+' / 12')+'</span>'},
-    step:function(S,C,dt){var beat=60/S.bpm;S.bpm=Math.min(170,110+S.t*.8);S.next-=dt;if(S.next<=0){S.next=beat*K.pick([1,1,.5,2]);S.n.push({c:K.ri(0,3),y:3})}
-      S.n=S.n.filter(function(n){n.y-=dt*1.6;if(n.y<-.3&&!n.done){S.miss++;S.combo=0;S.msg='Raté';S.mt=.4;if(S.miss>=12)S.end();return false}return !n.done});if(S.mt>0)S.mt-=dt;
-      var ph=Math.floor(S.t/beat);S.tiles.forEach(function(t,i){t.material.emissive.setHex(((i+ph)%3===0)?[0x601030,0x103060,0x605010][ph%3]:0x000000)});S.sp.forEach(function(l,i){l.target.position.set(Math.sin(S.t*1.5+i*2)*3,0,Math.cos(S.t*1.2+i)*3)});
-      var p=S.p;M3.anim(p,dt,{});p.g.position.y=Math.abs(Math.sin(S.t*Math.PI/beat))*.08;if(S.pt>0){S.pt-=dt;var P=DP[S.pose];M3.arms(p,P[0]*0+0,P[1]*3,0,P[3]*3);if(p.P){p.P.arms[0].rotation.x=0;p.P.arms[1].rotation.x=0;p.P.arms[0].rotation.z=S.pose===0||S.pose===1?-2.6:S.pose===2?-.3:-.6;p.P.arms[1].rotation.z=S.pose===3||S.pose===1?2.6:S.pose===2?.3:.6}p.g.rotation.y=Math.PI+(S.pose===0?.4:S.pose===3?-.4:0)}else p.g.rotation.y=Math.PI+Math.sin(S.t*2)*.15;
-      M3.cam(C,0,2.6,6,0,1.3,0,1)},
-    key:function(S,k,down){if(!down)return;var c=DK[k];if(c!=null)dhit(S,c)},
-    mouse:function(S,t,x){if(t==='down')dhit(S,K.clamp(Math.floor(x/240),0,3))}});
-  function dhit(S,c){S.pose=c;S.pt=.35;var best=null;S.n.forEach(function(n){if(n.c===c&&!n.done&&Math.abs(n.y)<.35&&(!best||Math.abs(n.y)<Math.abs(best.y)))best=n});if(!best){S.combo=0;return}best.done=true;S.combo++;var p=Math.abs(best.y)<.12?3:2;S.add(p*10*Math.min(4,1+Math.floor(S.combo/8)));S.msg=p===3?'Parfait !':'Bien';S.mt=.4;K.sfx('hit')}
-
   /* ===== 3D 37. TAPIS ROULANT ===== */
   PP.mini({id:'m3tapis',three:true,intro:'Tu cours sur un tapis roulant géant. Des caisses arrivent : change de couloir ou saute ! Ça accélère sans arrêt.',keys:'<kbd>←</kbd><kbd>→</kbd> changer de couloir · <kbd>Espace</kbd> / <kbd>↑</kbd> sauter · ou clic gauche / droite / milieu',
     init:function(S,C){M3.world(S,{sky:0x2b2622,ground:0x3a3630,near:20,far:50,shadow:12});S.scene.add(new T.AmbientLight(0xffffff,.3));S.belt=[];for(var i=0;i<16;i++){var m=M3.box(S,null,4.6,.1,1.9,i%2?0x2a2622:0x3a3630,0,.05,-i*2+6,{noShadow:true});S.belt.push(m)}[-2.4,2.4].forEach(function(x){M3.box(S,null,.2,.5,34,YEL,x,.25,-10)});
