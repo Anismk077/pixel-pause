@@ -3,7 +3,9 @@
   var S=[['solo','Solo','Bats ton record']],SALON=['online','Entre potes','Tout le salon joue, le meilleur gagne'],
     /* vrais duels entre joueurs (d.vs dans le jeu) */
     VS={mjmorpion:1,mjothello:1,mjpoints:1,m3petanque:1,m3volley:1},DUEL=['online','Entre potes','Un contre un, le gagnant reste'];
-  function g(id,n,sub,modes,pl,cat){var m=(modes||S).concat([VS[id]?DUEL:SALON]);return {id:id,n:n,sub:sub,pl:VS[id]?'1–2':'1–8',cat:'mini solo tel'+(cat?' '+cat:''),modes:m}}
+  function g(id,n,sub,modes,pl,cat){var m=(modes||S).concat([VS[id]?DUEL:SALON]);return {id:id,n:n,sub:sub,pl:VS[id]?'1–2':pl||'1–8',cat:'mini solo tel'+(cat?' '+cat:''),modes:m}}
+  /* jeux refaits, avec 120 niveaux */
+  var S2=[['solo','Solo','120 niveaux, robot, mini-jeux']];
   var IA=[['solo','Contre l\'ordi','Un adversaire coriace'],['facile','Ordi facile','Il fait des erreurs'],['duel','2 joueurs','Même écran, chacun son tour']];
   function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat=o.cat.replace('mini solo','mini solo 3d perso');return o}
   window.MINI_LIST=[
@@ -26,8 +28,8 @@
     g('mjyams','Yams','Dés · 13 tours pour le meilleur total'),
     g('mjmotsmeles','Mots mêlés','Lettres · 8 mots cachés dans la grille'),
     g('mjcomptebon','Le compte est bon','Calcul · atteins le nombre cible'),
-    g('mjinvasion','Invasion','Arcade · repousse les vaisseaux en rangs'),
-    g('mjcroque','Croque-points','Arcade · mange tout, fuis les robots'),
+    g('mjinvasion','Invasion','Arcade · 120 niveaux, vagues, plongeurs et robots géants',S2),
+    g('mjcroque','Croque-points','Arcade · 120 labyrinthes, chasses et duels',S2,'1–5'),
     g('mjbille','Bille','Adresse · penche le plateau jusqu\'au trou'),
     g('mjserveur','Serveur','Rapidité · la bonne boisson à la bonne table'),
     g('mjpompiers','Pompiers','Rapidité · éteins le feu avant qu\'il se propage'),
