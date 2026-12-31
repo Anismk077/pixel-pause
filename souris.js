@@ -29,7 +29,7 @@
     dernier=t;mis=1;net.relay({t:'sr',g:v,x:Math.round(x*1000),y:Math.round(y*1000),c:clic?1:0,d:e.pointerType==='touch'?1:0});
   }
   /* Réflexes, Potions et Memory : mon pseudo suit aussi ma souris, et une souris qui ne bouge pas reste visible chez les autres */
-  var MOI={reflex:1,potion:1,debouche:1,memory:1},moi=null,ici=null;
+  var MOI={c4:1,reflex:1,potion:1,debouche:1,memory:1},moi=null,ici=null;
   function maSouris(){var v=id();
     if(!v||!MOI[v]||!ici||ici.pointerType==='touch'||!enJeu(v)||!joue(v,net.me.id)||!pose(v)){if(moi){moi.remove();moi=null}return}
     var r=toile(v).getBoundingClientRect(),x=(ici.clientX-r.left)/r.width,y=(ici.clientY-r.top)/r.height;
