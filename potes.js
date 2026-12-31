@@ -28,7 +28,7 @@
     /* jeux où chacun entre de son côté : quand le chef part, les autres partent avec lui */
     SUIT={bitume:1,navale:1,escalade:1},
     /* choix du chef parmi plusieurs façons de jouer à plusieurs */
-    CHOIX={draw:['online','secret']};
+    CHOIX={};
   function lobby(id,v){
     var ov=v.querySelector('.stage>.overlay');if(!ov||OUT[id])return;
     var st=ov.parentNode,L=LOBBY[id]={v:v,ov:ov,st:st,on:false,done:false},p=document.createElement('div');
