@@ -1,4 +1,4 @@
-/* Pixel Pause — ce que Interrupteurs, Inondation, Aiguillage, Câbles et Rythme ont en commun (31/12/2026), par-dessus terrain.js et grilles.js :
+/* Pixel Pause — ce que Aiguillage, Câbles et Rythme ont en commun (31/12/2026), par-dessus terrain.js et grilles.js :
    une ou deux planches côte à côte (l'une sous l'autre au téléphone vertical), la fin d'une partie, les records, le clavier à deux et le salon.
 
    Une planche s = {r : ses règles, pts, vies, err, t, fini, ok}. Règles communes : but (points à atteindre), tmax (secondes), vies, g (la graine du tirage).
