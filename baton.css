@@ -1,0 +1,8 @@
+/* Pixel Pause — Coup de Bâton : les icônes du menu, toujours en mouvement (le reste vient de grilles.css) */
+.ic-cb g{transform-box:fill-box}
+.ic-cb .k{transform-origin:left bottom;animation:cbCoup calc(1.3s*var(--v,1)) cubic-bezier(.5,0,.2,1) infinite}@keyframes cbCoup{0%,55%,100%{transform:none}22%{transform:rotate(-28deg)}36%{transform:rotate(34deg)}}
+.ic-cb .l{transform-origin:right bottom;animation:cbCoup2 calc(1.3s*var(--v,1)) cubic-bezier(.5,0,.2,1) infinite}@keyframes cbCoup2{0%,55%,100%{transform:none}22%{transform:rotate(28deg)}36%{transform:rotate(-34deg)}}
+.ic-cb .g{animation:cbG calc(.9s*var(--v,1)) ease-in-out infinite alternate}@keyframes cbG{to{transform:translateX(3px)}}
+.ic-cb .d{animation:cbD calc(.9s*var(--v,1)) ease-in-out infinite alternate}@keyframes cbD{to{transform:translateX(-3px)}}
+.ic-cb .b{transform-origin:bottom;animation:cbB calc(1.6s*var(--v,1)) ease-in-out infinite alternate}@keyframes cbB{to{transform:scale(1.04,.88)}}
+@media (prefers-reduced-motion:reduce){.ic-cb *{animation:none!important}}
