@@ -35,7 +35,7 @@
       C.shake=function(k){cv.classList.remove('ag-shake');void cv.offsetWidth;cv.style.setProperty('--sh',(k||6)+'px');cv.classList.add('ag-shake')};
       C.listen=function(fn){C.subs.push(net.on(function(m,from){if(PP.cur()===L.id)fn(m,from)}))};
       /* v36 : 3, 2, 1, GO avant les jeux d'action, et un badge « Tu es … » quand on joue en salon */
-      var CDG={hockey:1,bricks:1,pong:1,plane:1,snakeio:1,marz:1,stack:1,tanks:1,wire:1,tours:1}[L.id],cdTok=0;
+      var CDG={bricks:1,pong:1,plane:1,snakeio:1,marz:1,stack:1,wire:1,tours:1}[L.id],cdTok=0;
       C.stop=function(){C.running=false;cdTok++};
       function badge(){var st=cv.parentNode,b=st.querySelector('.ag-who');if(!net.inRoom()||C.mode!=='online'){if(b)b.hidden=true;return}
         if(!b){b=document.createElement('div');b.className='ag-who';st.appendChild(b)}var i=net.slot(net.me.id),pic='';try{pic=PP.perso.img(PP.perso.get(),24,'ag-who-pic')}catch(e){}
@@ -86,7 +86,7 @@
         close:function(){cdTok++;var wb=cv.parentNode.querySelector('.ag-who');if(wb)wb.hidden=true;unlock();hint.hidden=true;C.running=false;cancelAnimationFrame(C.raf);C.subs.forEach(function(u){u()});C.subs=[];C.keys={};if(d.close)d.close(C)}};
     });
   };
-  /* ---------- Duel en ligne pour les jeux à 2 sur le même clavier (Pong, Air Hockey, Tanks…) ----------
+  /* ---------- Duel en ligne pour les jeux à 2 sur le même clavier (Pong…) ----------
      L'hôte (J1) fait tourner la partie comme en mode « 2 joueurs » ; le 1er invité (J2) envoie ses touches
      et reçoit l'état du jeu 30 fois par seconde. Les autres membres du salon regardent. */
   var AB={U:['KeyW','KeyZ','ArrowUp'],D:['KeyS','ArrowDown'],L:['KeyA','KeyQ','ArrowLeft'],R:['KeyD','ArrowRight'],F:['Space','Enter']};
