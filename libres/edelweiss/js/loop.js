@@ -1,69 +1,46 @@
 
+/* Pixel Pause : boucle du jeu. La physique avance par petits pas d'au plus 1/120 s, quel que soit l'écran
+   (60, 120 ou 240 Hz). Une longue absence ne provoque plus de saut énorme au retour. */
 var loopCount = 0 ;
-var ticks, clockDelta;
+var clockDelta = 0 ;
 
 function loop() {
 
-	loopCount += 1 ;
-
-    clockDelta = clock.getDelta();
-
     requestAnimationFrame( loop );
 
-    // If performances are low,
-    // reduce graphic quality to get at least 45FPS
-    if ( !gameState.params.isGamePaused && optimizer ) {
+    loopCount += 1 ;
+    clockDelta = Math.min( clock.getDelta(), 0.1 );
 
-        optimizer.update( clockDelta );
+    input.update( clockDelta );
 
-    };
+    const pret = controler && cameraControl && atlas.getSceneGraph();
 
-    //
+    if ( pret ) {
 
-    if ( optimizer &&
-         optimizer.params.level <= 1 ) {
-
-        composer.render();
-
-    } else if ( optimizer ) {
-
-        renderer.render( scene, camera );
+        const pas = Math.max( 1, Math.ceil( clockDelta * 120 - 0.01 ) );
+        for ( let i = 0 ; i < pas ; i++ ) controler.update( clockDelta / pas );
 
     };
-
-    // UPDATE LOGIC
-    
-    if ( controler && cameraControl && atlas.getSceneGraph() ) {
-
-        ticks = Math.round( ( clockDelta / ( 1 / 60 ) ) * 2 );
-
-        for ( let i = 0 ; i < ticks ; i++ ) {
-
-            controler.update( clockDelta / ticks );
-
-        };
-
-        cameraControl.update( clockDelta / ( 1 / 60 ) );
-
-    };
-
-    // MISC UPDATES
 
     for ( let key in characterAnimations ) characterAnimations[ key ].update( clockDelta );
-    if ( assetManager ) assetManager.update( clockDelta );
+    charaAnim.update( clockDelta );
+    assetManager.update( clockDelta );
+    dynamicItems.update( clockDelta );
+    decor.update( clockDelta );
+    mapManager.update( loopCount % 10 == 0, clockDelta );
+    gameState.update( loopCount % 15 == 0 );
 
-    if ( charaAnim ) charaAnim.update( clockDelta );
-    if ( input ) input.update( clockDelta );
-    if ( stamina ) stamina.update( loopCount % 10 == 0 );
-    if ( mapManager ) mapManager.update( loopCount % 10 == 0 );
+    if ( pret ) cameraControl.update( clockDelta );
+    stamina.update( clockDelta );
 
-    if ( gameState ) {
+    if ( !gameState.params.isGamePaused ) {
 
-        gameState.update( loopCount % 15 == 0 );
+        optimizer.update( clockDelta );
+        soundMixer.update( loopCount % 15 == 0, clockDelta );
+        bruitages.update( clockDelta );
 
-        if ( !gameState.params.isGamePaused ) {
-            if ( soundMixer ) soundMixer.update( loopCount % 15 == 0, clockDelta );
-            if ( atlas ) atlas.debugUpdate( loopCount % 15 == 0 );
-        };
     };
+
+    renderer.render( scene, camera );
+
 };

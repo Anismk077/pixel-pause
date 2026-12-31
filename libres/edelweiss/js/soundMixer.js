@@ -124,7 +124,8 @@ function SoundMixer() {
 			domMusic.src = TRACKS_ORDER[ musicID ] ;
 	    	domMusic.load();
 	    	domMusic.currentTime = MUSIC_TIMES[ currentMusic ];
-	    	domMusic.play();
+	    	const r = domMusic.play();
+	    	if ( r && r.catch ) r.catch( ()=> {} );
 
 		} else {
 
@@ -140,7 +141,9 @@ function SoundMixer() {
 
     	// setMusic( 'track-0' );
 
+    	if ( listener ) return ;
     	listener = new THREE.AudioListener();
+    	listener.setMasterVolume( bruitages.getVolume() );
 		camera.add( listener );
 
     	//
@@ -247,7 +250,7 @@ function SoundMixer() {
 
 		};
 
-		domMusic.volume = musicVolume ;
+		domMusic.volume = musicVolume * bruitages.getVolume();
 
 		if ( mustCheck && sfxCanPlay ) {
 
@@ -285,7 +288,7 @@ function SoundMixer() {
 
 		musicVolume = Math.max( 0, musicVolume - fadeSpeed );
 
-		domMusic.volume = musicVolume ;
+		domMusic.volume = musicVolume * bruitages.getVolume();
 	};
 
 	//
@@ -296,7 +299,7 @@ function SoundMixer() {
 
 		musicVolume = 0 ;
 
-		domMusic.volume = musicVolume ;
+		domMusic.volume = musicVolume * bruitages.getVolume();
 
 		fadeSpeed = NORMAL_FADE_SPEED ;
 
@@ -304,7 +307,10 @@ function SoundMixer() {
 
 	//
 
+	function reglerVolume( v ) { if ( listener ) listener.setMasterVolume( v ); };
+
 	return {
+		reglerVolume,
 		start,
 		setMusic,
 		update,

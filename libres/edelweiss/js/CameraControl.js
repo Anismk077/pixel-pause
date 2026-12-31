@@ -1,548 +1,201 @@
 
+/* Pixel Pause : caméra à la 3e personne, réécrite.
+   - elle tourne librement autour du personnage : souris, doigt, stick droit ;
+   - quand on n'y touche pas, elle se replace doucement derrière lui, et face à la paroi quand il grimpe ;
+   - si un mur passe devant, elle s'avance au lieu de sauter d'un côté à l'autre. */
 function CameraControl( player, camera ) {
 
-	var group = new THREE.Group();
-	scene.add( group );
-
-	const MAX_YAW = 0.2 ;
-	const CAMERA_DIRECTION = new THREE.Vector3( 0, 0.4, 1 ).normalize();
-	var DEFAULT_CAMERA_DISTANCE = 2.2 ;
-
-	/* Pixel Pause : caméra réglable. Glisser la souris ou le doigt sur le décor pour tourner autour
-	   du perso, molette pour zoomer, stick droit de la manette, double-clic ou clic du stick pour recentrer.
-	   Tout est lissé pour que la caméra glisse au lieu de sauter. */
-	const BASE_PITCH = Math.asin( 0.4 / Math.sqrt( 1.16 ) );
-	var vue = { yaw: 0, pitch: BASE_PITCH, dist: 2.2 },
-		vueVoulue = { yaw: 0, pitch: BASE_PITCH, dist: 2.2 };
-	const LIMITES = { pitchMin: -0.15, pitchMax: 1.2, distMin: 1.8, distMax: 4.5 };
-	function borner() {
-		vueVoulue.pitch = Math.max( LIMITES.pitchMin, Math.min( LIMITES.pitchMax, vueVoulue.pitch ) );
-		vueVoulue.dist = Math.max( LIMITES.distMin, Math.min( LIMITES.distMax, vueVoulue.dist ) );
-	};
-	function recentrer() { vueVoulue.yaw = 0; vueVoulue.pitch = BASE_PITCH; vueVoulue.dist = 2.2; };
-	( function () {
-		const cv = document.getElementById( 'world' );
-		if ( !cv ) return;
-		let glisse = null;
-		/* souris : un clic sur le jeu capture la souris (caméra à la 3e personne, on tourne en bougeant la souris).
-		   Échap la libère. Au doigt : on glisse sur le décor. */
-		cv.addEventListener( 'pointerdown', ( e )=> {
-			if ( e.pointerType === 'mouse' ) {
-				if ( document.pointerLockElement !== cv && cv.requestPointerLock ) { try { const r = cv.requestPointerLock(); if ( r && r.catch ) r.catch( ()=> {} ); } catch ( er ) {} }
-				return;
-			};
-			glisse = { id: e.pointerId, x: e.clientX, y: e.clientY }; try { cv.setPointerCapture( e.pointerId ); } catch ( er ) {}
-		} );
-		document.addEventListener( 'mousemove', ( e )=> {
-			if ( document.pointerLockElement !== cv ) return;
-			vueVoulue.yaw -= ( e.movementX || 0 ) * 0.0028;
-			vueVoulue.pitch += ( e.movementY || 0 ) * 0.0022;
-			borner();
-		} );
-		cv.addEventListener( 'pointermove', ( e )=> {
-			if ( !glisse || e.pointerId !== glisse.id ) return;
-			const k = e.pointerType === 'touch' ? 1.6 : 1;
-			vueVoulue.yaw -= ( e.clientX - glisse.x ) * 0.006 * k;
-			vueVoulue.pitch += ( e.clientY - glisse.y ) * 0.005 * k;
-			glisse.x = e.clientX; glisse.y = e.clientY;
-			borner();
-		} );
-		const fin = ( e )=> { if ( glisse && e.pointerId === glisse.id ) glisse = null; };
-		cv.addEventListener( 'pointerup', fin );
-		cv.addEventListener( 'pointercancel', fin );
-		cv.addEventListener( 'dblclick', recentrer );
-		cv.addEventListener( 'contextmenu', ( e )=> e.preventDefault() );
-		cv.addEventListener( 'wheel', ( e )=> { e.preventDefault(); vueVoulue.dist *= Math.exp( e.deltaY * 0.0012 ); borner(); }, { passive: false } );
-		cv.style.touchAction = 'none';
-	} )();
-	var r3Avant = false;
-	function manetteCamera() {
-		let pads = navigator.getGamepads ? navigator.getGamepads() : [], g = null;
-		for ( let i = 0; i < pads.length; i++ ) if ( pads[ i ] ) { g = pads[ i ]; break; }
-		if ( !g ) return;
-		const ax = Math.abs( g.axes[ 2 ] || 0 ) > 0.18 ? g.axes[ 2 ] : 0, ay = Math.abs( g.axes[ 3 ] || 0 ) > 0.18 ? g.axes[ 3 ] : 0;
-		if ( ax || ay ) { vueVoulue.yaw -= ax * 0.06; vueVoulue.pitch += ay * 0.035; borner(); }
-		const r3 = !!( g.buttons[ 11 ] && g.buttons[ 11 ].pressed );
-		if ( r3 && !r3Avant ) recentrer();
-		r3Avant = r3;
-	};
-	window.ppCamera = { recentrer, vueVoulue };
-	const MIN_CAMERA_DISTANCE = 1.7 ;
 	const CAMERA_WIDTH = 0.29 ;
-	const CAMERA_TWEENING_SPEED = 0.08 ;
+	const DIST = 2.75, DIST_MIN = 1.5, DIST_MAX = 5 ;
+	const PENTE = 0.36, PENTE_MIN = -0.55, PENTE_MAX = 1.25 ;
+	const ATTENTE = 1.4 ; // secondes sans toucher la caméra avant qu'elle reprenne la main
 
-	var backupCameraPos = new THREE.Vector3();
-	var cameraTarget = new THREE.Vector3();
-	var cameraWantedPos = new THREE.Vector3();
+	var vue = { yaw: 0, pitch: PENTE, dist: DIST },
+		voulu = { yaw: 0, pitch: PENTE, dist: DIST };
+	var recul = DIST ;        // distance réelle, après collision
+	var repos = 10 ;          // temps depuis le dernier geste du joueur
+	var recentrage = false ;
 
-	var testRayOrigin = new THREE.Vector3();
-	var testRayDirection = new THREE.Vector3();
-	var testRay = new THREE.Ray( testRayOrigin, testRayDirection );
+	var reglages = { sensibilite: 1, inverser: false, auto: true };
+	try { Object.assign( reglages, JSON.parse( localStorage.getItem( 'pp-edelweiss-camera' ) ) || {} ); } catch ( e ) {}
+	function regler( cle, v ) {
+		reglages[ cle ] = v ;
+		try { localStorage.setItem( 'pp-edelweiss-camera', JSON.stringify( reglages ) ); } catch ( e ) {}
+	};
 
-	var cameraRayOrigin = new THREE.Vector3( 0, 0.3, 0 );
-	var cameraRayDirection = new THREE.Vector3();
-	var cameraRayAxis = new THREE.Vector3( 0, 1, 0 );
-	var cameraRay = new THREE.Ray( cameraRayOrigin, cameraRayDirection );
+	function borner() {
+		voulu.pitch = Math.max( PENTE_MIN, Math.min( PENTE_MAX, voulu.pitch ) );
+		voulu.dist = Math.max( DIST_MIN, Math.min( DIST_MAX, voulu.dist ) );
+	};
 
-	var cameraOffsetVec = new THREE.Vector3();
+	// dx et dy en radians
+	function tourner( dx, dy ) {
+		if ( !dx && !dy ) return ;
+		const s = reglages.sensibilite ;
+		voulu.yaw += dx * s ;
+		voulu.pitch += ( reglages.inverser ? -dy : dy ) * s ;
+		controler.decalerCamera( dx * s ); // un virage du joueur entraîne aussi la marche
+		recentrage = false ;
+		repos = 0 ;
+		borner();
+	};
 
-	var cameraColRayTop = new THREE.Ray(
-		new THREE.Vector3(),
-		new THREE.Vector3( 0, 1, 0 )
-	);
+	function zoomer( k ) { voulu.dist *= k ; borner(); };
 
-	var cameraColRayBottom = new THREE.Ray(
-		new THREE.Vector3(),
-		new THREE.Vector3( 0, -1, 0 )
-	);
-
-	var cameraColRayLeft = new THREE.Ray(
-		new THREE.Vector3(),
-		new THREE.Vector3( -1, 1, 0 )
-	);
-
-	var cameraColRayRight = new THREE.Ray(
-		new THREE.Vector3(),
-		new THREE.Vector3( 1, 1, 0 )
-	);
+	function recentrer() { recentrage = true ; voulu.pitch = PENTE ; voulu.dist = DIST ; };
 
 	/////////////
 	///  LIGHT
 	/////////////
 
-	var directionalLight = addShadowedLight( 3, 25, 7, 0xffffff, 0.85 );
-    group.add( directionalLight );
-    group.add( directionalLight.target );
+	const SOLEIL = new THREE.Vector3( 9, 17, 10 );
+	var directionalLight = new THREE.DirectionalLight( 0xffeccc, 1.18 );
+	directionalLight.castShadow = true ;
+	const omb = directionalLight.shadow ;
+	omb.camera.left = omb.camera.bottom = -8.5 ;
+	omb.camera.right = omb.camera.top = 8.5 ;
+	omb.camera.near = 1 ;
+	omb.camera.far = 45 ;
+	omb.mapSize.set( 2048, 2048 );
+	omb.bias = -0.0008 ;
+	omb.radius = 1.6 ;
+	scene.add( directionalLight );
+	scene.add( directionalLight.target );
 
-    function addShadowedLight( x, y, z, color, intensity ) {
+	function hideLight() { directionalLight.visible = false ; };
+	function showLight() { directionalLight.visible = true ; };
 
-        var directionalLight = new THREE.DirectionalLight( color, intensity );
+	function placerSoleil() {
+		// par pas fixes, pour que le bord des ombres ne scintille pas quand on marche
+		const p = 0.5, c = directionalLight.target.position ;
+		c.set( Math.round( player.position.x / p ) * p, Math.round( player.position.y / p ) * p, Math.round( player.position.z / p ) * p );
+		directionalLight.position.copy( c ).add( SOLEIL );
+	};
 
-        directionalLight.position.set( x, y, z );
-        directionalLight.castShadow = true;
-
-        var d = 10;
-
-        directionalLight.shadow.camera.left = -d;
-        directionalLight.shadow.camera.right = d;
-        directionalLight.shadow.camera.top = d;
-        directionalLight.shadow.camera.bottom = -d;
-        directionalLight.shadow.camera.near = 0.1;
-        directionalLight.shadow.camera.far = 50;
-        directionalLight.shadow.mapSize.width = 1024;
-        directionalLight.shadow.mapSize.height = 1024;
-        directionalLight.shadow.bias = -0;
-
-        return directionalLight;
-    };
-
-    function hideLight() {
-    	directionalLight.visible = false;
-    };
-
-    function showLight() {
-    	directionalLight.visible = true;
-    };
-
-    ///////////
+	///////////
 	/// INIT
 	///////////
 
+	var cible = new THREE.Vector3(), direction = new THREE.Vector3(),
+		coin = new THREE.Vector3(), cote = new THREE.Vector3(), haut = new THREE.Vector3();
+	var tremble = 0 ;
+
 	adaptFOV();
-
-	resetCameraPos();
-
 	scene.add( camera );
+	cible.copy( player.position );
 
-	// Set the FOV depending on wether the display
-	// is horizontal or vertical
 	function adaptFOV() {
-
-		// display is vertical
-		if ( window.innerHeight > window.innerWidth ) {
-
-			camera.fov = 110 ;
-			camera.updateProjectionMatrix();
-
-		// display is horizontal
-		} else {
-
-			camera.fov = 90 ;
-			camera.updateProjectionMatrix();
-
-		};
-
+		camera.fov = window.innerHeight > window.innerWidth ? 78 : 62 ;
+		camera.updateProjectionMatrix();
 	};
 
 	////////////////////////
 	///   UPDATE
-	//////////////////////
+	////////////////////////
 
-	function update( delta ) {
+	const amorti = ( v, dt )=> 1 - Math.exp( -v * dt );
+	const ecart = ( a, b )=> utils.minDiffRadians( a, b );
 
-		manetteCamera();
-		vue.yaw += ( vueVoulue.yaw - vue.yaw ) * 0.3;
-		vue.pitch += ( vueVoulue.pitch - vue.pitch ) * 0.3;
-		window.ppCameraYaw = vue.yaw;
-		vue.dist += ( vueVoulue.dist - vue.dist ) * 0.14;
-		DEFAULT_CAMERA_DISTANCE = vue.dist;
+	function update( dt ) {
 
-		group.position.copy( player.position );
-		group.position.z -= 7 ;
+		repos += dt ;
 
-		cameraTarget.copy( player.position );
-		cameraTarget.y += atlas.PLAYERHEIGHT / 2 ;
+		// CAMÉRA AUTOMATIQUE
+		const suivi = controler.suivi(); // { mur, cap, allure }
 
-		//////////////////////////////////////////////////////////
-		/// GET INTERSECTION POINTS ON RIGHT AND LEFT OF PLAYER
-		//////////////////////////////////////////////////////////
+		if ( recentrage ) {
 
-		testRay.origin.copy( cameraTarget );
+			const but = suivi.mur !== null ? suivi.mur : utils.toPiRange( Math.PI - suivi.cap ) ;
+			const e = ecart( but, voulu.yaw );
+			voulu.yaw += e * amorti( 9, dt );
+			if ( Math.abs( e ) < 0.03 ) recentrage = false ;
 
-		// get the scene graph stages to check
-		let stages = [
-			Math.floor( player.position.y ),
-			Math.floor( player.position.y ) + 1 ,
-			Math.floor( player.position.y ) - 1
-		];
+		} else if ( reglages.auto && repos > ATTENTE ) {
 
-		/// LEFT
+			const reprise = Math.min( 1, ( repos - ATTENTE ) / 0.8 );
 
-		testRay.direction.set( -1, 0, 0 );
+			if ( suivi.mur !== null ) {
 
-		let rayCollision = atlas.intersectRay( testRay, stages, false );
+				voulu.yaw += ecart( suivi.mur, voulu.yaw ) * amorti( 3.2 * reprise, dt );
+				voulu.pitch += ( 0.16 - voulu.pitch ) * amorti( 1.6 * reprise, dt );
 
-		let intersectionLeft = rayCollision.points ?
-											rayCollision.points[ 0 ].x :
-											false ;
+			} else if ( suivi.allure > 0.25 ) {
 
-		/// RIGHT
-
-		testRay.direction.set( 1, 0, 0 );
-
-		rayCollision = atlas.intersectRay( testRay, stages, false );
-
-		let intersectionRight = rayCollision.points ?
-											rayCollision.points[ 0 ].x :
-											false ;
-
-		/////////////////////////
-		/// ANGLE OF CAMERA RAY
-		/////////////////////////
-
-		if ( intersectionLeft === false &&
-			 intersectionRight === false ) {
-
-		 	var leftRightRatio = 0.5 ;
-
-		} else if ( intersectionLeft === false ) {
-
-			var leftRightRatio = 1 ;
-
-		} else if ( intersectionRight === false ) {
-
-			var leftRightRatio = 0 ;
-
-		} else {
-
-			// cross product to get a ratio between 0 and 1 where
-			// 0 means a wall is very close on the LEFT, and
-			// 1 a wall is very close on the RIGHT.
-			var leftRightRatio = ( player.position.x - intersectionLeft ) /
-								 ( intersectionRight - intersectionLeft );
-
-		};
-
-		// a radian angle between -1.57 and 1.57 is computed from the ratio
-		let angle = Math.asin( (leftRightRatio * 2) -1 );
-
-		// constraint to MAX_YAW
-		angle = (angle * MAX_YAW) / (Math.PI / 2);
-
-		///////////////////////////
-		/// INTERSECT CAMERA RAY
-		///////////////////////////
-
-		// The computed angle is applied to the ray we use
-		// to position the camera
-
-		cameraRay.origin.copy( cameraTarget );
-		cameraRay.direction.set( 0, Math.sin( vue.pitch ), Math.cos( vue.pitch ) );
-		// l'écart automatique (pour éviter les murs) ne vaut que quand on regarde de face
-		angle *= Math.max( 0, Math.cos( vue.yaw ) );
-
-		cameraRay.direction.applyAxisAngle(
-			cameraRayAxis,
-			-angle - vue.yaw
-		);
-
-		/// CAMERA DISTANCE
-
-		// scene graph stages to check for collision with camera ray
-		stages = [
-			Math.floor( player.position.y ),
-			Math.floor( player.position.y ) +1,
-			Math.floor( player.position.y ) +2,
-			Math.floor( player.position.y ) +3
-		];
-
-		rayCollision = atlas.intersectRay( cameraRay, stages, true );
-
-		if ( rayCollision ) {
-
-			// We want to camera to be positioned at the intersection
-			// between the ray and the obstacle
-			var distCamera = rayCollision.points[ 0 ].distanceTo( cameraRay.origin ) - 0.05;
-
-			if ( distCamera > DEFAULT_CAMERA_DISTANCE ) {
-
-				distCamera = DEFAULT_CAMERA_DISTANCE ;
-
-			};
-
-		} else {
-
-			var distCamera = DEFAULT_CAMERA_DISTANCE ;
-
-		};
-
-		// Set the vector cameraWantedPos at the computed point
-		cameraRay.at( distCamera, cameraWantedPos );
-
-		// Check if wanted position is too close from player,
-		// if yes, then make it higher
-
-		if ( distCamera < MIN_CAMERA_DISTANCE ) {
-
-			testRay.origin.copy( cameraWantedPos );
-			testRay.direction.set( 0, 1, 0 );
-
-			stages = [
-				Math.floor( cameraWantedPos.y ),
-				Math.floor( cameraWantedPos.y ) +1,
-				Math.floor( cameraWantedPos.y ) +2
-			];
-
-			let rayCollision = atlas.intersectRay( testRay, stages, true );
-
-			if ( !rayCollision.points ||
-				 !( rayCollision.points[ 0 ].distanceTo( cameraWantedPos ) < ( CAMERA_WIDTH / 2 ) ) ) {
-
-				let height = Math.sqrt( Math.pow( MIN_CAMERA_DISTANCE, 2 ) - Math.pow( distCamera, 2 ) );
-
-				cameraWantedPos.y += height ;
+				// de côté on suit franchement ; si le joueur revient vers la caméra, on ne fait pas demi-tour
+				const e = ecart( utils.toPiRange( Math.PI - suivi.cap ), voulu.yaw );
+				voulu.yaw += Math.sin( e ) * amorti( 1.25 * reprise * suivi.allure, dt );
+				voulu.pitch += ( PENTE - voulu.pitch ) * amorti( 0.7 * reprise, dt );
 
 			};
 
 		};
 
-		//////////////////
-		/// CAMERA PATH
-		//////////////////
+		vue.yaw += ( voulu.yaw - vue.yaw ) * amorti( 26, dt );
+		vue.pitch += ( voulu.pitch - vue.pitch ) * amorti( 26, dt );
+		vue.dist += ( voulu.dist - vue.dist ) * amorti( 9, dt );
 
-		stages = [
-			Math.floor( camera.position.y ),
-			Math.floor( camera.position.y ) +1,
-			Math.floor( camera.position.y ) -1,
-		];
+		// POINT VISÉ : colle au personnage à l'horizontale, amortit les petits sauts
+		const px = player.position.x, py = player.position.y + atlas.PLAYERHEIGHT * 0.86, pz = player.position.z ;
+		cible.x += ( px - cible.x ) * amorti( 20, dt );
+		cible.z += ( pz - cible.z ) * amorti( 20, dt );
+		const dy = py - cible.y ;
+		cible.y += dy * amorti( Math.abs( dy ) > 0.8 ? 16 : 9, dt );
 
-		testRay.origin.copy( camera.position );
-
-		testRay.direction.copy( cameraWantedPos )
-						 .sub( camera.position )
-						 .normalize();
-
-		// We check if intersection between camera and cameraWantedPos
-		rayCollision = atlas.intersectRay( testRay, stages, true );
-
-		// If there is, we try to avoid the obstacle on the path
-		if ( rayCollision &&
-			 rayCollision.points[ 0 ].distanceTo( camera.position ) < cameraWantedPos.distanceTo( camera.position ) ) {
-
-			if ( rayCollision.closestTile.isWall &&
-				 rayCollision.closestTile.isXAligned ) {
-
-				dodgeCamera( rayCollision, 'z', [
-
-					{
-						dist : rayCollision.points[ 0 ].y -
-							  Math.min( rayCollision.closestTile.points[ 0 ].y,
-									   rayCollision.closestTile.points[ 1 ].y ),
-						pos : Math.min( rayCollision.closestTile.points[ 0 ].y,
-									   rayCollision.closestTile.points[ 1 ].y ),
-						dir : 'y',
-						sign : -1
-					},
-
-					{
-						dist : rayCollision.points[ 0 ].x -
-							 Math.min( rayCollision.closestTile.points[ 0 ].x,
-									   rayCollision.closestTile.points[ 1 ].x ),
-						pos : Math.min( rayCollision.closestTile.points[ 0 ].x,
-									   rayCollision.closestTile.points[ 1 ].x ),
-						dir : 'x',
-						sign : -1
-					},
-
-					{
-						dist: rayCollision.points[ 0 ].y -
-							 Math.max( rayCollision.closestTile.points[ 0 ].y,
-									   rayCollision.closestTile.points[ 1 ].y ),
-						pos: Math.max( rayCollision.closestTile.points[ 0 ].y,
-									   rayCollision.closestTile.points[ 1 ].y ),
-						dir : 'y',
-						sign : 1
-					},
-
-					{
-						dist : rayCollision.points[ 0 ].x -
-							 Math.max( rayCollision.closestTile.points[ 0 ].x,
-									   rayCollision.closestTile.points[ 1 ].x ),
-						pos : Math.max( rayCollision.closestTile.points[ 0 ].x,
-									   rayCollision.closestTile.points[ 1 ].x ),
-						dir : 'x',
-						sign : 1
-					}
-
-				]);
-
-
-			} else if ( rayCollision.closestTile.isWall &&
-						!rayCollision.closestTile.isXAligned ) {
-
-				dodgeCamera( rayCollision, 'x', [
-
-					{
-						dist : rayCollision.points[ 0 ].y -
-							  Math.min( rayCollision.closestTile.points[ 0 ].y,
-									   rayCollision.closestTile.points[ 1 ].y ),
-						pos : Math.min( rayCollision.closestTile.points[ 0 ].y,
-									   rayCollision.closestTile.points[ 1 ].y ),
-						dir : 'y',
-						sign : -1
-					},
-
-					{
-						dist : rayCollision.points[ 0 ].z -
-							 Math.min( rayCollision.closestTile.points[ 0 ].z,
-									   rayCollision.closestTile.points[ 1 ].z ),
-						pos : Math.min( rayCollision.closestTile.points[ 0 ].z,
-									   rayCollision.closestTile.points[ 1 ].z ),
-						dir : 'z',
-						sign : -1
-					},
-
-					{
-						dist: rayCollision.points[ 0 ].y -
-							 Math.max( rayCollision.closestTile.points[ 0 ].y,
-									   rayCollision.closestTile.points[ 1 ].y ),
-						pos: Math.max( rayCollision.closestTile.points[ 0 ].y,
-									   rayCollision.closestTile.points[ 1 ].y ),
-						dir : 'y',
-						sign : 1
-					},
-
-					{
-						dist : rayCollision.points[ 0 ].z -
-							 Math.max( rayCollision.closestTile.points[ 0 ].z,
-									   rayCollision.closestTile.points[ 1 ].z ),
-						pos : Math.max( rayCollision.closestTile.points[ 0 ].z,
-									   rayCollision.closestTile.points[ 1 ].z ),
-						dir : 'z',
-						sign : 1
-					}
-
-				]);
-
-			};
-
-		};
-		
-		//////////////////////
-		///  POSITION CAMERA
-		//////////////////////
-
-		backupCameraPos.copy( camera.position );
-
-		attemptCameraMove( 'x', delta );
-		attemptCameraMove( 'y', delta );
-		attemptCameraMove( 'z', delta );
-
-		camera.lookAt( cameraTarget );
+		placer( dt );
+		placerSoleil();
 
 	};
 
-	//
+	function placer( dt ) {
 
-	function dodgeCamera( rayCollision, adjDir, edges ) {
+		const cp = Math.cos( vue.pitch );
+		direction.set( -Math.sin( vue.yaw ) * cp, Math.sin( vue.pitch ), Math.cos( vue.yaw ) * cp );
+		cote.set( Math.cos( vue.yaw ), 0, Math.sin( vue.yaw ) );
+		haut.crossVectors( direction, cote );
 
-		// 'edges' object contain the information about the edges of the tile
-		// being an obstacle on the camera path. We will use it to move the
-		// camera in the shortest escape path
-
-		// Find the closest edge
-		edges.sort( ( a, b )=> {
-
-			return Math.abs( a.dist ) - Math.abs( b.dist );
-
-		});
-
-		// For each edge, we check if an adjacent tile exists.
-		// If so, we try the next edge.
-		// If not we move the camera in the wanted position.
-
-		for ( edge of edges ) {
-
-			if ( atlas.adjTileExists( rayCollision.closestTile, edge.dir, edge.sign ) ) {
-
-				continue ;
-
-			} else {
-
-				// Align the camera on the same plane as the obstacle tile on the x axis
-				camera.position[ adjDir ] = rayCollision.closestTile.points[ 0 ][ adjDir ] ;
-				
-				// push the camera on X or Y to avoid the obstacle tile
-				camera.position[ edge.dir ] = edge.pos +
-											  ( ( CAMERA_WIDTH / 2 ) * edge.sign ) +
-											  ( 0.1 * edge.sign );
-
-				break ;
-
-			};
-
+		// cinq rayons : le centre et les coins de l'image
+		let libre = vue.dist ;
+		for ( let i = 0 ; i < 5 ; i++ ) {
+			coin.copy( cible );
+			if ( i ) coin.addScaledVector( cote, i & 1 ? 0.13 : -0.13 ).addScaledVector( haut, i & 2 ? 0.09 : -0.09 );
+			const d = atlas.rayonLibre( coin, direction, vue.dist + 0.2 );
+			if ( d - 0.16 < libre ) libre = d - 0.16 ;
 		};
+		libre = Math.max( 0.55, libre );
+
+		// on avance vite devant un mur, on recule tranquillement
+		recul += ( libre - recul ) * ( dt ? amorti( libre < recul ? 22 : 3.5, dt ) : 1 );
+
+		camera.position.copy( cible ).addScaledVector( direction, recul );
+		if ( tremble > 0.001 ) {
+			tremble *= Math.exp( -dt * 9 );
+			camera.position.y += Math.sin( performance.now() / 17 ) * tremble ;
+		};
+		camera.lookAt( cible );
 
 	};
-
-	//
-
-	function attemptCameraMove( dir, delta ) {
-
-		camera.position[ dir ] = utils.lerp( camera.position[ dir ], cameraWantedPos[ dir ], CAMERA_TWEENING_SPEED * delta );
-
-		if ( atlas.collideCamera() ) {
-
-			camera.position[ dir ] = backupCameraPos[ dir ];
-
-		};
-
-	};
-
-	//
 
 	function resetCameraPos() {
-
-		camera.position.copy( CAMERA_DIRECTION );
-		camera.position.multiplyScalar( DEFAULT_CAMERA_DISTANCE );
-		camera.position.add( player.position );
-
+		cible.copy( player.position );
+		cible.y += atlas.PLAYERHEIGHT * 0.86 ;
+		vue.yaw = voulu.yaw ; vue.pitch = voulu.pitch = PENTE ; vue.dist = voulu.dist ;
+		recentrage = false ;
+		if ( typeof atlas !== 'undefined' && atlas && atlas.getSceneGraph() ) placer( 0 );
+		placerSoleil();
 	};
 
 	//
 
 	return {
 		update,
+		tourner,
+		zoomer,
+		recentrer,
+		reglages,
+		regler,
+		secouer: function( f ) { tremble = Math.min( 0.09, f ); },
+		getYaw: function() { return vue.yaw ; },
+		setYaw: function( y ) { voulu.yaw = vue.yaw = y ; },
 		directionalLight,
 		adaptFOV,
 		CAMERA_WIDTH,
