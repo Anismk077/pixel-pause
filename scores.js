@@ -28,7 +28,7 @@
     /* jeux sans score : seulement les victoires (ajoutées juste en dessous) */
     c4:[['ag-c4-et','Étoiles',0,' ★'],['ag-c4-casse-easy','Casse-têtes, facile',0,''],['ag-c4-casse-mid','Casse-têtes, moyen',0,''],['ag-c4-casse-hard','Casse-têtes, difficile',0,''],['ag-c4-casse-exp','Casse-têtes, expert',0,'']],
     sumo:[],foot:[],imp:[],party:[],draw:[],chess:[],tennis:[],prob:[['st-prob-cite','Le plus cité',0,' fois']],
-    m3penalty:[['ag-m3penalty-but','Buts',0,' / 10'],['ag-m3penalty-arret','Arrêts',0,' / 10']],m3neige:[['ag-m3neige-solo','Record',0,' pts']],cisco:[['ag-cisco-et','Étoiles',0,' ★']],
+    m3penalty:[['ag-m3penalty-but','Buts',0,' / 10'],['ag-m3penalty-arret','Arrêts',0,' / 10']],cisco:[['ag-cisco-et','Étoiles',0,' ★']],
     bj:[['ag-bj-chips','Jetons',0,' jetons']],poker:[['ag-poker-chips','Jetons',0,' jetons']],roue:[['ag-roue-chips','Jetons',0,' jetons']],rr:[['ag-rr-chips','Jetons',0,' jetons']],
     baton:[['ag-baton-pts-facile','Facile',0,' pts'],['ag-baton-pts-normal','Normal',0,' pts'],['ag-baton-pts-difficile','Difficile',0,' pts'],['ag-baton-pts-duo','À 2',0,' pts']],
     navale:[['ag-navale-tirs2-10-2-easy','Facile',1,' tirs'],['ag-navale-tirs2-10-2-normal','Normal',1,' tirs'],['ag-navale-tirs2-10-2-hard','Difficile',1,' tirs']],
