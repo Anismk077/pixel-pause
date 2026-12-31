@@ -1,4 +1,4 @@
-/* Pixel Pause — ce que Mot mystère, Mots mêlés, Le compte est bon et Yams ont en commun (31/12/2026), par-dessus terrain.js et grilles.js :
+/* Pixel Pause — ce que Mot mystère, Mots mêlés et Le compte est bon ont en commun (31/12/2026), par-dessus terrain.js et grilles.js :
    les boutons dessinés dans l'image, le fond avec ses grands signes, le chrono, la liste des joueurs d'un salon, les records par difficulté.
    Un jeu dessine ses boutons à chaque image avec bouton(p, g, clé, …) ; sous(p, x, y) dit ensuite quel bouton est touché. */
 window.PP_TABLE=(function(){

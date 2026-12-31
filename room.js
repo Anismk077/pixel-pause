@@ -57,15 +57,12 @@
     {id:'mjbouclier',name:'Bouclier',desc:'Chacun son ciel, 4 règles au choix',min:2,max:8},
     {id:'maze',name:'Labyrinthe 3D',desc:'Le premier sorti gagne',min:2},
     {id:'wire',name:'Câbles',desc:'Le plus de panneaux réparés gagne, jusqu\'à 8',min:2,max:8},
-    {id:'mjinter',name:'Interrupteurs',desc:'Le plus de grilles éteintes gagne, jusqu\'à 8',min:2,max:8},
-    {id:'mjinondation',name:'Inondation',desc:'Territoire ou course aux grilles, jusqu\'à 8',min:2,max:8},
     {id:'mjaiguillage',name:'Aiguillage',desc:'Le plus de trains livrés gagne, jusqu\'à 8',min:2,max:8},
     {id:'mjrythme',name:'Rythme',desc:'Le même air pour tous, le plus de points gagne',min:2,max:8},
     {id:'marz',name:'Marzoukeur',desc:'Le plus lourd gagne',min:2},
     {id:'mjmot',name:'Mot mystère',desc:'Le même mot pour tous, 4 règles au choix',min:2,max:8},
     {id:'mjmotsmeles',name:'Mots mêlés',desc:'La même grille pour tous, 4 règles au choix',min:2,max:8},
     {id:'mjcomptebon',name:'Le compte est bon',desc:'Les mêmes plaques pour tous, 4 règles au choix',min:2,max:8},
-    {id:'mjyams',name:'Yams',desc:'Chacun son tour ou tous ensemble, jusqu\'à 6',min:2,max:6},
     {id:'debouche',name:'Débouche moi',desc:'Entraide sur le même parking, ou course chacun sur le sien',min:2,max:8}
   ];
   /* tous les autres jeux du site qui ont un mode entre potes : ajoutés tout seuls, avec le nom et l'image de leur carte d'accueil */
