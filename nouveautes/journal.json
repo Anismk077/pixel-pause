@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-31 21:44", "quoi": "Le grand logo Pixel Pause est de retour sur l'accueil avec ton perso, à la place des vidéos en gros plan. La petite vidéo au passage de la souris reste bien sur le bon jeu.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-grand-logo.jpg", "commit": ""},
     {"date": "2026-12-31 21:33", "quoi": "Site plus propre et plus simple : jeux rangés par genre, recherche en haut de toutes les pages, favoris et derniers jeux sur l'accueil. Classement général des joueurs, et pages Amis, Paramètres et Admin refaites.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-site-plus-propre.jpg", "commit": ""},
     {"date": "2026-12-31 21:27", "quoi": "Bataille navale et Croque-points (Pac-Man) redessinés : vraie mer, navires détaillés, flammes, fumée et explosions ; un décor par monde dans le labyrinthe, un nouveau croqueur et des robots qui ont chacun leur caractère", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-navale-croque.jpg", "commit": ""},
     {"date": "2026-12-31 21:18", "quoi": "3 jeux retirés : Interrupteurs, Inondation et Yams. Il reste 109 jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-interrupteurs-inondation-yams-retires.jpg", "commit": ""},

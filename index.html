@@ -57,7 +57,7 @@
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
 <link rel="stylesheet" href="lite.css?v=1.2m1">
 <link rel="stylesheet" href="propre.css?v=230">
-<link rel="stylesheet" href="accueil.css?v=1">
+<link rel="stylesheet" href="accueil.css?v=2">
 <link rel="stylesheet" href="pages.css?v=1">
 </head>
 <body>
@@ -71,13 +71,13 @@
 
 <!-- ================= MENU ================= -->
 <section class="view on" id="v-menu">
-  <div class="mast">
+  <div class="mast has-perso">
+    <h1 class="mast-title">Pixel<br>Pause<span>.</span></h1>
+    <div class="mast-perso"><canvas id="mp-cv" aria-label="Ton perso"></canvas><button type="button" class="mini ghost mp-edit" data-go="perso">Modifier mon perso</button></div>
     <div class="mast-side">
-      <h1 class="mast-t">À quoi on joue ?</h1>
       <p>Des jeux gratuits dans ton navigateur, sans rien installer. Seul, sur le même clavier, ou entre potes avec un code.</p>
       <div class="mast-cta"><button type="button" class="ink" data-go="room">Créer un salon</button><button type="button" class="line" data-go="join">J’ai un code</button></div>
     </div>
-    <div class="une" id="une"></div>
   </div>
   <div class="genres" id="genres" role="group" aria-label="Genres de jeux"></div>
   <div class="rayons" id="rayons"></div>
@@ -501,10 +501,10 @@
 <script src="potes.js?v=262"></script>
 <script src="regarde.js?v=1"></script>
 <script src="souris.js?v=330"></script>
-<script src="anim.js?v=330"></script>
-<script src="survol.js?v=332"></script>
+<script src="anim.js?v=331"></script>
+<script src="survol.js?v=333"></script>
 <script src="barre.js?v=1"></script>
-<script src="accueil.js?v=1"></script>
+<script src="accueil.js?v=2"></script>
 <script src="boot.js?v=330"></script>
 <script src="gamepad.js?v=281"></script>
 <script src="duo.js?v=1.0"></script>

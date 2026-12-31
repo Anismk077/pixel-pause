@@ -1,4 +1,4 @@
-/* Pixel Pause — l'accueil : les jeux à la une avec ton perso, la recherche (dans la barre du haut), les genres, et des
+/* Pixel Pause — l'accueil : le grand titre avec ton perso, la recherche (dans la barre du haut), les genres, et des
    rayons à faire défiler. La grille complète (#tiles) reste la liste de référence de tout le site (noms, images, notes,
    jeux bloqués) : elle est cachée sur « Tout » et s'affiche, filtrée, dès qu'on choisit un genre ou qu'on cherche. */
 (function(){
@@ -124,21 +124,8 @@
   /* « Jeux » ou le logo, quand on est déjà sur l'accueil : on revient au début */
   document.addEventListener('click',function(e){var b=e.target.closest('body>header [data-go="menu"]');if(!b||PP.cur()!=='menu')return;e.preventDefault();e.stopPropagation();genre='all';filtre='';vide();applique();window.scrollTo({top:0,behavior:calme?'auto':'smooth'})},true);
 
-  /* ---------- À la une : cinq jeux, avec un extrait et ton perso devant ---------- */
-  var UNE='garde fps kart hoops saut tours run bitume golf foot'.split(' '),une=$('une'),choix=[],iU=0,tU=0,perso=null,TOUR=9000;
-  function preparation(){var l=deListe(UNE),j=Math.floor(Date.now()/864e5)%Math.max(1,l.length);choix=l.slice(j).concat(l.slice(0,j)).slice(0,5);if(!choix.length)return;
-    une.innerHTML='<button type="button" class="une-c"><span class="une-i"></span><span class="une-t"><b></b><span></span><em>Jouer</em></span></button><canvas id="mp-cv" aria-hidden="true"></canvas><div class="une-n">'+choix.map(function(r,i){return '<button type="button" data-u="'+i+'" aria-label="'+esc(nom(r))+'"><img src="'+esc(r.querySelector('.rg-img').getAttribute('src'))+'" alt="" width="64" height="36"><i></i></button>'}).join('')+'</div>';
-    une.querySelector('.une-n').addEventListener('click',function(e){var b=e.target.closest('[data-u]');if(b){montre(+b.dataset.u);son('ui')}});
-    montre(0)}
-  function video(id){if(!souris||calme||PP.settings.anim===false||navigator.connection&&navigator.connection.saveData||!window.PP_film||document.documentElement.classList.contains('pp-lite'))return;
-    setTimeout(function(){if(choix[iU].dataset.go!==id||PP.cur()!=='menu')return;var v=document.createElement('video');v.muted=v.loop=v.playsInline=true;v.src=PP_film(id);v.addEventListener('playing',function(){v.classList.add('on')},{once:true});v.addEventListener('error',function(){v.remove()});une.querySelector('.une-i').appendChild(v);var p=v.play();if(p)p.catch(function(){})},500)}
-  function montre(i){iU=i;var r=choix[i],id=r.dataset.go,c=une.querySelector('.une-c');c.dataset.go=id;
-    une.querySelector('.une-i').innerHTML='<img src="'+esc(r.querySelector('.rg-img').getAttribute('src'))+'" alt="">';
-    c.querySelector('.une-t b').textContent=nom(r);c.querySelector('.une-t span').textContent=(r.querySelector('.rg-sub')||{}).textContent||'';
-    une.querySelectorAll('[data-u]').forEach(function(b,k){b.classList.toggle('on',k===i)});video(id);clearTimeout(tU);if(!calme&&PP.settings.anim!==false)tU=setTimeout(suite,TOUR)}
-  function suite(){clearTimeout(tU);if(document.hidden||PP.cur()!=='menu'||menu.querySelector('.mast').hidden||scrollY>500||une.matches(':hover')||une.contains(document.activeElement)){tU=setTimeout(suite,2500);return}montre((iU+1)%choix.length)}
-  /* la vidéo ne tourne pas pour rien quand on quitte l'accueil */
-  document.addEventListener('pp-go',function(e){var v=une.querySelector('video');if(v){if(e.detail==='menu'){var p=v.play();if(p)p.catch(function(){})}else v.pause()}});
+  /* ---------- Ton perso, à côté du grand titre ---------- */
+  var perso=null;
   function persoLa(){var cv=$('mp-cv');if(!cv||!window.THREE||!PP.perso||perso)return;perso=PP.perso.stage(cv,{hello:true,autoWave:true,yaw:Math.PI+.2,onClick:function(){perso.jump();perso.wave()}});
     window.addEventListener('pointermove',function(e){if(perso&&e.pointerType==='mouse'&&PP.cur()==='menu'&&scrollY<500&&cv.offsetWidth){var b=cv.getBoundingClientRect();perso.look(Math.max(-.75,Math.min(.75,(b.left+b.width/2-e.clientX)/700)))}},{passive:true})}
   document.addEventListener('pp-perso',function(e){if(perso)perso.set(e.detail)});
@@ -157,7 +144,7 @@
   function tout(){etoiles();applique()}
   if(PP.site&&PP.site.on)PP.site.on(tout);if(C&&C.on)C.on(function(){etoiles();rayonsPlusTard()});
   document.addEventListener('pp-profile',tout);document.addEventListener('pp-notes',rayonsPlusTard);window.addEventListener('storage',tout);
-  preparation();tout();
+  tout();
   if(document.readyState==='complete')setTimeout(persoLa,50);else window.addEventListener('load',function(){setTimeout(persoLa,50)});
   PP.accueil={genre:choisit,cherche:function(t){champ.value=q=t;applique()}};
 })();
