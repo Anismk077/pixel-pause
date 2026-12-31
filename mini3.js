@@ -65,15 +65,4 @@
       S.n.forEach(function(n){K.circ(g,W/2-150+n.c*100,n.y,30,RC[n.c],CR,3)});if(S.mt>0)K.txt(g,S.msg,W/2+330,240,44,S.msg==='Parfait'?YEL:S.msg==='Raté'?RED:CR)}});
   function rhit(S,i){S.lit[i]=.25;var best=null,bd=60;S.n.forEach(function(n){if(n.c===i&&!n.done){var d=Math.abs(n.y-480);if(d<bd){bd=d;best=n}}});if(!best){S.combo=0;return}best.done=true;S.combo++;var p=bd<15?3:bd<35?2:1;S.add(p*10*Math.min(4,1+Math.floor(S.combo/10)));S.msg=p===3?'Parfait':p===2?'Bien':'Ok';S.mt=.4;K.burst(S,W/2-150+i*100,480,RC[i],8)}
 
-  /* ===== 44. ALUNISSAGE ===== */
-  function anew(S){S.s={x:K.rnd(120,W-120),y:60,vx:K.rnd(-40,40),vy:0,a:0,fuel:100};S.terr=[];var y=420;for(var i=0;i<=24;i++){S.terr.push(y);y=K.clamp(y+K.rnd(-60,60),300,510)}S.pad=K.ri(2,20);var pw=Math.max(1,3-Math.floor(S.lv/3));for(var k=0;k<=pw;k++)S.terr[S.pad+k]=S.terr[S.pad];S.pw=pw}
-  PP.mini({id:'mjalunissage',intro:'Pose le module doucement sur la plateforme jaune : vitesse faible et bien droit. Le carburant est limité.',keys:'<kbd>↑</kbd> ou <kbd>Espace</kbd> : moteur · <kbd>←</kbd><kbd>→</kbd> : pivoter',
-    init:function(S){S.lv=0;anew(S)},
-    hud:function(S){var s=S.s;return '<span>Posés <b>'+S.lv+'</b></span><span>Carburant <b>'+Math.round(s.fuel)+'</b></span><span>Vitesse <b>'+Math.round(Math.hypot(s.vx,s.vy))+'</b></span>'},
-    step:function(S,C,dt){var s=S.s;s.a=K.clamp(s.a+lr(C)*2.5*dt,-1.4,1.4);var th=(C.keys.ArrowUp||C.keys.Space||C.keys.KeyW||C.keys.KeyZ)&&s.fuel>0;s.th=th;if(th){s.vx+=Math.sin(s.a)*160*dt;s.vy-=Math.cos(s.a)*160*dt;s.fuel-=12*dt}s.vy+=60*dt;s.x+=s.vx*dt;s.y+=s.vy*dt;if(s.x<0||s.x>W)s.vx=-s.vx,s.x=K.clamp(s.x,0,W);
-      var seg=W/24,i=Math.floor(s.x/seg),f=(s.x-i*seg)/seg,gy=S.terr[i]+(S.terr[Math.min(24,i+1)]-S.terr[i])*f;if(s.y+14>=gy){var onPad=i>=S.pad&&i<S.pad+S.pw,sp=Math.hypot(s.vx,s.vy);
-        if(onPad&&sp<45&&Math.abs(s.a)<.25){S.lv++;S.add(100+Math.round(s.fuel*2));K.sfx('win');S.C.pop('Posé !');anew(S)}else{K.burst(S,s.x,gy,ORA,40,300);K.sfx('crash');C.shake(10);S.end(onPad?'Trop vite ou trop penché ! Posés : <b>'+S.lv+'</b> · score <b>'+S.score+'</b>':'Pas sur la plateforme ! Posés : <b>'+S.lv+'</b> · score <b>'+S.score+'</b>')}}},
-    draw:function(S,g){K.bg(g,'#0e0d12');for(var i=0;i<50;i++){g.fillStyle='rgba(241,236,226,.6)';g.fillRect((i*197)%W,(i*83)%300,2,2)}var seg=W/24;g.beginPath();g.moveTo(0,H);S.terr.forEach(function(y,i){g.lineTo(i*seg,y)});g.lineTo(W,H);g.closePath();g.fillStyle='#4a4540';g.fill();g.strokeStyle=CR;g.lineWidth=2;g.stroke();
-      K.box(g,S.pad*seg,S.terr[S.pad]-4,S.pw*seg,8,YEL,INK,2);var s=S.s;g.save();g.translate(s.x,s.y);g.rotate(s.a);if(s.th){g.beginPath();g.moveTo(-6,12);g.lineTo(0,26+Math.random()*10);g.lineTo(6,12);g.fillStyle=ORA;g.fill()}K.box(g,-12,-14,24,22,'#d0d0d0',INK,2,6);K.circ(g,0,-6,5,BLU);K.line(g,-10,8,-16,16,CR,2);K.line(g,10,8,16,16,CR,2);g.restore()}});
-
 })();

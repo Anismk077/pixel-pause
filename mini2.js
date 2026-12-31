@@ -18,108 +18,11 @@
   function kbHit(x,y,y0){for(var j=0;j<3;j++){var r=KB[j];for(var i=0;i<r.length;i++){var bx=W/2-r.length*29+i*58,by=y0+j*52;if(x>bx&&x<bx+56&&y>by&&y<by+44)return r[i]}}return null}
   function letter(e){var k=e&&e.key;if(!k||k.length!==1)return null;k=k.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase();return /^[A-Z]$/.test(k)?k:null}
 
-  /* ===== 16. SAUTE-HAIES ===== */
-  PP.mini({id:'mjhaies',intro:'Ton coureur avance tout seul, de plus en plus vite. Saute par-dessus les haies et baisse-toi sous les oiseaux.',keys:'<kbd>Espace</kbd> ou <kbd>↑</kbd> sauter · <kbd>↓</kbd> se baisser · clic = sauter',
-    init:function(S){S.y=0;S.vy=0;S.ob=[];S.sp=360;S.next=1;S.x=0;S.duck=false},
-    step:function(S,C,dt){S.sp+=dt*8;S.x+=S.sp*dt;S.duck=!!(C.keys.ArrowDown||C.keys.KeyS)&&S.y===0;S.vy-=2200*dt;S.y=Math.max(0,S.y+S.vy*dt);if(S.y===0)S.vy=0;
-      S.next-=dt;if(S.next<=0){S.next=K.rnd(.7,1.5)*420/S.sp;var bird=S.x>1500&&Math.random()<.3;S.ob.push({x:W+30,b:bird,h:bird?0:K.ri(40,70)})}
-      var me={x:150,y:420-(S.duck?30:62)-S.y,w:32,h:S.duck?30:62};S.ob=S.ob.filter(function(o){o.x-=S.sp*dt;var r=o.b?{x:o.x-20,y:335,w:40,h:28}:{x:o.x-8,y:420-o.h,w:16,h:o.h};if(K.hit(me,r)){K.sfx('crash');C.shake(8);S.end('Distance <b>'+S.score+'</b> m')}return o.x>-50});S.score=Math.floor(S.x/30)},
-    key:function(S,k,down){if(down&&act(k)&&S.y===0){S.vy=760;K.sfx('ui')}},
-    mouse:function(S,t){if(t==='down'&&S.y===0){S.vy=760;K.sfx('ui')}},
-    draw:function(S,g){K.bg(g,'#f1ece2');K.box(g,0,420,W,120,'#c8b89a');for(var i=0;i<20;i++){var x=((i*80-S.x*.9)%W+W)%W;K.line(g,x,440,x+30,440,'#a8987a',3)}
-      S.ob.forEach(function(o){if(o.b){var f=Math.sin(S.t*14)*10;K.circ(g,o.x,349,12,INK);K.line(g,o.x-4,347,o.x-22,337+f,INK,4);K.line(g,o.x+4,347,o.x+22,337+f,INK,4)}else{K.box(g,o.x-20,420-o.h,40,8,RED,INK,2);K.line(g,o.x-16,420-o.h,o.x-16,420,INK,4);K.line(g,o.x+16,420-o.h,o.x+16,420,INK,4)}});
-      var y=420-S.y,h=S.duck?30:62,ph=S.y?0:Math.sin(S.t*16);K.box(g,150,y-h,32,h-18,BLU,INK,3,6);K.circ(g,166,y-h-10,11,'#d9a47a',INK,3);K.line(g,158,y-18,150+ph*10,y,INK,5);K.line(g,174,y-18,180-ph*10,y,INK,5)}});
-
-  /* ===== 17. PILE À 10 SECONDES ===== */
-  PP.mini({id:'mjchrono',low:true,intro:'Lance le chrono et arrête-le pile à 10,00 secondes. Le chrono disparaît après 3 secondes ! 5 essais : le record est l\'écart total le plus petit (en centièmes).',keys:'<kbd>Espace</kbd> ou clic : lancer / arrêter',
-    init:function(S){S.r=0;S.run=false;S.v=0;S.res=[];S.msg='Appuie pour lancer'},
-    hud:function(S){return '<span>Essai <b>'+Math.min(5,S.r+1)+' / 5</b></span><span>Écart total <b>'+(S.score/100).toFixed(2)+' s</b></span>'},
-    step:function(S,C,dt){if(S.run)S.v+=dt},
-    key:function(S,k,down){if(down&&(k==='Space'||k==='Enter'))cpress(S)},
-    mouse:function(S,t){if(t==='down')cpress(S)},
-    draw:function(S,g){K.bg(g,INK);var show=!S.run||S.v<3;K.txt(g,show?S.v.toFixed(2):'?.??',W/2,220,170,S.run?CR:YEL);K.mono(g,S.msg,W/2,360,22,CR);S.res.forEach(function(r,i){K.mono(g,(i+1)+'. '+r.toFixed(2)+' s ('+(r>=10?'+':'')+(r-10).toFixed(2)+')',W/2,410+i*24,16,Math.abs(r-10)<.1?GRN:'#a39b8c')})}});
-  function cpress(S){if(S.r>=5)return;if(!S.run){S.run=true;S.v=0;S.msg='Arrête à 10,00 !';K.sfx('count')}else{S.run=false;S.res.push(S.v);var e=Math.round(Math.abs(S.v-10)*100);S.score+=e;S.r++;S.msg=e<5?'Parfait !':e<30?'Pas mal':'Raté…';K.sfx(e<10?'pickup':'ui');if(S.r>=5)setTimeout(function(){S.end('Écart total : <b>'+(S.score/100).toFixed(2)+' s</b>')},900)}}
-
-  /* ===== 18. BONNE COULEUR (le mot ment) ===== */
-  var CN=[['ROUGE',RED],['JAUNE',YEL],['VERT',GRN],['BLEU',BLU]];
-  function snew(S){S.w=K.ri(0,3);do{S.c=K.ri(0,3)}while(S.c===S.w&&Math.random()<.8)}
-  PP.mini({id:'mjcouleur',intro:'Un mot de couleur apparaît, écrit dans une autre couleur. Clique la couleur de l\'<b>encre</b>, pas le mot ! 45 secondes, une erreur = −2.',keys:'<kbd>1</kbd> rouge · <kbd>2</kbd> jaune · <kbd>3</kbd> vert · <kbd>4</kbd> bleu, ou clic',
-    init:function(S){snew(S);S.fl=0},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,45-S.t).toFixed(0)+'</b></span>'},
-    step:function(S){if(S.fl>0)S.fl-=.016;if(S.t>=45)S.end()},
-    key:function(S,k,down){var m=/^(Digit|Numpad)([1-4])$/.exec(k);if(down&&m)sans(S,+m[2]-1)},
-    mouse:function(S,t,x,y){if(t==='down'&&y>380)sans(S,K.clamp(Math.floor((x-80)/200),0,3))},
-    draw:function(S,g){K.bg(g,S.fl>0?(S.ok?'#1f3a2a':'#4a1a14'):'#2b2622');K.txt(g,CN[S.w][0],W/2,200,130,CN[S.c][1]);CN.forEach(function(c,i){K.box(g,90+i*200,390,180,110,c[1],CR,3,12);K.mono(g,String(i+1),110+i*200,410,16,INK)})}});
-  function sans(S,i){if(i===S.c){S.add(1);S.ok=true;K.sfx('hit')}else{S.score=Math.max(0,S.score-2);S.ok=false;K.sfx('hurt')}S.fl=.15;snew(S)}
-
   /* ===== 19. COMPTE VITE ===== */
   function knew(S){var n=K.ri(3,6+Math.min(14,S.score*2));S.n=n;S.d=[];for(var i=0;i<n;i++){var x,y,ok,tr=0;do{x=K.rnd(100,W-100);y=K.rnd(60,330);ok=S.d.every(function(p){return K.dist(x,y,p[0],p[1])>44});tr++}while(!ok&&tr<50);S.d.push([x,y])}
     S.show=Math.max(.5,1.4-S.score*.05);var ch=[n];while(ch.length<4){var f=n+K.pick([-3,-2,-1,1,2,3]);if(f>0&&ch.indexOf(f)<0)ch.push(f)}S.ch=K.shuffle(ch)}
   /* mjcompte retiré (v-tri) */
   function kans(S,i){if(S.show>0)return;if(S.ch[i]===S.n){S.add(1);K.sfx('pickup');knew(S)}else{S.C.shake(6);S.end('C\'était <b>'+S.n+'</b>. Bonnes réponses : <b>'+S.score+'</b>')}}
-
-  /* ===== 20. CANON ===== */
-  function cnt(S){S.tx=K.rnd(520,900);S.tw=K.rnd(50,90)-S.shot*2;S.wind=K.rnd(-80,80);S.ball=null}
-  PP.mini({id:'mjcanon',intro:'10 boulets. Règle l\'angle et la puissance pour toucher la cible, en tenant compte du vent.',keys:'<kbd>↑</kbd><kbd>↓</kbd> angle · <kbd>←</kbd><kbd>→</kbd> puissance · <kbd>Espace</kbd> tirer · ou vise à la souris et clique',
-    init:function(S){S.ang=45;S.pw=60;S.shot=0;cnt(S)},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Boulet <b>'+Math.min(10,S.shot+1)+' / 10</b></span><span>Angle <b>'+Math.round(S.ang)+'°</b> · Puissance <b>'+Math.round(S.pw)+'</b></span><span>Vent <b>'+(S.wind>0?'→ ':'← ')+Math.abs(Math.round(S.wind/10))+'</b></span>'},
-    step:function(S,C,dt){if(!S.ball){S.ang=K.clamp(S.ang+((C.keys.ArrowUp?1:0)-(C.keys.ArrowDown?1:0))*40*dt,5,85);S.pw=K.clamp(S.pw+lr(C)*40*dt,10,100)}else{var b=S.ball;b.vx+=S.wind*dt;b.vy+=500*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.tr.push([b.x,b.y]);
-      if(b.y>=460){var d=Math.abs(b.x-S.tx);if(d<S.tw/2){var p=d<S.tw/6?100:50;S.add(p);S.C.pop('+'+p,d<S.tw/6?'#e2361b':null);K.sfx('kill')}else K.sfx('hit');K.burst(S,b.x,460,'#8a6a4a',14);S.shot++;S.ball=null;if(S.shot>=10)S.end();else cnt(S)}else if(b.x>W+100||b.x<-100){S.shot++;S.ball=null;if(S.shot>=10)S.end();else cnt(S)}}},
-    key:function(S,k,down){if(down&&k==='Space'&&!S.ball)cfire(S)},
-    mouse:function(S,t,x,y){if(S.ball)return;if(t==='move'||t==='down'){var dx=x-80,dy=440-y;S.ang=K.clamp(Math.atan2(dy,dx)*180/Math.PI,5,85);S.pw=K.clamp(Math.hypot(dx,dy)/5,10,100)}if(t==='down')cfire(S)},
-    draw:function(S,g){K.bg(g,'#a9d6ef');K.box(g,0,460,W,80,'#6c9a4a');K.box(g,S.tx-S.tw/2,452,S.tw,10,RED,INK,2);K.box(g,S.tx-S.tw/6,452,S.tw/3,10,YEL,INK,2);K.line(g,S.tx,452,S.tx,400,INK,3);g.fillStyle=RED;g.fillRect(S.tx,400,24,16);
-      var a=S.ang*Math.PI/180;K.line(g,80,440,80+Math.cos(a)*60,440-Math.sin(a)*60,INK,16);K.circ(g,80,445,22,'#4a4540',INK,3);if(!S.ball){g.setLineDash([6,8]);K.line(g,80,440,80+Math.cos(a)*S.pw*2.2,440-Math.sin(a)*S.pw*2.2,'rgba(20,18,16,.4)',2);g.setLineDash([])}
-      if(S.ball){g.strokeStyle='rgba(20,18,16,.3)';g.lineWidth=2;g.beginPath();S.ball.tr.forEach(function(p,i){g[i?'lineTo':'moveTo'](p[0],p[1])});g.stroke();K.circ(g,S.ball.x,S.ball.y,8,INK)}
-      for(var i=0;i<5;i++){var wx=((S.t*S.wind*.6+i*220)%1100+1100)%1100-70;K.line(g,wx,60+i*20,wx+40,60+i*20,'rgba(255,255,255,.6)',3)}}});
-  function cfire(S){var a=S.ang*Math.PI/180,v=S.pw*8;S.ball={x:80+Math.cos(a)*60,y:440-Math.sin(a)*60,vx:Math.cos(a)*v,vy:-Math.sin(a)*v,tr:[]};K.sfx('shoot')}
-
-  /* ===== 21. BARRAGE : défends ta base ===== */
-  PP.mini({id:'mjbarrage',intro:'Des vaisseaux descendent vers ta base. Déplace ta tourelle et tire. Si l\'un d\'eux touche le sol, tu perds une vie (3 vies).',keys:'<kbd>←</kbd><kbd>→</kbd> ou souris · <kbd>Espace</kbd> ou clic maintenu : tirer',
-    init:function(S){S.x=W/2;S.e=[];S.b=[];S.cd=0;S.sp=0;S.life=3;S.mx=null;S.fire=false},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Vies <b>'+'♥'.repeat(Math.max(0,S.life))+'</b></span>'},
-    step:function(S,C,dt){var v=lr(C);if(v)S.mx=null;if(S.mx!=null)S.x+=K.clamp(S.mx-S.x,-700*dt,700*dt);else S.x+=v*520*dt;S.x=K.clamp(S.x,30,W-30);
-      S.cd-=dt;if((C.keys.Space||S.fire)&&S.cd<=0){S.cd=.18;S.b.push({x:S.x,y:H-70});K.sfx('shoot')}
-      S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.35,1.3-S.t/50);var big=Math.random()<.2;S.e.push({x:K.rnd(40,W-40),y:-20,v:K.rnd(50,90)+S.t*1.5,hp:big?3:1,big:big,ph:K.rnd(6)})}
-      S.b=S.b.filter(function(b){b.y-=700*dt;return b.y>-10&&!b.dead});
-      S.e=S.e.filter(function(e){e.y+=e.v*dt;e.x+=Math.sin(S.t*2+e.ph)*40*dt;var r=e.big?24:16;S.b.forEach(function(b){if(!b.dead&&Math.abs(b.x-e.x)<r&&Math.abs(b.y-e.y)<r){b.dead=true;e.hp--;K.sfx('hit')}});
-        if(e.hp<=0){S.add(e.big?30:10);K.burst(S,e.x,e.y,e.big?PUR:GRN,16);return false}if(e.y>H-40){S.life--;C.shake(8);K.sfx('hurt');if(S.life<=0)S.end();return false}return true})},
-    mouse:function(S,t,x){if(t==='move'||t==='down')S.mx=x;if(t==='down')S.fire=true;if(t==='up')S.fire=false},
-    draw:function(S,g){K.bg(g,'#0e0d12');for(var i=0;i<40;i++)g.fillRect((i*137)%W,(i*71+S.t*20*(1+i%3))%H,2,2);g.fillStyle=CR;
-      S.e.forEach(function(e){var r=e.big?24:16;K.box(g,e.x-r,e.y-r*.6,r*2,r*1.2,e.big?PUR:GRN,INK,3,6);K.circ(g,e.x-r/3,e.y,3,INK);K.circ(g,e.x+r/3,e.y,3,INK)});S.b.forEach(function(b){K.box(g,b.x-2,b.y-8,4,14,YEL)});
-      K.box(g,0,H-30,W,30,'#2b2622');K.box(g,S.x-26,H-50,52,22,RED,CR,2,6);K.box(g,S.x-5,H-72,10,24,CR)}});
-
-  /* ===== 22. FIL DE FER : main sûre ===== */
-  /* 3 formes de fil : la vague, le zigzag, le serpent (de plus en plus de virages) */
-  function fpath(S){var p=[],i,lv=S.lv,k=0;try{var L=S.C&&S.C._av&&S.C._av.L;k=L?L.k:0}catch(e){}var T=lv+k;
-    if(T<3||lv%3===1){var n=6+Math.min(6,T),y=K.rnd(200,340);for(i=0;i<=n;i++){p.push([70+i*820/n,y]);y=K.clamp(y+(i%2?1:-1)*K.rnd(50,80+T*12),80,H-80)}}
-    else if(lv%3===2){n=8+Math.min(6,T);for(i=0;i<=n;i++)p.push([70+i*820/n,i%2?K.rnd(90,190):K.rnd(350,450)])}
-    else{var R=T>6?4:3,h=(H-150)/(R-1);for(var r=0;r<R;r++)for(i=0;i<5;i++){var x=100+i*190;p.push([r%2?W-x:x,75+r*h+(i>0&&i<4?K.rnd(-22,22):0)])}}
-    S.pts=fcat(p,10);S.w=Math.max(24,54-T*3.4);S.max=0;S.on=false;S.tr=[];S.b={x:S.pts[0][0],y:S.pts[0][1]};S.sp=[];
-    var m=S.pts.length,ns=lv<4?0:Math.min(3,Math.floor(lv/3));for(i=0;i<ns;i++){var c=m*(.35+i*.22);S.sp.push({p:c,a:c-m*.07,b:c+m*.07,v:(i%2?1:-1)*(7+lv)})}}
-  /* La boule verte suit le doigt ou la souris et laisse sa trace. Toucher le bord coûte une vie et ramène au dernier palier. */
-  function fcat(p,q){var o=[];for(var i=0;i<p.length-1;i++){var a=p[Math.max(0,i-1)],b=p[i],c=p[i+1],d=p[Math.min(p.length-1,i+2)];for(var k=0;k<q;k++){var t=k/q,u=t*t,v=u*t;o.push([0,1].map(function(n){return .5*(2*b[n]+(c[n]-a[n])*t+(2*a[n]-5*b[n]+4*c[n]-d[n])*u+(3*b[n]-a[n]-3*c[n]+d[n])*v)}))}}o.push(p[p.length-1]);return o}
-  function fnear(S,x,y,i0,i1){var r={d:1e9,s:0};for(var i=Math.max(0,i0);i<Math.min(S.pts.length-1,i1);i++){var a=S.pts[i],b=S.pts[i+1],dx=b[0]-a[0],dy=b[1]-a[1],t=K.clamp(((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy||1),0,1),d=K.dist(x,y,a[0]+dx*t,a[1]+dy*t);if(d<r.d)r={d:d,s:i+t}}return r}
-  function flost(S,why){if(S.inv>0)return;S.life--;S.C.shake(8);K.sfx('crash');K.burst(S,S.b.x,S.b.y,YEL,18);if(S.life<=0){S.end((why||'Tu as touché le bord')+' au fil <b>'+S.lv+'</b>.<br>Score <b>'+S.score+'</b>');return}var q=Math.floor(S.max/S.pts.length*4)/4,p=S.pts[Math.floor(q*(S.pts.length-1))];S.max=q*(S.pts.length-1);S.b={x:p[0],y:p[1]};S.tr=[];S.on=false;S.inv=.8;S.C.pop('Aïe ! '+S.life+(S.life>1?' vies':' vie'),'#e2361b')}
-  PP.mini({id:'mjfil',intro:'Attrape la boule verte et emmène-la jusqu\'au drapeau : elle suit ta souris ou ton doigt. Ne touche pas les bords ! 3 vies, un palier tous les quarts de fil. Le fil devient plus fin et plus tordu, et des étincelles arrivent au fil 4.',keys:'Souris ou doigt (maintiens-le) · ou flèches / ZQSD',
-    init:function(S){S.lv=1;S.life=3;S.inv=0;S.ptr=null;fpath(S)},
-    hud:function(S){return '<span>Fil <b>'+S.lv+'</b></span><span>Score <b>'+S.score+'</b></span><span>Vies <b style="color:#e2361b">'+'♥'.repeat(Math.max(0,S.life))+'</b></span><span>'+(S.on?'Ne touche pas les bords !':'Attrape la boule verte')+'</span>'},
-    mouse:function(S,t,x,y,C,e){if(t==='up'){if(e&&e.pointerType==='touch'){S.ptr=null;S.on=false}return}S.ptr=[x,y];if(!S.on&&K.dist(x,y,S.b.x,S.b.y)<Math.max(34,S.w)){S.on=true;S.tr=[[S.b.x,S.b.y]];K.sfx('go')}},
-    step:function(S,C,dt){if(S.inv>0)S.inv-=dt;var k=C.keys,dx=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA||k.KeyQ?1:0),dy=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW||k.KeyZ?1:0),mv=null;
-      if(dx||dy){var l=Math.hypot(dx,dy);mv=[S.b.x+dx/l*210*dt,S.b.y+dy/l*210*dt];S.on=true;S.ptr=null}
-      else if(S.on&&S.ptr){var ex=S.ptr[0]-S.b.x,ey=S.ptr[1]-S.b.y,m=Math.hypot(ex,ey),st=Math.min(m,Math.max(m*14*dt,60*dt),1100*dt);if(m>.4)mv=[S.b.x+ex/m*st,S.b.y+ey/m*st]}
-      S.sp.forEach(function(s){s.p+=s.v*dt;if(s.p>s.b||s.p<s.a){s.v=-s.v;s.p=K.clamp(s.p,s.a,s.b)}});
-      if(mv){/* on avance par petits pas : la boule ne saute jamais par-dessus un bord */
-        var ox=S.b.x,oy=S.b.y,n=Math.max(1,Math.ceil(Math.hypot(mv[0]-ox,mv[1]-oy)/5));for(var i=1;i<=n;i++){S.b.x=ox+(mv[0]-ox)*i/n;S.b.y=oy+(mv[1]-oy)*i/n;var r=fnear(S,S.b.x,S.b.y,Math.floor(S.max)-14,Math.floor(S.max)+9);if(r.d>S.w/2-4){if(S.inv>0){S.b.x=ox+(mv[0]-ox)*(i-1)/n;S.b.y=oy+(mv[1]-oy)*(i-1)/n;break}flost(S);return}S.max=Math.max(S.max,r.s)}
-        var q=S.tr[S.tr.length-1];if(!q||K.dist(q[0],q[1],S.b.x,S.b.y)>5)S.tr.push([S.b.x,S.b.y])}
-      for(i=0;i<S.sp.length;i++){var p=S.pts[Math.floor(S.sp[i].p)];if(K.dist(p[0],p[1],S.b.x,S.b.y)<17){flost(S,'Une étincelle t\'a grillé');return}}
-      var f=S.max/(S.pts.length-1),e=S.pts[S.pts.length-1],sc=(S.lv-1)*10+Math.min(9,Math.floor(f*10));if(sc>S.score){S.score=sc;K.sfx('ui')}
-      if(f>.93&&K.dist(S.b.x,S.b.y,e[0],e[1])<Math.max(14,S.w*.5)){S.score=S.lv*10;S.lv++;K.sfx('win');K.burst(S,e[0],e[1],GRN,26);S.C.pop('Fil '+S.lv);fpath(S)}},
-    draw:function(S,g){K.bg(g,'#2b2622');g.lineCap='round';g.lineJoin='round';function way(l,c,w){g.beginPath();l.forEach(function(p,i){g[i?'lineTo':'moveTo'](p[0],p[1])});g.strokeStyle=c;g.lineWidth=w;g.stroke()}
-      g.save();g.translate(0,7);way(S.pts,'rgba(0,0,0,.35)',S.w+14);g.restore();way(S.pts,Math.sin(S.t*9)>0?RED:'#ff5a3a',S.w+10);way(S.pts,CR,S.w);
-      [.25,.5,.75].forEach(function(q){var p=S.pts[Math.floor(q*(S.pts.length-1))];K.circ(g,p[0],p[1],S.w*.3,S.max/(S.pts.length-1)>=q?'#9bd3b0':'#d8cfbd')});if(S.tr.length>1)way(S.tr,GRN,Math.max(6,S.w*.28));
-      S.sp.forEach(function(s){var p=S.pts[Math.floor(s.p)];g.beginPath();for(var i=0;i<12;i++){var a=i*Math.PI/6+S.t*8,r=i%2?7:16;g.lineTo(p[0]+Math.cos(a)*r,p[1]+Math.sin(a)*r)}g.closePath();g.fillStyle=YEL;g.fill();g.strokeStyle=RED;g.lineWidth=2.5;g.stroke()});
-      var e=S.pts[S.pts.length-1];K.line(g,e[0],e[1],e[0],e[1]-46,INK,4);g.fillStyle=YEL;g.beginPath();g.moveTo(e[0],e[1]-46);g.lineTo(e[0]+30,e[1]-36+Math.sin(S.t*5)*2);g.lineTo(e[0],e[1]-26);g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();
-      if(!S.on){g.globalAlpha=.5+.4*Math.sin(S.t*6);K.circ(g,S.b.x,S.b.y,24+Math.sin(S.t*6)*4,null,GRN,4);g.globalAlpha=1}if(!(S.inv>0&&Math.floor(S.inv*12)%2))K.circ(g,S.b.x,S.b.y,Math.max(9,Math.min(13,S.w*.32)),GRN,INK,3)}});
 
   /* ===== 25. BÛCHE : lance les couteaux ===== */
   function blv(S){S.ang=0;S.k=[];S.left=5+Math.min(5,S.lv);S.vs=1.5+S.lv*.3;S.dir=1;var n=Math.min(4,Math.floor(S.lv/2));for(var i=0;i<n;i++)S.k.push(i*6.283/n+K.rnd(.3))}

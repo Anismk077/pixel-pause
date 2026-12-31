@@ -115,20 +115,6 @@
 
 
 
-  /* ===== 90. LANCER DE COUTEAUX ===== */
-  function knew(S){S.lvk=S.lvk||0;S.ang=0;S.need=5+S.lvk;S.kn=[];for(var i=0;i<Math.min(4,1+Math.floor(S.lvk/2));i++)S.kn.push(K.rnd(6.283));S.ap=[];if(Math.random()<.7)S.ap.push(K.rnd(6.283));S.fly=null;S.spd=1.6+S.lvk*.25;S.mode=K.ri(0,2)}
-  PP.mini({id:'mjcouteaux',intro:'Lance tes couteaux dans la bûche qui tourne. Ne touche pas un couteau déjà planté ! Les pommes rapportent un bonus. Chaque bûche est plus dure.',keys:'Clic, toucher ou <kbd>Espace</kbd>',
-    init:function(S){S.lvk=0;knew(S)},
-    hud:function(S){return '<span>Bûche <b>'+(S.lvk+1)+'</b></span><span>Couteaux <b>'+S.need+'</b></span><span>Score <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){var w=S.spd;if(S.mode===1)w=S.spd*Math.sin(S.t*1.2)*1.4;if(S.mode===2)w=S.spd*(Math.sin(S.t*3)>0?1.5:.4);S.ang+=w*dt;
-      if(S.fly!=null){S.fly-=1400*dt;if(S.fly<=330){S.fly=null;var hit=Math.PI/2-S.ang;hit=((hit%6.283)+6.283)%6.283;if(S.kn.some(function(k){var d=Math.abs(((k-hit+9.42)%6.283)-3.14);return d<.2})){K.sfx('crash');S.C.shake(10);S.end('Couteau contre couteau ! Score <b>'+S.score+'</b>');return}
-        S.kn.push(hit);S.add(1);K.sfx('hit');S.ap=S.ap.filter(function(a){var d=Math.abs(((a-hit+9.42)%6.283)-3.14);if(d<.25){S.add(5);K.sfx('pickup');S.C.pop('Pomme ! +5');return false}return true});S.need--;if(S.need<=0){S.add(10);S.lvk++;S.C.pop('Bûche coupée !');K.sfx('win');knew(S)}}}},
-    key:function(S,k,down){if(down&&(k==='Space'||k==='Enter')&&S.fly==null)S.fly=500},mouse:function(S,t){if(t==='down'&&S.fly==null)S.fly=500},
-    draw:function(S,g){K.bg(g,'#2a2a3a');var cx=W/2,cy=200;S.kn.forEach(function(k){var a=k+S.ang;g.save();g.translate(cx,cy);g.rotate(a);K.box(g,96,-4,60,8,'#c9c6c0',INK,2);K.box(g,150,-7,34,14,'#6a3a22',INK,2,3);g.restore()});
-      K.circ(g,cx,cy,100,'#a87048',INK,4);K.circ(g,cx,cy,70,null,'#8a5a3a',3);K.circ(g,cx,cy,40,null,'#8a5a3a',3);S.ap.forEach(function(a){var x=cx+Math.cos(a+S.ang)*112,y=cy+Math.sin(a+S.ang)*112;K.circ(g,x,y,14,RED,INK,2)});
-      var ky=S.fly!=null?S.fly:500;K.box(g,cx-4,ky-60,8,60,'#c9c6c0',INK,2);K.box(g,cx-7,ky,14,34,'#6a3a22',INK,2,3);for(var i=0;i<S.need;i++)K.box(g,40,500-i*24,30,8,i===0?CR:'#6a6560')}});
-
-
   /* ===== 92. REMPLIS LE VERRE ===== */
   function vnew(S){S.sh=K.ri(0,2);S.tgt=K.rnd(.45,.85);S.lev=0;S.flow=0;S.pour=false;S.wait=0}
   /* mjremplir retiré (v-tri) */

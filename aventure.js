@@ -12,14 +12,14 @@
   /* id : [score d'une bonne partie, durée en secondes, unité, réglages]
      réglages : n = pas d'accélération (jeu de réflexion), max = score maximum possible, low = le plus petit gagne, win = il faut gagner le match */
   var T={
-    mjpluie:[380,38,'pts'],mjpanier:[300,60,'pts'],mjcible:[380,30,'pts'],mjfusion:[2600,240,'pts',{n:1}],mjinter:[4,180,'grilles',{n:1}],
-    mjtaquin:[170,170,'s',{low:1,n:1}],mjpfc:[4,40,'manches',{n:1,max:7}],mjcaillasse:[1400,70,'pts'],mjhaies:[560,45,'m'],mjchrono:[150,60,'centièmes',{low:1,n:1}],
-    mjcouleur:[24,45,'bonnes'],mjcanon:[380,90,'pts',{n:1,max:950}],mjbarrage:[380,60,'pts'],mjfil:[60,80,'pts',{n:1}],mjequilibre:[1000,60,'pts'],mjbuche:[42,60,'pts'],mjsudoku:[600,600,'s',{low:1,n:1}],
+    mjfusion:[2600,240,'pts',{n:1}],mjinter:[4,180,'grilles',{n:1}],
+    mjtaquin:[170,170,'s',{low:1,n:1}],
+    mjequilibre:[1000,60,'pts'],mjbuche:[42,60,'pts'],mjsudoku:[600,600,'s',{low:1,n:1}],
     mjmot:[2,200,'mots',{n:1}],mjbouclier:[750,70,'pts'],
-    mjtraversee:[300,60,'pts'],mjinondation:[2,100,'grilles',{n:1}],mjrythme:[900,60,'pts'],mjalunissage:[420,80,'pts'],
-    mjaiguillage:[16,60,'trains'],mjtuiles:[60,30,'tuiles'],mjzigzag:[320,40,'pts'],
+    mjtraversee:[300,60,'pts'],mjinondation:[2,100,'grilles',{n:1}],mjrythme:[900,60,'pts'],
+    mjaiguillage:[16,60,'trains'],
     mjsolitaire:[25,200,'billes',{n:1,max:31}],mjothello:[33,200,'pions',{n:1,end:1,min:20,max:64}],mjpoints:[1,120,'',{win:1,n:1}],mjyams:[190,240,'pts',{n:1,max:340}],mjmotsmeles:[150,180,'pts',{n:1,max:300}],
-    mjcomptebon:[240,240,'pts',{n:1,max:490}],mjcouteaux:[55,60,'pts'],mjinvasion:[850,70,'pts'],mjcroque:[1700,80,'pts'],mjmontgolfiere:[1100,50,'pts'],
+    mjcomptebon:[240,240,'pts',{n:1,max:490}],mjinvasion:[850,70,'pts'],mjcroque:[1700,80,'pts'],
     m3pieces:[26,60,'pièces'],m3soleil:[32,40,'s',{low:1}],m3sprint:[14,20,'s',{low:1}],m3prisonniers:[330,34,'pts'],m3sol:[300,30,'pts'],m3marteau:[150,45,'pts',{n:1}],
     m3flechettes:[190,60,'pts',{n:1,max:450}],m3curling:[18,120,'pts',{n:1,max:44}],m3plongeon:[120,60,'pts'],m3slalom:[260,60,'pts'],m3poules:[16,60,'poules'],m3tondeuse:[68,75,'%',{max:99}],m3livreur:[6,80,'pizzas'],
     m3tour:[22,60,'plateformes'],m3patinoire:[16,60,'étoiles'],m3pinata:[55,30,'bonbons'],m3cambriole:[2,80,'diamants'],m3parachute:[150,110,'pts'],
@@ -72,7 +72,7 @@
   function by(l,id){for(var i=0;i<l.length;i++)if(l[i].id===id)return l[i];return l[0]}
   function worn(k,l){return by(l,gl()[k]||l[0].id)}
   function owns(k,it){if(!it.p)return true;var o=gl().o;if(o[k+':'+it.id])return true;return k.indexOf('s-')===0&&!!(PP.avSkins&&PP.avSkins.freres)&&PP.avSkins.freres(k.slice(2)).some(function(j){return !!o['s-'+j+':'+it.id]})}
-  function frame(C){var f=worn('cadre',FR),st=C.cv.parentNode;st.dataset.cadre=f.id;st.style.setProperty('--cad',f.c);C.cv.style.filter={mjcouleur:1,mjinondation:1,mjaiguillage:1,mjmot:1}[C.id]?'':worn('amb',AM).f}
+  function frame(C){var f=worn('cadre',FR),st=C.cv.parentNode;st.dataset.cadre=f.id;st.style.setProperty('--cad',f.c);C.cv.style.filter={mjinondation:1,mjaiguillage:1,mjmot:1}[C.id]?'':worn('amb',AM).f}
   function party(C){var f=worn('fete',FE),st=C.cv.parentNode,b=document.createElement('div');b.className='av-fete';for(var i=0;i<34;i++){var s=document.createElement('i');s.style.cssText='left:'+(Math.random()*100)+'%;animation-delay:'+(Math.random()*.7).toFixed(2)+'s;--r:'+Math.round(Math.random()*720-360)+'deg;color:'+f.c[i%f.c.length]+';'+(f.t?'':'background:'+f.c[i%f.c.length]);if(f.t)s.textContent=f.t;else s.className='c';b.appendChild(s)}st.appendChild(b);setTimeout(function(){b.remove()},3200)}
 
   /* ---------- le panneau ---------- */
