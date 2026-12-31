@@ -119,7 +119,7 @@
     titre:'Mini-jeux',minis:[{k:'deux',n:'Deux coups chargés',d:'Deux fois plus de risque à chaque tir'},{k:'huit',n:'Barillet de 8',d:'Plus de cases, des manches plus longues'},{k:'aveu',n:'À l\'aveugle',d:'Le risque est caché, compte les coups'},{k:'eclair',n:'Éclair',d:'3 secondes par tour, la mise s\'envole'}],
     rec:function(C,k){return vic(C,k)||'Pas encore gagné'},
     regle:'<p>Un pistolet à confettis passe de main en main, avec un seul coup chargé sur 6. À chaque manche, tout le monde met la mise dans le pot. À ton tour, tu tires, tu fais tourner le barillet (une mise) ou tu passes (deux mises).</p><p>Celui qui prend le coup paie une amende de deux mises, et les autres se partagent le pot. Plus on tire dans le vide, plus le risque monte. Le dernier qui a encore des jetons gagne.</p><p class="av-k">Jetons virtuels, pas d\'argent réel. À plusieurs : ouvrez un salon dans l\'onglet Salon, puis lancez Roulette russe. On joue de 2 à 6.</p>',
-    fait:fait,avance:avance,agir:agir,vue:vue,peint:peint,effet:effet,
+    fait:fait,avance:avance,agir:agir,vue:vue,peint:peint,effet:effet,bilan:bilanP,
     annonce:function(p){var f=p.T.fin,R=p.T.R;return p.loc.length>1?['Terminé','']:[f.ok?(R.but||R.clics?'Réussi !':'Tu rafles la table !'):'Perdu',f.ok?'':f.why==='N'?'C\'était la dernière manche':f.why==='seul'?'Il n\'y a plus de robot à la table':'Plus de jetons']},
     etoiles:function(p){return p.T.fin.m<=p.L.p[0]?3:p.T.fin.m<=p.L.p[1]?2:1},
     stats:function(p){var a=p.T.j[0];return [[Q.fr(a.st),'jetons'],[p.T.fin.m,'manches'],[a.clics,'tirs dans le vide']]},

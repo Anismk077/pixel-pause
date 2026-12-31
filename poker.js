@@ -158,7 +158,7 @@
     titre:'Mini-jeux',minis:[{k:'quiz',n:'Qui gagne ?',d:'Trouve la main la plus forte, idéal pour apprendre'},{k:'ananas',n:'Trois cartes',d:'3 cartes en main au lieu de 2'},{k:'tapis',n:'Tapis ou rien',d:'Tu mises tout, ou tu te couches'},{k:'vu',n:'Cartes sur table',d:'Une carte de chaque robot est visible'}],
     rec:function(C,k){if(k==='quiz'){var r=rec('quiz');return r?'Record : '+r:'Pas encore joué'}return vic(C,k)||'Pas encore gagné'},
     regle:'<p>Tu as 2 cartes, et 5 autres arrivent au milieu : la meilleure main de 5 cartes gagne le pot. À chaque tour, tu suis la mise, tu relances ou tu te couches. Si tout le monde se couche, tu gagnes sans montrer tes cartes.</p><p>De la plus faible à la plus forte : hauteur, paire, deux paires, brelan, suite, couleur, full, carré, quinte flush. Pas sûr de toi ? Commence par « Qui gagne ? ».</p><p class="av-k">Jetons virtuels, pas d\'argent réel. À plusieurs : ouvrez un salon dans l\'onglet Salon, puis lancez Poker. On joue de 2 à 6, et des robots peuvent compléter la table.</p>',
-    fait:fait,avance:avanceT,agir:agir,vue:vue,peint:peint,effet:effet,
+    fait:fait,avance:avanceT,agir:agir,vue:vue,peint:peint,effet:effet,bilan:bilanP,
     annonce:function(p){var f=p.T.fin;return p.T.qm?[p.L?(f.ok?'Réussi !':'Perdu'):'Terminé !','']:[f.ok?(p.L&&p.L.r.but?'Réussi !':'Tu gagnes la table !'):'Perdu',f.why==='N'?'C\'était la dernière main':f.ok?'':'Plus de jetons']},
     etoiles:function(p){var T=p.T;return T.qm?T.vies:T.fin.main<=p.L.p[0]?3:T.fin.main<=p.L.p[1]?2:1},
     stats:function(p){var T=p.T;return T.qm?[[T.score,'bonnes réponses'],[3-T.vies,'erreurs']]:[[Q.fr(T.j[0].st),'jetons'],[T.fin.main,'mains jouées']]},
