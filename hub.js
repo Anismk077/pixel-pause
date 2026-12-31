@@ -1,5 +1,5 @@
 /* Pixel Pause — fenêtre de connexion / création de compte (au milieu de l'écran, en étapes),
-   onglets avec icônes (barre du bas sur téléphone), et ton perso 3D animé sur l'accueil. */
+   onglets avec icônes (barre du bas sur téléphone). L'accueil est dans accueil.js, le menu du pseudo dans barre.js. */
 (function(){
   'use strict';
   var $=PP.$,esc=PP.esc,C=PP.cloud;
@@ -14,7 +14,7 @@
     account:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="10" r="3.2"/><path d="M6.2 18.4a6.5 6.5 0 0 1 11.6 0"/>',
     settings:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>'
   };
-  var PAGES={boutique:1,classement:1,menu:1,room:1,join:1,perso:1,friends:1,account:1,settings:1,admin:1};
+  var PAGES={boutique:1,soutien:1,classement:1,menu:1,room:1,join:1,perso:1,friends:1,account:1,settings:1,admin:1};
   function navSetup(){
     document.querySelectorAll('header nav [data-go]').forEach(function(b){
       var k=b.dataset.go;if(!ICO[k]||b.querySelector('svg'))return;
@@ -25,7 +25,7 @@
     try{document.dispatchEvent(new CustomEvent('pp-navready'))}catch(e){}
     navState();
   }
-  function navState(){var v=PP.cur();document.querySelectorAll('header nav [data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===v||(v==='join'&&b.dataset.go==='room'))});document.body.classList.toggle('pp-ingame',!PAGES[v])}
+  function navState(){var v=PP.cur();document.querySelectorAll('header nav [data-go]').forEach(function(b){b.classList.toggle('on',b.dataset.go===v||(v==='join'&&b.dataset.go==='room'))});document.body.classList.toggle('pp-ingame',!PAGES[v]);document.body.classList.toggle('sur-menu',v==='menu')}
   document.addEventListener('pp-go',navState);
   navSetup();
 
@@ -112,74 +112,4 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov&&step!=='perso')close()});
   document.addEventListener('click',function(e){var b=e.target.closest('[data-auth]');if(b&&!b.closest('#acc-box')){e.preventDefault();PP.auth.open(b.dataset.auth)}});
 
-  /* ---------- Filtres de l'accueil : gros boutons avec le nombre de jeux, et une recherche ---------- */
-  function filters(){
-    var old=PP.$('chips'),tiles=PP.$('tiles');if(!old||!tiles||old.dataset.v2)return;
-    var ch=old.cloneNode(false);ch.dataset.v2='1';ch.className='filters2';old.parentNode.replaceChild(ch,old);
-    var F=[['all','Tout'],['fav','★ Favoris'],['rec','Récents'],['solo','Solo'],['pc','Même écran'],['3d','3D']],cur='all',q='';
-    /* v2 grille : les derniers jeux lancés (accès rapide), rangés dans le profil comme les favoris */
-    function recs(){try{return JSON.parse(localStorage.getItem(PP.key('recent'))||'[]')||[]}catch(e){return []}}
-    document.addEventListener('pp-go',function(e){var id=e.detail;if(!id||!tiles.querySelector('.row-game[data-go="'+id+'"]'))return;var r=recs().filter(function(x){return x!==id});r.unshift(id);try{localStorage.setItem(PP.key('recent'),JSON.stringify(r.slice(0,12)))}catch(er){}counts();if(cur==='rec')apply()});
-    /* v77 : favoris — une étoile sur chaque jeu, rangée dans le profil (donc sauvegardée avec le compte) */
-    function favs(){try{return JSON.parse(localStorage.getItem(PP.key('favs'))||'[]')||[]}catch(e){return []}}
-    function isFav(r){return favs().indexOf(r.dataset.go)>=0}
-    function stars(){var f=favs();rows().forEach(function(r){var st=r.querySelector('.rg-fav');if(!st){st=document.createElement('span');st.className='rg-fav';st.setAttribute('role','button');st.tabIndex=0;r.appendChild(st)}var on=f.indexOf(r.dataset.go)>=0;st.classList.toggle('on',on);st.textContent=on?'★':'☆';st.title=on?'Retirer des favoris':'Mettre en favori';st.setAttribute('aria-label',st.title)})}
-    function toggleFav(r){var f=favs(),id=r.dataset.go,i=f.indexOf(id);if(i>=0)f.splice(i,1);else f.push(id);try{localStorage.setItem(PP.key('favs'),JSON.stringify(f))}catch(e){}
-      stars();counts();apply();if(PP.toast)PP.toast(i>=0?'Retiré des favoris':'Ajouté aux favoris ★','ok');if(PP.sfx&&PP.sfx.play)PP.sfx.play(i>=0?'ui':'pickup')}
-    function counts(){ch.querySelectorAll('[data-f2]').forEach(function(b){b.querySelector('small').textContent=cnt(b.dataset.f2)})}
-    function inCat(r,f){return f==='all'||(f==='fav'?isFav(r):f==='rec'?recs().indexOf(r.dataset.go)>=0:r.dataset.cat.split(' ').indexOf(f)>=0)}
-    tiles.addEventListener('click',function(e){var st=e.target.closest('.rg-fav');if(!st)return;e.preventDefault();e.stopPropagation();toggleFav(st.closest('.row-game'))},true);
-    tiles.addEventListener('keydown',function(e){var st=e.target.closest&&e.target.closest('.rg-fav');if(st&&(e.key==='Enter'||e.key===' ')){e.preventDefault();e.stopPropagation();toggleFav(st.closest('.row-game'))}},true);
-    function rows(){return [].slice.call(tiles.querySelectorAll('.row-game[data-cat]'))}
-    function cnt(f){return rows().filter(function(r){return !r.classList.contains('blocked')&&inCat(r,f)}).length}
-    ch.innerHTML='<label class="f2-s"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input type="search" placeholder="Chercher un jeu…" aria-label="Chercher un jeu"></label><div class="f2-c">'+F.map(function(f){return '<button type="button" class="chip2'+(f[0]===cur?' on':'')+'" data-f2="'+f[0]+'">'+f[1]+' <small>'+cnt(f[0])+'</small></button>'}).join('')+'</div><p class="f2-none" hidden>Aucun jeu ne correspond.</p>';
-    /* v2 : bascule Grille / Liste (la grille par défaut), mémorisée sur ce navigateur */
-    var vw=document.createElement('div');vw.className='f2-v';vw.innerHTML='<button type="button" data-vw="grid" title="Grille"><svg viewBox="0 0 16 16"><path d="M1 1h6v6H1zM9 1h6v6H9zM1 9h6v6H1zM9 9h6v6H9z"/></svg>Grille</button><button type="button" data-vw="list" title="Liste"><svg viewBox="0 0 16 16"><path d="M1 2h14v2.5H1zM1 6.75h14v2.5H1zM1 11.5h14V14H1z"/></svg>Liste</button>';
-    ch.insertBefore(vw,ch.querySelector('.f2-none'));
-    function setView(v,save){var g=v!=='list';tiles.classList.toggle('gridv',g);var m=PP.$('v-menu');if(m)m.classList.toggle('pp-grid',g);vw.querySelectorAll('[data-vw]').forEach(function(b){b.classList.toggle('on',b.dataset.vw===(g?'grid':'list'))});if(save)try{localStorage.setItem('pp-view',g?'grid':'list')}catch(e){}}
-    var v0='grid';try{v0=localStorage.getItem('pp-view')||'grid'}catch(e){}setView(v0);
-    vw.addEventListener('click',function(e){var b=e.target.closest('[data-vw]');if(!b)return;setView(b.dataset.vw,true);PP.sfx&&PP.sfx.play&&PP.sfx.play('ui')});
-    var lab=ch.querySelector('.f2-s');if(lab){var k=document.createElement('span');k.className='f2-key';k.innerHTML='<kbd>/</kbd>';lab.appendChild(k)}
-    function apply(){var vis=0,rl=recs();rows().forEach(function(r){r.style.order=cur==='rec'?rl.indexOf(r.dataset.go):'';var name=(r.querySelector('.rg-name')||r).textContent.toLowerCase()+' '+((r.querySelector('.rg-sub')||{}).textContent||'').toLowerCase();var ok=inCat(r,cur)&&(!q||name.indexOf(q)>=0);r.classList.toggle('hide',!ok);if(ok&&!r.classList.contains('blocked'))vis++});tiles.classList.toggle('filtered',cur!=='all'||!!q);var no=ch.querySelector('.f2-none');no.textContent=cur==='rec'&&!q?'Aucun jeu lancé pour l\'instant : tes derniers jeux apparaîtront ici.':cur==='fav'&&!q?'Pas encore de favori : touche l\'étoile ☆ à côté d\'un jeu pour l\'ajouter ici.':'Aucun jeu ne correspond.';no.hidden=vis>0}
-    ch.addEventListener('click',function(e){var b=e.target.closest('[data-f2]');if(!b)return;cur=b.dataset.f2;ch.querySelectorAll('[data-f2]').forEach(function(x){x.classList.toggle('on',x===b)});apply();
-      /* v2 : sur téléphone les jeux filtrés sont sous l'écran, on y descend pour qu'on voie le résultat (Favoris, Récents…) */
-      try{b.scrollIntoView({block:'nearest',inline:'center',behavior:'smooth'});var tr=tiles.getBoundingClientRect();if(tr.top>innerHeight*.6){var hd=document.querySelector('body>header');var y=ch.getBoundingClientRect().top+scrollY-((hd?hd.offsetHeight:0)+8);window.scrollTo({top:y,behavior:'smooth'})}}catch(er){}PP.sfx&&PP.sfx.play&&PP.sfx.play('ui')});
-    var inp=ch.querySelector('input');document.addEventListener('keydown',function(e){if(e.key!=='/'||e.ctrlKey||e.metaKey||e.altKey)return;var t=e.target;if(t&&(t.tagName==='INPUT'||t.tagName==='TEXTAREA'||t.isContentEditable))return;if(PP.cur&&PP.cur()!=='menu')return;e.preventDefault();inp.focus();inp.scrollIntoView({block:'center',behavior:'smooth'})});inp.addEventListener('input',function(){q=inp.value.toLowerCase().trim();apply()});inp.addEventListener('keydown',function(e){e.stopPropagation();if(e.key==='Enter'){var r=rows().filter(function(x){return !x.classList.contains('hide')})[0];if(r)r.click()}});
-    if(PP.site&&PP.site.on)PP.site.on(counts);
-    stars();counts();
-    /* changement de profil ou sauvegarde du compte rechargée : on relit les favoris */
-    function refresh(){stars();counts();apply()}if(C&&C.on)C.on(refresh);document.addEventListener('pp-profile',refresh);window.addEventListener('storage',refresh);
-  }
-  filters();
-
-  /* ---------- « Au hasard » : les vignettes défilent, puis s'arrêtent sur un jeu ---------- */
-  (function(){
-    var cta=document.querySelector('.mast-cta');if(!cta)return;
-    var b=document.createElement('button');b.type='button';b.className='line hasard';b.innerHTML='<span class="hz" aria-hidden="true"></span><span>Au hasard</span>';cta.appendChild(b);
-    var hz=b.firstChild,tourne=false,der='';
-    function jeux(){return [].filter.call(document.querySelectorAll('#tiles .row-game[data-go]'),function(r){return !r.classList.contains('blocked')})}
-    function tire(){var l=jeux(),r;do{r=l[Math.floor(Math.random()*l.length)]}while(l.length>1&&r.dataset.go===der);der=r.dataset.go;return r}
-    function montre(r,ms){var im=new Image();im.alt='';im.src=r.querySelector('.rg-img').src;im.style.animationDuration=ms+'ms';hz.appendChild(im);while(hz.children.length>2)hz.removeChild(hz.firstChild)}
-    var calme=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    function debut(){var l=jeux();if(!l.length)return setTimeout(debut,500);montre(l[3]||l[0],1)}setTimeout(debut,0);
-    if(!calme)setInterval(function(){if(!tourne&&!document.hidden&&PP.cur()==='menu'&&scrollY<400)montre(jeux()[Math.floor(Math.random()*24)]||tire(),420)},2600);
-    b.onclick=function(){if(tourne)return;var fin=tire(),n=0,max=calme?0:9;tourne=true;var pre=new Image();pre.src=fin.querySelector('.rg-img').src;
-      (function pas(){if(n<max){var ms=55+n*n*2.2;montre(jeux()[Math.floor(Math.random()*24)]||fin,ms);if(PP.sfx&&PP.sfx.play&&n%2===0)PP.sfx.play('ui');n++;setTimeout(pas,ms)}
-        else{montre(fin,160);setTimeout(function(){tourne=false;if(PP.cur()!=='menu')return;if(window.PP_passe)PP_passe(fin.dataset.go,b,PP.go);else PP.go(fin.dataset.go)},calme?0:330)}})()};
-  })();
-
-  /* ---------- Ton perso sur l'accueil ---------- */
-  var home=null,bubT=0;
-  var LINES=['Salut {n} !','On fait une partie ?','Clique-moi !','Prêt pour Zone Morte ?','Tes potes t\'attendent','Joli look aujourd\'hui'];
-  function homeSetup(){
-    var mast=document.querySelector('#v-menu .mast');if(!mast||!window.THREE||mast.querySelector('.mast-perso'))return;
-    var d=document.createElement('div');d.className='mast-perso';d.innerHTML='<div class="mp-bub" id="mp-bub"></div><canvas id="mp-cv" aria-label="Ton perso"></canvas><button type="button" class="mini ghost mp-edit" data-go="perso">Modifier mon perso</button>';
-    mast.insertBefore(d,mast.querySelector('.mast-side'));mast.classList.add('has-perso');
-    window.addEventListener('pointermove',function(e){if(home&&e.pointerType==='mouse'&&PP.cur()==='menu'&&scrollY<500){var r=PP.$('mp-cv').getBoundingClientRect();home.look(Math.max(-.75,Math.min(.75,(r.left+r.width/2-e.clientX)/700)))}},{passive:true});
-    home=PP.perso.stage(PP.$('mp-cv'),{hello:true,autoWave:true,yaw:Math.PI+.2,onClick:function(){home.jump();home.wave();say(true)}});
-    say();setInterval(function(){if(PP.cur()==='menu')say()},6500);
-  }
-  var li=0;function say(next){var b=PP.$('mp-bub');if(!b)return;var nm=(C&&C.name)||PP.profile()||'';var l=LINES[li%LINES.length];li++;if(!nm&&l.indexOf('{n}')>=0)l='Salut !';b.textContent=l.replace('{n}',nm);b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop')}
-  document.addEventListener('pp-perso',function(e){if(home)home.set(e.detail)});
-  if(document.readyState==='complete')setTimeout(homeSetup,50);else window.addEventListener('load',function(){setTimeout(homeSetup,50)});
 })();

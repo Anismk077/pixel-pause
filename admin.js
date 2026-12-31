@@ -66,6 +66,7 @@
   /* ---------- squelette : onglets ---------- */
   /* petite entrée en scène quand on change d'onglet, pas à chaque mise à jour des chiffres */
   function neuf(){var b=box.querySelector('.ad-body');if(!b)return;b.classList.add('neuf');clearTimeout(b._n);b._n=setTimeout(function(){b.classList.remove('neuf')},900)}
+  var ICT={home:'M4 20V10M10 20V4M16 20v-7M21 20H3',players:'M4 20v-1a5 5 0 0 1 10 0v1M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6M16 5.300a3 3 0 0 1 0 5.400M17 14.300a5 5 0 0 1 3.500 4.700v1',rooms:'M4 20V5l9-2v18zM13 6h6v14H3M10 12h.01',pouv:'M13 3L5 14h6l-1 7 8-11h-6z',done:'M4 12.500l5 5L20 6.500',news:'M5 4h14v16H5zM8.500 8.500h7M8.500 12h7M8.500 15.500h4',msgs:'M4 5h16v11H9l-5 4z',admins:'M12 3l8 3v6c0 4.500-3.400 8.300-8 9-4.600-.7-8-4.500-8-9V6zM9 12l2 2 4-4'};
   function render(){
     if(!isAdmin){box.innerHTML='<div class="panel"><p class="muted">Page réservée aux admins.</p></div>';return}
     var T=[['home','Vue d\'ensemble','stats'],['players','Joueurs','players'],['rooms','Salons','stats'],['pouv','Mes pouvoirs','pouv'],['done','Jeux finis',''],['news','Nouveautés',''],['msgs','Messages','msgs'],['admins','Admins','admins']].filter(function(t){return !t[2]||can(t[2])});
@@ -74,7 +75,7 @@
     /* le menu reste en place : seul le contenu change, et l'ancien reste visible (grisé) jusqu'à l'arrivée du nouveau */
     var ids=T.map(function(t){return t[0]}).join();
     if(!box.querySelector('.ad')||box.dataset.tabs!==ids){box.dataset.tabs=ids;
-      box.innerHTML='<div class="ad"><aside class="ad-side"><span class="ad-who"><b>'+esc(C.name||'Admin')+'</b><span>'+esc(me.role||'Admin')+'</span></span><nav class="ad-tabs" aria-label="Admin">'+T.map(function(t){return '<button type="button" data-tab="'+t[0]+'">'+t[1]+'</button>'}).join('')+'</nav></aside><div class="ad-body"><p class="wait">Chargement…</p></div></div>';
+      box.innerHTML='<div class="ad"><aside class="ad-side"><span class="ad-who"><b>'+esc(C.name||'Admin')+'</b><span>'+esc(me.role||'Admin')+'</span></span><nav class="ad-tabs" aria-label="Admin">'+T.map(function(t){return '<button type="button" data-tab="'+t[0]+'"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+ICT[t[0]]+'"/></svg><span>'+t[1]+'</span></button>'}).join('')+'</nav></aside><div class="ad-body"><p class="wait">Chargement…</p></div></div>';
       new MutationObserver(function(){box.querySelector('.ad-body').classList.remove('busy')}).observe(box.querySelector('.ad-body'),{childList:true});
       box.querySelectorAll('[data-tab]').forEach(function(b){b.onclick=function(){tab=b.dataset.tab;fiche=null;neuf();render();if(window.scrollY>box.offsetTop)window.scrollTo(0,0)}})}
     box.querySelectorAll('[data-tab]').forEach(function(b){var on=b.dataset.tab===tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
@@ -125,14 +126,14 @@
     if(nO)h+='<div class="panel ad-wide"><div class="acc-h"><b>Salons ouverts</b></div>'+openRooms(dir,pres)+'</div>';
     var gp=sum(last7,'g'),gAll=sum(allDays,'g'),n7={},nA={};gp.forEach(function(x){n7[x[0]]=x[1]});gAll.forEach(function(x){nA[x[0]]=x[1]});var mxg=gp.length?gp[0][1]:1;
     var gl=Object.keys(G).sort(function(a,b){return (n7[b]||0)-(n7[a]||0)||(nA[b]||0)-(nA[a]||0)});
-    h+='<div class="panel ad-wide"><div class="acc-h"><b>Jeux les plus lancés</b><span class="muted">7 jours (total depuis le début)</span></div><div class="ad-games">'+gl.map(function(id,k){var n=n7[id]||0,bl=blocked.indexOf(id)>=0;if(k>9&&!bl&&!allG)return '';return '<div class="ad-g'+(bl?' bl':'')+(cB?'':' nb')+'"><span class="ad-bl">'+esc(G[id])+'</span><span class="ad-bt"><i style="width:'+(n/Math.max(1,mxg)*100)+'%"></i></span><b>'+nb(n)+' <small>('+nb(nA[id]||0)+')</small></b>'+(cB?'<button type="button" class="mini '+(bl?'primary':'ghost')+'" data-block="'+esc(id)+'">'+(bl?'Débloquer':'Bloquer')+'</button>':'')+'</div>'}).join('')+'</div>'+(allG?'':'<button type="button" class="ghost ad-more" id="ad-allg">Voir les '+gl.length+' jeux</button>')+(cB?'<p class="muted">Un jeu bloqué est caché pour tout le monde.</p>':'')+'</div>';
+    h+='<div class="panel"><div class="acc-h"><b>Jeux les plus lancés</b><span class="muted">7 jours (total)</span></div><div class="ad-games">'+gl.map(function(id,k){var n=n7[id]||0,bl=blocked.indexOf(id)>=0;if(k>9&&!bl&&!allG)return '';return '<div class="ad-g'+(bl?' bl':'')+(cB?'':' nb')+'"><span class="ad-bl">'+esc(G[id])+'</span><span class="ad-bt"><i style="width:'+(n/Math.max(1,mxg)*100)+'%"></i></span><b>'+nb(n)+' <small>('+nb(nA[id]||0)+')</small></b>'+(cB?'<button type="button" class="mini '+(bl?'primary':'ghost')+'" data-block="'+esc(id)+'">'+(bl?'Débloquer':'Bloquer')+'</button>':'')+'</div>'}).join('')+'</div>'+(allG?'':'<button type="button" class="ghost ad-more" id="ad-allg">Voir les '+gl.length+' jeux</button>')+(cB?'<p class="muted">Un jeu bloqué est caché pour tout le monde.</p>':'')+'</div>';
     var hrs={};last7.forEach(function(d){Object.keys(d.h||{}).forEach(function(k){hrs[k]=(hrs[k]||0)+d.h[k]})});
     var hp=[];for(i=0;i<24;i++)hp.push([i+' h',hrs[i]||0,'à '+i+' h']);
-    h+='<div class="panel ad-wide"><div class="acc-h"><b>À quelle heure on joue</b><span class="muted">7 derniers jours</span></div>'+chart(hp,'visites',4,'sm')+'</div>';
+    h+='<div class="ad-pile"><div class="panel"><div class="acc-h"><b>À quelle heure on joue</b><span class="muted">7 derniers jours</span></div>'+chart(hp,'visites',4,'sm')+'</div>';/* suite de la colonne : appareils */
     var no='<p class="muted">Pas encore de données.</p>',ref=sum(last7,'ref'),ccs=sum(last7,'cc'),cts=sum(last7,'city'),dv=sum(last7,'dev');
     function part(t,s,l){return '<div class="panel"><div class="acc-h"><b>'+t+'</b><span class="muted">'+s+'</span></div>'+(l.length?bars(l):no)+'</div>'}
+    h+=part('Appareils','7 jours',dv.map(function(x){return [x[0]==='mobile'?'Téléphone / tablette':'Ordinateur',x[1]]}));h+='</div>';
     h+=part('D\'où ils viennent','7 jours',ref.slice(0,10).map(function(x){return [REF[x[0]]||x[0].replace(/_/g,'.'),x[1]]}));
-    h+=part('Appareils','7 jours',dv.map(function(x){return [x[0]==='mobile'?'Téléphone / tablette':'Ordinateur',x[1]]}));
     h+=part('Pays','7 jours, d\'après l\'adresse IP',ccs.slice(0,10).map(function(x){return [flag(x[0])+' '+ccName(x[0]),x[1]]}));
     h+=part('Villes','7 jours, approximatif',cts.slice(0,10));
     h+='</div><div class="ad-sec" style="margin-top:28px"><b>Depuis le début</b><span class="muted">salons et invités comptés depuis le 29/11/2026</span></div>'+
