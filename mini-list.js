@@ -11,7 +11,7 @@
   function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat=o.cat.replace('mini solo','mini solo 3d perso');return o}
   window.MINI_LIST=[
     r('mjfusion','Fusion','Réflexion · 120 niveaux, additionne jusqu\'à 2048','2 à 8, le meilleur score ou la course'),
-    g('mjinter','Interrupteurs','Casse-tête · éteins toutes les lampes'),
+    r('mjinter','Interrupteurs','Casse-tête · 120 niveaux, éteins toutes les ampoules','4 règles au choix, jusqu\'à 8'),
     r('mjtaquin','Taquin','Casse-tête · 120 niveaux, nombres, images et rubans','2 à 8, la même grille pour tous'),
     pl('mjmorpion','Morpion','Stratégie · 120 niveaux, Super Morpion, signes qui disparaissent','1–8','2 à 8 joueurs, 4 règles au choix'),
     g('mjequilibre','Équilibre','3D · funambule entre les toits'),
@@ -20,9 +20,9 @@
     pl('mjmot','Mot mystère','Mots · 120 niveaux, mot du jour, robot','1–8','2 à 8 joueurs, 4 règles au choix'),
     g('mjbouclier','Bouclier','Arcade · protège les villes des missiles'),
     g('mjtraversee','Traversée','Arcade · la route puis la rivière'),
-    g('mjinondation','Inondation','Casse-tête · remplis la grille d\'une couleur'),
-    g('mjrythme','Rythme','Musique · 4 colonnes, D F J K'),
-    g('mjaiguillage','Aiguillage','Réflexion · chaque train dans sa gare'),
+    r('mjinondation','Inondation','Casse-tête · 120 niveaux, remplis la grille d\'une couleur','4 règles au choix, jusqu\'à 8'),
+    r('mjrythme','Rythme','Musique · 120 niveaux, 22 airs connus','4 règles au choix, jusqu\'à 8'),
+    r('mjaiguillage','Aiguillage','Réflexion · 120 niveaux, chaque train dans sa gare','4 règles au choix, jusqu\'à 8'),
     pl('mjsolitaire','Solitaire','Casse-tête · 120 niveaux, saute les billes, duels','1–8','2 à 8 joueurs, 4 règles au choix'),
     pl('mjothello','Othello','Stratégie · 120 niveaux, casse-têtes, jusqu\'à 4 couleurs','1–8','2 à 8 joueurs, 4 règles au choix'),
     pl('mjpoints','Points et carrés','Stratégie · 120 niveaux, étoiles et pièges, jusqu\'à 4 joueurs','1–8','2 à 8 joueurs, 4 règles au choix'),
