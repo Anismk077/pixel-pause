@@ -48,9 +48,8 @@
 
   /* ---------- quel décor pour quel jeu ; x = le décor glisse avec S[x] ---------- */
   var F={
-    mjequilibre:function(g,r){fete(g,r)},mjbuche:function(g,r){planches(g,r,['#54382a','#4a3024','#5e4030'])},
+    mjequilibre:function(g,r){fete(g,r)},
     mjmot:function(g,r){studio(g,r,{t:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',c:['#3a2a5a','#261d40','#171228']})},
-    mjbouclier:function(g,r){nuit(g,r,{y:470})},
     mjyams:function(g,r){tapis(g,r,'#2f6a3a')},mjmotsmeles:function(g,r){papier(g,r,{a:.3})},
     mjcomptebon:function(g,r){studio(g,r,{t:'+−×÷=',c:['#2a4f8a','#1d3a6a','#122546'],l:'rgba(120,190,255,.45)'})},
     };

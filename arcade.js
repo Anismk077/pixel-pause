@@ -35,7 +35,7 @@
       C.shake=function(k){cv.classList.remove('ag-shake');void cv.offsetWidth;cv.style.setProperty('--sh',(k||6)+'px');cv.classList.add('ag-shake')};
       C.listen=function(fn){C.subs.push(net.on(function(m,from){if(PP.cur()===L.id)fn(m,from)}))};
       /* v36 : 3, 2, 1, GO avant les jeux d'action, et un badge « Tu es … » quand on joue en salon */
-      var CDG={plane:1,snakeio:1,marz:1,stack:1,tours:1}[L.id],cdTok=0;
+      var CDG={plane:1,marz:1,stack:1,tours:1}[L.id],cdTok=0;
       C.stop=function(){C.running=false;cdTok++};
       function badge(){var st=cv.parentNode,b=st.querySelector('.ag-who');if(!net.inRoom()||C.mode!=='online'){if(b)b.hidden=true;return}
         if(!b){b=document.createElement('div');b.className='ag-who';st.appendChild(b)}var i=net.slot(net.me.id),pic='';try{pic=PP.perso.img(PP.perso.get(),24,'ag-who-pic')}catch(e){}
@@ -64,7 +64,7 @@
       function pt(e){var r=cv.getBoundingClientRect();if(locked())return [vp[0],vp[1]];var p=[(e.clientX-r.left)/r.width*C.W,(e.clientY-r.top)/r.height*C.H];vp=[Math.max(0,Math.min(C.W,p[0])),Math.max(0,Math.min(C.H,p[1]))];return p}
       cv.addEventListener('pointermove',function(e){if(!locked())return;var r=cv.getBoundingClientRect();vp[0]=Math.max(0,Math.min(C.W,vp[0]+e.movementX/r.width*C.W));vp[1]=Math.max(0,Math.min(C.H,vp[1]+e.movementY/r.height*C.H))},true);
       /* pas de flèche de souris dans les jeux : un viseur dessiné quand le jeu en a besoin */
-      var CUR={c4:'dot',navale:'dot',draw:'brush',pool:'aim'}[L.id]||'none';if(LOCK)cv.classList.add('nocur');else{if(CUR==='aim')cv.style.cursor='crosshair';if(CUR==='dot'||CUR==='aim')CUR='none'}
+      var CUR={c4:'dot',navale:'dot',draw:'brush'}[L.id]||'none';if(LOCK)cv.classList.add('nocur');else{if(CUR==='aim')cv.style.cursor='crosshair';if(CUR==='dot'||CUR==='aim')CUR='none'}
       var cur=document.createElement('div');cur.className='ag-cur '+CUR;cur.hidden=true;cv.parentNode.appendChild(cur);
       function curShow(e){if(CUR==='none'||!C.running){cur.hidden=true;return}cur.hidden=false;if(CUR==='center'){cur.style.left='50%';cur.style.top='50%';return}if(locked()){cur.style.left=(vp[0]/C.W*100)+'%';cur.style.top=(vp[1]/C.H*100)+'%';return}var r=cv.getBoundingClientRect();cur.style.left=((e.clientX-r.left)/r.width*100)+'%';cur.style.top=((e.clientY-r.top)/r.height*100)+'%'}
       cv.addEventListener('pointermove',curShow);cv.addEventListener('pointerenter',curShow);cv.addEventListener('pointerleave',function(){if(CUR!=='center')cur.hidden=true});
@@ -126,12 +126,11 @@
     over0(L0(C)+' · entre potes',who+'<br>'+(host()?'Lance quand ton adversaire est prêt.':'L\'hôte lance la partie.'),host()?'Lancer':i===1?'Je suis prêt':false)}
   function L0(C){return C.L.n}
 
-  /* ---------- Course au score en ligne (Bowling, Mini-golf, Billard…) ----------
+  /* ---------- Course au score en ligne (Bowling, Mini-golf…) ----------
      Tout le salon joue la même épreuve en même temps, chacun sur son appareil ; à la fin, classement et victoire au meilleur.
      m = mode de jeu utilisé, low = le plus petit score gagne. Le score est lu dans l'écran de fin du jeu. */
   var RACE={bowl:{m:'solo',u:' pts'},
-    pool:{m:'solo',low:1,u:' coups'},
-    stack:{m:'solo',u:' étages'},flap:{m:'solo',u:' cheminées'},snakeio:{m:'solo',u:' de taille'},maze:{m:'mid',low:1,u:' s'},marz:{m:'solo',u:' kg'},
+    stack:{m:'solo',u:' étages'},maze:{m:'mid',low:1,u:' s'},marz:{m:'solo',u:' kg'},
     term:{m:'chrono',u:' commandes'},cisco:{m:'missions',low:1,u:' s',cb:1}};
   PP.arcRace=RACE;
   function raceIntro(C){var h=net.isHost;

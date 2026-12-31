@@ -1,4 +1,4 @@
-/* Pixel Pause — jeux arcade, lot 4 : Labyrinthe 3D, Basket 3D, Dessine et devine, Billard */
+/* Pixel Pause — jeux arcade, lot 4 : Labyrinthe 3D, Basket 3D, Dessine et devine */
 (function(){
   'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
   var sfx=PP.sfx,ag=PP.ag,esc=PP.esc,INK='#141210',CR='#f1ece2',RED='#e2361b',YEL='#f3c623',BLU='#3fa9ff',GRN='#3fe09a';
@@ -431,48 +431,5 @@
     function dots(g,k,n,x,y){var w=Math.min(40,600/Math.max(1,n));for(var i=0;i<n;i++){g.fillStyle=i<k?'#3fe09a':'rgba(20,18,16,.15)';g.beginPath();g.arc(x+(i-(n-1)/2)*w,y,12,0,7);g.fill()}}
   })();
 
-  /* ================= BILLARD ================= */
-  (function(){var CPOOL=null;function popPool(n){var e=document.querySelector('#v-pool .stage');if(!e)return;var d=document.createElement('div');d.className='ag-pop';d.style.fontSize='48px';d.textContent=n===8?'LA NOIRE !':'RENTRÉE !';e.appendChild(d);setTimeout(function(){d.remove()},1300)}
-    var S,W=960,H=540,R=11,TX=60,TY=60,TW=840,TH=420,POCK=[[TX,TY],[TX+TW/2,TY-4],[TX+TW,TY],[TX,TY+TH],[TX+TW/2,TY+TH+4],[TX+TW,TY+TH]],PR=22;
-    var COLS=['#f3c623','#1c5fa8','#e2361b','#6a2a8a','#ff8a3d','#2f8a3a','#7a1a1a','#141210','#f3c623','#1c5fa8','#e2361b','#6a2a8a','#ff8a3d','#2f8a3a','#7a1a1a'];
-    function rack(){S.b=[{n:0,x:TX+TW*.25,y:TY+TH/2,vx:0,vy:0,in:false}];var order=[1,9,2,10,8,3,11,4,12,5,13,6,14,7,15],k=0,sx=TX+TW*.68;for(var c=0;c<5;c++)for(var r=0;r<=c;r++){S.b.push({n:order[k++],x:sx+c*R*1.75,y:TY+TH/2+(r-c/2)*R*2.02,vx:0,vy:0,in:false})}}
-    function moving(){return S.b.some(function(b){return !b.in&&(Math.abs(b.vx)>2||Math.abs(b.vy)>2)})}
-    function kind(n){return n===8?'8':n<8?'pleines':'rayées'}
-    PP.arcade({id:'pool',
-      setup:function(C){S={turn:0,grp:[null,null],shots:0,potted:[],drag:null,msg:'',ballInHand:false};rack();C.keysText('Clique sur la bille blanche et tire vers l\'arrière, relâche pour taper · plus tu tires loin, plus c\'est fort');
-        C.over('Billard',C.mode==='duel'?'Chacun son tour. La première bille rentrée donne ton groupe (pleines ou rayées). Rentre toutes les tiennes puis la noire. Bille blanche rentrée = l\'autre la replace.':'Rentre les 15 billes en un minimum de coups. La noire en dernier !','Casser')},
-      start:function(C){S.turn=0;S.grp=[null,null];S.shots=0;S.msg='';rack()},
-      mouse:function(C,t,x,y){if(!C.running||moving())return;var cb=S.b[0];if(S.ballInHand&&t==='down'){if(x>TX+R&&x<TX+TW-R&&y>TY+R&&y<TY+TH-R&&!S.b.some(function(b){return b.n&&!b.in&&Math.hypot(b.x-x,b.y-y)<R*2.2})){cb.x=x;cb.y=y;cb.in=false;cb.vx=cb.vy=0;S.ballInHand=false}return}
-        if(t==='down')S.drag={x:x,y:y,cx:x,cy:y};if(t==='move'&&S.drag){S.drag.cx=x;S.drag.cy=y}if(t==='move')S.mouse=[x,y];
-        if(t==='up'&&S.drag){var dx=S.drag.x-S.drag.cx,dy=S.drag.y-S.drag.cy,l=Math.min(200,Math.hypot(dx,dy));if(l>6){var aim=S.mouse?Math.atan2(cb.y-S.drag.cy,cb.x-S.drag.cx):0;var a=Math.atan2(dy,dx),sp=l/200*1500;cb.vx=Math.cos(a)*sp;cb.vy=Math.sin(a)*sp;S.shots++;S.potted=[];S.firstHit=null;S.shot=true;sfx.play('hit')}S.drag=null}},
-      step:function(C,dt){var n=8;for(var s=0;s<n;s++){var h=dt/n;S.b.forEach(function(b){if(b.in)return;b.x+=b.vx*h;b.y+=b.vy*h;
-            if(b.x<TX+R){b.x=TX+R;b.vx=Math.abs(b.vx)*.8}if(b.x>TX+TW-R){b.x=TX+TW-R;b.vx=-Math.abs(b.vx)*.8}if(b.y<TY+R){b.y=TY+R;b.vy=Math.abs(b.vy)*.8}if(b.y>TY+TH-R){b.y=TY+TH-R;b.vy=-Math.abs(b.vy)*.8}
-            POCK.forEach(function(p){if(!b.in&&Math.hypot(b.x-p[0],b.y-p[1])<PR){b.in=true;b.vx=b.vy=0;S.potted.push(b.n);sfx.play('win');if(PP.cur()==='pool'&&b.n)popPool(b.n)}})});
-          for(var i=0;i<S.b.length;i++)for(var j=i+1;j<S.b.length;j++){var a=S.b[i],b2=S.b[j];if(a.in||b2.in)continue;var dx=b2.x-a.x,dy=b2.y-a.y,d=Math.hypot(dx,dy);if(d<R*2&&d>0){var nx=dx/d,ny=dy/d,ov=(R*2-d)/2;a.x-=nx*ov;a.y-=ny*ov;b2.x+=nx*ov;b2.y+=ny*ov;var rv=(a.vx-b2.vx)*nx+(a.vy-b2.vy)*ny;if(rv>0){a.vx-=rv*nx*.96;a.vy-=rv*ny*.96;b2.vx+=rv*nx*.96;b2.vy+=rv*ny*.96;if(rv>40)sfx.play('tick');if(a.n===0&&S.firstHit==null)S.firstHit=b2.n}}}}
-        S.b.forEach(function(b){var f=Math.pow(.42,dt);b.vx*=f;b.vy*=f;if(Math.hypot(b.vx,b.vy)<4){b.vx=b.vy=0}});
-        if(S.shot&&!moving()){S.shot=false;resolve(C)}
-        var gt=S.grp[S.turn];C.hud(C.mode==='duel'?'<span'+(S.turn===0?' style="background:#e2361b;color:#fff"':'')+'>J1'+(S.grp[0]?' · '+S.grp[0]:'')+'</span><span'+(S.turn===1?' style="background:#3fa9ff;color:#fff"':'')+'>J2'+(S.grp[1]?' · '+S.grp[1]:'')+'</span>'+(S.msg?'<span>'+S.msg+'</span>':''):'<span>Coups <b>'+S.shots+'</b></span><span>Restantes <b>'+S.b.filter(function(b){return b.n&&!b.in}).length+'</b></span>'+(S.msg?'<span>'+S.msg+'</span>':''))},
-      draw:function(C){var g=C.g;g.fillStyle='#2a1a10';g.fillRect(0,0,W,H);g.fillStyle='#5a3418';PP.ag.rr(g,TX-40,TY-40,TW+80,TH+80,26);g.fill();g.fillStyle='#1f6b45';g.fillRect(TX,TY,TW,TH);
-        var gr=g.createRadialGradient(W/2,H/2,50,W/2,H/2,500);gr.addColorStop(0,'rgba(255,255,255,.08)');gr.addColorStop(1,'rgba(0,0,0,.2)');g.fillStyle=gr;g.fillRect(TX,TY,TW,TH);
-        g.strokeStyle='rgba(255,255,255,.15)';g.beginPath();g.moveTo(TX+TW*.25,TY);g.lineTo(TX+TW*.25,TY+TH);g.stroke();
-        POCK.forEach(function(p){g.fillStyle='#0a0a0a';g.beginPath();g.arc(p[0],p[1],PR,0,7);g.fill()});
-        S.b.forEach(function(b){if(b.in)return;g.fillStyle='rgba(0,0,0,.3)';g.beginPath();g.arc(b.x+3,b.y+4,R,0,7);g.fill();
-          if(b.n===0){g.fillStyle='#fbf8f2';g.beginPath();g.arc(b.x,b.y,R,0,7);g.fill()}else{var c=COLS[b.n-1];if(b.n>8){g.fillStyle='#fbf8f2';g.beginPath();g.arc(b.x,b.y,R,0,7);g.fill();g.save();g.beginPath();g.arc(b.x,b.y,R,0,7);g.clip();g.fillStyle=c;g.fillRect(b.x-R,b.y-R*.55,R*2,R*1.1);g.restore()}else{g.fillStyle=c;g.beginPath();g.arc(b.x,b.y,R,0,7);g.fill()}
-            g.fillStyle='#fff';g.beginPath();g.arc(b.x,b.y,R*.48,0,7);g.fill();g.font='700 9px "IBM Plex Mono"';g.fillStyle='#111';g.textAlign='center';g.textBaseline='middle';g.fillText(b.n,b.x,b.y+.5)}
-          g.fillStyle='rgba(255,255,255,.45)';g.beginPath();g.arc(b.x-3,b.y-4,3,0,7);g.fill()});
-        var cb=S.b[0];if(C.running&&!moving()&&!cb.in&&!S.ballInHand){var ang=S.drag?Math.atan2(S.drag.y-S.drag.cy,S.drag.x-S.drag.cx):S.mouse?Math.atan2(S.mouse[1]-cb.y,S.mouse[0]-cb.x):0,pull=S.drag?Math.min(200,Math.hypot(S.drag.x-S.drag.cx,S.drag.y-S.drag.cy)):0;
-          g.strokeStyle='rgba(255,255,255,.35)';g.setLineDash([6,8]);g.beginPath();g.moveTo(cb.x,cb.y);g.lineTo(cb.x+Math.cos(ang)*600,cb.y+Math.sin(ang)*600);g.stroke();g.setLineDash([]);
-          g.save();g.translate(cb.x,cb.y);g.rotate(ang+Math.PI);g.fillStyle='#c9a26a';g.fillRect(R+6+pull*.4,-3,300,6);g.fillStyle='#f1ece2';g.fillRect(R+6+pull*.4,-3,10,6);g.fillStyle='#3a2414';g.fillRect(R+220+pull*.4,-4,90,8);g.restore()}
-        if(S.ballInHand)ag.mono(g,'Bille blanche en main : clique sur la table pour la poser',W/2,H-22,15,YEL)}});
-    function resolve(C){var p=S.potted,cue=p.indexOf(0)>=0,eight=p.indexOf(8)>=0,left=function(grp){return S.b.filter(function(b){return b.n&&b.n!==8&&!b.in&&kind(b.n)===grp}).length};
-      if(C.mode!=='duel'){if(eight&&S.b.some(function(b){return b.n&&b.n!==8&&!b.in})){C.stop();sfx.play('lose');C.over('Noire rentrée trop tôt','Perdu ! La noire doit être la dernière.','Rejouer');return}
-        if(cue){S.ballInHand=true;S.b[0].in=true;S.msg='Blanche rentrée (+1 coup)';S.shots++}
-        if(S.b.every(function(b){return !b.n||b.in})){C.stop();var nb=C.best('coups',S.shots,true);if(S.shots<=25)C.win();C.over('Table nettoyée !','En <b>'+S.shots+'</b> coups'+(nb?' · nouveau record !':''),'Rejouer')}return}
-      var me=S.turn,mine=S.grp[me],keep=false;
-      if(eight){var won=mine&&left(mine)===0&&!cue;C.stop();sfx.play(won?'win':'lose');var w=won?me:1-me;C.over('J'+(w+1)+' gagne !',won?'Noire rentrée proprement.':'Noire rentrée trop tôt ou avec une faute.','Rejouer');return}
-      var balls=p.filter(function(n){return n&&n!==8});if(!mine&&balls.length){mine=S.grp[me]=kind(balls[0]);S.grp[1-me]=mine==='pleines'?'rayées':'pleines';S.msg='J'+(me+1)+' joue les '+mine}
-      if(mine&&balls.some(function(n){return kind(n)===mine}))keep=true;
-      if(cue){keep=false;S.ballInHand=true;S.b[0].in=true;S.msg='Faute : blanche rentrée'}
-      if(!keep)S.turn=1-me}
-  })();
+  /* Billard : refait dans billard.js */
 })();
