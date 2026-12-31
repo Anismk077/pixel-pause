@@ -50,6 +50,7 @@
 <link rel="stylesheet" href="garde.css?v=1">
 <link rel="stylesheet" href="memory.css?v=1">
 <link rel="stylesheet" href="grilles.css?v=3">
+<link rel="stylesheet" href="mots.css?v=1">
 <link rel="stylesheet" href="saut.css?v=1">
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
 <link rel="stylesheet" href="lite.css?v=1.2m1">
@@ -313,6 +314,7 @@
 <script src="garde-en.js?v=1"></script>
 <script src="grilles-en.js?v=1"></script>
 <script src="terrain-en.js?v=1"></script>
+<script src="mots-en.js?v=1"></script>
 <script src="saut-en.js?v=1"></script>
 <script src="langue.js?v=253"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
@@ -443,6 +445,12 @@
 <script src="hockey.js?v=1"></script>
 <script src="snake.js?v=270"></script>
 <script src="tanks.js?v=1"></script>
+<script src="mots-listes.js?v=1"></script>
+<script src="table.js?v=1"></script>
+<script src="mot.js?v=1"></script>
+<script src="meles.js?v=1"></script>
+<script src="compte.js?v=1"></script>
+<script src="yams.js?v=1"></script>
 <script src="saut-moteur.js?v=1"></script>
 <script src="saut-dessin.js?v=1"></script>
 <script src="saut.js?v=270"></script>

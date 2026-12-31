@@ -51,60 +51,7 @@
       for(var y=0;y<=PN;y++)for(var x=0;x<=PN;x++)K.circ(g,POX+x*PS,POY+y*PS,7,INK)}});
   function pnear(S,x,y){var best=null,bd=18;S.E.forEach(function(e){var cx=POX+e.x*PS+(e.h?PS/2:0),cy=POY+e.y*PS+(e.h?0:PS/2),d=e.h?(Math.abs(x-cx)<PS/2?Math.abs(y-cy):99):(Math.abs(y-cy)<PS/2?Math.abs(x-cx):99);if(d<bd){bd=d;best=e}});return best}
 
-  /* ===== 80. YAMS ===== */
-  var YC=['1','2','3','4','5','6','Brelan','Carré','Full','Petite suite','Grande suite','Yams','Chance'];
-  function yscore(d,i){var c=[0,0,0,0,0,0,0];d.forEach(function(v){c[v]++});var sum=d.reduce(function(a,b){return a+b},0),mx=Math.max.apply(null,c),u=c.slice(1).map(function(v){return v>0?1:0}).join('');
-    if(i<6)return c[i+1]*(i+1);if(i===6)return mx>=3?sum:0;if(i===7)return mx>=4?sum:0;if(i===8)return c.indexOf(3)>=0&&c.indexOf(2)>=0?25:0;if(i===9)return /1111/.test(u)?30:0;if(i===10)return /11111/.test(u)?40:0;if(i===11)return mx===5?50:0;return sum}
-  function ytot(S){var up=0,lo=0;S.sc.forEach(function(v,i){if(v==null)return;if(i<6)up+=v;else lo+=v});return up+lo+(up>=63?35:0)}
-  PP.mini({id:'mjyams',intro:'Le Yams : 13 tours. À chaque tour, lance les 5 dés jusqu\'à 3 fois en gardant ceux que tu veux, puis inscris ton résultat dans une case libre. 63 points ou plus dans le haut = 35 points de bonus.',keys:'Clic sur un dé pour le garder · « Lancer » · clic sur une case pour marquer',
-    init:function(S){S.d=[1,1,1,1,1];S.hold=[0,0,0,0,0];S.rolls=0;S.sc=YC.map(function(){return null});S.turn=0;S.anim=0},
-    hud:function(S){return '<span>Tour <b>'+Math.min(13,S.turn+1)+' / 13</b></span><span>Lancers <b>'+S.rolls+' / 3</b></span><span>Total <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){S.score=ytot(S);if(S.anim>0){S.anim-=dt;S.d=S.d.map(function(v,i){return S.hold[i]?v:K.ri(1,6)});if(S.anim<=0)S.d=S.fin}},
-    key:function(S,k,down){if(down&&(k==='Space'||k==='Enter'))yroll(S)},
-    mouse:function(S,t,x,y){if(t!=='down'||S.anim>0)return;S.d.forEach(function(v,i){if(S.rolls&&inB(x,y,[60+i*90,170,76,76])){S.hold[i]^=1;K.sfx('tick')}});if(inB(x,y,[120,300,320,64]))yroll(S);
-      YC.forEach(function(n,i){if(S.rolls&&S.sc[i]==null&&inB(x,y,[540,22+i*38,380,34])){S.sc[i]=yscore(S.d,i);K.sfx('pickup');S.turn++;S.rolls=0;S.hold=[0,0,0,0,0];if(S.turn>=13){S.score=ytot(S);S.end('Total : <b>'+S.score+'</b> points')}}})},
-    draw:function(S,g){K.bg(g,'#2f6a3a');S.d.forEach(function(v,i){var x=60+i*90,y=170;K.box(g,x,y+(S.hold[i]?-14:0),76,76,S.hold[i]?YEL:'#fff',INK,3,12);var P={1:[[1,1]],2:[[0,0],[2,2]],3:[[0,0],[1,1],[2,2]],4:[[0,0],[2,0],[0,2],[2,2]],5:[[0,0],[2,0],[1,1],[0,2],[2,2]],6:[[0,0],[2,0],[0,1],[2,1],[0,2],[2,2]]}[v];P.forEach(function(p){K.circ(g,x+18+p[0]*20,y+18+p[1]*20+(S.hold[i]?-14:0),7,INK)})});
-      if(S.rolls)K.mono(g,'Clique un dé pour le garder',280,140,15,CR);btn(g,[120,300,320,64],S.rolls>=3?'Choisis une case →':'Lancer les dés ('+(3-S.rolls)+')',S.rolls<3,RED);
-      YC.forEach(function(n,i){var y=22+i*38,v=S.sc[i],pv=S.rolls&&v==null?yscore(S.d,i):null;K.box(g,540,y,380,34,v!=null?'#d8d0c0':'#fff',INK,2,6);K.mono(g,n,560,y+17,16,INK,'left');K.mono(g,v!=null?String(v):pv!=null?String(pv):'',900,y+17,16,v!=null?INK:pv?GRN:GRY,'right')});
-      var up=S.sc.slice(0,6).reduce(function(a,b){return a+(b||0)},0);K.mono(g,'Haut : '+up+' / 63'+(up>=63?' (+35)':''),280,420,16,CR)}});
-  function yroll(S){if(S.rolls>=3||S.anim>0)return;S.rolls++;S.fin=S.d.map(function(v,i){return S.hold[i]?v:K.ri(1,6)});S.anim=.45;K.sfx('ui')}
-
-  /* ===== 81. MOTS MÊLÉS ===== */
-  var MW=['CHAT','ROBOT','PLANETE','FUSEE','BALLON','MANETTE','ECRAN','CLAVIER','SOURIS','NUAGE','SOLEIL','PIRATE','DRAGON','CHATEAU','TRESOR','ETOILE','GALAXIE','NINJA','ZOMBIE','PIZZA','BURGER','FROMAGE','BANANE','CITRON','FRAISE','ORANGE','TIGRE','ZEBRE','GIRAFE','REQUIN','BALEINE','PINGOUIN','MONTAGNE','RIVIERE','FORET','VOLCAN','TORNADE','PIXEL','PAUSE','MUSIQUE','GUITARE','PIANO','CAMION','VELO','BATEAU','AVION'];
-  if(PP.lang&&PP.lang!=='fr'){MW=['CAT','ROBOT','PLANET','ROCKET','BALLOON','GAMEPAD','SCREEN','KEYBOARD','MOUSE','CLOUD','SUNSHINE','PIRATE','DRAGON','CASTLE','TREASURE','STAR','GALAXY','NINJA','ZOMBIE','PIZZA','BURGER','CHEESE','BANANA','LEMON','CHERRY','ORANGE','TIGER','ZEBRA','GIRAFFE','SHARK','WHALE','PENGUIN','MOUNTAIN','RIVER','FOREST','VOLCANO','TORNADO','PIXEL','PAUSE','MUSIC','GUITAR','PIANO','TRUCK','BICYCLE','BOAT','PLANE'];if(window.PP_LANGUE)PP_LANGUE.libre([MW])}
-  var MG=10;
-  function mmgen(S){for(;;){var g=[],ws=[],pool=K.shuffle(MW.slice()),D=[[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1]];for(var i=0;i<MG*MG;i++)g.push('');
-    pool.forEach(function(w){if(ws.length>=8)return;for(var t=0;t<60;t++){var d=K.pick(D),x=K.ri(0,MG-1),y=K.ri(0,MG-1),ex=x+d[0]*(w.length-1),ey=y+d[1]*(w.length-1);if(ex<0||ex>=MG||ey<0||ey>=MG)continue;var ok=true;for(var j=0;j<w.length;j++){var c=g[(y+d[1]*j)*MG+x+d[0]*j];if(c&&c!==w[j]){ok=false;break}}if(!ok)continue;for(j=0;j<w.length;j++)g[(y+d[1]*j)*MG+x+d[0]*j]=w[j];ws.push({w:w,a:[x,y],b:[ex,ey],f:false});return}});
-    if(ws.length>=8){S.g=g.map(function(c){return c||'ABCDEFGHIJKLMNOPRSTUVE'[K.ri(0,21)]});S.ws=ws;return}}}
-  PP.mini({id:'mjmotsmeles',intro:'8 mots sont cachés dans la grille : en ligne, en colonne ou en diagonale, parfois à l\'envers. Fais glisser de la première à la dernière lettre pour les entourer. 3 minutes.',keys:'Clic maintenu et glisser sur le mot',
-    init:function(S){mmgen(S);S.sel=null},
-    hud:function(S){return '<span>Mots <b>'+S.ws.filter(function(w){return w.f}).length+' / 8</b></span><span>Temps <b>'+Math.max(0,Math.ceil(180-S.t))+'</b></span>'},
-    step:function(S){if(S.t>=180)S.end('Mots trouvés : <b>'+S.ws.filter(function(w){return w.f}).length+' / 8</b> · score <b>'+S.score+'</b>')},
-    mouse:function(S,t,x,y){var c=[Math.floor((x-40)/48),Math.floor((y-30)/48)];var ok=c[0]>=0&&c[1]>=0&&c[0]<MG&&c[1]<MG;if(t==='down'&&ok)S.sel={a:c,b:c};else if(t==='move'&&S.sel&&ok){var dx=c[0]-S.sel.a[0],dy=c[1]-S.sel.a[1];if(dx===0||dy===0||Math.abs(dx)===Math.abs(dy))S.sel.b=c}
-      else if(t==='up'&&S.sel){var s=S.sel;S.sel=null;S.ws.forEach(function(w){if(w.f)return;if((w.a+''===s.a+''&&w.b+''===s.b+'')||(w.a+''===s.b+''&&w.b+''===s.a+'')){w.f=true;S.add(10+w.w.length*2);K.sfx('pickup');if(S.ws.every(function(q){return q.f})){S.add(Math.round(180-S.t));S.win('Les 8 mots en <b>'+Math.round(S.t)+' s</b> ! Score <b>'+S.score+'</b>')}}})}},
-    draw:function(S,g){K.bg(g,PAPER);K.box(g,36,26,MG*48+8,MG*48+8,'#fff',INK,3,10);function hl(a,b,col){K.line(g,40+a[0]*48+24,30+a[1]*48+24,40+b[0]*48+24,30+b[1]*48+24,col,36)}S.ws.forEach(function(w){if(w.f)hl(w.a,w.b,'rgba(63,224,154,.5)')});if(S.sel)hl(S.sel.a,S.sel.b,'rgba(243,198,35,.6)');
-      S.g.forEach(function(c,i){K.txt(g,c,40+(i%MG)*48+24,30+Math.floor(i/MG)*48+26,28,INK)});S.ws.forEach(function(w,i){var x=620+(i%2)*170,y=60+Math.floor(i/2)*52;K.mono(g,w.w,x,y,20,w.f?GRY:INK,'left');if(w.f)K.line(g,x-4,y,x+w.w.length*13,y,RED,3)})}});
-
-  /* ===== 82. LE COMPTE EST BON ===== */
-  function cbnew(S){for(;;){var n=[K.ri(1,10),K.ri(1,10),K.ri(1,10),K.ri(1,10),K.pick([25,50,75,100]),K.pick([2,3,4,5,6,7,8,9,10])],p=K.shuffle(n.slice()),v=p[0];for(var i=1;i<K.ri(3,6);i++){var o=K.ri(0,3),b=p[i];if(o===0)v+=b;else if(o===1&&v-b>0)v-=b;else if(o===2&&v*b<1000)v*=b;else if(o===3&&v%b===0)v/=b;else v+=b}if(v>=101&&v<=999){S.nums=n.map(function(x,i){return {v:x,id:i}});S.tg=v;S.hist=[];S.pick=null;S.op=null;S.best=null;S.tl=60;return}}}
-  PP.mini({id:'mjcomptebon',intro:'Atteins le nombre cible avec les 6 plaques et les 4 opérations. Clique une plaque, une opération, puis une autre plaque : le résultat devient une nouvelle plaque. Le plus proche possible en 60 secondes. 3 manches.',keys:'Clic : plaque, opération, plaque · « Annuler » pour revenir en arrière',
-    init:function(S){S.r=0;cbnew(S)},
-    hud:function(S){return '<span>Manche <b>'+(S.r+1)+' / 3</b></span><span>Temps <b>'+Math.max(0,Math.ceil(S.tl))+'</b></span><span>Score <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){S.r++;if(S.r>=3)S.end('Score final : <b>'+S.score+'</b>');else cbnew(S)}return}S.tl-=dt;if(S.tl<=0)cbdone(S)},
-    mouse:function(S,t,x,y){if(t!=='down'||S.wait>0)return;S.nums.forEach(function(n,i){if(!inB(x,y,[60+i*140,250,120,80]))return;if(S.pick==null||S.op==null){S.pick=i;K.sfx('tick');return}if(i===S.pick)return;var a=S.nums[S.pick].v,b=n.v,r=null;
-        if(S.op==='+')r=a+b;else if(S.op==='−')r=a-b;else if(S.op==='×')r=a*b;else if(S.op==='÷')r=b&&a%b===0?a/b:null;if(r==null||r<=0){K.sfx('hurt');S.C.pop('Pas permis (que des nombres entiers positifs)','#e2361b');S.op=null;return}
-        S.hist.push(S.nums.map(function(q){return {v:q.v,id:q.id}}));var lo=Math.min(i,S.pick);S.nums=S.nums.filter(function(q,j){return j!==i&&j!==S.pick});S.nums.splice(lo,0,{v:r,id:'r'+S.hist.length});S.pick=lo;S.op=null;K.sfx('ui');cbbest(S);if(r===S.tg)cbdone(S)});
-      ['+','−','×','÷'].forEach(function(o,i){if(inB(x,y,[260+i*110,370,90,70])&&S.pick!=null){S.op=o;K.sfx('tick')}});if(inB(x,y,[720,370,180,70])){var h=S.hist.pop();if(h){S.nums=h;S.pick=null;S.op=null}}if(inB(x,y,[60,370,180,70]))cbdone(S)},
-    draw:function(S,g){K.bg(g,'#1d3a6a');K.box(g,330,40,300,150,YEL,INK,4,14);K.txt(g,String(S.tg),480,118,96,INK);S.nums.forEach(function(n,i){var sel=i===S.pick;K.box(g,60+i*140,250+(sel?-8:0),120,80,sel?CR:'#fff',INK,3,10);K.txt(g,String(n.v),120+i*140,292+(sel?-8:0),40,INK)});
-      ['+','−','×','÷'].forEach(function(o,i){btn(g,[260+i*110,370,90,70],o,S.op===o,RED)});btn(g,[720,370,180,70],'Annuler');btn(g,[60,370,180,70],'J\'ai fini',true,GRN);
-      if(S.best!=null)K.mono(g,'Plus proche : '+S.best+(S.best===S.tg?' — le compte est bon !':' (écart '+Math.abs(S.best-S.tg)+')'),480,480,18,CR)}});
-  function cbbest(S){S.nums.forEach(function(n){if(S.best==null||Math.abs(n.v-S.tg)<Math.abs(S.best-S.tg))S.best=n.v})}
-  function cbdone(S){if(S.wait>0)return;cbbest(S);var d=Math.abs(S.best-S.tg),p=d===0?100:Math.max(0,60-d*4);S.add(p);K.sfx(d===0?'win':p?'pickup':'lose');S.C.pop(d===0?'Le compte est bon ! +100':'Écart '+d+' · +'+p);S.wait=1.6}
-
-
-
-
-
+  /* Yams, Mots mêlés et Le compte est bon : refaits dans yams.js, meles.js et compte.js */
   /* ===== 87. PROGRAMME LE ROBOT ===== */
   var RW=8,RH=5,RCMD={F:'Avance',L:'Tourne ↶',R:'Tourne ↷'};
   function rgen(S){for(;;){S.wall=[];for(var i=0;i<RW*RH;i++)S.wall.push(Math.random()<.22?1:0);S.r0={x:0,y:K.ri(0,RH-1),d:1};S.goal=[K.ri(4,RW-1),K.ri(0,RH-1)];S.wall[S.r0.y*RW]=0;S.wall[S.goal[1]*RW+S.goal[0]]=0;
