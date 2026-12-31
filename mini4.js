@@ -7,33 +7,6 @@
   function act(k){return k==='Space'||k==='Enter'||k==='ArrowUp'||k==='KeyW'||k==='KeyZ'}
   function star(g,x,y,r,c){g.beginPath();for(var i=0;i<10;i++){var a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke()}
 
-  /* ===== 47. SQUASH ===== */
-  PP.mini({id:'mjsquash',intro:'Renvoie la balle contre le mur avec ta raquette. Chaque renvoi rapporte 1 point, la cible jaune sur le mur du fond en rapporte 3. La balle accélère.',keys:'Souris ou <kbd>←</kbd> <kbd>→</kbd>',
-    init:function(S){S.px=W/2;S.b={x:W/2,y:300,vx:180,vy:-320};S.tg={x:W/2,v:120};S.mx=null},
-    step:function(S,C,dt){var v=lr(C);if(v){S.mx=null;S.px+=v*620*dt}else if(S.mx!=null)S.px+=K.clamp(S.mx-S.px,-900*dt,900*dt);S.px=K.clamp(S.px,70,W-70);S.tg.x+=S.tg.v*dt;if(S.tg.x<120||S.tg.x>W-120)S.tg.v=-S.tg.v;
-      var b=S.b;b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<20){b.x=20;b.vx=Math.abs(b.vx)}if(b.x>W-20){b.x=W-20;b.vx=-Math.abs(b.vx)}
-      if(b.y<40){b.y=40;b.vy=Math.abs(b.vy);if(Math.abs(b.x-S.tg.x)<50){S.add(3);K.sfx('pickup');S.C.pop('Cible ! +3');K.burst(S,b.x,40,YEL,14)}else K.sfx('tick')}
-      if(b.vy>0&&b.y>470&&b.y<495&&Math.abs(b.x-S.px)<70){b.vy=-Math.abs(b.vy)*1.04;b.vx=(b.x-S.px)*7+b.vx*.3;S.add(1);K.sfx('hit')}if(b.y>H+20){K.sfx('lose');S.end()}},
-    mouse:function(S,t,x){if(t==='move'||t==='down')S.mx=x},
-    draw:function(S,g){K.bg(g,'#d8c8a8');K.box(g,0,0,W,40,'#b09870');K.box(g,S.tg.x-50,0,100,40,YEL,INK,2);K.line(g,0,300,W,300,RED,3);K.circ(g,S.b.x,S.b.y,13,INK);K.box(g,S.px-70,480,140,14,BLU,INK,3,7)}});
-
-
-
-
-  /* ===== 51. CRÉNEAU ===== */
-  function cnew(S){var lv=S.lv,gap=Math.max(88,150-lv*10);S.slot={x:K.rnd(260,W-260),w:gap};S.car={x:120,y:200,a:0,v:0};S.cars=[{x:S.slot.x-gap/2-60,w:110},{x:S.slot.x+gap/2+60,w:110}];S.tl=30}
-  PP.mini({id:'mjparking',intro:'Gare la voiture dans la place libre en bas, bien droite et à l\'arrêt. Ne touche ni les autres voitures ni le trottoir. Les places rétrécissent à chaque niveau.',keys:'<kbd>↑</kbd> avancer · <kbd>↓</kbd> reculer · <kbd>←</kbd> <kbd>→</kbd> tourner',
-    init:function(S){S.lv=0;cnew(S)},
-    hud:function(S){return '<span>Niveau <b>'+(S.lv+1)+'</b></span><span>Temps <b>'+Math.max(0,S.tl).toFixed(0)+'</b></span><span>Score <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){var c=S.car,acc=-ud(C),st=lr(C);S.tl-=dt;if(S.tl<=0){S.end('Temps écoulé au niveau <b>'+(S.lv+1)+'</b>. Score <b>'+S.score+'</b>');return}
-      c.v+=acc*300*dt;c.v*=Math.pow(.35,dt);c.v=K.clamp(c.v,-160,220);c.a+=st*c.v*.012*dt;c.x+=Math.cos(c.a)*c.v*dt;c.y+=Math.sin(c.a)*c.v*dt;c.x=K.clamp(c.x,40,W-40);c.y=K.clamp(c.y,40,H-40);
-      var pts=[[-36,-17],[36,-17],[36,17],[-36,17]].map(function(p){return [c.x+p[0]*Math.cos(c.a)-p[1]*Math.sin(c.a),c.y+p[0]*Math.sin(c.a)+p[1]*Math.cos(c.a)]});
-      var bad=pts.some(function(p){return p[1]>500||S.cars.some(function(o){return p[0]>o.x-o.w/2&&p[0]<o.x+o.w/2&&p[1]>410})});if(bad){K.sfx('crash');S.C.shake(10);S.end('Accroché ! Niveau <b>'+(S.lv+1)+'</b>. Score <b>'+S.score+'</b>');return}
-      var inS=pts.every(function(p){return p[0]>S.slot.x-S.slot.w/2&&p[0]<S.slot.x+S.slot.w/2&&p[1]>410}),ang=Math.abs(Math.sin(c.a));
-      if(inS&&Math.abs(c.v)<12&&ang<.17){S.add(100+Math.round(S.tl*5));S.lv++;K.sfx('win');S.C.pop('Garé !');cnew(S)}},
-    draw:function(S,g){K.bg(g,'#5a5856');K.box(g,0,500,W,40,'#b9b2a6');for(var x=0;x<W;x+=60)K.line(g,x,270,x+30,270,'#f1ece2',3);K.box(g,S.slot.x-S.slot.w/2,410,S.slot.w,90,'rgba(63,224,154,.25)',GRN,3);
-      S.cars.forEach(function(o){K.box(g,o.x-o.w/2+6,420,o.w-12,70,K.pick?'#3a6ab0':BLU,INK,3,10)});var c=S.car;g.save();g.translate(c.x,c.y);g.rotate(c.a);K.box(g,-38,-19,76,38,RED,INK,3,8);K.box(g,4,-15,18,30,'#bfe8ff',INK,2,3);K.box(g,34,-14,5,8,YEL);K.box(g,34,6,5,8,YEL);g.restore()}});
-
   /* ===== 52. AIGUILLAGE ===== */
   var AN={s:[0,270],A:[300,270],B:[560,150],C:[560,390],red:[900,80],blu:[900,220],grn:[900,320],yel:[900,460]},ACOL={red:RED,blu:BLU,grn:GRN,yel:YEL};
   PP.mini({id:'mjaiguillage',intro:'Des trains colorés arrivent. Clique sur les aiguillages (les ronds) pour envoyer chaque train vers la gare de sa couleur. 3 erreurs et c\'est fini.',keys:'Clic sur un aiguillage · ou <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>',
@@ -48,19 +21,6 @@
       ['red','blu','grn','yel'].forEach(function(n){var p=AN[n];K.box(g,p[0]-10,p[1]-34,70,68,ACOL[n],INK,3,6);g.beginPath();g.moveTo(p[0]-16,p[1]-34);g.lineTo(p[0]+25,p[1]-60);g.lineTo(p[0]+66,p[1]-34);g.fillStyle=INK;g.fill()});
       ['A','B','C'].forEach(function(n,i){var p=AN[n];K.circ(g,p[0],p[1],24,CR,INK,3);K.mono(g,String(i+1),p[0],p[1],18,INK)});
       S.tr.forEach(function(t){var a=AN[t.from],b=AN[t.to],x=a[0]+(b[0]-a[0])*t.u,y=a[1]+(b[1]-a[1])*t.u,an=Math.atan2(b[1]-a[1],b[0]-a[0]);g.save();g.translate(x,y);g.rotate(an);K.box(g,-26,-14,52,28,ACOL[t.c],INK,3,6);K.box(g,6,-9,14,18,'#bfe8ff',INK,2);g.restore()})}});
-
-  /* ===== 53. BURGER ===== */
-  var ING=[['pain bas','#d9a24a'],['steak','#6a3a22'],['salade','#5fbf4a'],['tomate','#e2361b'],['fromage','#f3c623'],['oignon','#e9d8f0'],['pain haut','#d9a24a']];
-  function bord(S){var n=Math.min(5,1+Math.floor(S.done/2)),o=[0];for(var i=0;i<n;i++)o.push(K.ri(1,5));o.push(6);S.ord=o;S.st=0}
-  PP.mini({id:'mjburger',intro:'Une commande s\'affiche à gauche. Attrape les ingrédients qui tombent dans le bon ordre, du pain du bas jusqu\'au pain du haut. Un mauvais ingrédient gâche le burger. 90 secondes.',keys:'Souris ou <kbd>←</kbd> <kbd>→</kbd>',
-    init:function(S){S.px=W/2;S.f=[];S.sp=0;S.done=0;S.mx=null;bord(S)},
-    hud:function(S){return '<span>Burgers <b>'+S.done+'</b></span><span>Score <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,90-S.t).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){if(S.t>=90){S.end('Burgers servis : <b>'+S.done+'</b> · score <b>'+S.score+'</b>');return}var v=lr(C);if(v){S.mx=null;S.px+=v*560*dt}else if(S.mx!=null)S.px+=K.clamp(S.mx-S.px,-800*dt,800*dt);S.px=K.clamp(S.px,260,W-60);
-      S.sp-=dt;if(S.sp<=0){S.sp=.55;var need=S.ord[S.st],k=Math.random()<.45?need:K.ri(0,6);S.f.push({k:k,x:K.rnd(280,W-60),y:-20,v:K.rnd(160,220)+S.t})}
-      S.f.forEach(function(f){f.y+=f.v*dt;if(f.y>440&&f.y<470&&Math.abs(f.x-S.px)<70&&!f.dead){f.dead=true;if(f.k===S.ord[S.st]){S.st++;S.add(5);K.sfx('pickup');if(S.st>=S.ord.length){S.done++;S.add(20*S.ord.length);S.C.pop('Burger servi !');K.sfx('win');bord(S)}}else{K.sfx('hurt');S.C.pop('Raté, on recommence !','#e2361b');S.st=0}}if(f.y>H+20)f.dead=true});S.f=S.f.filter(function(f){return !f.dead})},
-    mouse:function(S,t,x){if(t==='move'||t==='down')S.mx=x},
-    draw:function(S,g){K.bg(g,'#f1ece2');K.box(g,0,0,240,H,'#e9e2d3',INK,3);K.txt(g,'COMMANDE',120,34,30,INK);S.ord.slice().reverse().forEach(function(k,i){var idx=S.ord.length-1-i,y=80+i*46;K.box(g,30,y,180,36,ING[k][1],INK,2,10);K.mono(g,ING[k][0],120,y+18,15,k===1?CR:INK);if(idx<S.st)K.line(g,24,y+18,216,y+18,INK,3);if(idx===S.st)K.box(g,22,y-4,196,44,null,RED,3,12)});
-      S.f.forEach(function(f){K.box(g,f.x-50,f.y-14,100,28,ING[f.k][1],INK,3,12)});K.box(g,S.px-75,470,150,12,'#fff',INK,3,6);for(var i=0;i<S.st;i++)K.box(g,S.px-55,456-i*14,110,14,ING[S.ord[i]][1],INK,2,6)}});
 
   /* ===== 57. TOUCHES NOIRES ===== */
   PP.mini({id:'mjtuiles',intro:'Les tuiles défilent : tape toujours la tuile noire la plus basse. Une tuile oubliée ou une mauvaise colonne et c\'est fini. Ça accélère !',keys:'<kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> ou clic sur la colonne',
@@ -86,38 +46,4 @@
     draw:function(S,g){K.bg(g,'#2a2a3a');var oy=H-140-S.cam;g.save();g.translate(0,oy);g.lineJoin='round';g.lineCap='round';g.beginPath();S.path.forEach(function(p,i){if(i)g.lineTo(p[0],p[1]);else g.moveTo(p[0],p[1])});g.strokeStyle=INK;g.lineWidth=70;g.stroke();g.strokeStyle='#f1ece2';g.lineWidth=60;g.stroke();
       S.gem.forEach(function(gm){g.beginPath();g.moveTo(gm[0],gm[1]-12);g.lineTo(gm[0]+10,gm[1]);g.lineTo(gm[0],gm[1]+12);g.lineTo(gm[0]-10,gm[1]);g.fillStyle=PUR;g.fill()});K.circ(g,S.b.x,S.b.y,13,RED,INK,3);g.restore()}});
 
-  /* ===== 59. ORBITE ===== */
-  PP.mini({id:'mjorbite',intro:'Tu tournes autour de la planète. Change d\'orbite pour éviter les astéroïdes et attraper les étoiles. Il y a trois orbites.',keys:'<kbd>↑</kbd> orbite extérieure · <kbd>↓</kbd> orbite intérieure · ou clic (change d\'orbite)',
-    init:function(S){S.ring=1;S.a=0;S.r=110+S.ring*70;S.o=[];S.sp=1;S.stars=0},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Étoiles <b>'+S.stars+'</b></span>'},
-    step:function(S,C,dt){var w=1.4+S.t*.01;S.a+=w*dt;S.r+=(110+S.ring*70-S.r)*Math.min(1,dt*12);S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.5,1.4-S.t/60);S.o.push({ring:K.ri(0,2),a:S.a+K.rnd(2.2,3.8),s:Math.random()<.25,w:K.rnd(-.6,.3)})}
-      var px=W/2+Math.cos(S.a)*S.r,py=H/2+Math.sin(S.a)*S.r;S.o.forEach(function(o){o.a+=o.w*dt;o.life=(o.life||0)+dt;var r=110+o.ring*70,x=W/2+Math.cos(o.a)*r,y=H/2+Math.sin(o.a)*r;if(K.dist(x,y,px,py)<26){o.dead=true;if(o.s){S.stars++;K.sfx('pickup')}else{K.sfx('crash');K.burst(S,px,py,ORA,30);S.end('Percuté ! Score <b>'+S.score+'</b>')}}if(o.life>8)o.dead=true});S.o=S.o.filter(function(o){return !o.dead});S.score=Math.floor(S.t*5)+S.stars*20},
-    key:function(S,k,down){if(!down)return;if(k==='ArrowUp'||k==='KeyW'||k==='KeyZ')S.ring=Math.min(2,S.ring+1);if(k==='ArrowDown'||k==='KeyS')S.ring=Math.max(0,S.ring-1);if(k==='Space')S.ring=(S.ring+1)%3},
-    mouse:function(S,t){if(t==='down')S.ring=(S.ring+1)%3},
-    draw:function(S,g){K.bg(g,'#0e0d1a');for(var i=0;i<60;i++){g.fillStyle='rgba(255,255,255,.4)';g.fillRect((i*233)%W,(i*97)%H,2,2)}for(i=0;i<3;i++){g.setLineDash([6,10]);K.circ(g,W/2,H/2,110+i*70,null,'rgba(241,236,226,.25)',2);g.setLineDash([])}K.circ(g,W/2,H/2,70,BLU,INK,3);K.circ(g,W/2-20,H/2-15,20,GRN);K.circ(g,W/2+25,H/2+20,14,GRN);
-      S.o.forEach(function(o){var r=110+o.ring*70,x=W/2+Math.cos(o.a)*r,y=H/2+Math.sin(o.a)*r;if(o.s)star(g,x,y,13,YEL);else K.circ(g,x,y,15,'#7a6a5a',INK,2)});var px=W/2+Math.cos(S.a)*S.r,py=H/2+Math.sin(S.a)*S.r;g.save();g.translate(px,py);g.rotate(S.a+Math.PI/2);g.beginPath();g.moveTo(14,0);g.lineTo(-10,-10);g.lineTo(-10,10);g.closePath();g.fillStyle=CR;g.fill();g.strokeStyle=RED;g.lineWidth=3;g.stroke();g.restore()}});
-
-  /* ===== 60. TROIS VOIES ===== */
-  PP.mini({id:'mjvoies',intro:'Ta voiture roule sur une route à trois voies. Change de voie pour éviter les obstacles et ramasser les pièces. Ça va de plus en plus vite !',keys:'<kbd>←</kbd> <kbd>→</kbd> ou clic à gauche / à droite',
-    init:function(S){S.lane=1;S.x=W/2;S.o=[];S.sp=0;S.d=0;S.coins=0},
-    hud:function(S){return '<span>Distance <b>'+Math.round(S.d/10)+' m</b></span><span>Pièces <b>'+S.coins+'</b></span>'},
-    step:function(S,C,dt){var sp=320+S.t*8;S.d+=sp*dt;S.x+=(W/2+(S.lane-1)*160-S.x)*Math.min(1,dt*14);S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.35,1-S.t/80);var free=K.ri(0,2);for(var l=0;l<3;l++){if(l===free){if(Math.random()<.5)S.o.push({l:l,y:-60,c:true});continue}if(Math.random()<.55)S.o.push({l:l,y:-60,k:K.pick([RED,BLU,GRN,PUR])})}}
-      S.o.forEach(function(o){o.y+=sp*dt*(o.c?1:.8);if(o.l===S.lane&&o.y>380&&o.y<480&&!o.dead){o.dead=true;if(o.c){S.coins++;K.sfx('pickup')}else{K.sfx('crash');S.C.shake(10);S.end('Accident ! Distance <b>'+Math.round(S.d/10)+' m</b>')}}});S.o=S.o.filter(function(o){return !o.dead&&o.y<H+80});S.score=Math.round(S.d/10)+S.coins*20},
-    key:function(S,k,down){if(!down)return;if(k==='ArrowLeft'||k==='KeyA'||k==='KeyQ')S.lane=Math.max(0,S.lane-1);if(k==='ArrowRight'||k==='KeyD')S.lane=Math.min(2,S.lane+1)},
-    mouse:function(S,t,x){if(t==='down')S.lane=x<S.x?Math.max(0,S.lane-1):Math.min(2,S.lane+1)},
-    draw:function(S,g){K.bg(g,'#6c9a4a');K.box(g,W/2-240,0,480,H,'#4a4846');for(var l=1;l<3;l++)for(var y=-60;y<H;y+=80)K.box(g,W/2-240+l*160-3,(y+S.d)%560-60,6,40,CR);K.box(g,W/2-246,0,6,H,CR);K.box(g,W/2+240,0,6,H,CR);
-      S.o.forEach(function(o){var x=W/2+(o.l-1)*160;if(o.c){K.circ(g,x,o.y,16,YEL,INK,3);K.mono(g,'€',x,o.y,14,INK)}else{K.box(g,x-30,o.y-46,60,92,o.k,INK,3,10);K.box(g,x-22,o.y-30,44,20,'#bfe8ff',INK,2)}});K.box(g,S.x-30,384,60,92,CR,INK,3,10);K.box(g,S.x-22,444,44,18,'#bfe8ff',INK,2);K.box(g,S.x-30,384,60,10,RED)}});
-
-  /* ===== 61. GRAVITÉ ===== */
-  function gext(S){while(S.seg.length===0||S.seg[S.seg.length-1].x<S.cx+W+200){var last=S.seg[S.seg.length-1],x=last?last.x+last.w:0,w=K.rnd(140,360),gap=S.seg.length<3?0:K.rnd(60,130+S.t);S.seg.push({x:x+gap,w:w,top:Math.random()<.5||S.seg.length<3,bot:Math.random()<.6||S.seg.length<3})
-      var s=S.seg[S.seg.length-1];if(!s.top&&!s.bot)s.bot=true;if(Math.random()<.3&&S.seg.length>3)S.sp.push({x:s.x+s.w/2,top:s.top&&Math.random()<.5})}}
-  PP.mini({id:'mjgravite',intro:'Ton coureur avance tout seul. Inverse la gravité pour passer du sol au plafond et éviter les trous et les pics. Ça accélère.',keys:'Clic, toucher ou <kbd>Espace</kbd>',
-    init:function(S){S.seg=[];S.sp=[];S.cx=0;S.y=420;S.vy=0;S.gd=1;gext(S)},
-    step:function(S,C,dt){var sp=300+S.t*6;S.cx+=sp*dt;gext(S);S.vy+=S.gd*2200*dt;S.y+=S.vy*dt;var px=S.cx+200,on=S.seg.filter(function(s){return px>s.x&&px<s.x+s.w})[0];
-      if(on){if(S.gd>0&&on.bot&&S.y>440&&S.y<470){S.y=440;S.vy=0}if(S.gd<0&&on.top&&S.y<100&&S.y>70){S.y=100;S.vy=0}}if(S.y>H+40||S.y<-40){K.sfx('lose');S.end('Perdu dans le vide ! Distance <b>'+S.score+'</b>');return}
-      S.sp.forEach(function(p){if(Math.abs(p.x-px)<22&&(p.top?S.y<130:S.y>410)){K.sfx('crash');S.end('Aïe, un pic ! Distance <b>'+S.score+'</b>')}});S.score=Math.round(S.cx/10);S.seg=S.seg.filter(function(s){return s.x+s.w>S.cx-100});S.sp=S.sp.filter(function(p){return p.x>S.cx-100})},
-    key:function(S,k,down){if(down&&act(k))gflip(S)},mouse:function(S,t){if(t==='down')gflip(S)},
-    draw:function(S,g){K.bg(g,'#1d1c24');g.save();g.translate(-S.cx,0);S.seg.forEach(function(s){if(s.bot)K.box(g,s.x,456,s.w,90,CR,INK,3);if(s.top)K.box(g,s.x,-6,s.w,90,CR,INK,3)});S.sp.forEach(function(p){g.beginPath();if(p.top){g.moveTo(p.x-18,84);g.lineTo(p.x,120);g.lineTo(p.x+18,84)}else{g.moveTo(p.x-18,456);g.lineTo(p.x,420);g.lineTo(p.x+18,456)}g.fillStyle=RED;g.fill()});g.restore();
-      var y=S.y;g.save();g.translate(200,y);if(S.gd<0)g.scale(1,-1);K.box(g,-12,-32,24,32,YEL,INK,3,6);K.circ(g,4,-24,4,INK);g.restore()}});
-  function gflip(S){var px=S.cx+200,on=S.seg.filter(function(s){return px>s.x&&px<s.x+s.w})[0];if(Math.abs(S.vy)<1||S.t<.2){S.gd=-S.gd;S.vy=S.gd*200;K.sfx('tick')}}
 })();

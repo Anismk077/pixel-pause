@@ -262,7 +262,7 @@
   };
   /* jeux en vue à la souris capturée : le stick droit tourne la caméra, RT = clic gauche, LT = clic droit */
   var LOOKDEF={mv:[WASD],a:['Space'],b:['KeyE'],x:['KeyR'],y:['@wheel'],lb:['KeyC'],rb:['ShiftLeft'],l3:['ShiftLeft'],rt:['@lmb'],lt:['@rmb'],rs:'look'};
-  ['arena','escalade','maze','m3neige','tennis'].forEach(function(id){if(!PROF[id])PROF[id]=LOOKDEF});
+  ['arena','escalade','maze','tennis'].forEach(function(id){if(!PROF[id])PROF[id]=LOOKDEF});
   /* aide affichée sur l'écran 2 */
   var HELP_DEF=[['Stick gauche / croix','Se déplacer (flèches et ZQSD)'],['A','Espace : action, saut'],['B','E : utiliser'],['X','F'],['Y','R'],['RB / L3','Maj'],['LB','C'],['LT','Tab'],['RT','Entrée, ou clic quand le curseur est sorti'],['Stick droit','Curseur (comme une souris)'],['R3','Ranger le curseur'],['Start','Pause'],['Select','Passer en mode menu']];
   var HELP={

@@ -2,7 +2,7 @@
 
 # PIXEL PAUSE.
 
-**142 jeux jouables dans le navigateur, seul, sur le même clavier ou entre potes en ligne.**
+**130 jeux jouables dans le navigateur, seul, sur le même clavier ou entre potes en ligne.**
 
 [![Site en ligne](https://img.shields.io/badge/site-pixelpause.fr-111111?style=for-the-badge)](https://pixelpause.fr)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#stack-technique)
@@ -41,7 +41,7 @@
 Pixel Pause est un site de jeux que j'ai conçu et développé seul, de l'idée à la mise en ligne.
 L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que ce soit, sur PC comme sur téléphone, et jouer avec ses amis grâce à un simple code de salon.
 
-- **142 jeux** (dont 82 mini-jeux, 29 en 3D avec ton perso) : FPS en 3D, course de karts, tower defense, jeux d'ambiance, échecs, casino…
+- **130 jeux** (dont 70 mini-jeux, 27 en 3D avec ton perso) : FPS en 3D, course de karts, tower defense, jeux d'ambiance, échecs, casino…
 - **Multijoueur en ligne** : salons à code, chat, invitations, votes pour le prochain jeu.
 - **Comptes en ligne** : inscription, personnage 3D personnalisable, amis, messages privés, classements.
 - **Aucun framework, aucune étape de build** : du HTML, du CSS et du JavaScript écrits à la main, servis tels quels par GitHub Pages.
@@ -213,7 +213,7 @@ Le fichier `CNAME` relie le site au domaine **pixelpause.fr**, avec HTTPS activ�
 
 | Compétence | Dans ce projet |
 |---|---|
-| Concevoir et développer une solution applicative | Site complet, 142 jeux, architecture modulaire un fichier par jeu |
+| Concevoir et développer une solution applicative | Site complet, 130 jeux, architecture modulaire un fichier par jeu |
 | Gérer le patrimoine informatique | Versionnage Git, numéros de version des fichiers, gestion du cache |
 | Mettre à disposition un service informatique | Hébergement GitHub Pages, nom de domaine, DNS, HTTPS |
 | Travailler en mode projet | Évolutions par versions successives, audit des bugs, corrections suivies |
