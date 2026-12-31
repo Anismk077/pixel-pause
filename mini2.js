@@ -24,19 +24,7 @@
   /* mjcompte retiré (v-tri) */
   function kans(S,i){if(S.show>0)return;if(S.ch[i]===S.n){S.add(1);K.sfx('pickup');knew(S)}else{S.C.shake(6);S.end('C\'était <b>'+S.n+'</b>. Bonnes réponses : <b>'+S.score+'</b>')}}
 
-  /* ===== 25. BÛCHE : lance les couteaux ===== */
-  function blv(S){S.ang=0;S.k=[];S.left=5+Math.min(5,S.lv);S.vs=1.5+S.lv*.3;S.dir=1;var n=Math.min(4,Math.floor(S.lv/2));for(var i=0;i<n;i++)S.k.push(i*6.283/n+K.rnd(.3))}
-  PP.mini({id:'mjbuche',intro:'La bûche tourne. Plante tous tes couteaux dedans sans toucher ceux déjà plantés.',keys:'<kbd>Espace</kbd> ou clic : lancer',
-    init:function(S){S.lv=1;S.fly=null;blv(S)},
-    hud:function(S){return '<span>Niveau <b>'+S.lv+'</b></span><span>Couteaux <b>'+S.left+'</b></span><span>Score <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){if(S.lv>2&&Math.random()<dt*.4)S.dir=-S.dir;S.ang+=S.vs*S.dir*dt*(1+.4*Math.sin(S.t*2));
-      if(S.fly){S.fly.y-=1600*dt;if(S.fly.y<=314){var hit=-S.ang,bad=S.k.some(function(k){var d=Math.abs(((k-hit)%6.283+9.42)%6.283-3.14);return d<.16});S.fly=null;
-        if(bad){K.sfx('crash');S.C.shake(10);S.end('Niveau <b>'+S.lv+'</b> · score <b>'+S.score+'</b>');return}S.k.push(hit);S.add(1);K.sfx('hit');S.left--;if(S.left<=0){S.lv++;S.add(10);K.sfx('win');S.C.pop('Niveau '+S.lv);K.burst(S,W/2,190,'#8a5a3a',40,300);blv(S)}}}},
-    key:function(S,k,down){if(down&&(k==='Space'||k==='Enter')&&!S.fly)S.fly={y:500}},
-    mouse:function(S,t){if(t==='down'&&!S.fly)S.fly={y:500}},
-    draw:function(S,g){K.bg(g,'#2b2622');g.save();g.translate(W/2,190);g.rotate(S.ang);S.k.forEach(function(k){g.save();g.rotate(k);knife(g,0,90+34);g.restore()});K.circ(g,0,0,90,'#a8723a',INK,4);K.circ(g,0,0,60,null,'#8a5a3a',3);K.circ(g,0,0,30,null,'#8a5a3a',3);g.restore();
-      if(S.fly){g.save();g.translate(W/2,S.fly.y);knife(g,0,0);g.restore()}else{g.save();g.translate(W/2,500);knife(g,0,0);g.restore()}for(var i=0;i<S.left;i++)K.box(g,30,500-i*22,10,16,CR)}});
-  function knife(g,x,y){K.box(g,x-5,y-34,10,40,'#d0d0d0',INK,2);K.box(g,x-6,y+6,12,30,RED,INK,2,3)}
+  /* Bûche : refait dans buche.js */
 
   /* ===== 27. PENDU ===== */
   function pnew(S){S.w=K.pick(WL);S.g={};S.miss=0}

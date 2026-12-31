@@ -11,7 +11,7 @@ const {chromium}=require('playwright'),fs=require('fs'),{execFileSync}=require('
       const G=PP[pp],v=[];
       function image(l,h,f){const c=document.createElement('canvas');c.width=l;c.height=h;const x=c.getContext('2d');x.setTransform(l/960,0,0,l/960,0,0);f.peint(x);return c.toDataURL('image/png')}
       function avance(f,s){for(let i=0;i<s*60;i++)f.pas(1/60)}
-      const f=G.film(o.t[0],o.t[1]);(f.p||f.s).c=o.c;avance(f,o.t[2]);const t=image(1280,720,f);
+      const f=G.film(o.t[0],o.t[1]);(f.p||f.s).c=o.c;avance(f,o.t[2]);/* Hextris : attendre un hexagone bien rempli */for(let i=0;f.p&&i<9000&&(f.p.he[0].co.reduce((n,k)=>n+k.length,0)<10||f.p.he[0].bl.length<2);i++)f.pas(1/60);const t=image(1280,720,f);
       o.v.forEach(([q,x,s])=>{const f=G.film(q,x);if(q==='menu')(f.p||f.s).c=o.c;avance(f,s);for(let i=0;i<40;i++){for(let j=0;j<4;j++)f.pas(1/60);v.push(image(896,504,f))}});
       return {t,v}},[pp,F[id]]);
     const w=(n,x)=>fs.writeFileSync(path.join(d,n),Buffer.from(x.split(',')[1],'base64'));w('t.png',im.t);im.v.forEach((x,i)=>w('v'+String(i).padStart(3,'0')+'.png',x));
