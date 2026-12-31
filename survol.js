@@ -12,7 +12,7 @@
     v.style.width=im.clientWidth+'px';v.style.height=im.clientHeight+'px';
     v.addEventListener('playing',function(){v.classList.add('on');c.classList.add('filme')},{once:true});
     v.addEventListener('error',function(){if(film===v){absents[id]=1;arret()}});
-    v.src='mini/v/'+id+'.mp4?v='+(id==='bricks'||id==='pong'||id==='mjinvasion'||id==='mjcroque'?17:id==='reflex'?13:id==='typing'?12:id==='potion'?12:id==='debouche'?14:id==='memory'?13:id==='garde'?14:id==='c4'||id==='blocs'?15:id==='briques'||id==='hockey'||id==='snake'||id==='tanks'?16:id==='saut'?17:/^mj(mot|motsmeles|comptebon|yams)$/.test(id)?18:/^(mjmorpion|mjothello|mjpoints|mjsolitaire)$/.test(id)?19:id==='mines'||id==='mjsudoku'||id==='mjfusion'||id==='mjtaquin'?18:11);c.appendChild(v);var p=v.play();if(p)p.catch(function(){});
+    v.src='mini/v/'+id+'.mp4?v='+(id==='bj'||id==='poker'||id==='roue'||id==='rr'?20:id==='bricks'||id==='pong'||id==='mjinvasion'||id==='mjcroque'?17:id==='reflex'?13:id==='typing'?12:id==='potion'?12:id==='debouche'?14:id==='memory'?13:id==='garde'?14:id==='c4'||id==='blocs'?15:id==='briques'||id==='hockey'||id==='snake'||id==='tanks'?16:id==='saut'?17:/^mj(mot|motsmeles|comptebon|yams)$/.test(id)?18:/^(mjmorpion|mjothello|mjpoints|mjsolitaire)$/.test(id)?19:id==='mines'||id==='mjsudoku'||id==='mjfusion'||id==='mjtaquin'?18:11);c.appendChild(v);var p=v.play();if(p)p.catch(function(){});
   }
   tiles.addEventListener('pointerover',function(e){
     if(e.pointerType==='touch')return;
