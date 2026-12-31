@@ -26,7 +26,7 @@
      Dès que la partie part, le jeu reprend sa place ; les résultats s'affichent sur le jeu, comme en solo. */
   var LOBBY={},OUT={fps:1,surv:1,party:1,tours:1},
     /* jeux où chacun entre de son côté : quand le chef part, les autres partent avec lui */
-    SUIT={bitume:1,bj:1,poker:1,rr:1,navale:1,escalade:1},
+    SUIT={bitume:1,navale:1,escalade:1},
     /* choix du chef parmi plusieurs façons de jouer à plusieurs */
     CHOIX={draw:['online','secret']};
   function lobby(id,v){
