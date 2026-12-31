@@ -26,7 +26,6 @@ PP.pouv=(function(){
     mjbuche:{t:[['god','Aucun raté','Un couteau mal lancé te revient']],a:[]},
     mjbouclier:{t:[['god','Maisons indestructibles','']],a:[]},
     pool:{t:[['god','Coups illimités','Dans les niveaux et les mini-jeux en solo']],a:[]},
-    bricks:{t:[['vies','Vies infinies','']],a:[]},
     saut:{t:[['god','Étoile permanente','Invincible, et tu cours plus vite'],['vies','Vies infinies','Même en tombant dans un trou']],a:[['monde','Monde suivant'],['feu','Pouvoir du feu']]},
     baton:{t:[['god','Invincible',''],['jauge','Tourniquet à volonté','La jauge reste pleine'],['one','Un coup suffit','Même contre les chefs']],a:[]},
     bitume:{t:[['god','Invincible','Toi et ta voiture'],['police','La police te laisse tranquille','Sauf en mode Chaos']],a:[['argent','+10 000 $'],['voiture','Faire apparaître une voiture de sport']]},
