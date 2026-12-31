@@ -14,7 +14,7 @@ window.PP_film=function(id){return 'mini/v/'+id+'.mp4?v='+(/^(navale|mjcroque)$/
     v.style.width=im.clientWidth+'px';v.style.height=im.clientHeight+'px';
     v.addEventListener('playing',function(){v.classList.add('on');c.classList.add('filme')},{once:true});
     v.addEventListener('error',function(){if(film===v){absents[id]=1;arret()}});
-    v.src=PP_film(id);c.appendChild(v);var p=v.play();if(p)p.catch(function(){});
+    v.src=PP_film(id);(c.querySelector('.jc-i')||c).appendChild(v);var p=v.play();if(p)p.catch(function(){});
   }
   tiles.addEventListener('pointerover',function(e){
     if(e.pointerType==='touch')return;
