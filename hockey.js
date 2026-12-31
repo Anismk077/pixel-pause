@@ -5,7 +5,7 @@
    En salon le chef fait tourner la partie ; chez les autres, leur maillet suit leur souris tout de suite. */
 (function(){
   'use strict';
-  var T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,ring=U.ring,cl=U.cl,net=PP.net,PM=12,W=960,H=484,RM=33,RP=19,BD=14,RC=58,GB=100,EQ=['#e2361b','#2f7fe0'];
+  var D=PP_TERRAIN_DESSIN,B=PP_BEAU,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,ring=U.ring,cl=U.cl,net=PP.net,PM=12,W=960,H=484,RM=33,RP=19,BD=14,RC=58,GB=100,EQ=['#e2361b','#2f7fe0'];
   var DIF=T.dif([{t:'Le robot est lent et vise mal',v:300,s:.15},{t:'Le robot défend bien et attaque un peu',v:470,s:.45},{t:'Le robot est rapide et attaque souvent',v:650,s:.72},{t:'Le robot lit les rebonds et frappe fort',v:860,s:1}]);
   var WO=[{n:'La patinoire',c:'#2b6fb8',s:'ville',t:'Envoie le palet dans le but d\'en face',r:{}},
     {n:'La forêt',c:'#2c8f56',s:'foret',t:'Nouveau : des plots font rebondir le palet',r:{plots:3}},
@@ -104,18 +104,14 @@
     [0,1].forEach(function(e){if(p['tp'+e]>0&&(p['tp'+e]-=dt)<=0)p.buts[e]=(p.r.but||[GB,GB])[e]})}
 
   /* ---------- dessin ---------- */
-  function table(g,p){var c=p.c,i;g.fillStyle=Q.nuance(c,-.5);g.fillRect(-60,-60,W+120,H+120);box(g,2,2,W-4,H-4,RC+10,Q.nuance(c,-.15));box(g,BD,BD,W-2*BD,H-2*BD,RC,p.r.fant?'#dfe0f2':'#f4f8f9');
-    g.save();U.box(g,BD,BD,W-2*BD,H-2*BD,RC,'rgba(255,255,255,0)');g.clip();g.fillStyle='rgba(226,54,27,.07)';g.fillRect(0,0,W/2,H);g.fillStyle='rgba(47,127,224,.09)';g.fillRect(W/2,0,W/2,H);
-    g.fillStyle='rgba(20,18,16,.07)';for(i=0;i<171;i++)g.fillRect(38+(i%19)*49,40+Math.floor(i/19)*50,3,3);
-    g.globalAlpha=.55;ring(g,0,H/2,p.buts[0]+34,EQ[0],5);ring(g,W,H/2,p.buts[1]+34,EQ[1],5);g.fillStyle=Q.nuance(c,.25);g.fillRect(W/2-3,0,6,H);ring(g,W/2,H/2,72,Q.nuance(c,.25),6);circ(g,W/2,H/2,9,Q.nuance(c,.25));g.globalAlpha=1;g.restore();
-    [0,1].forEach(function(s){var h=p.buts[s],x=s?W-BD:0;g.fillStyle='#141210';g.fillRect(s?W-BD:-30,H/2-h,BD+30,h*2);box(g,s?W-BD-2:0,H/2-h-8,BD+2,10,3,EQ[s]);box(g,s?W-BD-2:0,H/2+h-2,BD+2,10,3,EQ[s]);var v=volet(p,s);if(v!=null)box(g,s?W-BD-6:-2,v-34,BD+8,68,5,CO.Y)})}
-  function maillet(g,m,c,v,nom){circ(g,m.x+3,m.y+6,m.r,'rgba(20,18,16,.2)');circ(g,m.x,m.y,m.r,Q.nuance(c,-.3));circ(g,m.x,m.y-2,m.r-3,c);circ(g,m.x,m.y-2,m.r*.55,Q.nuance(c,-.22));circ(g,m.x,m.y-4,m.r*.45,Q.nuance(c,.3));if(nom)T.droit(g,v,m.x+(v?-(m.r+13):0),m.y-(v?0:m.r+13),function(g){g.font='700 15px "Inter Tight", system-ui, sans-serif';var w=g.measureText(nom).width+14;box(g,-w/2,-11,w,22,6,'rgba(20,18,16,.8)');lab(g,nom,0,1,15,'#fff')})}
+  function table(g,p){D.patinoire(g,W,H,BD,RC,p.c,p.r.fant);[0,1].forEach(function(s){D.but(g,s,W,H,BD,p.buts[s],EQ[s],volet(p,s),p.h)})}
+  function maillet(g,m,c,v,nom){D.maillet(g,m.x,m.y,m.r,c);if(nom)T.droit(g,v,m.x+(v?-(m.r+13):0),m.y-(v?0:m.r+13),function(g){g.font='700 15px "Inter Tight", system-ui, sans-serif';var w=g.measureText(nom).width+14;box(g,-w/2,-11,w,22,6,'rgba(20,18,16,.8)');lab(g,nom,0,1,15,'#fff')})}
   function peint(p,g,LW,LH,nu){g.fillStyle=Q.nuance(p.c,-.5);g.fillRect(0,0,LW,LH);
     T.vue(g,LW,LH,nu,function(g,v){table(g,p);
-      p.bo.forEach(function(b){var z=1+Math.sin(p.h*5+b.x)*.06;g.globalAlpha=b.t<2?.4+.6*Math.abs(Math.sin(p.h*8)):1;circ(g,b.x,b.y,27*z,'#141210');circ(g,b.x,b.y,23*z,[CO.G,CO.B,CO.R][b.k]);T.droit(g,v,b.x,b.y,function(g){g.fillStyle='#fff';if(b.k===0){circ(g,0,0,12,'#fff');circ(g,0,0,5,CO.G)}else if(b.k===1){g.fillRect(-12,-11,5,22);g.fillRect(7,-11,5,22);g.fillRect(-4,-3,8,6)}else{g.beginPath();g.moveTo(4,-14);g.lineTo(-9,3);g.lineTo(-1,3);g.lineTo(-4,14);g.lineTo(9,-3);g.lineTo(1,-3);g.fill()}});g.globalAlpha=1});
-      if(p.mot==='mur'){var cy=p.cy==null?H/2:p.cy;box(g,W-78,cy-28,60,56,10,'#141210');box(g,W-104,cy-14,36,28,5,'#3a342c');if(p.flash>0)circ(g,W-112,cy,20*p.flash/.15,CO.Y)}
-      p.plots.forEach(function(q){circ(g,q.x+2,q.y+5,q.r,'rgba(20,18,16,.18)');circ(g,q.x,q.y,q.r,'#e0a800');circ(g,q.x,q.y-2,q.r-6,CO.Y);circ(g,q.x,q.y-2,6,'#e0a800')});
-      p.pal.forEach(function(q){var a=p.r.fant?cl((Math.abs(q.x-W/2)-95)/70):1,vi=Math.hypot(q.vx,q.vy);if(a<=0)return;if(vi>330)q.tr.forEach(function(t,i){g.globalAlpha=a*(.02+i*.022);circ(g,t[0],t[1],RP*(.5+i*.055),'#141210')});g.globalAlpha=a;circ(g,q.x+2,q.y+5,RP,'rgba(20,18,16,.2)');circ(g,q.x,q.y,RP,'#141210');ring(g,q.x,q.y,RP-6,q.par&&q.par.eq!=null&&p.r.bonus?EQ[q.par.eq]:'#5b544a',3);g.globalAlpha=1});
+      p.bo.forEach(function(b){var z=1+Math.sin(p.h*5+b.x)*.06;g.globalAlpha=b.t<2?.4+.6*Math.abs(Math.sin(p.h*8)):1;D.socle(g,b.x,b.y,23,[CO.G,CO.B,CO.R][b.k],z,p.h);T.droit(g,v,b.x,b.y,function(g){g.fillStyle='#fff';if(b.k===0){circ(g,0,0,12,'#fff');circ(g,0,0,5,CO.G)}else if(b.k===1){g.fillRect(-12,-11,5,22);g.fillRect(7,-11,5,22);g.fillRect(-4,-3,8,6)}else{g.beginPath();g.moveTo(4,-14);g.lineTo(-9,3);g.lineTo(-1,3);g.lineTo(-4,14);g.lineTo(9,-3);g.lineTo(1,-3);g.fill()}});g.globalAlpha=1});
+      if(p.mot==='mur'){var cy=p.cy==null?H/2:p.cy;B.ombre(g,W-56,cy+8,50,42,.5);PP_ARCADE_DESSIN.rel(g,W-104,cy-14,40,28,5,'#59636e');PP_ARCADE_DESSIN.rel(g,W-78,cy-28,60,56,10,'#3a4047');PP_ARCADE_DESSIN.rel(g,W-68,cy-18,40,36,7,'#2f7fe0');box(g,W-107,cy-16,8,32,3,'#1b1f24');if(p.flash>0)B.halo(g,W-112,cy,60*p.flash/.15,'#ffd23f',1)}
+      p.plots.forEach(function(q){B.ombre(g,q.x+3,q.y+7,q.r*1.25,q.r*1.2,.45);PP_ARCADE_DESSIN.plot(g,q.x,q.y,q.r,p.c,0)});
+      p.pal.forEach(function(q){var a=p.r.fant?cl((Math.abs(q.x-W/2)-95)/70):1,vi=Math.hypot(q.vx,q.vy);if(a<=0)return;var k=q.par&&q.par.eq!=null?EQ[q.par.eq]:null;D.palet(g,q.x,q.y,RP,k,vi>330?q.tr:null,a)});
       p.m.forEach(function(m,i){maillet(g,m,p.salon&&p.m.length>2?Q.nuance(EQ[m.eq],m.no?.28:0):EQ[m.eq],v,p.salon&&!nu?(m.n||'Robot'):'')});T.peintFx(p,g)});
     if(nu)return;var c,d;
     if(p.mot==='match'){c=null;d=p.L?{e:p.sc[1]<=p.L.k3?3:p.sc[1]<=p.L.k2?2:1}:p.duo?'':'Premier à '+p.r.n}else if(p.mot==='tirs'){c=[p.nb+(p.but?' / '+p.but:''),'#3a342c',CO.Y];d=Q.duree(Math.ceil(Math.max(0,p.lim-(p.ph==='jeu'?p.t:0))))}else{c=[p.nb+(p.but?' / '+p.but:''),'#3a342c',CO.Y];d={v:p.vies,sur:3}}

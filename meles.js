@@ -4,7 +4,7 @@
    Un mot = {w, c: [cases], f: 0 ou le numéro du joueur + 1, t: âge}. Une case = y * n + x, dans la grille de départ ; p.rot = quarts de tour à l'écran. */
 (function(){
   'use strict';
-  var T=PP_TERRAIN,B=PP_TABLE,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,M=PP_MOTS,big=U.big,lab=U.lab,box=U.box,cl=U.cl,eo=U.eo,net=PP.net,PM=12,ABC='ABCDEFGHILMNOPRSTU'.split('');
+  var T=PP_TERRAIN,B=PP_TABLE,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,M=PP_MOTS,big=U.big,lab=U.lab,box=PP_MATIERE.box,cl=U.cl,eo=U.eo,net=PP.net,PM=12,ABC='ABCDEFGHILMNOPRSTU'.split('');
   var DD=[[1,0],[0,1],[1,1],[1,-1],[-1,0],[0,-1],[-1,-1],[-1,1]],TR=['#f2a93b','#5cc27a','#6fb0ff','#e88ac0','#b79bff','#ff9170','#5fcfd0','#d9c84a'],COJ=['#ff8a70','#6fb0ff'];
   var DIF=T.dif([{t:'8 mots, en ligne ou en diagonale'},{t:'9 mots, aussi à l\'envers'},{t:'10 mots dans une grille plus grande'},{t:'12 mots, et la liste ne montre que la première lettre'}]),
     BASE=[{n:10,k:8,dir:4,sec:180},{n:10,k:9,dir:8,sec:180},{n:12,k:10,dir:8,sec:180},{n:12,k:12,dir:8,sec:240,cache:1}],ROBS=[15,10.5,7.5,5.5];
@@ -83,7 +83,7 @@
   function caseA(p,L,x,y){var n=p.r.n,m=(n-1)/2,X=(x-L.x)/L.z-.5-m,Y=(y-L.y)/L.z-.5-m,a=-p.rot*Math.PI/2,C=Math.round(Math.cos(a)),S=Math.round(Math.sin(a)),q=Math.round(X*C-Y*S+m),r=Math.round(X*S+Y*C+m);return q>=0&&r>=0&&q<n&&r<n?r*n+q:-1}
   function trait(p,g,L,a,b,c,k,al){var A=pos(p,L,a),Z=pos(p,L,b);if(k<1){Z=[A[0]+(Z[0]-A[0])*k,A[1]+(Z[1]-A[1])*k]}g.globalAlpha=al==null?1:al;g.strokeStyle=c;g.lineWidth=L.z*.74;g.lineCap='round';g.beginPath();g.moveTo(A[0],A[1]);g.lineTo(Z[0]+.01,Z[1]);g.stroke();g.globalAlpha=1}
   function peint(p){return function(g,W,H,nu){p.bt=[];p.nu=nu;var L=place(p,W,H,nu),n=p.r.n,s=L.z*n,i,v=L.v,A,S=p.sel;B.fond(g,W,H,p.c,p.h,ABC);
-    box(g,L.x-6,L.y-1,s+12,s+12,16,'rgba(0,0,0,.28)');box(g,L.x-6,L.y-6,s+12,s+12,16,'#f6f0e2');
+    PP_MATIERE.papier(g,L.x-6,L.y-6,s+12,s+12,16);
     g.save();U.rr(g,L.x-6,L.y-6,s+12,s+12,16);g.clip();
     p.ws.forEach(function(w){if(w.f)trait(p,g,L,w.c[0],w.c[w.c.length-1],w.co,eo(w.t/.3))});
     var se=S&&chemin(p,S.a,S.b);if(se)trait(p,g,L,S.a,S.b,p.r.duo?COJ[p.tj]:CO.Y,1);if(p.ft>0&&p.faux)trait(p,g,L,p.faux[0],p.faux[p.faux.length-1],'#e2361b',1,p.ft/.4*.5);

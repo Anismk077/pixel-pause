@@ -3,7 +3,7 @@
    R (règles) : nc cartes en main (2 ou 3), vu (une carte des autres visible), tapis (tout ou rien), haut (paquet à partir du 6), sec, bb, up (les blindes montent toutes les « up » mains), but, N, elim, quiz */
 (function(){
   'use strict';
-  var K=PP_TABLES,Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,cl=U.cl,ev=K.ev,PM=12,A;
+  var K=PP_TABLES,Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,cl=U.cl,ev=K.ev,PM=12,A;
   var DIF=X.dif([{t:'Les robots suivent presque tout',f:.1},{t:'Les robots jouent correctement',f:.45},{t:'Les robots savent se coucher et bluffer',f:.75},{t:'Les robots calculent leurs chances à chaque coup',f:1}]);
   var WO=[{n:'La cuisine',c:'#1f6b47',s:'foret',t:'Fais la meilleure main de 5 cartes',r:{adv:1}},
     {n:'Le bar',c:'#8f5310',s:'ville',t:'Nouveau : deux robots à la table',r:{adv:2}},

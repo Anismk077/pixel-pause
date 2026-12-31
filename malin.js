@@ -97,7 +97,7 @@ window.PP_MALIN=(function(){
     var P=PP[d.id];P.mk=mk;P.zones=zones;P.d=d;P.A=A;return A}
 
   /* ---------- dessin partagé ---------- */
-  function fond(g,W,H,c,t){g.fillStyle=c;g.fillRect(0,0,W,H);T.motif(g,W,H,t)}
+  function fond(g,W,H,c,t){PP_MATIERE.fond(g,W,H,c);T.motif(g,W,H,t)}
   /* une grille co × li au milieu d'un rectangle : {x, y, cs} */
   function cadre(R,co,li,o){o=o||{};var m=o.m||16,cs=Math.min((R.w-m*2-(o.d||0))/co,(R.h-m*2-(o.b||0))/li,o.max||96);return {cs:cs,x:R.x+(R.w-(o.d||0)-cs*co)/2,y:R.y+(R.h-(o.b||0)-cs*li)/2,w:cs*co,h:cs*li}}
   /* un bouton dessiné dans la toile */

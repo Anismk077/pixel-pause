@@ -4,7 +4,7 @@
    Un coup = la case (+ 100 × taille avec gob). pose() note de quoi défaire, defait() revient en arrière (robots). */
 (function(){
   'use strict';
-  var Q=PP_GRILLES,U=PP_REFLEX.u,box=U.box,cl=U.cl,eo=U.eo,COL=['#e2361b','#2f7fe0','#1f9d5a','#e0a800'],NOM=['Rouge','Bleu','Vert','Jaune'],D4=[[1,0],[0,1],[1,1],[1,-1]],L8=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],FEN={};
+  var Q=PP_GRILLES,U=PP_REFLEX.u,box=PP_MATIERE.box,cl=U.cl,eo=U.eo,COL=['#e2361b','#2f7fe0','#1f9d5a','#e0a800'],NOM=['Rouge','Bleu','Vert','Jaune'],D4=[[1,0],[0,1],[1,1],[1,-1]],L8=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]],FEN={};
   function hasard(a){return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
   function neuf(r,g){r=r||{};var co=r.sup?9:r.co||3,P={co:co,li:co,n:r.n||3,np:r.np||2,dis:r.dis||0,gob:!!r.gob,sup:!!r.sup,b:[],z:-1,q:null,tour:r.prem||1,fin:null,coups:0},i,q=hasard(g||1);
     for(i=0;i<co*co;i++)P.b.push(0);if(P.dis){P.q=[];for(i=0;i<P.np;i++)P.q.push([])}if(P.gob){P.sz=P.b.slice();P.st=[];for(i=0;i<P.np;i++)P.st.push([2,2,2])}if(P.sup)P.gb=[0,0,0,0,0,0,0,0,0];
@@ -70,7 +70,7 @@
   function vise(P,L,x,y,s,clic){if(P.gob&&clic){var b=tailles(P,L).filter(function(b){return x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h})[0];if(b){if(P.st[P.tour-1][b.k])s.ta=b.k;return -2}}
     var c=Math.floor((x-L.x)/L.cs),r=Math.floor((y-L.y)/L.cs);if(c<0||r<0||c>=P.co||r>=P.li)return -1;c+=r*P.co;return P.gob?c+100*taille(P,s):c}
   function dessine(g,P,L,o){var cs=L.cs,co=P.co,ev=o.ev,i,x,y,s=o.s,e=cs*(co>6?.05:.045),cou=o.mien||o.nu,leg=o.mien?coups(P):null;
-    box(g,L.x-12,L.y-8,L.w+24,L.h+24,20,'rgba(0,0,0,.2)');box(g,L.x-12,L.y-12,L.w+24,L.h+24,20,'#1b1815');
+    PP_MATIERE.cadre(g,L.x-15,L.y-15,L.w+30,L.h+30,22,'#241f1b');
     if(P.sup)for(i=0;i<9;i++){var act=!P.fin&&!P.gb[i]&&(P.z<0||P.z===i)&&!ev;box(g,L.x+i%3*3*cs+2,L.y+Math.floor(i/3)*3*cs+2,cs*3-4,cs*3-4,8,act?COL[P.tour-1]:'#3a342c')}
     for(i=0;i<P.b.length;i++){x=L.x+i%co*cs;y=L.y+Math.floor(i/co)*cs;var ma=P.sup?4+(i%9%3===0?2:0):0,X=x+cs/2,Y=y+cs/2,v=P.b[i];
       if(P.sup)box(g,X-cs*.42,Y-cs*.42,cs*.84,cs*.84,5,'#f1ece2');else box(g,x+e,y+e,cs-2*e,cs-2*e,cs*.13,v===9?'#3a342c':'#f1ece2');

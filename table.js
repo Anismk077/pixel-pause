@@ -5,7 +5,7 @@ window.PP_TABLE=(function(){
   'use strict';
   var T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,cl=U.cl,net=PP.net,K='#141210',CR='#f1ece2',N='#1b1815';
   /* fond uni, avec de grands signes très clairs qui montent doucement */
-  function fond(g,W,H,c,t,l){g.fillStyle=c;g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.07)';g.textAlign='center';g.textBaseline='middle';
+  function fond(g,W,H,c,t,l){PP_MATIERE.fond(g,W,H,c);g.fillStyle='rgba(255,255,255,.05)';g.textAlign='center';g.textBaseline='middle';
     for(var i=0;i<11;i++){var z=60+i*47%90,k=(i*.231+t*(.007+i%4*.003))%1;g.font='400 '+z+'px Anton, Impact, sans-serif';g.save();g.translate((i*223+70)%(W+60)-30,H+z-k*(H+z*2));g.rotate((i%5-2)*.13);g.fillText(l[i%l.length],0,0);g.restore()}}
   /* o : c couleur, tc couleur du texte, z taille, off éteint, sel choisi, gros (Anton), r coins, ico(g,x,y) */
   function bouton(p,g,k,x,y,w,h,s,o){o=o||{};if(!p.nu&&!o.off)p.bt.push([k,x,y,w,h]);var dn=p.app===k&&p.h-p.appT<.13,hv=p.vu===k&&!o.off,r=o.r==null?10:o.r,c=o.c||CR,d=dn?4:0;

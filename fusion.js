@@ -3,7 +3,7 @@
    Réglages r : but {k:'tuile', v} | {k:'cmd', l:[[valeur, combien]…]} | {k:'pts', v}, ro, gl (tuiles gelées), bo (bombes), deux (deux tuiles par coup), cmax (coups), tmax, ann (retours en arrière). */
 (function(){
   'use strict';
-  var X=PP_LOGIQUE,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,cl=U.cl,ID='mjfusion',PM=12;
+  var X=PP_LOGIQUE,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,cl=U.cl,ID='mjfusion',PM=12;
   var DIF=T.dif([{t:'Une grande grille de 5 × 5',r:{n:5},cle:'facile'},{t:'La grille classique de 4 × 4',r:{n:4},cle:'solo'},{t:'4 × 4, avec un rocher au milieu',r:{n:4,ro:1},cle:'dur'},{t:'4 × 4, avec deux rochers',r:{n:4,ro:2},cle:'exp'}]);
   var TC={2:['#efe3cd','#5b4a36'],4:['#ecd3a2','#5b4a36'],8:['#f5b35c','#3b2410'],16:['#f28c3a','#fff'],32:['#ec6438','#fff'],64:['#d93a20','#fff'],128:['#c22f6b','#fff'],256:['#8a4bd8','#fff'],512:['#4557d6','#fff'],1024:['#1f8fc4','#fff'],2048:['#129a72','#fff'],4096:['#1b1815','#f3c623'],8192:['#1b1815','#5fe0a0']};
   function teinte(v){return TC[v]||['#1b1815','#ff8a6a']}
@@ -66,7 +66,7 @@
     var n=String(t.v).length,z=c*(n<2?.56:n<3?.5:n<4?.4:.31);if(c>13)big(g,t.v,w/2,w/2,z,t.gl?'#4a86a8':q[1]);
     if(t.gl&&c>24){g.strokeStyle='#8cc4de';g.lineWidth=c*.05;g.strokeRect(c*.07,c*.07,w-c*.14,w-c*.14);g.lineWidth=c*.025;g.beginPath();g.moveTo(c*.12,c*.34);g.lineTo(c*.34,c*.12);g.moveTo(w-c*.12,w-c*.3);g.lineTo(w-c*.3,w-c*.12);g.stroke()}
     if(t.bo&&c>24){U.circ(g,w-c*.13,c*.13,c*.19,t.bo<4?'#e2361b':'#1b1815');big(g,t.bo,w-c*.13,c*.13,c*.24,'#fff')}g.restore()}
-  function dessine(g,s,z,p,o){var K=cadre(s,z),c=K.cs,n=s.n,i,m=c*.08,dx=s.sec>0&&!o.petit?Math.sin(s.sec*60)*s.sec*20:0;box(g,K.x-m-2,K.y-m-2,c*n+2*m+4,c*n+2*m+4,c*.16,'#1b1815');
+  function dessine(g,s,z,p,o){var K=cadre(s,z),c=K.cs,n=s.n,i,m=c*.08,dx=s.sec>0&&!o.petit?Math.sin(s.sec*60)*s.sec*20:0;if(o.petit)box(g,K.x-m-2,K.y-m-2,c*n+2*m+4,c*n+2*m+4,c*.16,'#1b1815');else PP_MATIERE.cadre(g,K.x-m-8,K.y-m-8,c*n+2*m+16,c*n+2*m+16,c*.18,'#241f1b');
     for(i=0;i<n*n;i++){var x=K.x+i%n*c,y=K.y+((i/n)|0)*c,e=c*.055;if(s.ro[i]){rond(g,x+e,y+e,c-2*e,c-2*e,c*.12,'#4a433a');if(c>24){g.fillStyle='#7d7263';g.beginPath();g.moveTo(x+c*.2,y+c*.78);g.lineTo(x+c*.28,y+c*.4);g.lineTo(x+c*.52,y+c*.22);g.lineTo(x+c*.78,y+c*.42);g.lineTo(x+c*.82,y+c*.78);g.fill();g.fillStyle='#968a79';g.beginPath();g.moveTo(x+c*.28,y+c*.4);g.lineTo(x+c*.52,y+c*.22);g.lineTo(x+c*.58,y+c*.48);g.lineTo(x+c*.38,y+c*.56);g.fill()}}else rond(g,x+e,y+e,c-2*e,c-2*e,c*.12,'#3a332c')}
     s.fan.forEach(function(f){tuile(g,K.x+f.x*c+dx,K.y+f.y*c,c,f,1,o.petit)});
     s.g.forEach(function(t){if(!t)return;var k=t.ap!=null&&t.ap<1?U.bo(t.ap):1+Math.sin(cl(t.p/.18)*Math.PI)*.13;tuile(g,K.x+t.x*c+dx,K.y+t.y*c,c,t,k,o.petit)});

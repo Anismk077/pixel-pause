@@ -3,7 +3,7 @@
    En salon, le chef valide chaque coup et l'envoie à tous ; la grille est la même partout. */
 (function(){
   'use strict';
-  var X=PP_C4,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,cl=U.cl,eo=U.eo,net=PP.net,ID='c4',PM=12,S=null,HO=null,A;
+  var X=PP_C4,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,circ=U.circ,cl=U.cl,eo=U.eo,net=PP.net,ID='c4',PM=12,S=null,HO=null,A;
   var DIF=[{id:'easy',n:'Facile',c:'#1f9d5a',t:'Le robot rate souvent des coups',f:.08},{id:'mid',n:'Moyen',c:'#2b6fb8',t:'Le robot se défend, mais il fait des erreurs',f:.4},{id:'hard',n:'Difficile',c:'#b8690c',t:'Le robot prévoit plusieurs coups',f:.68},{id:'exp',n:'Expert',c:'#c42a12',t:'Le robot voit presque tout',f:1}];
   /* les 10 mondes : r = la règle du monde, cad = la couleur de la grille, k = les 4 casse-têtes (gagne en k coups) */
   var WO=[{n:'La cour',c:'#2c8f56',cad:'#2563b8',s:'foret',t:'Aligne 4 jetons avant le robot',r:{},k:[1,1,1,2]},

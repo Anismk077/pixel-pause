@@ -3,7 +3,7 @@
    sans (pièces en moins), sec (secondes par coup), pos (position de départ), prem (2 = le joueur 1 a les noirs). */
 (function(){
   'use strict';
-  var E=PP_ECHECS,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,box=U.box,circ=U.circ,lab=U.lab,big=U.big,cl=U.cl,net=PP.net,INV=false;
+  var E=PP_ECHECS,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,box=PP_MATIERE.box,circ=U.circ,lab=U.lab,big=U.big,cl=U.cl,net=PP.net,INV=false;
   var B='#f6efe0',N='#2b2622',COL=[B,N],CLAIR=[1,0],SV=PP_PLATEAU.SV;
 
   /* ---------- les pièces, dessinées sur un carré de 45 ---------- */
@@ -42,8 +42,8 @@
   function touche(P,s,dx,dy){if(s.prom){s.prom.i=(s.prom.i+dx+4)%4;return}if(s.fl){dx=-dx;dy=-dy}if(!(s.cur>=0)){s.cur=P.b.length-Math.ceil(P.co*1.5);return}var x=Math.max(0,Math.min(P.co-1,s.cur%P.co+dx)),y=Math.max(0,Math.min(P.li-1,Math.floor(s.cur/P.co)+dy));s.cur=y*P.co+x}
   function dessine(g,P,L,o){regleCoul(P);var cs=L.cs,s=o.s||{},ev=o.ev,i,q,c,k,nb=P.b.length,sel=o.mien?s.sel:-1,der=ev?ev.m:o.der;
     if(!o.nu&&s.mot==='duel')prises(g,P,L,s);
-    box(g,L.x-12,L.y-6,L.w+24,L.h+22,14,'rgba(0,0,0,.22)');box(g,L.x-12,L.y-12,L.w+24,L.h+24,14,'#3b2a1c');
-    for(i=0;i<nb;i++){q=xy(P,L,i);c=(i%P.co+Math.floor(i/P.co))%2;g.fillStyle=c?'#b07f50':'#ecd9b4';g.fillRect(q[0]-cs/2,q[1]-cs/2,cs+.5,cs+.5)}
+    PP_MATIERE.cadre(g,L.x-13,L.y-13,L.w+26,L.h+26,14,'#2a1c12','#6b4226');
+    for(i=0;i<nb;i++){q=xy(P,L,i);c=(i%P.co+Math.floor(i/P.co))%2;PP_MATIERE.dalle(g,q[0]-cs/2,q[1]-cs/2,cs,c?'#b07f50':'#ecd9b4',i)}
     if(P.v==='colline')[27,28,35,36].forEach(function(c){q=xy(P,L,c);g.fillStyle='rgba(224,168,0,.5)';g.fillRect(q[0]-cs/2,q[1]-cs/2,cs,cs);if(!P.b[c])Q.etoile(g,q[0],q[1],cs*.2,'rgba(255,255,255,.75)')});
     function teinte(c,t){q=xy(P,L,c);g.fillStyle=t;g.fillRect(q[0]-cs/2,q[1]-cs/2,cs+.5,cs+.5)}
     if(der>=0){teinte(der&63,'rgba(240,196,40,.4)');teinte(der>>6&63,'rgba(240,196,40,.58)')}

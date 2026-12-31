@@ -3,7 +3,7 @@
    le chef distribue les lignes envoyées, compte les K.O. et enchaîne les manches. */
 (function(){
   'use strict';
-  var X=PP_BLOCS,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,cl=U.cl,net=PP.net,ID='blocs',PM=12,S=null,HO=null,CC=null,A;
+  var X=PP_BLOCS,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,circ=U.circ,cl=U.cl,net=PP.net,ID='blocs',PM=12,S=null,HO=null,CC=null,A;
   var DIF=[{id:'easy',n:'Facile',c:'#1f9d5a',t:'Les pièces tombent doucement au début',v:1,pps:.42,e:.22},{id:'mid',n:'Moyen',c:'#2b6fb8',t:'Départ à la vitesse 4',v:4,pps:.7,e:.1},{id:'hard',n:'Difficile',c:'#b8690c',t:'Départ à la vitesse 8',v:8,pps:1.05,e:.04},{id:'exp',n:'Expert',c:'#c42a12',t:'Départ à la vitesse 12, ça tombe très vite',v:12,pps:1.6,e:0}];
   /* les records d'avant la refonte sont ceux de Facile (départ à la vitesse 1) */
   function cle(k,d){return k+(d?'-'+DIF[d].id:'')}

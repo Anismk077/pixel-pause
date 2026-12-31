@@ -4,7 +4,7 @@
    Un coup = case × 8 + direction. Seul, on finit avec une bille ; à plusieurs (« Dernier saut »), celui qui ne peut plus sauter perd. */
 (function(){
   'use strict';
-  var Q=PP_GRILLES,U=PP_REFLEX.u,box=U.box,circ=U.circ,ring=U.ring,cl=U.cl,COL=['#e2361b','#2f7fe0','#1f9d5a','#e0a800'],NOM=['Rouge','Bleu','Vert','Jaune'],D8=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
+  var Q=PP_GRILLES,U=PP_REFLEX.u,box=PP_MATIERE.box,circ=U.circ,ring=U.ring,cl=U.cl,COL=['#e2361b','#2f7fe0','#1f9d5a','#e0a800'],NOM=['Rouge','Bleu','Vert','Jaune'],D8=[[1,0],[0,1],[-1,0],[0,-1],[1,1],[-1,-1],[1,-1],[-1,1]];
   function hasard(a){return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
   /* plateaux : p croix, e européen, l losange, t et T triangles, c4 à c6 carrés */
   function forme(sh){var co=sh==='l'?9:sh==='t'?5:sh==='T'?6:sh[0]==='c'?+sh[1]:7,b=[],x,y,m=(co-1)/2;for(y=0;y<co;y++)for(x=0;x<co;x++){var a=Math.abs(x-m),c=Math.abs(y-m);b.push((sh==='p'?a<2||c<2:sh==='e'?a+c<5:sh==='l'?a+c<5:sh==='t'||sh==='T'?x<=y:true)?0:9)}return {co:co,b:b}}
@@ -38,13 +38,13 @@
 
   /* ---------- dessin ---------- */
   function ou(P,L,c){var x=c%P.co,y=Math.floor(c/P.co);return P.tri?[L.x+(x-y/2+(P.co-1)/2+.5)*L.cs,L.y+(y*.87+.5)*L.cs]:[L.x+(x+.5)*L.cs,L.y+(y+.5)*L.cs]}
-  function bille(g,x,y,r,c){circ(g,x,y+r*.12,r,'rgba(20,18,16,.35)');circ(g,x,y,r,Q.nuance(c,-.22));circ(g,x-r*.05,y-r*.07,r*.9,c);g.beginPath();g.arc(x,y,r*.68,-2.7,-1.6);g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=r*.17;g.lineCap='round';g.stroke()}
+  function bille(g,x,y,r,c){PP_MATIERE.bille(g,x,y,r,c)}
   var BI='#2f7fe0',OR='#f3c623';
   function dessine(g,P,L,o){var cs=L.cs,ev=o.ev,i,d,R=cs*.36,s=o.s,sel=o.mien?s.sel:-1,n=dirs(P),h=[];for(i=0;i<P.b.length;i++)if(P.b[i]!==9)h.push([i].concat(ou(P,L,i)));
     /* la planche suit la forme du plateau */
     function planche(dy,q,c){g.fillStyle=g.strokeStyle=c;g.lineCap='round';g.lineWidth=q*2;g.beginPath();h.forEach(function(a){for(d=0;d<(P.tri?6:2);d++){var v=va(P,a[0],d,1);if(v>=0&&P.b[v]!==9){var b=ou(P,L,v);g.moveTo(a[1],a[2]+dy);g.lineTo(b[0],b[1]+dy)}}});g.stroke();if(!P.tri)h.forEach(function(a){var v=va(P,a[0],4,1);if(v>=0&&P.b[v]!==9&&P.b[a[0]+1]!==9&&P.b[a[0]+P.co]!==9){var b=ou(P,L,v);g.fillRect(a[1],a[2]+dy,b[0]-a[1],b[1]-a[2])}})}
-    planche(cs*.12,cs*.6,'#141210');planche(0,cs*.6,'#141210');planche(0,cs*.53,'#a8703f');
-    h.forEach(function(a){circ(g,a[1],a[2],cs*.27,'#6b4122');if(P.cible===a[0]){ring(g,a[1],a[2],cs*.4,OR,cs*.06);Q.etoile(g,a[1],a[2],cs*.2,OR)}});
+    var x0=L.x-cs,y0=L.y-cs,g1=g;var cf='sol'+P.co+'x'+P.li+(P.tri?1:0)+Math.round(cs*4)+P.b.map(function(z){return z===9?1:0}).join('');g.drawImage(PP_BEAU.cache(cf,L.w+2*cs,L.h+2*cs,function(c2){g=c2;g.translate(-x0,-y0);g.save();g.shadowColor='rgba(0,0,0,.5)';g.shadowBlur=cs*.5;g.shadowOffsetY=cs*.3;planche(cs*.12,cs*.6,'#3a2112');g.restore();planche(0,cs*.6,'#5a3319');planche(0,cs*.57,'#d59a5e');planche(cs*.03,cs*.53,'#a8703f');g.globalCompositeOperation='source-atop';PP_BEAU.grain(g,x0,y0,L.w+2*cs,L.h+cs*1.55,'bois',.45,0,0,.8);g.fillStyle=PP_ARCADE_DESSIN.lin(g,0,y0,0,L.y+L.h,['rgba(255,235,200,.22)','rgba(255,235,200,0)','rgba(0,0,0,.22)']);g.fillRect(x0,y0,L.w+2*cs,L.h+2*cs);g.globalCompositeOperation='source-over';h.forEach(function(a){circ(g,a[1],a[2]+cs*.025,cs*.29,'rgba(255,230,190,.5)');circ(g,a[1],a[2],cs*.28,PP_ARCADE_DESSIN.lin(g,0,a[2]-cs*.28,0,a[2]+cs*.28,['#2a160a','#5a341b','#8a5a34']))});g=g1},PP_BEAU.LG?1.25:2),x0,y0,L.w+2*cs,L.h+2*cs);
+    h.forEach(function(a){if(P.cible===a[0]){ring(g,a[1],a[2],cs*.4,OR,cs*.06);Q.etoile(g,a[1],a[2],cs*.2,OR)}});
     var sauts=o.mien?coups(P):[],pe={};sauts.forEach(function(m){pe[m>>3]=1});
     h.forEach(function(a){var c=a[0],x=a[1],y=a[2],co=c===P.or?OR:BI;if(P.b[c]!==1||ev&&ev.b===c)return;var z=o.fin&&o.fin.w&&o.tf>=0?Math.abs(Math.sin(Math.min(o.tf,1)*Math.PI*2))*cs*.18:0;
       if(o.mien&&s.hov===c&&pe[c]&&sel!==c)ring(g,x,y,R*1.12,'#fff',cs*.05);if(sel===c){ring(g,x,y,cs*.44,'#fff',cs*.06);y-=cs*.1}bille(g,x,y-z,R,co)});

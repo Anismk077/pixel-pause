@@ -5,7 +5,7 @@
    R (règles) : cases (6 ou 8), bal (coups chargés), up (de combien monte la mise), am (amende, en mises), sec, aveu (risque caché), N manches, but, clics, elim, libre */
 (function(){
   'use strict';
-  var K=PP_TABLES,Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,cl=U.cl,ev=K.ev,PM=12,TAU=Math.PI*2,A;
+  var K=PP_TABLES,Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,circ=U.circ,cl=U.cl,ev=K.ev,PM=12,TAU=Math.PI*2,A;
   var DIF=X.dif([{t:'Les robots tirent presque toujours',f:.1},{t:'Les robots se méfient quand le risque monte',f:.45},{t:'Les robots savent passer au bon moment',f:.8},{t:'Les robots calculent chaque coup',f:1}]);
   var WO=[{n:'La grange',c:'#1f6b47',s:'foret',t:'Tire, tourne le barillet ou passe ton tour',r:{adv:1}},
     {n:'La ruelle',c:'#9a5a12',s:'ville',t:'Nouveau : deux robots à la table',r:{adv:2}},

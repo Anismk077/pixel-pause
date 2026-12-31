@@ -18,7 +18,7 @@
      niveau, special     : facultatifs, pour un jeu qui a ses propres sortes de niveaux (Solitaire) */
 window.PP_PLATEAU=function(d){
   'use strict';
-  var Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,cl=U.cl,net=PP.net,ID=d.id,PX=d.px,PM=12,WO=d.mondes,NB=WO.length*PM,S=null,HO=null,A,CC=null,DIF=d.dif,MAXJ=d.maxj||4;
+  var Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,cl=U.cl,net=PP.net,ID=d.id,PX=d.px,PM=12,WO=d.mondes,NB=WO.length*PM,S=null,HO=null,A,CC=null,DIF=d.dif,MAXJ=d.maxj||4;
   function hasard(a){return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
   function graine(q){return 1+Math.floor((q||Math.random)()*1e9)}
   function plur(n,m,x){return n+' '+m+(n>1?x||'s':'')}
@@ -210,6 +210,6 @@ PP_PLATEAU.CT={};
 /* le plateau carré, à gauche et à droite les joueurs (ou dessous sur un téléphone vertical) ; co × li cases, sup = place gardée sous le plateau */
 PP_PLATEAU.cadre=function(co,li,W,H,nu,sup){var v=H>W,hb=nu?0:56,mw=v?W-44:nu?760:520,mh=v?510:H-hb-44-(sup||0),cs=Math.min(mw/co,mh/li,nu?130:v?160:140),w=cs*co,h=cs*li,x=(W-w)/2,y=v?hb+30:hb+(H-hb-h-(sup||0))/2;return {x:x,y:y,w:w,h:h,cs:cs,bas:y+h+14+(sup||0)}};
 /* des ronds qui montent doucement, dans la couleur du monde */
-PP_PLATEAU.fond=function(g,W,H,c,t){g.fillStyle=c;g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.07)';for(var i=0;i<12;i++){var r=34+i*17%60,k=(i*.137+t*(.008+i%4*.003))%1;g.beginPath();g.arc((i*211+90)%(W+80)-40,H+r-k*(H+r*2),r,0,6.29);g.fill()}};
+PP_PLATEAU.fond=function(g,W,H,c,t){PP_MATIERE.fond(g,W,H,c);g.fillStyle='rgba(255,255,255,.045)';for(var i=0;i<12;i++){var r=34+i*17%60,k=(i*.137+t*(.008+i%4*.003))%1;g.beginPath();g.arc((i*211+90)%(W+80)-40,H+r-k*(H+r*2),r,0,6.29);g.fill()}};
 PP_PLATEAU.DIF=[{id:'easy',n:'Facile',c:'#1f9d5a',t:'Le robot rate souvent des coups',f:.08},{id:'mid',n:'Moyen',c:'#2b6fb8',t:'Le robot se défend, mais il fait des erreurs',f:.4},{id:'hard',n:'Difficile',c:'#b8690c',t:'Le robot prévoit plusieurs coups',f:.7},{id:'exp',n:'Expert',c:'#c42a12',t:'Le robot voit presque tout',f:1}];
 PP_PLATEAU.SV='<svg viewBox="0 0 64 34" aria-hidden="true">';

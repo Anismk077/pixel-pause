@@ -3,7 +3,7 @@
    Un coup = la case. Un joueur sans coup possible passe son tour ; la partie finit quand plus personne ne peut jouer. */
 (function(){
   'use strict';
-  var Q=PP_GRILLES,U=PP_REFLEX.u,box=U.box,circ=U.circ,ring=U.ring,cl=U.cl,COL=['#1b1815','#f1ece2','#e2361b','#2f7fe0'],NOM=['Noir','Blanc','Rouge','Bleu'],D8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],POI={};
+  var Q=PP_GRILLES,U=PP_REFLEX.u,box=PP_MATIERE.box,circ=U.circ,ring=U.ring,cl=U.cl,COL=['#1b1815','#f1ece2','#e2361b','#2f7fe0'],NOM=['Noir','Blanc','Rouge','Bleu'],D8=[[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]],POI={};
   function hasard(a){return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
   function neuf(r,g){r=r||{};var co=r.co||8,P={co:co,li:co,np:r.np||2,env:!!r.env,b:[],or:null,tour:r.prem||1,fin:null,coups:0},i,n=co*co,q=hasard(g||1),m=co/2-1;
     for(i=0;i<n;i++)P.b.push(0);var D=P.np<3?[2,1,1,2]:P.np===3?[1,2,3,1]:[1,2,3,4];P.b[m*co+m]=D[0];P.b[m*co+m+1]=D[1];P.b[(m+1)*co+m]=D[2];P.b[(m+1)*co+m+1]=D[3];
@@ -46,9 +46,9 @@
   function lit(s){var co=Math.sqrt(s.length),P={co:co,li:co,np:2,env:false,or:null,b:s.split('').map(Number),tour:1,fin:null,coups:0};return P}
 
   /* ---------- dessin ---------- */
-  function pion(g,p,x,y,r){circ(g,x,y+r*.09,r,Q.nuance(COL[p-1],p===1?.2:-.28));circ(g,x,y-r*.04,r*.96,COL[p-1]);ring(g,x,y-r*.04,r*.66,Q.nuance(COL[p-1],p===1?.16:-.14),r*.09);if(p===1)ring(g,x,y,r*.98,'rgba(255,255,255,.28)',Math.max(1,r*.06))}
+  function pion(g,p,x,y,r){PP_MATIERE.pion(g,x,y,r,COL[p-1])}
   function dessine(g,P,L,o){var cs=L.cs,co=P.co,ev=o.ev,i,x,y,v,fl={},R=cs*.4,ici=o.mien?coups(P):[];
-    box(g,L.x-14,L.y-8,L.w+28,L.h+26,16,'rgba(0,0,0,.2)');box(g,L.x-14,L.y-14,L.w+28,L.h+28,16,'#1b1815');
+    PP_MATIERE.cadre(g,L.x-15,L.y-15,L.w+30,L.h+30,16,'#14331f');
     /* les pions se retournent l'un après l'autre, du plus proche au plus loin */
     if(ev){var mx=ev.m%co,my=Math.floor(ev.m/co),dm=1;ev.l.forEach(function(q){dm=Math.max(dm,Math.max(Math.abs(q[0]%co-mx),Math.abs(Math.floor(q[0]/co)-my)))});ev.l.forEach(function(q){var dd=Math.max(Math.abs(q[0]%co-mx),Math.abs(Math.floor(q[0]/co)-my));fl[q[0]]=[q[1],cl(o.k*(1+dm*.22)*1.35-dd*.22-.12)]})}
     for(i=0;i<P.b.length;i++){x=L.x+i%co*cs;y=L.y+Math.floor(i/co)*cs;v=P.b[i];if(v===9)continue;var X=x+cs/2,Y=y+cs/2;

@@ -3,7 +3,7 @@
    Règles en plus : diag (les deux diagonales), irr (zones tordues), pair (cases vertes = chiffres pairs), som (groupes en pointillés avec leur somme). */
 (function(){
   'use strict';
-  var X=PP_LOGIQUE,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,cl=U.cl,net=PP.net,ID='mjsudoku',PM=12;
+  var X=PP_LOGIQUE,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,cl=U.cl,net=PP.net,ID='mjsudoku',PM=12;
   var DIF=T.dif([{t:'Beaucoup de chiffres donnés',tr:36,cle:'facile'},{t:'Le classique, un peu plus vide',tr:45,cle:'solo'},{t:'Peu de chiffres, il faut chercher',tr:51,cle:'dur'},{t:'Presque vide, pour les champions',tr:56,cle:'exp',fort:1}]);
   var WO=[{n:'L\'école',c:'#2b6fb8',s:'ville',t:'De petites grilles de 4 chiffres pour apprendre',r:{n:4}},
     {n:'Le jardin',c:'#2c8f56',s:'foret',t:'Nouveau : 6 chiffres, et des carrés allongés',r:{n:6}},
@@ -66,7 +66,7 @@
   var ZC=['#f7d9c4','#cfe3f6','#d6eecb','#f8e7a8','#e4d3f3','#c9ece6','#f6ccd6','#e3ddc9','#d3d9ea'];
   function cadre(s,z){var cs=Math.floor(Math.min(z.w-12,z.h-12)/s.n*2)/2;return {cs:cs,x:z.x+(z.w-cs*s.n)/2,y:z.y+(z.h-cs*s.n)/2}}
   function dessine(g,s,z,p,o){var K=cadre(s,z),c=K.cs,n=s.n,i,sx=s.sel%n,sy=(s.sel/n)|0,act=!o.nu&&!o.petit&&!s.fini,sv=act?s.g[s.sel]:0,nuit=s.r.nuit&&!s.fini&&!o.petit;
-    box(g,K.x-6,K.y-6,c*n+12,c*n+12,10,'#1b1815');
+    if(o&&o.petit)box(g,K.x-6,K.y-6,c*n+12,c*n+12,10,'#1b1815');else PP_MATIERE.cadre(g,K.x-13,K.y-13,c*n+26,c*n+26,14,'#1b1815');
     for(i=0;i<n*n;i++){var a=i%n,b=(i/n)|0,x=K.x+a*c,y=K.y+b*c,mx=x+c/2,my=y+c/2,vu=a===sx||b===sy||s.zo[i]===s.zo[s.sel],v=s.g[i];
       g.fillStyle=s.r.irr?ZC[s.zo[i]%9]:'#f4ecda';g.fillRect(x,y,c,c);
       if(s.r.diag&&(a===b||a+b===n-1)){g.fillStyle='rgba(233,140,40,.28)';g.fillRect(x,y,c,c)}
