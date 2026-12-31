@@ -10,7 +10,7 @@
    table(g,W,H,c)              : le fond éclairé des jeux de plateau et de cartes */
 window.PP_BEAU=(function(){
   'use strict';
-  var LG=!!window.PP_LEGER,IM={},NI=0,SP={},TX={},PT=typeof WeakMap==='function'?new WeakMap():null;
+  var LG=!!window.PP_LEGER,LG0=LG,IM={},NI=0,SP={},TX={},PT=typeof WeakMap==='function'?new WeakMap():null;
   function toile(w,h){var c=document.createElement('canvas');c.width=Math.max(1,Math.ceil(w));c.height=Math.max(1,Math.ceil(h));return c}
   function cache(k,w,h,f,z){var i=IM[k];if(i)return i;if(NI>260){IM={};NI=0}z=z||(LG?1.75:2.5);i=toile(w*z,h*z);var g=i.getContext('2d');g.scale(z,z);f(g,w,h);IM[k]=i;NI++;return i}
   function rgb(c){if(c.charAt(0)!=='#'){var m=c.match(/[\d.]+/g);return [+m[0],+m[1],+m[2]]}if(c.length<6)c='#'+c[1]+c[1]+c[2]+c[2]+c[3]+c[3];var n=parseInt(c.slice(1),16);return [n>>16,n>>8&255,n&255]}
@@ -63,5 +63,6 @@ window.PP_BEAU=(function(){
     grain(g,x,y,w,h,'eau',.2,t*7,t*4,.75*z);if(!LG)grain(g,x,y,w,h,'eau',.13,-t*9+40,t*5+90,.48*z)}
   function vignette(g,x,y,w,h,a){var i=cache('vig',64,64,function(g){var d=g.createRadialGradient(32,30,14,32,32,46);d.addColorStop(0,'rgba(0,0,0,0)');d.addColorStop(1,'rgba(0,0,0,1)');g.fillStyle=d;g.fillRect(0,0,64,64)},1),o=g.globalAlpha;g.globalAlpha=o*a;g.drawImage(i,x,y,w,h);g.globalAlpha=o}
   function table(g,W,H,c){var i=cache('table'+c+W+'x'+H,W,H,function(g){g.fillStyle=ton(c,-.22);g.fillRect(0,0,W,H);grain(g,0,0,W,H,'feutre',.16);var d=g.createRadialGradient(W/2,H*.42,20,W/2,H*.45,Math.hypot(W,H)*.6);d.addColorStop(0,rgba(ton(c,.32),.55));d.addColorStop(.45,rgba(c,.25));d.addColorStop(1,'rgba(0,0,0,.52)');g.fillStyle=d;g.fillRect(0,0,W,H)},LG?1:1.5);g.drawImage(i,0,0,W,H)}
-  return {cache:cache,ton:ton,rgba:rgba,al:al,halo:halo,ombre:ombre,pose:pose,rond:rond,flamme:flamme,fumee:fumee,explosion:explosion,gerbe:gerbe,grain:grain,eau:eau,vignette:vignette,table:table,LG:LG};
+  return {cache:cache,ton:ton,rgba:rgba,al:al,halo:halo,ombre:ombre,pose:pose,rond:rond,flamme:flamme,fumee:fumee,explosion:explosion,gerbe:gerbe,grain:grain,eau:eau,vignette:vignette,table:table,LG:LG0,
+    /* eco(true) : dessin plus simple, pour les petites démonstrations du menu et du parcours */eco:function(v){LG=LG0||!!v}};
 })();

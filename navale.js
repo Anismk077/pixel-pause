@@ -239,7 +239,7 @@
   /* ---------- démonstrations : on voit la flotte et les obus qui tombent ---------- */
   function film(q,x){var i=film.i=(film.i||0)+1,s,M=q==='niveau'?WO[niveau(x).w]:q==='mini'?WO[{casse:5,tirs:0,salve:3,eclair:6}[x]||0]:WO[(Math.floor(Math.min(NB-1,A.etoiles().length)/PM)+i-1)%WO.length],fini=0,L=q==='niveau'&&niveau(x);
     if(L&&L.t==='casse'||q==='mini'&&x==='casse')s=mkCasse([L?L.g:un(Math.random,PP_NAVALE.k2)],{c:M.c});else{s=mkTirs({N:L?Math.min(12,L.r.N):[10,8,10][i%3],il:L?L.r.il:i%3===2?12:0},{c:M.c});for(var k=0;k<(q==='menu'?14:8);k++){var r=resout(s.P,s.V,robot(s.P,.9));if(r&&!r.mort)applique(s.P,r)}}
-    s.j[0].bot=.8;s.live=false;s.ph='jeu';s.vit=x==='eclair'?2.2:x==='salve'?1.7:1.1;s.fin=function(){fini=1};if(s.mot==='casse')s.vit=.7;return {s:s,pas:function(dt){pas(s,dt);return fini||s.h>60},peint:function(g){peint(s,g,960,540,1)}}}
+    s.j[0].bot=.8;s.live=false;s.ph='jeu';s.vit=x==='eclair'?2.2:x==='salve'?1.7:1.1;s.fin=function(){fini=1};if(s.mot==='casse')s.vit=.7;return {s:s,pas:function(dt){pas(s,dt);return fini||s.h>60},peint:function(g){PP_BEAU.eco(1);peint(s,g,960,540,1);PP_BEAU.eco(0)}}}
 
   /* ---------- salon : chaque joueur envoie sa flotte au chef, qui valide les tirs et les montre à tous ---------- */
   var SV='<svg viewBox="0 0 64 34" aria-hidden="true">',MOD={normal:['Classique','Touché, tu rejoues. Le dernier à flot gagne',SV+'<path class="w" d="M4 13h40c6 0 12 4 16 7-4 3-10 6-16 6H8z"/><path class="a" d="M18 6h12v7H18z"/></svg>'],salve:['La salve','Trois obus par tour, touché ou pas',SV+'<circle class="b" cx="12" cy="17" r="8"/><circle class="b" cx="32" cy="17" r="8"/><circle class="b" cx="52" cy="17" r="8"/></svg>'],
