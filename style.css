@@ -745,27 +745,7 @@ body.fs-mode::after{content:"";position:fixed;inset:0;background:#000;z-index:99
 .arch-sight.full .arch-pow i{background:#f3c623}
 .stage canvas.arch-mini,.arch-mini{position:absolute;right:12px;top:12px;width:min(13vh,96px);height:min(13vh,96px);border-radius:50%;box-shadow:0 0 0 3px #141210,4px 4px 0 3px rgba(20,18,16,.5);pointer-events:none;z-index:4}
 
-/* v-quiz2 : choix des thèmes du Quiz (dans l'écran d'accueil du jeu) */
-#quiz-ov{justify-content:flex-start;overflow-y:auto;padding:14px 18px;gap:10px}#quiz-ov>h3{font-size:clamp(20px,3vw,28px)}
-#quiz-ov>h3{margin-top:auto}#quiz-ov>button{margin-bottom:auto}
-.qz-pick{width:100%;max-width:900px;display:flex;flex-direction:column;gap:10px}
-.qz-ths{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:5px}
-.qz-th{all:unset;cursor:pointer;display:grid;grid-template-columns:28px 1fr;grid-template-rows:auto auto;column-gap:5px;text-align:left;padding:5px 7px;border:2px solid rgba(241,236,226,.35);background:rgba(20,18,16,.6);color:#f1ece2;transition:transform .12s,border-color .12s,background .12s;border-radius:var(--r)}
-.qz-th:hover{border-color:#f1ece2;transform:translateY(-2px)}
-.qz-th i{grid-row:1/3;font-style:normal;font-size:20px;align-self:center}
-.qz-th b{font:400 14px/1.1 var(--display);text-transform:uppercase;letter-spacing:.02em}
-.qz-th small{font:500 10.5px/1.25 var(--mono);color:rgba(241,236,226,.6)}
-.qz-th.on{background:#f1ece2;color:#141210;border-color:#f1ece2;box-shadow:none}.qz-th.on small{color:#5a534a}
-.qz-th.qz-day{border-color:#f3c623}.qz-th.qz-day.on{box-shadow:none}
-.qz-opts{display:flex;flex-wrap:wrap;gap:6px;align-items:center;justify-content:center;font:600 12px var(--mono);color:rgba(241,236,226,.7)}
-.qz-opts.off{opacity:.35;pointer-events:none}
-.qz-opts span{margin:0 4px 0 10px;text-transform:uppercase;letter-spacing:.06em}
-.qz-opts button{all:unset;cursor:pointer;padding:5px 10px;border:2px solid rgba(241,236,226,.35);color:#f1ece2;border-radius:var(--r)}
-.qz-opts button.on{background:#f1ece2;color:#141210;border-color:#f1ece2}
-.qz-ro{font:600 14px var(--mono);color:#f3c623;border:2px dashed rgba(241,236,226,.35);padding:10px 14px;border-radius:var(--r)}
-@media (max-width:700px){.qz-ths{grid-template-columns:repeat(2,1fr)}.qz-th small{display:none}#quiz-ov{padding:10px}}
-
-/* emotes en jeu (Quiz, Dessine et devine) */
+/* emotes en jeu (Dessine et devine) */
 @keyframes agEmo{0%{opacity:0;transform:translateY(30px) scale(.4)}12%{opacity:1;transform:translateY(0) scale(1.15)}22%{transform:translateY(-6px) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateY(-200px) scale(.9)}}
 
 /* Dessine et devine v2 : outils (couleurs, tailles, gomme, annuler) */
@@ -775,8 +755,5 @@ body.fs-mode::after{content:"";position:fixed;inset:0;background:#000;z-index:99
 .dw-tools .primary,.dw-tools .ghost{padding:6px 12px;font-size:13px}
 #dw-in:disabled{opacity:.55}
 .dw-chat b[style]{font-weight:700}
-/* sur téléphone, l'écran d'accueil du Quiz prend toute la hauteur utile au lieu d'être coincé dans le cadre 16:9 */
-@media (max-width:700px){#v-quiz .stage:has(>#quiz-ov:not([hidden]))>canvas{visibility:hidden;position:absolute}#v-quiz .stage:has(>#quiz-ov:not([hidden]))>#quiz-ov{position:relative;inset:auto;overflow:visible;min-height:300px}}
-
 /* v93.8 : le mode « En ligne » des jeux n'apparaît que quand on est dans un salon (on lance le jeu en ligne depuis le salon) */
 body:not(.pp-inroom) .mode[data-m="online"],body:not(.pp-inroom) .mm-b[data-m="online"],body:not(.pp-inroom) .mm-b[data-m="v1"],body:not(.pp-inroom) [data-twd="online"],body:not(.pp-inroom) [data-mzm="online"]{display:none!important}

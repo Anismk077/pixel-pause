@@ -1,6 +1,8 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-31 11:33", "quoi": "12 autres jeux retirés : Burger, Créneau, Squash, Gravité, Trois voies, Orbite, Abeille, Défense antiaérienne, Sous-marin, Saut en longueur, Boules de neige et Danse. Il reste 130 jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-12-jeux-retires.jpg", "commit": ""},
+    {"date": "2026-12-31 11:20", "quoi": "14 jeux retirés : Tape-taupe, Écho, Quiz, Rebond, Tir aux pigeons, Passerelle, Corde à sauter, Crêpes, Glouton, Lasers, Western, Ballons, Mouches et Luge. Il reste 142 jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-14-jeux-retires.jpg", "commit": ""},
     {"date": "2026-12-31 10:58", "quoi": "Quatre en ligne et Blocs ont une nouvelle interface : un parcours de 120 niveaux chacun, des mini-jeux, quatre difficultés, des robots, et des règles au choix en salon. Les anciens records sont gardés.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-quatre-et-blocs.jpg", "commit": ""},
     {"date": "2026-12-30 16:41", "quoi": "L'icône du site est maintenant un vrai fichier image que Google peut afficher dans ses résultats, à la place du globe gris.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-icone-google.jpg", "commit": ""},
     {"date": "2026-12-30 16:34", "quoi": "21 jeux de plus ont leur page pour Google, avec leurs règles et leurs modes : Pixel Kart, Zone Morte, Mot imposteur, Bataille navale, Mini-golf… Ça fait 26 jeux en tout.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-30-pages-google-suite.jpg", "commit": ""},
