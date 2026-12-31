@@ -43,28 +43,6 @@
     key:function(S,k,down){if(!down)return;var z=S.p.indexOf(0),d={ArrowLeft:1,ArrowRight:-1,ArrowUp:4,ArrowDown:-4}[k];if(!d)return;var i=z+d;if(i<0||i>15||(Math.abs(d)===1&&Math.floor(i/4)!==Math.floor(z/4)))return;ttry(S,i)},
     draw:function(S,g){K.bg(g,'#2b2622');S.p.forEach(function(v,i){if(!v)return;var x=W/2-220+(i%4)*110,y=50+Math.floor(i/4)*110;K.box(g,x+4,y+4,102,102,v===i+1?GRN:CR,INK,3,10);K.txt(g,String(v),x+55,y+57,48,INK)})}});
 
-  /* ===== 9. MORPION ===== */
-  var LINES=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
-  function mwin(b){for(var i=0;i<8;i++){var l=LINES[i];if(b[l[0]]&&b[l[0]]===b[l[1]]&&b[l[1]]===b[l[2]])return b[l[0]]}return b.indexOf(0)<0?3:0}
-  function mmx(b,p){var w=mwin(b);if(w===2)return [10];if(w===1)return [-10];if(w===3)return [0];var best=p===2?[-99]:[99];for(var i=0;i<9;i++)if(!b[i]){b[i]=p;var s=mmx(b,3-p)[0]*.9;b[i]=0;if(p===2?s>best[0]:s<best[0])best=[s,i]}return best}
-  function mround(S){S.b=[0,0,0,0,0,0,0,0,0];S.turn=S.first;S.first=3-S.first;S.msg='';S.wait=0}
-  PP.mini({id:'mjmorpion',rec:false,
-    vs:{n:2,regle:'Aligne 3 symboles. Le premier à 3 manches gagne.',get:function(S){return {b:S.b,pts:S.pts,turn:S.turn,wait:S.wait>0?1:0,msg:S.msg,first:S.first}},set:function(S,o){if(o.b.join()!==S.b.join())K.sfx(o.wait?'pickup':'ui');Object.assign(S,o)},
-      act:function(S,i,a){if(S.wait>0||S.turn!==i+1||!(a>=0&&a<9))return;mplay(S,a);if(S.wait>0){var w=mwin(S.b);S.msg=w<3?K.vsName(S,w-1)+' gagne la manche':'Égalité'}},
-      input:function(S,e){if(e.m==='down'){var c=Math.floor((e.x-W/2+240)/160),r=Math.floor((e.y-30)/160);return c>=0&&c<3&&r>=0&&r<3?r*3+c:null}var m=e.down&&/^(Digit|Numpad)([1-9])$/.exec(e.k||'');return m?+m[2]-1:null},
-      step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){if(S.pts[1]>=3||S.pts[2]>=3)S.vsEnd(S.pts[1]>=3?0:1,'<b>'+Math.max(S.pts[1],S.pts[2])+' – '+Math.min(S.pts[1],S.pts[2])+'</b>');else mround(S)}}},
-      hud:function(S){return '<span>✕ '+PP.esc(K.vsName(S,0))+' <b>'+S.pts[1]+'</b> – <b>'+S.pts[2]+'</b> '+PP.esc(K.vsName(S,1))+' ◯</span><span><b>'+PP.esc(S.msg||(S.duel.me===S.turn-1?'À toi':'Au tour de '+K.vsName(S,S.turn-1)))+'</b></span>'}},intro:function(m){return m==='duel'?'Joueur X contre joueur O sur le même écran. Le premier à 3 manches gagne.':'Aligne 3 symboles avant l\'ordi. Le premier à 3 manches gagne.'},keys:'Clic ou toucher · touches <kbd>1</kbd> à <kbd>9</kbd>',
-    init:function(S){S.pts=[0,0,0];S.first=1;mround(S)},
-    hud:function(S){return '<span>X <b>'+S.pts[1]+'</b> – <b>'+S.pts[2]+'</b> O</span><span>'+(S.msg||(S.turn===1?'Au tour de X':'Au tour de O'))+'</span>'},
-    step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){if(S.pts[1]>=3||S.pts[2]>=3){var x=S.pts[1]>=3;if(S.mode!=='duel'&&x)S.win('Tu gagnes <b>'+S.pts[1]+' – '+S.pts[2]+'</b> !');else S.end(S.mode==='duel'?'<b>'+(x?'X':'O')+'</b> gagne '+Math.max(S.pts[1],S.pts[2])+' – '+Math.min(S.pts[1],S.pts[2])+' !':'L\'ordi gagne '+S.pts[2]+' – '+S.pts[1]+'.')}else mround(S)}return}
-      if(S.mode!=='duel'&&S.turn===2){S.ai=(S.ai||0)+dt;if(S.ai>.45){S.ai=0;var r=Math.random()<(S.mode==='facile'?.5:.1)?null:mmx(S.b,2)[1];if(r==null){var e=[];S.b.forEach(function(v,i){if(!v)e.push(i)});r=K.pick(e)}mplay(S,r)}}},
-    mouse:function(S,t,x,y){if(t!=='down')return;var c=Math.floor((x-W/2+240)/160),r=Math.floor((y-30)/160);if(c>=0&&c<3&&r>=0&&r<3)mhuman(S,r*3+c)},
-    key:function(S,k,down){var m=/^(Digit|Numpad)([1-9])$/.exec(k);if(down&&m)mhuman(S,+m[2]-1)},
-    draw:function(S,g){K.bg(g,'#2b2622');for(var i=1;i<3;i++){K.line(g,W/2-240+i*160,40,W/2-240+i*160,500,CR,6);K.line(g,W/2-230,30+i*160,W/2+230,30+i*160,CR,6)}
-      S.b.forEach(function(v,i){var x=W/2-160+(i%3)*160,y=110+Math.floor(i/3)*160;if(v===1){K.line(g,x-45,y-45,x+45,y+45,RED,12);K.line(g,x+45,y-45,x-45,y+45,RED,12)}if(v===2)K.circ(g,x,y,48,null,YEL,12);if(!v)K.mono(g,String(i+1),x,y,16,'rgba(241,236,226,.18)')})}});
-  function mhuman(S,i){if(S.wait>0||(S.mode!=='duel'&&S.turn!==1))return;mplay(S,i)}
-  function mplay(S,i){if(S.b[i]||S.wait>0)return;S.b[i]=S.turn;K.sfx('ui');var w=mwin(S.b);if(w){if(w<3){S.pts[w]++;S.msg=(w===1?'X':'O')+' gagne la manche';K.sfx(w===1||S.mode==='duel'?'pickup':'hurt')}else S.msg='Égalité';S.wait=1.3}else S.turn=3-S.turn}
-
   /* ===== 10. ALLUMETTES : ne prends pas la dernière ===== */
   /* mjnim retiré (v-tri) */
   function ntake(S,k){if(k>S.n)return;S.n-=k;K.sfx('ui');S.msg=(S.mode==='duel'?'Joueur '+(S.turn+1):S.turn?'L\'ordi':'Tu')+(S.mode!=='duel'&&!S.turn?' prends ':' prend ')+k;if(S.n<=0){if(S.mode==='duel')S.end('Le joueur '+(S.turn+1)+' a pris la dernière : <b>joueur '+(2-S.turn)+' gagne !</b>');else if(S.turn)S.win('L\'ordi a pris la dernière. <b>Tu gagnes !</b>');else S.end('Tu as pris la dernière… <b>l\'ordi gagne</b>.');return}S.turn=1-S.turn}

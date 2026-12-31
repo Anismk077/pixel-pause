@@ -1,0 +1,9 @@
+/* Pixel Pause — Morpion, Othello, Points et carrés, Solitaire, Bataille navale : icônes du menu et du salon. Le reste vient de grilles.css. */
+:is(.ic-pl,.ic-ot,.ic-pc,.ic-nv) .n{fill:var(--rx)}:is(.ic-pl,.ic-ot,.ic-pc,.ic-nv) .s{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}.ic-pl .s.n2{stroke:var(--rx)}
+.ic-pl .l{animation:grLig calc(1.1s*var(--v,1)) calc(var(--i)*-.4s) steps(2,jump-none) infinite alternate}
+.ic-ot circle{transform-box:fill-box;transform-origin:center;animation:plTourne calc(2s*var(--v,1)) ease-in-out infinite}.ic-ot .n{animation-delay:-1s}@keyframes plTourne{0%,60%,100%{transform:none}80%{transform:scaleX(.08)}}
+.ic-pc .l{stroke:var(--rx);stroke-dasharray:20;animation:plTrait calc(3.2s*var(--v,1)) calc(var(--i,0)*.35s) ease-in-out infinite}@keyframes plTrait{0%{stroke-dashoffset:20}18%,80%{stroke-dashoffset:0}100%{stroke-dashoffset:20}}
+.ic-nv .b{animation:plVogue calc(1.8s*var(--v,1)) ease-in-out infinite alternate}@keyframes plVogue{from{transform:translateY(-1.5px) rotate(-2deg)}to{transform:translateY(1.5px) rotate(2deg)}}.ic-nv .b{transform-box:fill-box;transform-origin:center}
+.ic-j .v{fill:none;stroke:currentColor;stroke-width:1.5;animation:none}
+.gr-ms .k{fill:#141210;stroke:#8a8378;stroke-width:1.5}.gr-ms .w{fill:#f1ece2;stroke:#8a8378;stroke-width:1.5}
+@media (prefers-reduced-motion:reduce){:is(.ic-pl,.ic-ot,.ic-pc,.ic-nv) *{animation:none!important}}
