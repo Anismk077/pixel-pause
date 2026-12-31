@@ -22,10 +22,11 @@
     shuggers:[['ag-shuggers-lvl','Niveau',0,'niv']],edelweiss:[['ag-edelweiss-fleurs','Edelweiss',0,'']],hexgl:[['ag-hexgl-t','Chrono',1,'dec']],briques:[['ag-briques-h','Étages',0,'']],radius:[['ag-radius-pts','Score',0,' pts']],hextris:[['ag-hextris-pts','Score',0,' pts']],
     tours:[['ag-tours-cr','Tours détruites',0,'']],
     term:[['ag-term-t','Histoire',1,' s'],['ag-term-pts','Chrono',0,'']],
-    blocs:[['ag-blocs-pts','Marathon',0,' pts'],['ag-blocs-sprint','Sprint',1,' s'],['ag-blocs-chrono','2 minutes',0,' pts']],saut:[['ag-saut-pts','Aventure',0,' pts'],['ag-saut-hard','Expert',0,' pts'],['ag-saut-duo','2 joueurs',0,' pts']],
+    blocs:[['ag-blocs-et','Étoiles',0,' ★'],['ag-blocs-pts','Marathon',0,' pts'],['ag-blocs-sprint','Sprint',1,' s'],['ag-blocs-chrono','2 minutes',0,' pts'],['ag-blocs-pts-mid','Marathon, moyen',0,' pts'],['ag-blocs-pts-hard','Marathon, difficile',0,' pts'],['ag-blocs-pts-exp','Marathon, expert',0,' pts'],['ag-blocs-sprint-mid','Sprint, moyen',1,' s'],['ag-blocs-sprint-hard','Sprint, difficile',1,' s'],['ag-blocs-sprint-exp','Sprint, expert',1,' s'],['ag-blocs-chrono-mid','2 minutes, moyen',0,' pts'],['ag-blocs-chrono-hard','2 minutes, difficile',0,' pts'],['ag-blocs-chrono-exp','2 minutes, expert',0,' pts']],saut:[['ag-saut-pts','Aventure',0,' pts'],['ag-saut-hard','Expert',0,' pts'],['ag-saut-duo','2 joueurs',0,' pts']],
     bitume:[['ag-bitume-cash','Argent',0,' $'],['ag-bitume-chaos','Chaos',0,' s']],
     arena:[['ag-arena-kills','Kills en une partie',0,' kills']],
     /* jeux sans score : seulement les victoires (ajoutées juste en dessous) */
+    c4:[['ag-c4-et','Étoiles',0,' ★'],['ag-c4-casse-easy','Casse-têtes, facile',0,''],['ag-c4-casse-mid','Casse-têtes, moyen',0,''],['ag-c4-casse-hard','Casse-têtes, difficile',0,''],['ag-c4-casse-exp','Casse-têtes, expert',0,'']],
     sumo:[],foot:[],imp:[],party:[],draw:[],chess:[],tennis:[],prob:[['st-prob-cite','Le plus cité',0,' fois']],
     m3penalty:[['ag-m3penalty-but','Buts',0,' / 10'],['ag-m3penalty-arret','Arrêts',0,' / 10']],m3neige:[['ag-m3neige-solo','Record',0,' pts']],cisco:[['ag-cisco-et','Étoiles',0,' ★']],
     bj:[['ag-bj-chips','Jetons',0,' jetons']],poker:[['ag-poker-chips','Jetons',0,' jetons']],roue:[['ag-roue-chips','Jetons',0,' jetons']],rr:[['ag-rr-chips','Jetons',0,' jetons']],
