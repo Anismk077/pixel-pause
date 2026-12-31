@@ -398,7 +398,7 @@
   /* tomber, se faire relever */
   /* pose des autres joueurs : arme dans la main, visée, accroupi, glissade, course */
   function coopPose(r,dt,mv,pt){var p=r.m.userData.parts;if(!p||!p.knees)return;
-    if(r.gunShown!==(r.w||'pistol')){if(r.gunM&&r.gunM.parent)r.gunM.parent.remove(r.gunM);var gm=buildGun(r.w||'pistol',0x2a2724);gm.rotation.x=-Math.PI/2;gm.position.set(.01,-.34,-.02);gm.scale.setScalar(1.05);gm.traverse(function(o){o.raycast=function(){}});p.elbows[1].add(gm);r.gunM=gm;r.gunShown=r.w||'pistol'}
+    if(r.gunShown!==(r.w||'pistol')){if(r.gunM&&r.gunM.parent)r.gunM.parent.remove(r.gunM);var gm=buildGun(r.w||'pistol',0x2a2724);gm.rotation.x=-Math.PI/2;gm.position.set(0,-.285,-.03);gm.scale.setScalar(1);gm.traverse(function(o){o.raycast=function(){}});p.elbows[1].add(gm);r.gunM=gm;r.gunShown=r.w||'pistol'}
     var k=Math.min(1,dt*14),cr=r.sl?0:(r.cr||0),aim=!!r.am;r.pz=r.pz||{};var Z=r.pz;function to(n,v){Z[n]=(Z[n]==null?v:Z[n]+(v-Z[n])*k);return Z[n]}
     /* bras : visée = arme à hauteur des yeux, sinon arme tenue devant, canon un peu vers le bas */
     var up=aim?Math.PI/2+pt*.9:1.05+pt*.4;

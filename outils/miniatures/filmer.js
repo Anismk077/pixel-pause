@@ -1,4 +1,4 @@
-/* node outils/miniatures/filmer.js [id…] [--sortie=dossier] [--s=10] [--ips=15]
+/* node outils/miniatures/filmer.js [id…] [--sortie=dossier] [--s=10] [--ips=15] [--max=3 : pas plus de 3 s, pour un coup d’œil]
    Ouvre chaque jeu du site, le fait jouer par un robot (robots.js) et enregistre les images : <sortie>/<id>/0001.jpg…
    L'horloge du jeu est pilotée : la vidéo est fluide même si le rendu 3D est lent. */
 const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),http=require('http');
@@ -40,7 +40,7 @@ srv.listen(0,async()=>{
         /* pas de rendu 3D pour les images non gardées */
         const g=R.C&&R.C.R;if(g&&!g.__sk){g.__sk=1;const f=g.render;g.render=function(){if(R.skip())return;return f.apply(this,arguments)}}},id);
       const avance=+(await p.evaluate(id=>{const a=(ROBOTS[id]||{}).avance;return a==null?1.8:a},id));/* 3, 2, 1, GO */
-      const sec=+(await p.evaluate(id=>(ROBOTS[id]||{}).s||0,id))||SEC,sub=Math.round(30/IPS);
+      const sec=+op('max',0)||+(await p.evaluate(id=>(ROBOTS[id]||{}).s||0,id))||SEC,sub=Math.round(30/IPS);
       await p.evaluate(n=>{for(let i=0;i<n;i++){__R.tick();__R.adv(1000/30,false)}},Math.round(avance*30));
       const cdp=await c.newCDPSession(p);let k=0,fin=0;
       for(let i=0;i<sec*IPS;i++){
