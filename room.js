@@ -32,6 +32,8 @@
     {id:'navale',name:'Bataille navale',desc:'De 2 à 4 flottes, 4 règles au choix',min:2,max:4},
     {id:'blocs',name:'Blocs',desc:'Combat ou course, jusqu\'à 8',min:2,max:8},
     {id:'briques',name:'Tour de Briques',desc:'La plus haute tour gagne, jusqu\'à 8',min:2,max:8},
+    {id:'chess',name:'Échecs',desc:'Le gagnant reste, 6 règles au choix',min:2,max:8},
+    {id:'hextris',name:'Hextris',desc:'Le meilleur score ou le dernier debout, jusqu\'à 8',min:2,max:8},
     {id:'pong',name:'Pong néon',desc:'1 contre 1 ou en équipes, 4 règles au choix',min:2,max:4},
     {id:'hockey',name:'Air Hockey',desc:'1 contre 1 ou 2 contre 2, 4 règles au choix',min:2,max:4},
     {id:'tanks',name:'Tanks',desc:'Le dernier tank gagne, jusqu\'à 6',min:2,max:6},
