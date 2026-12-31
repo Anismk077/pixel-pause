@@ -415,7 +415,7 @@ PP.perso=(function(){
     setA(opt.perso);
     /* cadrage : en pied, ou zoom sur le visage (focus 'head') avec un glissement doux */
     var focus=opt.bust?'head':'body',cf=null;
-    function fitFor(f){var x=f==='head'?{y:1.72,z:3.0,l:1.7}:f==='feet'?{y:.5,z:3.0,l:.42}:{y:1.12,z:5.7,l:1.12};if(cam.aspect<.6)x.z*=1.15;return x}
+    function fitFor(f){var x=f==='head'?{y:1.68,z:3.0,l:1.64}:f==='feet'?{y:.5,z:3.0,l:.42}:{y:1.12,z:5.7,l:1.12};if(cam.aspect<.6)x.z*=1.15;return x}
     function size(){var w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return false;var dp=window.devicePixelRatio||1,q=Math.min(fin,Math.max(2,Math.min(3,dp*1.5)));
       /* toujours plus fin que l'écran (au moins 2 points par pixel), sinon les contours bavent ; fin baisse seulement si l'appareil ne suit pas */
       if(w!==w0||h!==h0||q!==r0){w0=w;h0=h;r0=q;R.setPixelRatio(q);R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!cf)cf=fitFor(focus)}return true}
@@ -447,7 +447,7 @@ PP.perso=(function(){
   function portrait3d(a,size){
     var T=window.THREE;if(!T)return null;
     try{if(!pr){var c=document.createElement('canvas');c.width=c.height=512;var R=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true,preserveDrawingBuffer:true});R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.94;R.outputColorSpace=T.SRGBColorSpace;R.setSize(512,512,false);
-      var sc=new T.Scene();lights(T,sc,R,true);var cm=new T.PerspectiveCamera(24,1,.1,20);cm.position.set(.22,1.86,2.05);cm.lookAt(0,1.71,0);pr={R:R,sc:sc,cm:cm,c:c}}
+      var sc=new T.Scene();lights(T,sc,R,true);var cm=new T.PerspectiveCamera(24,1,.1,20);cm.position.set(.22,1.82,2.05);cm.lookAt(0,1.67,0);pr={R:R,sc:sc,cm:cm,c:c}}
     }catch(e){pr=false}
     if(!pr)return null;
     var md=build(a);md.rotation.y=Math.PI+.18;pr.sc.add(md);pr.R.setClearColor(0xe8e1d3,1);pr.R.render(pr.sc,pr.cm);pr.sc.remove(md);
@@ -536,7 +536,7 @@ PP.perso=(function(){
   PP.games.perso={open:render};
   /* images de la boutique : le perso entier ou un détail, avec la tenue demandée (rendues une fois, gardées en mémoire) */
   var vg=null,vgc={};
-  var CAD={hat:[.4,2.05,3.2,1.93],head:[.45,1.9,2.3,1.76],back:[0,1.4,4.2,1.15],body:[0,1.3,2.7,1.17],feet:[.9,.55,1.6,.13],full:[0,1.25,5.6,1.08],ami:[0,.6,2.5,.3],face:[.2,1.84,1.9,1.72]};
+  var CAD={hat:[.4,2.0,3.1,1.8],head:[.45,1.86,2.3,1.71],back:[0,1.4,4.2,1.15],body:[0,1.3,2.7,1.17],feet:[.9,.55,1.6,.13],full:[0,1.25,5.6,1.08],ami:[0,.6,2.5,.3],face:[.2,1.79,1.9,1.675]};
   function vignette(a,vue,o){o=o||{};a=fix(a);var k=vue+JSON.stringify(a)+(o.em||'');if(vgc[k]!==undefined)return vgc[k];var T=window.THREE;if(!T)return '';
     try{if(!vg){var R=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(480,400,false);R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=.94;R.outputColorSpace=T.SRGBColorSpace;var sc=new T.Scene();lights(T,sc,R,true);vg={R:R,sc:sc,cam:new T.PerspectiveCamera(26,1.2,.1,30)}}
       var md=build(a,{hd:true,ami:vue==='ami'}),c=CAD[vue]||CAD.body;
