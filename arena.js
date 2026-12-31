@@ -192,7 +192,7 @@
     m.traverse(function(o){if(o.isMesh)o.castShadow=true});f.tagS=tag(f.n,f.kind==='bot'||f.bot?'#f3c623':'#3a6ad8');m.add(f.tagS);A.C.scene.add(m);f.m=m;f.gunShown=null;return m}
   /* pose : arme en main, visée, accroupi, course, mort */
   function pose(f,dt){var m=f.m;if(!m)return;var p=m.userData.parts;m.position.copy(f.p);m.rotation.y=f.yaw;
-    if(p&&p.elbows&&f.gunShown!==f.w){if(f.gunM&&f.gunM.parent)f.gunM.parent.remove(f.gunM);var gm=gunMesh(f.w);gm.rotation.x=-Math.PI/2;gm.position.set(0,-.285,-.03);gm.scale.setScalar(1);gm.traverse(function(o){if(o.isMesh)o.castShadow=true});p.elbows[1].add(gm);f.gunM=gm;f.gunShown=f.w}
+    if(p&&p.elbows&&f.gunShown!==f.w){if(f.gunM&&f.gunM.parent)f.gunM.parent.remove(f.gunM);var gm=gunMesh(f.w);gm.rotation.x=-Math.PI/2;gm.position.set(0,-.32,-.03);gm.scale.setScalar(1);gm.traverse(function(o){if(o.isMesh)o.castShadow=true});p.elbows[1].add(gm);f.gunM=gm;f.gunShown=f.w}
     var k=Math.min(1,dt*14);f.pz=f.pz||{};var Z=f.pz;function to(n,v,kk){Z[n]=(Z[n]==null?v:Z[n]+(v-Z[n])*(kk||k));return Z[n]}
     if(!f.al){var dk=Math.min(1,dt*5);if(p&&p.root){p.root.rotation.x=to('die',-1.45,dk);p.root.position.y=to('dy',-.75,dk)}else m.rotation.x=to('die',-1.45,dk);if(f.tagS)f.tagS.visible=false;return}
     if(f.tagS)f.tagS.visible=true;
