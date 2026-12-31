@@ -54,7 +54,7 @@ window.PP_GRILLES=(function(){
 
   function jeu(o){
     var ID=o.id,NB=o.mondes.length*o.pm,CC=null,A={},diff=Math.max(0,Math.min(3,+PP.store(o.px+'-dif')||0)),dr=0,relance=null,REG=Object.assign({},o.salon.reg),distant=null;
-    A.panneau='';A.diff=function(){return diff};A.dif=function(){return o.dif[diff]};A.reg=REG;
+    var V0=$('v-'+ID);if(V0)V0.classList.add('gr-vue');A.panneau='';A.diff=function(){return diff};A.dif=function(){return o.dif[diff]};A.reg=REG;
     function vue(){return $('v-'+ID)}
     function toile(c){return c._g||(c._g=c.getContext('2d'))}
     function etoiles(){var s=PP.text(o.px+'-p');return /^[1-3]*$/.test(s)&&s.length<=NB?s:''}
