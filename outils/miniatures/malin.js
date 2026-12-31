@@ -1,9 +1,9 @@
-/* Miniatures et vidéos d'Interrupteurs, Inondation, Aiguillage, Câbles et Rythme : les jeux se dessinent eux-mêmes, image par image, joués par leurs robots.
+/* Miniatures et vidéos d'Aiguillage, Câbles et Rythme : les jeux se dessinent eux-mêmes, image par image, joués par leurs robots.
    python3 -m http.server 8123 à la racine du site, puis : node outils/miniatures/malin.js http://localhost:8123 /tmp/malin */
 const {chromium}=require('playwright'),fs=require('fs'),{execFileSync}=require('child_process'),path=require('path');
 (async()=>{const [url,out]=process.argv.slice(2),racine=path.join(__dirname,'../..');
   /* l'image fixe : [quoi, clé, secondes à passer], puis les deux films */
-  const F={mjinter:{g:5,t:['jeu','compte',.6],v:[['niveau',98,.6],['niveau',74,.6]]},mjinondation:{g:7,t:['menu',0,5],v:[['menu',0,2],['mini','etoiles',1]]},mjaiguillage:{g:8,t:['mini','express',9],v:[['menu',0,7],['mini','nuit',8]]},wire:{g:4,t:['niveau',46,6],v:[['niveau',8,1],['niveau',46,2]]},mjrythme:{g:6,t:['niveau',20,8],v:[['niveau',20,7],['niveau',26,6]]}};
+  const F={mjaiguillage:{g:8,t:['mini','express',9],v:[['menu',0,7],['mini','nuit',8]]},wire:{g:4,t:['niveau',46,6],v:[['niveau',8,1],['niveau',46,2]]},mjrythme:{g:6,t:['niveau',20,8],v:[['niveau',20,7],['niveau',26,6]]}};
   const b=await chromium.launch();
   await Promise.all(Object.keys(F).map(async id=>{const d=path.join(out,id);fs.mkdirSync(d,{recursive:true});
     const p=await (await b.newContext({locale:'fr-FR'})).newPage();await p.route(/^https?:\/\/(?!localhost)/,r=>/fonts\.g/.test(r.request().url())?r.continue():r.abort());await p.goto(url+'/#'+id);const pp=id;await p.waitForFunction(id=>window.PP&&PP[id],pp);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(1500);

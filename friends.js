@@ -96,15 +96,14 @@
     var g=gate();gateSig=g?'g'+(C&&C.state)+(C&&C.verified):'ok';
     if(g){box.innerHTML=g;var c=$('fr-chk');if(c)c.onclick=function(){C.checkVerified().then(function(ok){if(!ok)PP.toast('Pas encore confirmée : clique sur le lien dans le mail.','warn');render()})};var r=$('fr-re');if(r)r.onclick=function(){C.resendVerify().then(function(){PP.toast('Mail renvoyé','ok')})};return}
     var s=C.status();
-    box.innerHTML='<div class="fr-grid"><div class="fr-side"><div class="panel fr-meb">'+pic(PP.perso.get(),44)+'<div class="fr-mei"><b>'+esc(C.name)+'</b><div class="seg fr-stseg">'+[['on','En ligne'],['busy','Occupé'],['off','Invisible']].map(function(x){return '<button type="button" data-st="'+x[0]+'" class="'+(s===x[0]?'on':'')+'"><i class="dot s-'+x[0]+'"></i>'+x[1]+'</button>'}).join('')+'</div></div></div>'+
-      '<div class="panel"><label class="lbl" for="fr-add">Ajouter un ami</label><form class="ch-form" id="fr-form"><input id="fr-add" maxlength="14" placeholder="Son pseudo" autocomplete="off"><button type="submit" class="primary">Ajouter</button></form><p class="muted fr-me" id="fr-msg"></p>'+
-      '<div class="fr-link"><span>Ton lien :</span><button type="button" class="linkbtn" id="fr-mylink">'+esc(link(C.name))+'</button><button type="button" class="mini ghost" id="fr-copy">Copier</button></div>'+
-      '<label class="fr-tog"><input type="checkbox" id="fr-noreq"'+(C.noReq?'':' checked')+'> Accepter les demandes d\'ami</label></div>'+
-      '<div class="panel" id="fr-lists"></div></div><div class="panel fr-chat" id="fr-chat"></div></div>';
+    box.innerHTML='<div class="fr-top">'+pic(PP.perso.get(),48)+'<div class="fr-mei"><b>'+esc(C.name)+'</b><span>Ton lien : <button type="button" class="linkbtn" id="fr-mylink">'+esc(link(C.name))+'</button></span></div>'+
+      '<div class="gr-f fr-stseg" role="group" aria-label="Ton statut">'+[['on','En ligne'],['busy','Occupé'],['off','Invisible']].map(function(x){return '<button type="button" data-st="'+x[0]+'" class="'+(s===x[0]?'on':'')+'"><i class="dot s-'+x[0]+'"></i>'+x[1]+'</button>'}).join('')+'</div><button type="button" class="ghost" id="fr-copy">Copier mon lien</button></div>'+
+      '<div class="fr-grid" id="fr-grid"><div class="panel fr-side"><form class="ch-form" id="fr-form"><input id="fr-add" maxlength="14" placeholder="Pseudo à ajouter" aria-label="Pseudo à ajouter en ami" autocomplete="off"><button type="submit" class="primary">Ajouter</button></form><p class="muted fr-me" id="fr-msg"></p>'+
+      '<div id="fr-lists"></div><label class="fr-tog"><input type="checkbox" id="fr-noreq"'+(C.noReq?'':' checked')+'> Accepter les demandes d\'ami</label></div><div class="panel fr-chat" id="fr-chat"></div></div>';
     $('fr-form').onsubmit=function(e){e.preventDefault();var i=$('fr-add'),m=$('fr-msg');var v=i.value;if(!v.trim())return;m.className='muted fr-me';m.textContent='…';
       C.addFriend(v).then(function(n){i.value='';m.innerHTML='Demande envoyée à <b>'+esc(n)+'</b>.';PP.sfx.play('ui')}).catch(function(e2){m.className='err fr-me';m.textContent=C.msg(e2)})};
     box.querySelectorAll('[data-st]').forEach(function(b){b.onclick=function(){C.setStatus(b.dataset.st);box.querySelectorAll('[data-st]').forEach(function(x){x.classList.toggle('on',x===b)})}});
-    var cp=function(){var v='https://'+link(C.name);try{navigator.clipboard.writeText(v)}catch(e){}$('fr-copy').textContent='Copié !';setTimeout(function(){var c=$('fr-copy');if(c)c.textContent='Copier'},1500)};$('fr-copy').onclick=cp;$('fr-mylink').onclick=cp;
+    var cp=function(){var v='https://'+link(C.name);try{navigator.clipboard.writeText(v)}catch(e){}$('fr-copy').textContent='Copié !';setTimeout(function(){var c=$('fr-copy');if(c)c.textContent='Copier mon lien'},1500)};$('fr-copy').onclick=cp;$('fr-mylink').onclick=cp;
     $('fr-noreq').onchange=function(){C.setNoReq(!this.checked).then(function(){PP.toast(C.noReq?'Demandes d\'ami coupées':'Demandes d\'ami ouvertes','ok')})};
     sigL='';lists();chatPane();
   }
@@ -128,19 +127,20 @@
     el.querySelectorAll('[data-joinr]').forEach(function(b){b.onclick=function(){joinRoom(b.dataset.joinr)}});
   }
   function openChat(uid){if(sel===uid)return;sel=uid;msgs=[];chatErr=null;sigL='';lists();chatPane();
-    var cp=$('fr-chat');if(cp&&innerWidth<820)cp.scrollIntoView({behavior:'smooth'});
+    if(innerWidth<=820)window.scrollTo(0,0);
     C.openChatWith(uid,function(l,err){if(sel!==uid)return;if(err){chatErr=err;msgs=[]}else msgs=l;log()})}
   function chatPane(){
-    var el=$('fr-chat');if(!el)return;var f=sel&&C.friend(sel);
-    if(!f||f.status!=='friends'){sel=null;el.innerHTML='<label class="lbl">Messages</label><p class="muted ch-empty fr-pick">Choisis un ami dans la liste pour lui écrire.</p>';return}
+    var el=$('fr-chat');if(!el)return;var f=sel&&C.friend(sel);box.classList.toggle('parle',!!(f&&f.status==='friends'));
+    if(!f||f.status!=='friends'){sel=null;el.innerHTML='<div class="fr-pick"><b>Tes messages</b><p class="muted">Choisis un ami dans la liste pour lui écrire.</p></div>';return}
     var inRoom=net.inRoom(),x=st(f.prof);
-    el.innerHTML='<div class="fr-head"><span class="av-wrap" data-card="'+f.uid+'">'+pic(f.prof&&f.prof.av,40)+'<i class="dot s-'+x.s+'"></i></span><div><b>'+esc(fname(f))+'</b><small id="fr-hst">'+esc(x.t)+'</small></div><span class="rp-act">'+(inRoom?'<button type="button" class="mini primary" id="fr-inv">Inviter dans mon salon</button>':'')+'<button type="button" class="mini ghost" id="fr-del">Retirer</button></span></div>'+
+    el.innerHTML='<div class="fr-head"><button type="button" class="ghost fr-ret" aria-label="Retour à la liste">←</button><span class="av-wrap" data-card="'+f.uid+'">'+pic(f.prof&&f.prof.av,40)+'<i class="dot s-'+x.s+'"></i></span><div><b>'+esc(fname(f))+'</b><small id="fr-hst">'+esc(x.t)+'</small></div><span class="rp-act">'+(inRoom?'<button type="button" class="mini primary" id="fr-inv">Inviter dans mon salon</button>':'')+'<button type="button" class="mini ghost" id="fr-del">Retirer</button></span></div>'+
       '<div class="ch-log" id="fr-log"></div><form class="ch-form" id="fr-send"><input maxlength="500" placeholder="Écris à '+esc(fname(f))+'…" autocomplete="off"><button type="submit" class="primary">Envoyer</button></form>';
     log();
     var inp=$('fr-send').querySelector('input');PP.emojiFor(inp);
     el.querySelector('[data-card]').onclick=function(){PP.card({uid:f.uid,name:fname(f),av:f.prof&&f.prof.av})};
     $('fr-send').onsubmit=function(e){e.preventDefault();var v=inp.value;if(!v.trim())return;inp.value='';C.sendDM(sel,v).catch(function(e2){PP.toast(C.msg(e2),'warn');inp.value=v})};
     var inv=$('fr-inv');if(inv)inv.onclick=function(){var info=PP.room&&PP.room.info?PP.room.info():{code:net.code,name:''};C.sendDM(sel,'Viens dans mon salon'+(info.name?' « '+info.name+' »':'')+' !',{room:{code:info.code,name:info.name||''}}).then(function(){PP.toast('Invitation envoyée','ok')}).catch(function(e2){PP.toast(C.msg(e2),'warn')})};
+    el.querySelector('.fr-ret').onclick=function(){C.closeChat();sel=null;sigL='';lists();chatPane()};
     $('fr-del').onclick=function(){if(!confirm('Retirer '+fname(f)+' de tes amis ?'))return;var u=sel;C.closeChat();sel=null;C.remove(u).catch(function(e2){PP.toast(C.msg(e2),'warn')});chatPane()};
   }
   function log(){

@@ -133,7 +133,7 @@ window.PP=(function(){
 
 
   /* ---------- Réglages (gardés dans ce navigateur) ---------- */
-  var SET_DEF={vol:80,sens:100,fov:75,q:'auto',invY:false,fpsMeter:false,zHp:true},SET=Object.assign({},SET_DEF);
+  var SET_DEF={vol:80,sens:100,fov:75,q:'auto',invY:false,fpsMeter:false,zHp:true,anim:true},SET=Object.assign({},SET_DEF);
   try{Object.assign(SET,JSON.parse(localStorage.getItem('pp-settings'))||{})}catch(e){}
   function setSetting(k,v){SET[k]=v;try{localStorage.setItem('pp-settings',JSON.stringify(SET))}catch(e){}document.dispatchEvent(new CustomEvent('pp-settings',{detail:SET}))}
   window.PP_settings=SET;
