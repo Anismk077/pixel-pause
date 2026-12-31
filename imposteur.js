@@ -1,275 +1,118 @@
-/* Pixel Pause — Mot imposteur : sur un seul PC (on se passe l'écran) ou en ligne (chacun son téléphone) */
+/* Pixel Pause — Mot imposteur : sur un seul écran, chacun son téléphone (salon), ou une enquête en solo contre des robots.
+   Base commune : soirees.js. Mots : imposteur-mots.js. */
 (function(){
   'use strict';
-  var $=PP.$,esc=PP.esc,net=PP.net,sfx=PP.sfx,box=$('imp-box');
-  var PAIRS=[
-    ['Kebab','Tacos'],['Lundi matin','Vendredi soir'],['Ex','Crush'],['Chaussette trouée','Caleçon'],['Belle-mère','Beau-père'],['Toilettes du lycée','Toilettes du McDo'],
-    ['Prof de maths','Prof de sport'],['Netflix','YouTube'],['Uber Eats','Deliveroo'],['Ronflement','Pet'],['Salle de sport','Canapé'],['Coiffeur','Barbier'],
-    ['Pizza ananas','Pizza 4 fromages'],['Contrôle surprise','Rattrapage'],['Clé USB','Disque dur'],['WiFi','Bluetooth'],['Mot de passe','Code PIN'],['Imprimante','Photocopieuse'],
-    ['Stagiaire','Alternant'],['Réunion','Pause café'],['PowerPoint','Excel'],['Ticket de caisse','Facture'],['Cheat code','Bug'],['Manette','Clavier'],
-    ['Mariage','Enterrement de vie de garçon'],['Premier rendez-vous','Date Tinder'],['Mouton','Chèvre'],['Lion','Chat de gouttière'],['Pigeon','Mouette'],['Moustique','Mouche'],
-    ['Cantine','Self du lycée'],['Chewing-gum','Bonbon Haribo'],['Chips','Pop-corn'],['Bubble tea','Milkshake'],['Jus d\'orange','Jus de pomme'],['Croissant','Chocolatine'],
-    ['Metro bondé','Bus de nuit'],['Trottinette électrique','Vélo'],['Permis de conduire','Code de la route'],['Radar','Gendarme'],['Amende','PV'],['Parking','Garage'],
-    ['Dentiste','Médecin'],['Piqûre','Vaccin'],['Rhume','Grippe'],['Sieste','Grasse matinée'],['Réveil','Alarme'],['Lundi','Dimanche'],
-    ['Plage','Piscine'],['Camping','Hôtel'],['Ski','Luge'],['Neige','Grêle'],['Orage','Canicule'],['Parapluie','K-way'],
-    ['Smartphone cassé','Écran fissuré'],['Batterie à 1 %','Mode avion'],['Spam','Phishing'],['Virus','Pub'],['Capture d\'écran','Selfie'],['Story','Reel'],
-    ['Influenceur','Youtubeur'],['Streamer','Gamer'],['Rappeur','Chanteur'],['DJ','Guitariste'],['Film d\'horreur','Film d\'action'],['Série','Dessin animé'],
-    ['Zombie','Vampire'],['Fantôme','Sorcière'],['Pirate','Viking'],['Ninja','Samouraï'],['Super-héros','Méchant'],['Dragon','Dinosaure'],
-    ['Foot','Futsal'],['Basket','Hand'],['Marathon','Jogging'],['Boxe','MMA'],['Échecs','Dames'],['Uno','Belote'],
-    ['Lasagnes','Gratin dauphinois'],['Couscous','Tajine'],['Sushi','Poke bowl'],['Burger','Hot-dog'],['Frites','Potatoes'],['Nutella','Confiture'],
-    ['Tatouage','Piercing'],['Lunettes','Lentilles'],['Casquette','Bonnet'],['Crocs','Claquettes'],['Jogging','Jean'],['Doudoune','Manteau']
-  ];
-  var local={names:[],imp:1,white:false,game:null,started:false};
-  var online={state:null,role:null,word:null,voted:false,sub:null};
+  var esc=PP.esc,F=PP_FETE,M=window.IMP_MOTS,NB=10,DIF=['easy','mid','hard','exp'],DN=['Facile','Moyen','Difficile','Expert'];
+  function norm(s){return (s||'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
+  function meme(a,w){a=norm(a);return !!a&&(a===norm(w)||!!PP.t&&a===norm(PP.t(w)))}
+  function nomRole(r){return r==='civ'?'civil':r==='imp'?'imposteur':'Mr White'}
+  function mot(w,cls){return '<div class="fe-mot '+(cls||'')+(w?'':' vide')+'"><i></i><b'+(w?'':' class="p"')+'>'+(w?esc(w):'Aucun mot')+'</b><small>'+(w?'Ton mot secret':'Tu es Mr White : écoute les autres et bluffe')+'</small></div>'}
 
-  /* ============ Écran d'entrée ============ */
-  function open(){
-    if(net.inRoom()){
-      if(net.isHost)hostLobby();else guestWait();
-      return;
-    }
-    localSetup();
-  }
-  function close(){if(online.sub){online.sub();online.sub=null}}
+  /* ================= à plusieurs ================= */
+  function tire(theme){var l=theme==='tout'?Object.keys(M.themes).reduce(function(a,k){return a.concat(M.themes[k].p)},[]):M.themes[theme].p,vus=(PP.text('imp-vus')||'').split('~').filter(Boolean),libre=l.filter(function(x){return vus.indexOf(x)<0});if(!libre.length){vus=[];libre=l}
+    var x=PP.pick(libre);vus.push(x);PP.text('imp-vus',vus.slice(-60).join('~'));var p=x.split('|');return Math.random()<.5?p:[p[1],p[0]]}
+  function vivants(G){return G.J.filter(function(j){return !j.out&&!j.parti})}
+  function motDe(G,j){return j.role==='civ'?G.paire[0]:j.role==='imp'?G.paire[1]:null}
+  function lance(A,J,R){
+    if(A.ctx==='solo'){enquete(A,R.dif);return}
+    var G=A.G,r=J.map(function(_,i){return i<R.imp?'imp':R.white&&i===R.imp?'white':'civ'});r=PP.shuffle(r);J.forEach(function(j,i){j.role=r[i]});
+    G.R={ind:R.ind,deb:R.deb};G.paire=tire(R.th);G.tour=1;G.ega=0;G.ind=[];G.i=0;G.pret={};
+    if(A.ctx==='seul')A.phase('passe');else A.phase('mot',25,function(){parole(A)})}
+  function parole(A){var G=A.G,a=vivants(G),d=Math.floor(Math.random()*a.length),o=a.slice(d).concat(a.slice(0,d));if(o[0].role==='white'&&o.length>1)o.push(o.shift());
+    G.ordre=o.map(function(j){return j.id});G.k=0;tourDe(A)}
+  function tourDe(A){var G=A.G;while(G.k<G.ordre.length&&joueur(G,G.ordre[G.k]).parti)G.k++;if(G.k>=G.ordre.length){vote(A);return}
+    if(A.ctx==='seul')A.phase('parole');else A.phase('parole',G.R.ind==='ecrit'?45:0,function(){G.ind.push({id:G.ordre[G.k],tour:G.tour,m:'…'});G.k++;tourDe(A)})}
+  function joueur(G,id){return G.J.filter(function(j){return j.id===id})[0]||{}}
+  function vote(A){var G=A.G;G.vx={};A.phase('vote',A.ctx==='seul'?0:G.R.deb,function(){compte(A)})}
+  function compte(A){var G=A.G,n={},m=0;Object.keys(G.vx).forEach(function(k){n[G.vx[k]]=(n[G.vx[k]]||0)+1});Object.keys(n).forEach(function(k){m=Math.max(m,n[k])});var t=Object.keys(n).filter(function(k){return n[k]===m});G.nv=n;
+    if(t.length!==1&&G.ega<1){G.ega++;G.sorti=null;A.phase('sort',6,function(){suite(A)});return}
+    if(!t.length)t=vivants(G).map(function(j){return j.id});G.ega=0;sort(A,PP.pick(t))}
+  function sort(A,id){var G=A.G,j=joueur(G,id);j.out=true;G.sorti=id;var w=j.role==='white';G.essai=null;
+    A.phase('sort',A.ctx==='seul'?0:w?4:7,function(){if(w)A.phase('devine',30,function(){suite(A)});else suite(A)})}
+  function fin(A,camp,txt){var G=A.G,g=G.J.filter(function(j){return camp==='white'?j.id===G.sorti:j.role===(camp==='civ'?'civ':'imp')||camp==='imp'&&j.role==='white'&&!j.out});
+    if(A.ctx==='salon'&&PP.soiree)PP.soiree.add(g.map(function(j){return j.n}),g.map(function(){return 1}));
+    A.finit(txt,'',[],g.map(function(j){return j.id}),'<div class="fe-duel"><span><small>Mot des civils</small><b>'+esc(G.paire[0])+'</b></span><span class="i"><small>Mot de l\'imposteur</small><b>'+esc(G.paire[1])+'</b></span></div>'+
+      F.jetons(G.J.map(function(j){return {id:j.id,n:j.n,c:'r-'+j.role+(j.out?' out':'')+(g.indexOf(j)>=0?' ga':''),t:nomRole(j.role)}})))}
+  function suite(A){var G=A.G,a=vivants(G),mal=a.filter(function(j){return j.role!=='civ'}).length;
+    if(!mal){fin(A,'civ','Les civils ont démasqué tout le monde !');return}if(mal>=a.length-mal){fin(A,'imp','Les imposteurs gagnent !');return}
+    G.tour++;parole(A)}
+  function recoit(G,id,a){
+    if(A.ctx==='solo'){recoitSolo(G,a);return}var loc=A.ctx==='seul',j=joueur(G,id),chef=loc||id==='host';
+    if(G.ph==='passe'&&a[0]==='voir')A.phase('voir');
+    else if(G.ph==='voir'&&a[0]==='cache'){G.i++;if(G.i<G.J.length)A.phase('passe');else parole(A)}
+    else if(G.ph==='mot'&&a[0]==='pret'){G.pret[id]=1;if(G.J.every(function(x){return x.parti||G.pret[x.id]}))parole(A);else A.diffuse()}
+    else if(G.ph==='parole'){
+      if(a[0]==='indice'&&G.ordre[G.k]===id){var m=String(a[1]).slice(0,40);if(j.role!=='white'&&meme(m,motDe(G,j))){j.err=1;A.diffuse();return}j.err=0;G.ind.push({id:id,tour:G.tour,m:m});G.k++;tourDe(A)}
+      if(a[0]==='dit'&&(loc||(G.R.ind!=='ecrit'&&(G.ordre[G.k]===id||chef)))){G.k++;tourDe(A)}}
+    else if(G.ph==='vote'){
+      if(a[0]==='v'){var c=joueur(G,a[1]);if(!c.id||c.out||c.parti)return;if(loc){sort(A,a[1]);return}if(j.out||!j.id||a[1]===id)return;G.vx[id]=a[1];if(vivants(G).every(function(x){return G.vx[x.id]}))compte(A);else A.diffuse()}
+      if(a[0]==='clos'&&chef&&!loc)compte(A)}
+    else if(G.ph==='sort'&&a[0]==='suite'&&loc){if(joueur(G,G.sorti).role==='white')A.phase('devine');else suite(A)}
+    else if(G.ph==='devine'){if(a[0]==='devine'&&(loc||id===G.sorti)&&!G.essai){G.essai=String(a[1]).slice(0,40);if(meme(G.essai,G.paire[0])){fin(A,'white','Mr White a deviné le mot et gagne seul !');return}A.phase('rate',4,function(){suite(A)})}}}
+  function part(G){if(A.ctx!=='salon')return;var a=vivants(G),mal=a.filter(function(j){return j.role!=='civ'}).length;if(!mal||mal>=a.length-mal){suite(A);return}
+    if(G.ph==='parole'&&joueur(G,G.ordre[G.k]).parti)tourDe(A);else if(G.ph==='vote'&&a.every(function(x){return G.vx[x.id]}))compte(A);else if(G.ph==='devine'&&joueur(G,G.sorti).parti)suite(A);else A.diffuse()}
+  function vue(G,id){if(A.ctx==='solo')return vueSolo(G);var loc=A.ctx==='seul',j=joueur(G,id),E={k:'jeu',titre:/passe|voir|mot/.test(G.ph)?'Les mots secrets':'Tour '+G.tour,ind:G.ind.slice(-24),tour:G.tour,ecrit:!loc&&G.R.ind==='ecrit',
+      J:G.J.map(function(x){return {id:x.id,n:x.n,out:!!x.out,parti:!!x.parti,role:x.out?x.role:'',pret:!!G.pret[x.id],vote:!!(G.vx&&G.vx[x.id])}}),moiIci:!!j.id,moiOut:!!j.out,mot:loc?undefined:j.id?motDe(G,j):undefined,err:j.err};
+    if(loc&&/passe|voir/.test(G.ph)){var p=G.J[G.i];E.qui=p.n;E.info=(G.i+1)+' / '+G.J.length;if(G.ph==='voir')E.mot=motDe(G,p)}
+    if(G.ph==='parole'){E.ordre=G.ordre;E.kk=G.k}if(G.ph==='vote')E.monVote=G.vx[id];
+    if(/sort|devine|rate/.test(G.ph)){E.sorti=G.sorti;E.nv=G.nv;var s=joueur(G,G.sorti);E.srole=s.role;E.essai=G.essai;if(G.sorti&&s.role==='imp')E.smot=null}
+    return E}
+  function qui(E,id){return E.J.filter(function(j){return j.id===id})[0]||{n:'?'}}
+  function memo(E){return E.mot===undefined?'':'<button type="button" class="fe-memo'+(cache?' cache':'')+'" data-a="x:memo"><small>'+(E.mot?'Ton mot':'Ton rôle')+'</small><b>'+(cache?'Toucher pour voir':E.mot?esc(E.mot):'Mr White')+'</b></button>'}
+  var cache=false;
+  function tableau(E){if(!E.ecrit)return '';var l=E.J.filter(function(j){return !j.parti});return '<div class="imp-ta">'+l.map(function(j){var c=E.ind.filter(function(i){return i.id===j.id});return '<div class="'+(j.out?'out':'')+(E.ph==='parole'&&E.ordre[E.kk]===j.id?' ici':'')+'">'+F.tete(j.n)+'<b translate="no">'+esc(j.n)+'</b><span>'+c.map(function(i){return '<q translate="no">'+esc(i.m)+'</q>'}).join('')+'</span></div>'}).join('')+'</div>'}
+  function peint(E){
+    if(E.k==='solo')return peintSolo(E);var loc=E.ctx==='seul',h='';
+    if(E.ph==='passe')return '<div class="fe-c"><p>Passe l\'écran à</p><div class="fe-qui">'+F.tete(E.qui)+'<b translate="no">'+esc(E.qui)+'</b></div><p>Vérifie que personne d\'autre ne regarde.</p><button type="button" class="fe-go" data-a="voir">Voir mon mot</button></div>';
+    if(E.ph==='voir')return '<div class="fe-c"><p translate="no">'+esc(E.qui)+'</p>'+mot(E.mot,'tourne')+'<button type="button" class="fe-go" data-a="cache">C\'est retenu, cacher</button></div>';
+    if(E.ph==='mot'){var p=qui(E,E.moi);return '<div class="fe-c">'+(E.mot===undefined?'<p>La partie a commencé sans toi, tu joues à la prochaine.</p>':mot(E.mot,'tourne')+(p.pret?'<p class="fe-att">On attend les autres</p>':'<button type="button" class="fe-go" data-a="pret">J\'ai retenu mon mot</button>'))+F.jetons(E.J.map(function(j){return {id:j.id,n:j.n,c:j.pret?'ok':''}}),null,'p')+'</div>'}
+    if(E.ph==='parole'){var id=E.ordre[E.kk],q=qui(E,id),mien=!loc&&id===E.moi;
+      h='<div class="fe-c">'+(loc?'':memo(E));
+      if(E.ecrit){h+=mien?'<h3>À toi : écris un indice</h3>'+(E.err?'<p class="fe-non">N\'écris pas ton mot, donne un indice.</p>':'<p>Un mot ou une courte phrase, sans dire ton mot.</p>')+'<form class="fe-f" data-f="indice"><input data-champ="ind" maxlength="40" autocomplete="off" placeholder="Ton indice"><button type="submit" class="fe-go">Envoyer</button></form>':'<h3 class="fe-tour">'+F.tete(q.n)+'<span translate="no">'+esc(q.n)+'</span></h3><p class="fe-att">écrit son indice</p>';return h+tableau(E)+'</div>'}
+      return h+'<p>'+(mien?'À toi de parler':'C\'est le tour de')+'</p><div class="fe-qui">'+F.tete(q.n)+'<b translate="no">'+esc(q.n)+'</b></div><p>Un seul mot ou une courte phrase qui décrit ton mot, sans le dire.</p>'+(loc||mien||E.chef?'<button type="button" class="fe-go" data-a="dit">'+(E.kk>=E.ordre.length-1?'Passer au vote':'Joueur suivant')+'</button>':'')+
+        F.jetons(E.ordre.map(function(i,k){var j=qui(E,i);return {id:i,n:j.n,c:k<E.kk?'ok':k===E.kk?'ici':''}}),null,'p')+'</div>'}
+    if(E.ph==='vote'){var peut=loc||E.moiIci&&!E.moiOut,n=E.J.filter(function(j){return j.vote}).length,t=E.J.filter(function(j){return !j.out&&!j.parti}).length;
+      return '<div class="fe-c">'+(loc?'':memo(E))+'<h3>Qui est l\'imposteur ?</h3><p>'+(loc?'Discutez, votez à main levée, puis touche la personne qui a le plus de voix.':peut?'Discutez, puis vote. Tu peux changer d\'avis tant que tout le monde n\'a pas voté.':'Tu es éliminé, tu regardes le vote.')+'</p>'+
+        F.jetons(E.J.filter(function(j){return !j.parti}).map(function(j){return {id:j.id,n:j.n,non:j.out||!peut||j.id===E.moi,c:(j.out?'out':'')+(E.monVote===j.id?' sel':''),t:j.out?nomRole(j.role):j.id===E.moi?'toi':!loc&&j.vote?'voté':''}}),peut?'v':null,'g')+(loc?'':'<p class="fe-att">'+n+' / '+t+' votes</p>'+(E.chef?'<button type="button" class="fe-lk" data-a="clos">Compter les votes maintenant</button>':''))+tableau(E)+'</div>'}
+    if(E.ph==='sort'){if(!E.sorti)return '<div class="fe-c"><h3>Égalité</h3><p>Personne n\'est éliminé, on refait un tour d\'indices.</p>'+voix(E)+'</div>';var s=qui(E,E.sorti);
+      return '<div class="fe-c"><p>Éliminé</p><div class="fe-qui sort r-'+E.srole+'">'+F.tete(s.n)+'<b translate="no">'+esc(s.n)+'</b><em>'+nomRole(E.srole)+'</em></div>'+(loc?'':voix(E))+(loc?'<button type="button" class="fe-go" data-a="suite">Continuer</button>':'')+'</div>'}
+    if(E.ph==='devine'){var w=qui(E,E.sorti),mo=loc||E.moi===E.sorti;return '<div class="fe-c"><h3>Dernière chance de Mr White</h3><p>'+(mo?'Quel est le mot des civils ? Si c\'est le bon, tu gagnes seul.':'<span translate="no">'+esc(w.n)+'</span> <span>cherche le mot des civils</span>')+'</p>'+(mo?'<form class="fe-f" data-f="devine"><input data-champ="dev" maxlength="40" autocomplete="off" placeholder="Le mot des civils"><button type="submit" class="fe-go">Valider</button></form>':'')+tableau(E)+'</div>'}
+    if(E.ph==='rate')return '<div class="fe-c"><h3>Raté !</h3><p>Mr White a proposé</p><div class="fe-mot"><b translate="no">'+esc(E.essai||'…')+'</b></div></div>';
+    return ''}
+  function voix(E){var l=E.J.filter(function(j){return E.nv&&E.nv[j.id]}).map(function(j){return {n:j.n,k:E.nv[j.id],c:j.id===E.sorti?'max':''}}).sort(function(a,b){return b.k-a.k});return l.length?F.barres(l):''}
 
-  /* ============ MODE LOCAL ============ */
-  function localSetup(){
-    if(!local.names.length)local.names=['Joueur 1','Joueur 2','Joueur 3','Joueur 4'];
-    var h='<div class="panel"><p style="margin-top:0">Chaque joueur reçoit un mot secret. Les civils ont tous le même mot, l\'imposteur a un mot proche mais différent, et <b>Mr White</b> n\'a aucun mot. Chacun donne un indice à tour de rôle, puis on vote.</p>'+
-      '<p class="muted">Pour jouer chacun sur son téléphone, crée un <a href="#" data-go="room">salon en ligne</a>.</p>';
-    h+='<label class="lbl">Joueurs ('+local.names.length+')</label><div class="players">';
-    local.names.forEach(function(n,i){h+='<input data-i="'+i+'" value="'+esc(n)+'" maxlength="14" aria-label="Nom du joueur '+(i+1)+'">'});
-    h+='</div><div class="row"><button type="button" class="ghost" id="imp-add"'+(local.names.length>=12?' disabled':'')+'>+ Joueur</button><button type="button" class="ghost" id="imp-rem"'+(local.names.length<=3?' disabled':'')+'>− Joueur</button></div>';
-    h+=options(local.imp,local.white)+'<p style="margin:18px 0 0"><button type="button" id="imp-go">Distribuer les mots</button></p><p class="err" id="imp-err"></p></div>';
-    box.innerHTML=h;
-    box.querySelectorAll('[data-i]').forEach(function(inp){inp.addEventListener('input',function(){local.names[+inp.dataset.i]=inp.value})});
-    $('imp-add').onclick=function(){local.names.push('Joueur '+(local.names.length+1));localSetup()};
-    $('imp-rem').onclick=function(){local.names.pop();localSetup()};
-    $('imp-n').onchange=function(){local.imp=+this.value};
-    $('imp-white').onchange=function(){local.white=this.checked};
-    $('imp-go').onclick=function(){
-      var list=local.names.map(function(n,i){return (n||'').trim()||('Joueur '+(i+1))}).map(function(n,i){return {id:'p'+i,name:n}});
-      var g=makeGame(list,local.imp,local.white);
-      if(!g){$('imp-err').textContent='Il faut au moins 2 civils : ajoute des joueurs ou retire un rôle.';return}
-      local.game=g;reveal(0);
-    };
-  }
-  function options(imp,white){
-    return '<div class="row" style="margin-top:18px"><div><label class="lbl" for="imp-n">Imposteurs</label><select id="imp-n" style="width:auto"><option value="1"'+(imp===1?' selected':'')+'>1</option><option value="2"'+(imp===2?' selected':'')+'>2</option></select></div>'+
-      '<label style="font-weight:600;margin-top:24px"><input type="checkbox" id="imp-white" style="width:auto;margin-right:8px"'+(white?' checked':'')+'>Ajouter un Mr White</label></div>'+
-      '<p class="muted">Mr White ne reçoit aucun mot : il doit bluffer. S\'il est éliminé, il gagne seul s\'il devine le mot des civils.</p>';
-  }
-  function makeGame(players,nImp,white){
-    var special=nImp+(white?1:0);
-    if(players.length-special<2)return null;
-    var pair=PP.pick(PAIRS);if(Math.random()<.5)pair=[pair[1],pair[0]];
-    var roles=[];for(var i=0;i<players.length;i++)roles.push(i<nImp?'imp':(white&&i===nImp?'white':'civ'));
-    roles=PP.shuffle(roles);
-    return {pair:pair,players:players.map(function(p,i){return {id:p.id,name:p.name,role:roles[i],out:false}}),round:1};
-  }
-  function wordOf(g,p){return p.role==='civ'?g.pair[0]:p.role==='imp'?g.pair[1]:null}
-  function roleName(r){return r==='civ'?'civil':r==='imp'?'imposteur':'Mr White'}
-  function alive(g){return g.players.filter(function(p){return !p.out})}
-  function norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'')}
+  /* ================= l'enquête en solo : 10 affaires, des robots, un imposteur ================= */
+  var NS=[4,5,6,6],NR=['Bidule','Zinzin','Boulon','Turbine','Cobalt','Octet','Titan','Zigzag'];
+  function enquete(A,d){var G=A.G;G.d=d;G.pts=0;G.bon=0;G.serie=[];G.l=PP.shuffle(PP.t&&PP.t('Jouer')!=='Jouer'&&window.IMP_EN||M.affaires).slice(0,NB);G.k=-1;affaire(A)}
+  function affaire(A){var G=A.G;G.k++;if(G.k>=NB){finSolo(A);return}var x=G.l[G.k].split('|'),inv=Math.random()<.5,a=inv?x[1]:x[0],b=inv?x[0]:x[1],com=PP.shuffle(x[2].split(',')),ia=PP.shuffle(x[inv?4:3].split(',')),ib=PP.shuffle(x[inv?3:4].split(',')),n=NS[G.d];
+    G.a=a;G.b=b;G.imp=Math.floor(Math.random()*n);G.q=2;G.choix=-1;var direct=Math.random()<[1,.6,.25,0][G.d];G.dImp=direct?ib.shift():com.shift();G.reste=ib;
+    var pool=PP.shuffle(ia.slice(0,Math.ceil((n-1)/2)).concat(com.slice(0,Math.floor((n-1)/2))));G.pioche=PP.shuffle(ia.slice(Math.ceil((n-1)/2)).concat(com.slice(Math.floor((n-1)/2))));
+    G.S=PP.shuffle(NR).slice(0,n).map(function(nm,i){return {id:String(i),n:nm,ind:[i===G.imp?G.dImp:pool.pop()]}});A.phase('indices')}
+  function recoitSolo(G,a){if(G.ph!=='indices'){if(a[0]==='suite')affaire(A);return}var s=G.S[+a[1]];if(!s)return;
+    if(a[0]==='plus'&&G.q>0&&s.ind.length<3){G.q--;s.ind.push(+a[1]===G.imp?G.reste.shift():G.pioche.pop()||'hum…');A.diffuse()}
+    if(a[0]==='accuse'){G.choix=+a[1];var ok=G.choix===G.imp,p=ok?1+G.q:0;G.gain=p;G.pts+=p;if(ok)G.bon++;G.serie.push(p);A.phase('verdict');PP.sfx.play(ok?'win':'lose')}}
+  function cle(d){return 'ag-imp-enq-'+DIF[d]}
+  function finSolo(A){var G=A.G,av=PP.store(cle(G.d));if(G.pts>av)PP.store(cle(G.d),G.pts);if(G.bon>=7)PP.stat('imp','win');
+    A.finit(G.bon+' imposteurs démasqués sur '+NB,'','',[],'<div class="imp-pt"><b>'+G.pts+'</b><span>points sur 30</span></div><p>'+(G.pts>av?'Nouveau record !':'Ton record : '+av)+'</p>')}
+  function vueSolo(G){return {k:'solo',titre:'Affaire '+Math.min(NB,G.k+1)+' / '+NB,info:G.pts+' pts',S:G.S,q:G.q,a:G.a,b:G.b,d:G.d,imp:G.ph==='verdict'?G.imp:-1,choix:G.choix,gain:G.gain,der:G.k>=NB-1,son:G.ph==='verdict'?0:undefined}}
+  function peintSolo(E){var v=E.ph==='verdict',ok=v&&E.choix===E.imp,h='<div class="fe-c large">';
+    if(v)h+='<h3 class="'+(ok?'fe-oui':'fe-non')+'">'+(ok?'Démasqué !':'Mauvaise piste')+'</h3><p>'+(ok?'+'+E.gain+' pts':'L\'imposteur était <b>'+esc(E.S[E.imp].n)+'</b>')+'</p><div class="fe-duel"><span><small>Mot du groupe</small><b translate="no">'+esc(E.a)+'</b></span><span class="i"><small>Mot de l\'imposteur</small><b translate="no">'+esc(E.b)+'</b></span></div><button type="button" class="fe-go" data-a="suite">'+(E.der?'Voir mon score':'Affaire suivante')+'</button>';
+    else h+=(E.d<3?'<div class="fe-mot petit"><b translate="no">'+esc(E.a)+'</b><small>Le mot du groupe</small></div>':'<div class="fe-mot petit vide"><b class="p">Mot caché</b><small>Trouve celui qui ne parle pas de la même chose</small></div>')+'<h3>Qui n\'a pas le même mot ?</h3><p class="imp-q">'+(E.q?'Questions restantes : '+E.q:'Plus de question, il faut accuser')+'</p>';
+    return h+'<div class="imp-su n'+E.S.length+'">'+E.S.map(function(s,i){return '<div class="'+(v?(i===E.imp?'imp':'')+(i===E.choix&&!ok?' faux':''):'')+'" style="--i:'+i+'">'+F.tete(s.n)+'<b translate="no">'+s.n+'</b><span>'+s.ind.map(function(t){return '<q translate="no">'+esc(t)+'</q>'}).join('')+'</span>'+(v?'':'<span class="bo"><button type="button" class="fe-li" data-a="plus:'+i+'"'+(E.q&&s.ind.length<3?'':' disabled')+'>Un autre indice</button><button type="button" class="fe-go" data-a="accuse:'+i+'">Accuser</button></span>')+'</div>'}).join('')+'</div></div>'}
 
-  function reveal(i){sfx.play('ui');
-    var g=local.game;
-    if(i>=g.players.length)return discuss();
-    var p=g.players[i];
-    box.innerHTML='<div class="panel card-reveal"><p class="muted">Passe l\'ordinateur à</p><div class="who">'+esc(p.name)+'</div><p>Vérifie que personne d\'autre ne regarde l\'écran.</p><button type="button" id="imp-see">Voir mon mot</button></div>';
-    $('imp-see').onclick=function(){
-      box.innerHTML='<div class="panel card-reveal"><div class="who">'+esc(p.name)+'</div><p>Ton mot secret :</p>'+secretHtml(wordOf(g,p))+'<p class="muted">Retiens-le, puis cache-le avant de passer l\'ordinateur.</p><button type="button" id="imp-hide">C\'est retenu, cacher</button></div>';
-      $('imp-hide').onclick=function(){reveal(i+1)};
-    };
-  }
-  function secretHtml(w){return w?'<div class="secret">'+esc(w)+'</div>':'<div class="secret none">Tu es Mr White.<br>Tu n\'as pas de mot : écoute les autres et bluffe !</div>'}
-  function speakOrder(g){
-    var a=alive(g),start=Math.floor(Math.random()*a.length),order=a.slice(start).concat(a.slice(0,start));
-    if(order[0].role==='white'&&order.length>1)order.push(order.shift());
-    return order;
-  }
-  function discuss(){
-    var g=local.game,order=speakOrder(g);
-    box.innerHTML='<div class="panel"><h3 class="t">Tour '+g.round+' : les indices</h3><p>Chacun dit <b>un seul mot ou une courte phrase</b> qui décrit son mot, sans le dire. Dans cet ordre :</p>'+
-      '<ol class="order">'+order.map(function(p){return '<li>'+esc(p.name)+'</li>'}).join('')+'</ol><p>Quand tout le monde a parlé, discutez puis votez.</p><button type="button" id="imp-vote">Passer au vote</button></div>';
-    $('imp-vote').onclick=vote;
-  }
-  function vote(){
-    var g=local.game,h='<div class="panel"><h3 class="t">Qui éliminer ?</h3><p>Mettez-vous d\'accord, puis clique sur le joueur qui a reçu le plus de votes.</p><div class="votes">';
-    g.players.forEach(function(p,i){h+='<button type="button" data-v="'+i+'" class="'+(p.out?'out':'')+'"'+(p.out?' disabled':'')+'>'+esc(p.name)+'</button>'});
-    box.innerHTML=h+'</div></div>';
-    box.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){eliminate(+b.dataset.v)}});
-  }
-  function eliminate(i){
-    var g=local.game,p=g.players[i];p.out=true;
-    var h='<div class="panel"><div class="result"><h3>'+esc(p.name)+' est éliminé</h3><p>Son rôle : <b>'+roleName(p.role)+'</b>'+(p.role!=='white'?' (mot : '+esc(wordOf(g,p))+')':'')+'.</p></div>';
-    if(p.role==='white'){
-      h+='<p><b>'+esc(p.name)+'</b>, dernière chance : quel est le mot des civils ?</p><div class="row"><input id="imp-guess" placeholder="Ta réponse" autocomplete="off" style="max-width:320px"><button type="button" id="imp-try">Valider</button></div></div>';
-      box.innerHTML=h;$('imp-guess').focus();
-      $('imp-try').onclick=function(){
-        if(norm($('imp-guess').value)===norm(g.pair[0])||(PP.t&&norm($('imp-guess').value)===norm(PP.t(g.pair[0]))))return end('Mr White a deviné « '+g.pair[0]+' » : '+p.name+' gagne seul !');
-        box.querySelector('.panel').insertAdjacentHTML('beforeend','<p class="err">Raté !</p>');setTimeout(next,900);
-      };
-      return;
-    }
-    box.innerHTML=h+'<p><button type="button" id="imp-next">Continuer</button></p></div>';$('imp-next').onclick=next;
-  }
-  function verdict(g){
-    var a=alive(g),bad=a.filter(function(p){return p.role!=='civ'}).length,civ=a.length-bad;
-    if(!bad)return 'Les civils ont démasqué tout le monde. Victoire des civils !';
-    if(bad>=civ)return 'Les imposteurs sont aussi nombreux que les civils. Victoire des imposteurs !';
-    return null;
-  }
-  function next(){var v=verdict(local.game);if(v)return end(v);local.game.round++;discuss()}
-  function end(msg){
-    var g=local.game;
-    box.innerHTML=endHtml(g,msg)+'<div class="row" style="margin-top:14px"><button type="button" id="imp-again">Nouvelle partie</button><button type="button" class="ghost" id="imp-edit">Changer les joueurs</button></div></div>';
-    $('imp-again').onclick=function(){local.game=makeGame(g.players.map(function(p){return {id:p.id,name:p.name}}),local.imp,local.white);reveal(0)};
-    $('imp-edit').onclick=localSetup;
-  }
-  function endHtml(g,msg){
-    return '<div class="panel"><h3 class="t">Fin de partie</h3><p style="font-size:18px;font-weight:600">'+esc(msg)+'</p><p>Mot des civils : <b>'+esc(g.pair[0])+'</b> · Mot de l\'imposteur : <b>'+esc(g.pair[1])+'</b></p><ul class="plist">'+
-      g.players.map(function(p){return '<li'+(p.out?' style="opacity:.5"':'')+'>'+esc(p.name)+' · '+roleName(p.role)+'</li>'}).join('')+'</ul>';
-  }
-
-  /* ============ MODE EN LIGNE : HÔTE ============ */
-  var H={game:null,votes:{},imp:1,white:false};
-  function hostLobby(){
-    listen();
-    var n=net.players.length;
-    box.innerHTML='<div class="panel"><h3 class="t">Salon '+esc(net.code)+' · '+n+' joueurs</h3><p>Chaque joueur verra son mot sur son propre écran. Toi aussi, tu joues.</p><ul class="plist">'+net.players.map(function(p){return '<li>'+esc(p.name)+'</li>'}).join('')+'</ul>'+
-      options(H.imp,H.white)+'<p class="err" id="imp-err"></p><p style="margin:14px 0 0"><button type="button" id="imp-go"'+(n<3?' disabled':'')+'>Distribuer les mots</button></p></div>';
-    $('imp-n').onchange=function(){H.imp=+this.value};$('imp-white').onchange=function(){H.white=this.checked};
-    $('imp-go').onclick=function(){
-      var g=makeGame(net.players,H.imp,H.white);
-      if(!g){$('imp-err').textContent='Il faut au moins 2 civils.';return}
-      H.game=g;
-      g.players.forEach(function(p){net.to(p.id,{t:'imp-role',role:p.role,word:wordOf(g,p),round:1})});
-      hostDiscuss();
-    };
-  }
-  function hostDiscuss(){
-    var g=H.game,order=speakOrder(g);
-    net.broadcast({t:'imp-phase',phase:'discuss',order:order.map(function(p){return p.name}),round:g.round});
-    box.innerHTML='<div class="panel">'+myCard()+'<h3 class="t">Tour '+g.round+' : les indices</h3><p>Chacun donne un indice, dans cet ordre :</p><ol class="order">'+order.map(function(p){return '<li>'+esc(p.name)+'</li>'}).join('')+'</ol><button type="button" id="imp-vote">Ouvrir le vote</button></div>';
-    $('imp-vote').onclick=hostVote;
-  }
-  function myCard(){
-    var me=H.game.players.filter(function(p){return p.id==='host'})[0];if(!me)return '';
-    return '<details class="result" style="cursor:pointer"><summary><b>Mon mot</b> (clique pour voir)</summary>'+secretHtml(wordOf(H.game,me))+'</details>';
-  }
-  function hostVote(){
-    var g=H.game;H.votes={};
-    var a=alive(g).map(function(p){return {id:p.id,name:p.name}});
-    net.broadcast({t:'imp-phase',phase:'vote',alive:a});
-    renderHostVote();
-  }
-  function renderHostVote(){
-    var g=H.game,a=alive(g),n=Object.keys(H.votes).length;
-    var h='<div class="panel">'+myCard()+'<h3 class="t">Vote</h3><p>'+n+' / '+a.length+' ont voté.</p>';
-    var me=g.players.filter(function(p){return p.id==='host'&&!p.out})[0];
-    if(me&&!H.votes.host){h+='<p>Ton vote :</p><div class="votes">'+a.map(function(p){return '<button type="button" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div>'}
-    h+='<p class="muted">Le vote se termine tout seul quand tout le monde a voté.</p><button type="button" class="ghost" id="imp-force">Clore le vote maintenant</button></div>';
-    box.innerHTML=h;
-    box.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){H.votes.host=b.dataset.v;checkVotes(true)}});
-    $('imp-force').onclick=function(){closeVote()};
-  }
-  function checkVotes(rerender){
-    var a=alive(H.game);
-    if(Object.keys(H.votes).length>=a.length)return closeVote();
-    if(rerender)renderHostVote();
-  }
-  function closeVote(){
-    sfx.play('kill');var g=H.game,count={};
-    Object.keys(H.votes).forEach(function(k){count[H.votes[k]]=(count[H.votes[k]]||0)+1});
-    var ids=Object.keys(count);if(!ids.length)ids=alive(g).map(function(p){return p.id});
-    var max=Math.max.apply(null,ids.map(function(i){return count[i]||0}));
-    var top=ids.filter(function(i){return (count[i]||0)===max});
-    var outId=PP.pick(top),p=g.players.filter(function(x){return x.id===outId})[0];
-    p.out=true;
-    var tally=alive(g).concat([p]).map(function(x){return {name:x.name,n:count[x.id]||0}});
-    net.broadcast({t:'imp-phase',phase:'out',name:p.name,role:p.role,word:wordOf(g,p),tally:tally,tie:top.length>1});
-    var h='<div class="panel"><div class="result"><h3>'+esc(p.name)+' est éliminé'+(top.length>1?' (égalité, tiré au sort)':'')+'</h3><p>Rôle : <b>'+roleName(p.role)+'</b>'+(p.role!=='white'?' · mot : '+esc(wordOf(g,p)):'')+'</p>'+
-      tally.map(function(t){return '<div class="bar"><span>'+esc(t.name)+'</span><i style="width:'+(t.n*40)+'px"></i><span>'+t.n+'</span></div>'}).join('')+'</div>';
-    if(p.role==='white'){
-      net.to(p.id,{t:'imp-guess'});
-      h+='<p class="wait">'+esc(p.name)+' est Mr White et tente de deviner le mot</p></div>';box.innerHTML=h;
-      if(p.id==='host'){box.querySelector('.wait').outerHTML='<div class="row"><input id="imp-guess" placeholder="Le mot des civils ?" style="max-width:320px"><button type="button" id="imp-try">Valider</button></div>';$('imp-try').onclick=function(){hostGuess('host',$('imp-guess').value)}}
-      return;
-    }
-    box.innerHTML=h+'<p><button type="button" id="imp-next">Continuer</button></p></div>';
-    $('imp-next').onclick=hostNext;
-  }
-  function hostGuess(id,txt){
-    var g=H.game,p=g.players.filter(function(x){return x.id===id})[0];
-    if(norm(txt)===norm(g.pair[0]))return hostEnd('Mr White a deviné « '+g.pair[0]+' » : '+p.name+' gagne seul !',[p.id]);
-    net.broadcast({t:'imp-phase',phase:'info',msg:p.name+' a proposé « '+txt+' » : raté !'});
-    box.innerHTML='<div class="panel"><p class="err">'+esc(p.name)+' a proposé « '+esc(txt)+' » : raté !</p><button type="button" id="imp-next">Continuer</button></div>';$('imp-next').onclick=hostNext;
-  }
-  function hostNext(){var v=verdict(H.game);if(v)return hostEnd(v);H.game.round++;hostDiscuss()}
-  function hostEnd(msg,win){
-    var g=H.game;
-    /* gagnants (pour les zgegcoins) : Mr White seul s'il devine, sinon le camp vainqueur */
-    if(!win){var civWin=/civils !$/.test(msg);win=g.players.filter(function(p){return civWin?p.role==='civ':p.role!=='civ'}).map(function(p){return p.id})}
-    if(win.indexOf('host')>=0)PP.stat('imp','win');
-    net.broadcast({t:'imp-phase',phase:'end',msg:msg,win:win,pair:g.pair,players:g.players.map(function(p){return {name:p.name,role:p.role,out:p.out}})});
-    box.innerHTML=endHtml(g,msg)+'<div class="row" style="margin-top:14px"><button type="button" id="imp-again">Nouvelle partie</button><button type="button" class="ghost" data-go="room">Retour au salon</button></div></div>';
-    $('imp-again').onclick=hostLobby;
-  }
-
-  /* ============ MODE EN LIGNE : INVITÉ ============ */
-  function guestWait(){
-    listen();
-    box.innerHTML='<div class="panel card-reveal"><p class="wait">L\'hôte distribue les mots</p></div>';
-  }
-  function guestRole(m){sfx.play('join');
-    online.role=m.role;online.word=m.word;online.voted=false;
-    box.innerHTML='<div class="panel card-reveal"><div class="who">'+esc(net.me.name)+'</div><p>Ton mot secret :</p><div id="imp-secret">'+secretHtml(m.word)+'</div><button type="button" class="ghost" id="imp-toggle">Cacher</button><p class="wait" style="margin-top:16px">En attente du tour des indices</p></div>';
-    $('imp-toggle').onclick=function(){var s=$('imp-secret');s.hidden=!s.hidden;this.textContent=s.hidden?'Voir mon mot':'Cacher'};
-  }
-  function guestPhase(m){
-    if(m.phase==='discuss'){
-      box.innerHTML='<div class="panel">'+guestCard()+'<h3 class="t">Tour '+m.round+' : les indices</h3><p>Ordre de parole :</p><ol class="order">'+m.order.map(function(n){return '<li>'+esc(n)+'</li>'}).join('')+'</ol><p class="wait">L\'hôte ouvrira le vote</p></div>';
-    }
-    if(m.phase==='vote'){
-      var meOut=!m.alive.some(function(p){return p.id===net.me.id});
-      if(meOut){box.innerHTML='<div class="panel">'+guestCard()+'<h3 class="t">Vote en cours</h3><p class="muted">Tu es éliminé, tu regardes.</p></div>';return}
-      box.innerHTML='<div class="panel">'+guestCard()+'<h3 class="t">Qui est l\'imposteur ?</h3><div class="votes">'+m.alive.map(function(p){return '<button type="button" data-v="'+p.id+'">'+esc(p.name)+'</button>'}).join('')+'</div><p class="wait" id="imp-wait" hidden>Vote envoyé, on attend les autres</p></div>';
-      box.querySelectorAll('[data-v]').forEach(function(b){b.onclick=function(){net.send({t:'imp-v',target:b.dataset.v});box.querySelectorAll('[data-v]').forEach(function(x){x.disabled=true;x.classList.toggle('sel',x===b)});$('imp-wait').hidden=false}});
-    }
-    if(m.phase==='out'){
-      box.innerHTML='<div class="panel">'+guestCard()+'<div class="result"><h3>'+esc(m.name)+' est éliminé'+(m.tie?' (égalité, tiré au sort)':'')+'</h3><p>Rôle : <b>'+roleName(m.role)+'</b>'+(m.role!=='white'?' · mot : '+esc(m.word):'')+'</p>'+
-        m.tally.map(function(t){return '<div class="bar"><span>'+esc(t.name)+'</span><i style="width:'+(t.n*40)+'px"></i><span>'+t.n+'</span></div>'}).join('')+'</div><p class="wait">Suite</p></div>';
-    }
-    if(m.phase==='info'){box.innerHTML='<div class="panel">'+guestCard()+'<p class="err">'+esc(m.msg)+'</p><p class="wait">Suite</p></div>'}
-    if(m.phase==='end'){if(m.win&&net.me&&m.win.indexOf(net.me.id)>=0)PP.stat('imp','win');
-      box.innerHTML='<div class="panel"><h3 class="t">Fin de partie</h3><p style="font-size:18px;font-weight:600">'+esc(m.msg)+'</p><p>Mot des civils : <b>'+esc(m.pair[0])+'</b> · Mot de l\'imposteur : <b>'+esc(m.pair[1])+'</b></p><ul class="plist">'+
-        m.players.map(function(p){return '<li'+(p.out?' style="opacity:.5"':'')+'>'+esc(p.name)+' · '+roleName(p.role)+'</li>'}).join('')+'</ul><p class="wait">L\'hôte peut relancer une partie</p></div>';
-    }
-  }
-  function guestCard(){return '<details class="result" style="cursor:pointer"><summary><b>Mon mot</b> (clique pour voir)</summary>'+secretHtml(online.word)+'</details>'}
-  function guestGuess(){
-    box.innerHTML='<div class="panel card-reveal"><h3 class="t">Tu es Mr White !</h3><p>Dernière chance : quel est le mot des civils ?</p><div class="row" style="justify-content:center"><input id="imp-guess" placeholder="Ta réponse" style="max-width:320px"><button type="button" id="imp-try">Valider</button></div></div>';
-    $('imp-guess').focus();$('imp-try').onclick=function(){net.send({t:'imp-g',text:$('imp-guess').value});box.innerHTML='<div class="panel"><p class="wait">Réponse envoyée</p></div>'};
-    $('imp-guess').onkeydown=function(e){if(e.key==='Enter')$('imp-try').click()};
-  }
-
-  function listen(){
-    if(online.sub)return;
-    online.sub=net.on(function(m,from){
-      if(PP.cur()!=='imp')return;
-      if(net.isHost){
-        if(m.t==='imp-v'&&H.game&&!H.votes[from]){H.votes[from]=m.target;checkVotes(true)}
-        if(m.t==='imp-g'&&H.game)hostGuess(from,m.text);
-        if(m.t==='players'&&!H.game)hostLobby();
-        if(m.t==='imp-role'&&from==='host'){/* l'hôte se voit via myCard */}
-      }else{
-        if(m.t==='imp-role')guestRole(m);
-        if(m.t==='imp-phase')guestPhase(m);
-        if(m.t==='imp-guess')guestGuess();
-      }
-    });
-  }
-
-  PP.games.imp={open:open,close:close};
+  /* ================= le menu ================= */
+  function film(d){var l=PP.shuffle(['Café|Thé','Pirate|Viking','Chat|Chien','Plage|Piscine','Dragon|Dinosaure']),k=0,c=d.querySelectorAll('.imp-fm');
+    (function f(){if(!d.isConnected)return;var p=l[k++%l.length].split('|'),im=Math.floor(Math.random()*c.length);c.forEach(function(x,i){x.classList.remove('vu','imp');setTimeout(function(){x.querySelector('b').textContent=i===im?p[1]:p[0];if(i===im)x.classList.add('imp');x.classList.add('vu')},500+i*220)});setTimeout(f,4600)})()}
+  var OUI=[[1,'Oui'],[0,'Non']];
+  var A=PP_FETE({id:'imp',px:'imp',c:'#c42a12',titre:'Mot imposteur',small:'De 1 à 12 joueurs',intro:'Tout le monde a le même mot, sauf un. Donnez des indices, trouvez qui bluffe.',
+    demo:'<div class="imp-film">'+NR.slice(0,4).map(function(n){return '<div class="imp-fm">'+F.tete(n)+'<span><i></i><b></b></span></div>'}).join('')+'</div>',film:film,
+    cartes:[{k:'seul',b:'Jouer sur un seul écran',n:'Un seul écran',d:'3 à 12 joueurs, on se passe le téléphone pour lire son mot'},{k:'salon',n:'Chacun son téléphone',d:'En salon, avec les indices à voix haute ou écrits'},{k:'solo',i:F.ICO.robot,n:'Enquête',d:'Seul contre des robots : 10 affaires, un imposteur à chaque fois',x:function(){var b=Math.max.apply(0,DIF.map(function(_,i){return PP.store(cle(i))}));return b?'Record : '+b+' pts':''}}],
+    regle:'<p>Les civils ont tous le même mot. L\'imposteur a un mot proche mais différent, et il ne le sait pas forcément. Mr White n\'a aucun mot et doit bluffer.</p><p>Chacun donne un indice à son tour, puis on vote pour éliminer quelqu\'un. Les civils gagnent s\'ils démasquent tout le monde, les imposteurs gagnent s\'ils sont aussi nombreux que les civils. Mr White gagne seul s\'il devine le mot des civils quand on l\'élimine.</p>',
+    opts:[{k:'dif',l:'Difficulté',d:0,si:function(c){return c==='solo'},cartes:1,v:[[0,'Facile','4 suspects, l\'imposteur parle trop'],[1,'Moyen','5 suspects, il se trahit une fois sur deux'],[2,'Difficile','6 suspects, il se cache bien'],[3,'Expert','6 suspects, et tu ne connais pas le mot']]},
+      {k:'imp',l:'Imposteurs',d:1,si:multi,v:[[1,'1'],[2,'2'],[3,'3']]},{k:'white',l:'Mr White',d:0,si:multi,v:OUI},
+      {k:'ind',l:'Indices',d:'voix',si:function(c){return c==='salon'},v:[['voix','À voix haute'],['ecrit','Écrits']]},{k:'deb',l:'Débat et vote',d:120,si:function(c){return c==='salon'},v:[[60,'1 min'],[120,'2 min'],[240,'4 min'],[0,'Sans limite']]},
+      {k:'th',l:'Mots',d:'tout',si:multi,v:[['tout','Tous']].concat(Object.keys(M.themes).map(function(k){return [k,M.themes[k].n]}))}],
+    min:function(c,R){return c==='solo'?1:Math.max(3,R.imp+R.white+2)},lance:lance,vue:vue,recoit:recoit,peint:peint,part:part,
+    touche:function(p,b){if(p[0]==='memo'){cache=!cache;A.recu(A.E)}}});
+  function multi(c){return c!=='solo'}
 })();
