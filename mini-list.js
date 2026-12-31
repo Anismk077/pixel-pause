@@ -4,17 +4,19 @@
     /* vrais duels entre joueurs (d.vs dans le jeu) */
     VS={m3petanque:1,m3volley:1},DUEL=['online','Entre potes','Un contre un, le gagnant reste'];
   function g(id,n,sub,modes,pl,cat){var m=(modes||S).concat([VS[id]?DUEL:SALON]);return {id:id,n:n,sub:sub,pl:VS[id]?'1–2':'1–8',cat:'mini solo tel'+(cat?' '+cat:''),modes:m}}
+  /* jeux refaits, avec leur propre menu (logique.js) */
+  function r(id,n,sub,on){return {id:id,n:n,sub:sub,pl:'1–8',cat:'mini pc solo tel',modes:[['solo','Solo','120 niveaux, robot, mini-jeux'],['online','Entre potes',on]]}}
   /* les jeux de plateau refaits, avec 120 niveaux et leur propre menu (plateaux.js) */
   function pl(id,n,sub,pl,salon){return {id:id,n:n,sub:sub,pl:pl,cat:'mini solo tel pc',modes:[['solo','Solo','120 niveaux, robots, mini-jeux'],['online','Entre potes',salon]]}}
   function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat=o.cat.replace('mini solo','mini solo 3d perso');return o}
   window.MINI_LIST=[
-    g('mjfusion','Fusion','Réflexion · fais glisser et additionne jusqu\'à 2048'),
+    r('mjfusion','Fusion','Réflexion · 120 niveaux, additionne jusqu\'à 2048','2 à 8, le meilleur score ou la course'),
     g('mjinter','Interrupteurs','Casse-tête · éteins toutes les lampes'),
-    g('mjtaquin','Taquin','Casse-tête · remets 1 à 15 dans l\'ordre'),
+    r('mjtaquin','Taquin','Casse-tête · 120 niveaux, nombres, images et rubans','2 à 8, la même grille pour tous'),
     pl('mjmorpion','Morpion','Stratégie · 120 niveaux, Super Morpion, signes qui disparaissent','1–8','2 à 8 joueurs, 4 règles au choix'),
     g('mjequilibre','Équilibre','3D · funambule entre les toits'),
     g('mjbuche','Bûche','Adresse · plante les couteaux dans la bûche'),
-    g('mjsudoku','Sudoku','Réflexion · grilles générées à l\'infini',[['facile','Facile','Beaucoup de chiffres donnés'],['solo','Moyen','Le classique'],['dur','Difficile','Très peu d\'indices']]),
+    r('mjsudoku','Sudoku','Réflexion · 120 niveaux, 7 règles différentes','La course, ou tous sur la même grille'),
     g('mjmot','Mot mystère','Mots · 5 lettres, 6 essais'),
     g('mjbouclier','Bouclier','Arcade · protège les villes des missiles'),
     g('mjtraversee','Traversée','Arcade · la route puis la rivière'),

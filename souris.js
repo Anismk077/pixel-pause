@@ -7,8 +7,8 @@
   var net=PP.net;if(!net)return;
   /* pas ici : les jeux où montrer sa souris donnerait la réponse ou le jeu caché (pierre feuille ciseaux, poker, bataille navale),
      et Dans le mille, qui a déjà la sienne */
-  var LISTE={};('c4 memory mines wire reflex debouche potion pool '+
-    'mjmorpion mjothello mjpoints mjinter mjtaquin mjsudoku mjmot mjbouclier mjinondation '+
+  var LISTE={};('c4 memory wire reflex debouche potion pool '+
+    'mjmorpion mjothello mjpoints mjinter mjmot mjbouclier mjinondation '+
     'mjaiguillage mjsolitaire mjyams mjmotsmeles mjcomptebon mjserveur mjpompiers').split(' ').forEach(function(i){LISTE[i]=1});
   var COL=['#e2361b','#2f7fe0','#1f9d5a','#c98a00','#8a4bd8','#d6458c','#0d8f98','#5b6270'];
   var R={},couche=null,jeu=null,raf=0,av=0,dernier=0,mis=null;

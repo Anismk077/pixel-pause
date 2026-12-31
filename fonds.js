@@ -49,9 +49,8 @@
 
   /* ---------- quel décor pour quel jeu ; x = le décor glisse avec S[x] ---------- */
   var F={
-    mjfusion:function(g,r){studio(g,r,{t:'248',c:['#5a3a2a','#3a261e','#221814'],l:'rgba(255,180,90,.45)'})},
-    mjinter:function(g,r){studio(g,r,{t:'✦●',c:['#2a2a5a','#1b1a34','#121126'],l:'rgba(255,220,110,.35)'})},mjtaquin:function(g,r){planches(g,r,['#8a5a34','#7e5230','#96643c'])},
-    mjequilibre:function(g,r){fete(g,r)},mjbuche:function(g,r){planches(g,r,['#54382a','#4a3024','#5e4030'])},mjsudoku:function(g,r){studio(g,r,{t:'123456789',c:['#2a3f5a','#1d2a40','#121a2a'],l:'rgba(120,190,255,.35)'})},
+    mjinter:function(g,r){studio(g,r,{t:'✦●',c:['#2a2a5a','#1b1a34','#121126'],l:'rgba(255,220,110,.35)'})},
+    mjequilibre:function(g,r){fete(g,r)},mjbuche:function(g,r){planches(g,r,['#54382a','#4a3024','#5e4030'])},
     mjmot:function(g,r){studio(g,r,{t:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',c:['#3a2a5a','#261d40','#171228']})},
     mjbouclier:function(g,r){nuit(g,r,{y:470})},
     mjinondation:function(g,r){studio(g,r,{t:'●',l:'rgba(255,255,255,.18)'})},mjrythme:function(g,r){studio(g,r,{t:'♪♫♩♬',c:['#3a1650','#220e36','#120818'],l:'rgba(255,80,180,.4)'})},
