@@ -46,7 +46,7 @@ window.PP_TERRAIN=(function(){
     if(!d)return;if(typeof d==='string'){lab(g,d,W-16,29,19,'#fff','right',v?130:250);return}
     var i;if(d.sur){for(i=0;i<d.sur;i++)Q.coeur(g,W-24-(d.sur-1-i)*30,28,10,i<d.v?CO.R:'#3a342c');if(d.t&&!v)lab(g,d.t,W-34-d.sur*30,29,18,'#fff','right',220)}
     else{for(i=0;i<3;i++)Q.etoile(g,W-22-(2-i)*26,28,11,i<d.e?CO.Y:'#4a443c');if(d.t&&!v)lab(g,d.t,W-104,29,17,'#fff','right',240)}}
-  function dessus(p,g,W,H,nu){if(!nu)p.mots.forEach(function(m){var k=U.bo(m.a/.22),a=cl(m.t*4);g.globalAlpha=a;U.at(g,W/2,HB+56,k,function(){g.font='400 34px Anton, Impact, sans-serif';var s=Q.trad(m.s),w=Math.min(W-30,g.measureText(s).width+44);box(g,-w/2,-27,w,54,12,'rgba(20,18,16,.94)');big(g,s,0,0,34,m.c,w-24)});g.globalAlpha=1});
+  function dessus(p,g,W,H,nu){if(!nu)p.mots.forEach(function(m){var k=U.bo(m.a/.22),a=cl(m.t*4);g.globalAlpha=a;var z=p.ou?p.ou(W,H):[W/2,HB+56];U.at(g,z[0],z[1],k,function(){g.font='400 34px Anton, Impact, sans-serif';var s=Q.trad(m.s),w=Math.min(W-30,g.measureText(s).width+44);box(g,-w/2,-27,w,54,12,'rgba(20,18,16,.94)');big(g,s,0,0,34,m.c,w-24)});g.globalAlpha=1});
     if(nu)return;
     if(p.ph==='finit'&&!p.salon&&p.t>.35){var a=p.annonceFin?p.annonceFin():[p.ok?'Réussi !':'Perdu',''];Q.bande(g,W,H,cl((p.t-.35)/.22),p.ok?p.c:CO.K,a[0],a[1]||'')}
     if(p.rg){var l=p.rg,r0=l[0],m=r0&&r0.id===net.me.id||l.some(function(x){return x.id===net.me.id&&x.pt&&x.pt===r0.pt});Q.bande(g,W,H,cl(p.rt/.22),r0&&r0.pt?Q.couleur(m?net.me.id:r0.id):CO.K,!r0||!r0.pt?'Personne ne gagne':m?'Tu gagnes !':p.equipe&&l[1]&&l[1].pt===r0.pt?r0.n+' '+Q.trad('et')+' '+l[1].n+' gagnent !':r0.n+' gagne !',l.slice(0,3).map(function(x){return x.n+' +'+x.pt}).join('   '))}
