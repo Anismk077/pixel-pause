@@ -104,7 +104,7 @@ window.PP_TERRAIN=(function(){
     d.A=A;
     function passe(){if(S&&S.ph==='carte'&&!S.salon&&S.t>.4){S.ct=Math.min(S.ct,S.t+.15);S.compte=0}}
     A.def({
-      key:function(C,c,on,e){if(!S||e&&(e.ctrlKey||e.metaKey))return;if(on&&S.ph==='carte'&&(c==='Space'||c==='Enter')){passe();return}if(d.touche&&C.running)d.touche(S,c,on,C)},
+      key:function(C,c,on,e){if(!S||e&&(e.ctrlKey||e.metaKey))return;if(on&&S.ph==='carte'&&(c==='Space'||c==='Enter')){passe();return}if(d.touche&&C.running)d.touche(S,c,on,C,e)},
       mouse:function(C,t,x,y,e){if(!S)return;if(t==='down'&&S.ph==='carte'){passe();return}if(d.pointe&&C.running)d.pointe(S,t,x,y,e||{},C)},
       step:function(C,dt){var p=S;if(p){taille(C);if(p.ph==='jeu'&&d.entree&&p.loc.length&&(!p.salon||net.isHost||!sm.chef)){var l=d.entree(C,p);p.loc.forEach(function(i,k){p.inp[i]=l[k]})}if(p.salon)pasSalon(C,p,dt);else pas(p,dt)}if(HO)hotePas(C,dt)},
       draw:function(C){if(A.panneau==='menu'||A.panneau==='niveaux')return;if(S)peint(S,C.g,C.W,C.H);else{C.g.fillStyle='#1b1815';C.g.fillRect(0,0,C.W,C.H)}}});
