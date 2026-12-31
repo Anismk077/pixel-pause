@@ -36,7 +36,7 @@ window.PP_CHAMP=(function(){
     p.annonceFin=function(){return p.duo?['Joueur '+(p.ga+1)+' gagne !','']:duel?[p.ok?'Tu gagnes !':l[1].n+' gagne !',G.score(l[0])+' – '+G.score(l[1])]:p.ok?[l[0].temps?'Temps écoulé !':'Réussi !',G.fin(l[0])]:['Perdu',p.why==='temps'?'Le temps est écoulé':l[0].raison||'Plus de vies']};
     p.peint=function(g,W,H,nu){var c=p.c,z=places(p,W,H,nu);g.fillStyle=Q.nuance(c,-.78);g.fillRect(0,0,W,H);if(p.dc!==c){p.dc=c;p.dec=((G.mondes||[]).filter(function(m){return m.c===c})[0]||{}).s||'ville'}
       l.forEach(function(s,i){var q=z[i];g.save();g.beginPath();g.rect(q.x,q.y,s.W*q.e,s.H*q.e);g.clip();g.translate(q.x,q.y);g.scale(q.e,q.e);fond(g,s,c,p.dec);G.peint(g,s,p);
-        s.fx.forEach(function(f){g.globalAlpha=cl(f.t);g.fillStyle=f.c;g.fillRect(f.x-f.r/2,f.y-f.r/2,f.r,f.r)});g.globalAlpha=1;
+        PP_ARCADE_DESSIN.eclats(g,s.fx);
         s.mots.forEach(function(m){g.globalAlpha=cl(m.t*2);big(g,Q.trad(m.s),Math.max(60,Math.min(s.W-60,m.x)),m.y,24,m.c)});g.globalAlpha=1;g.restore();
         if(duel&&!nu){box(g,q.x0+4,q.y0-BA+3,q.w-8,BA-6,7,'#26221e');lab(g,s.n,q.x0+18,q.y0-BA/2+1,18,'#fff','left',q.w*.5);big(g,G.score(s),q.x0+q.w-18,q.y0-BA/2+1,25,CO.Y,q.w*.4,'right')}});
       if(duel){g.fillStyle='#141210';if(H>W)g.fillRect(0,(nu?0:HB)+(H-(nu?0:HB))/2-2,W,4);else g.fillRect(W/2-2,0,4,H)}
@@ -46,17 +46,7 @@ window.PP_CHAMP=(function(){
       T.haut(p,g,W,duel?[p.duo?'2 joueurs':'Duel','#3a342c']:[G.etat(a),'#3a342c',CO.Y],d);if(r.tmax&&r.inf&&p.reste<10&&p.ph==='jeu'){box(g,W-84,9,70,38,9,CO.R);big(g,d,W-49,29,25,'#fff')}};
     return p}
   /* un fond sombre et calme, à la couleur du monde */
-  function fond(g,s,c,q){var i,gr=g.createLinearGradient(0,0,0,s.H);gr.addColorStop(0,Q.nuance(c,-.72));gr.addColorStop(1,Q.nuance(c,-.86));g.fillStyle=gr;g.fillRect(0,0,s.W,s.H);
-    for(i=0;i<46;i++){var z=1+i%3;g.fillStyle='rgba(255,255,255,'+(.07+z*.05)+')';g.fillRect((i*211)%s.W,((i*137)+(s.r.nu0?0:s.t*z*9))%s.H,z,z)}decor(g,s,c,q)}
-  /* au loin, une silhouette du monde, très discrète */
-  function decor(g,s,c,q){var W=s.W,H=s.H,i,k,n,x,y;for(k=0;k<2;k++){g.fillStyle=Q.nuance(c,k?-.72:-.64);var b=H*(k?1:.96),h=Math.min(H,560)*(k?.2:.32);g.beginPath();
-      if(q==='foret'||q==='neige'||q==='volcan'||q==='desert'){n=q==='foret'?(k?16:11):q==='neige'?6:4;n=Math.max(3,Math.round(n*W/960));for(i=-1;i<=n;i++){x=(i+(k?.5:0))*W/n;y=h*(.55+((i*7+k*3+14)%5)*.11);var l=W/n*(q==='foret'?.62:.95);
-          if(q==='desert'){g.moveTo(x-l,b+20);g.quadraticCurveTo(x,b-y*1.1,x+l,b+20)}else if(q==='volcan'){g.moveTo(x-l,b+20);g.lineTo(x-l*.18,b-y);g.lineTo(x+l*.18,b-y);g.lineTo(x+l,b+20)}else{g.moveTo(x-l,b+20);g.lineTo(x,b-y);g.lineTo(x+l,b+20)}}g.fill();
-        if(q==='neige'&&!k){g.fillStyle='rgba(255,255,255,.16)';g.beginPath();for(i=-1;i<=n;i++){x=i*W/n;y=h*(.55+((i*7+14)%5)*.11);l=W/n*.95;g.moveTo(x,b-y);g.lineTo(x-l*.22,b-y*.77);g.lineTo(x-l*.06,b-y*.84);g.lineTo(x+l*.06,b-y*.74);g.lineTo(x+l*.22,b-y*.77)}g.fill()}}
-      else if(q==='mer'){g.moveTo(0,H);for(x=0;x<=W+20;x+=20)g.lineTo(x,b-h*.55+Math.sin(x/(k?70:95)+s.t*(k?.9:-.6))*9);g.lineTo(W+20,H+20);g.lineTo(0,H+20);g.fill()}
-      else{n=Math.max(5,Math.round((k?13:9)*W/960));for(i=0;i<n;i++){x=i*W/n;y=h*(.45+((i*5+k*2)%7)*.09);var L=W/n-(q==='ville'?6:0);g.rect(x,b-y,L,y+60);if(q==='chateau')for(var m=0;m<3;m++)g.rect(x+m*L*.4,b-y-9,L*.2,10);if(q==='usine'&&i%3===1){g.rect(x+L*.3,b-y-34,L*.18,36)}if(q==='fete'){g.moveTo(x,b-y);g.lineTo(x+L/2,b-y-L*.5);g.lineTo(x+L,b-y)}}g.fill();
-        if(!k&&(q==='ville'||q==='nuit'||q==='chateau')){g.fillStyle='rgba(255,224,138,.13)';for(i=0;i<n;i++){x=i*W/n;y=h*(.45+((i*5)%7)*.09);for(m=0;m<6;m++)if((i*3+m*5)%4<2)g.fillRect(x+12+(m%2)*W/n*.4,b-y+12+(m>>1)*20,7,9)}}}}
-    if(q==='nuit'){g.fillStyle='rgba(255,240,200,.1)';g.beginPath();g.arc(W*.82,H*.52,38,0,7);g.fill()}}
+  function fond(g,s,c,q){PP_ARCADE_DESSIN.paysage(g,s.W,s.H,c,q,{nuit:s.r.nuit});if(PP_BEAU.LG)return;for(var i=0;i<14;i++){g.globalAlpha=.25+.3*Math.sin(s.t*(1+i%3)+i*2);g.fillStyle='#fff';g.fillRect((i*211)%s.W,(i*137+s.t*(2+i%3*4))%(s.H*.7),1.6,1.6)}g.globalAlpha=1}
 
 
   /* commandes : la souris ou le doigt donne la place, le clavier prend le relais */

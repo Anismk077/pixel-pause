@@ -25,7 +25,7 @@ window.PP_TERRAIN=(function(){
   function dit(p,t,c){p.mots=[{s:t,c:c||'#fff',t:1.3,a:0}]}
   function eclats(p,x,y,c,n,v){if(p.fx.length>160)return;for(var i=0;i<n;i++){var a=Math.random()*6.28,q=(.3+Math.random()*.7)*(v||240);p.fx.push({x:x,y:y,vx:Math.cos(a)*q,vy:Math.sin(a)*q,t:1,c:c,r:3+Math.random()*4})}}
   function effets(p,dt){var i;for(i=p.fx.length-1;i>=0;i--){var f=p.fx[i];f.t-=dt*1.7;f.x+=f.vx*dt;f.y+=f.vy*dt;f.vx*=1-2.4*dt;f.vy*=1-2.4*dt;if(f.t<=0)p.fx.splice(i,1)}for(i=p.mots.length-1;i>=0;i--){p.mots[i].t-=dt;p.mots[i].a+=dt;if(p.mots[i].t<=0)p.mots.splice(i,1)}}
-  function peintFx(p,g){p.fx.forEach(function(f){g.globalAlpha=cl(f.t);g.fillStyle=f.c;g.fillRect(f.x-f.r/2,f.y-f.r/2,f.r,f.r)});g.globalAlpha=1}
+  function peintFx(p,g){PP_ARCADE_DESSIN.eclats(g,p.fx)}
   function fini(p,ok,why){if(p.ph!=='jeu')return;p.ok=ok;p.why=why;p.tf=p.t;p.ph='finit';p.t=0;if(p.live&&!p.salon)joue(p,ok?'but':'non')}
   function pas(p,dt){p.t+=dt;p.h+=dt;effets(p,dt);
     if(p.ph==='carte'){if(p.live&&p.compte){var n=Math.ceil(p.ct-p.t);if(n!==p.cd&&n>0&&n<=3){p.cd=n;PP.sfx.play('tick')}}if(p.t>=p.ct){p.ph='jeu';p.t=0;if(p.live)PP.sfx.play('go')}return}
