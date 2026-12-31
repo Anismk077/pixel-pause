@@ -13,8 +13,8 @@ window.PP_ARCADE_DESSIN=(function(){
   function eclats(g,l){l.forEach(function(f){var a=cl(f.t);if(f.c.charAt(0)==='#')B.pose(g,B.rond(f.c),f.x,f.y,f.r*2.1,a*.75);g.globalAlpha=a;g.fillStyle=f.c;g.beginPath();g.arc(f.x,f.y,f.r*.42*(.5+a*.5),0,6.29);g.fill()});g.globalAlpha=1}
 
   /* ---------- paysage de nuit, à la couleur du monde ---------- */
-  function paysage(g,W,H,c,q,o){o=o||{};var L=Math.round(W),h=Math.round(H);g.drawImage(B.cache('pay'+c+q+L+'x'+h+(o.nuit?'n':''),L,h,function(g){var i,k,x,y,n,s=Math.min(1,H/520),n0=o.nuit?-.12:0;
-      g.fillStyle=lin(g,0,0,0,h,[ton(c,-.9+n0*.3),ton(c,-.8+n0),ton(c,-.62+n0)]);g.fillRect(0,0,L,h);
+  function paysage(g,W,H,c,q,o){o=o||{};var L=Math.round(W),h=Math.round(H);g.drawImage(B.cache('pay'+c+q+L+'x'+h+(o.nuit?'n':o.clair?'c':''),L,h,function(g){var i,k,x,y,n,s=Math.min(1,H/520),n0=o.nuit?-.12:o.clair?.16:0;
+      g.fillStyle=lin(g,0,0,0,h,[ton(c,-.9+n0*(o.clair?1.2:.3)),ton(c,-.8+n0),ton(c,-.62+n0)]);g.fillRect(0,0,L,h);
       for(i=0;i<L*h/4200;i++){x=al(i)*L;y=Math.pow(al(i+333),1.4)*h*.85;var r=.5+al(i+7)*1.2;g.globalAlpha=.25+al(i+3)*.6;circ(g,x,y,r,i%7?'#fff':ton(c,.7))}g.globalAlpha=1;
       /* la lune et sa lueur */x=L*.82;y=h*.2;r=30*s+8;B.pose(g,B.rond(ton(c,.55)),x,y,r*5.5,.32);circ(g,x,y,r,rad(g,x,y,r*1.1,[ton(c,.88),ton(c,.62),ton(c,.2)]));[[-.3,-.1,.22],[.25,.3,.16],[.1,-.45,.12]].forEach(function(z){circ(g,x+z[0]*r,y+z[1]*r,z[2]*r,B.rgba('#000000',.1))});
       g.fillStyle=lin(g,0,h*.55,0,h,[B.rgba(ton(c,.2),0),B.rgba(ton(c,.15),.3)]);g.fillRect(0,h*.55,L,h*.45);
