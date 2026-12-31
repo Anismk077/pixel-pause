@@ -210,7 +210,7 @@
   function Runner(av,ghost){var o=this;o.key=JSON.stringify(av||0);o.g=new T.Group();o.piv=new T.Group();o.piv.position.y=1.05;o.g.add(o.piv);o.m=PP.perso.build(av);o.m.position.y=-1.05;o.piv.add(o.m);o.P=o.m.userData.parts;
     o.pose=null;o.ph=0;o.fn=null;o.fk=0;o.ft=9;o.land=0;o.wasAir=false;o.dead=0;o.tilt=0;var seen={};
     o.m.traverse(function(n){if(!n.isMesh)return;n.castShadow=n.receiveShadow=false;if(ghost){if(n.material.side===T.BackSide){n.visible=false;return}n.material=ghost;return}
-      var a=n.material;if(!a.isMeshStandardMaterial||a.transparent)return;n.material=seen[a.uuid]||(seen[a.uuid]=new T.MeshToonMaterial({color:a.color,map:a.map||null,side:a.side,gradientMap:grad}))})}
+      var a=n.material;if(!a.isMeshStandardMaterial||a.transparent)return;var nm=seen[a.uuid];if(!nm){nm=seen[a.uuid]=new T.MeshToonMaterial({color:a.color,map:a.map||null,side:a.side,gradientMap:grad,vertexColors:a.vertexColors});if(n.isSkinnedMesh&&PP.perso.habille){nm.onBeforeCompile=PP.perso.habille;nm.customProgramCacheKey=function(){return 'pp-toon'}}}n.material=nm})}
   /* [penché, haut, avant, cuisse G, genou G, cuisse D, genou D, bras G, bras D, écart G, écart D, coude G, coude D, buste, tête] */
   var P_JUMP=[-.28,0,0,1.25,-1.7,-.75,-.7,2.3,-.9,-.25,.35,.5,.6,.15,.1],P_FALL=[-.1,0,0,.75,-1.2,-.1,-.8,1.4,1.4,-1.15,1.15,.35,.35,0,-.1],P_TUCK=[-.1,.12,0,2,-2.2,1.85,-2.1,1.3,1.3,-.1,.1,1.5,1.5,0,-.5],P_SPIN=[0,0,0,.35,-1,-.2,-1.2,.4,.4,-.15,.15,2.1,2.1,0,0],
     P_SLIDE=[1.12,-.13,-.95,.38,-.08,1.05,-1.65,-.75,.9,-.55,.9,.25,.5,.25,-.75],P_DIVE=[-1.1,.1,.3,.1,-.3,-.25,-.5,2.9,2.9,-.2,.2,.1,.1,0,.6],P_DEAD=[.25,0,0,.9,-.6,.3,-1.1,1.8,2.4,-1.1,1.2,.4,.3,0,.4],P_READY=[-.55,-.16,.2,1.15,-1.25,-.35,-.95,-.9,1.1,-.15,.15,1.1,1.2,.2,.35];

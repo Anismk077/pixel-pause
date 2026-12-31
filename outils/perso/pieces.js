@@ -21,7 +21,7 @@ const liste=()=>{/* tenues qui, ensemble, font passer par toutes les pièces */
     await p.evaluate(()=>{window.PP={$:s=>document.getElementById(s),esc:s=>s,key:k=>k,store:()=>0,text:()=>'',t:s=>s,toast(){},games:{}}});
     for(const f of ['garderobe.js','sculpte.js','perso-corps.js','perso-visage.js','perso-atours.js','perso.js'])await p.addScriptTag({path:S+'/'+f});
     /* d'abord la liste des pièces, à pas grossier ; puis chaque page en sculpte une partie finement */
-    const r=await p.evaluate(({f,k,N})=>{const C=PPCorps,l=eval('('+f+')')();C.vide();const vu={};C.PAS.h=[.09,.09,.09];
+    const r=await p.evaluate(({f,k,N})=>{const C=PPCorps,l=eval('('+f+')')();C.vide();C.brut=true;const vu={};C.PAS.h=[.09,.09,.09];
       C.trace=(c,m,d)=>{vu[c]=d};l.forEach(a=>PP.perso.build(a,{hd:true,ami:true}));
       const cles=Object.keys(vu).sort(),out=[];C.PAS.h=[.0095,.0075,.0055];C.vide();
       const b64=t=>{const u=new Uint8Array(t.buffer);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
