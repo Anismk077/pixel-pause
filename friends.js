@@ -131,7 +131,7 @@
     C.openChatWith(uid,function(l,err){if(sel!==uid)return;if(err){chatErr=err;msgs=[]}else msgs=l;log()})}
   function chatPane(){
     var el=$('fr-chat');if(!el)return;var f=sel&&C.friend(sel);box.classList.toggle('parle',!!(f&&f.status==='friends'));
-    if(!f||f.status!=='friends'){sel=null;el.innerHTML='<div class="fr-pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg><b>Tes messages</b><p class="muted">Choisis un ami dans la liste pour lui écrire.</p></div>';return}
+    if(!f||f.status!=='friends'){sel=null;el.innerHTML='<div class="fr-pick"><b>Tes messages</b><p class="muted">Choisis un ami dans la liste pour lui écrire.</p></div>';return}
     var inRoom=net.inRoom(),x=st(f.prof);
     el.innerHTML='<div class="fr-head"><button type="button" class="ghost fr-ret" aria-label="Retour à la liste">←</button><span class="av-wrap" data-card="'+f.uid+'">'+pic(f.prof&&f.prof.av,40)+'<i class="dot s-'+x.s+'"></i></span><div><b>'+esc(fname(f))+'</b><small id="fr-hst">'+esc(x.t)+'</small></div><span class="rp-act">'+(inRoom?'<button type="button" class="mini primary" id="fr-inv">Inviter dans mon salon</button>':'')+'<button type="button" class="mini ghost" id="fr-del">Retirer</button></span></div>'+
       '<div class="ch-log" id="fr-log"></div><form class="ch-form" id="fr-send"><input maxlength="500" placeholder="Écris à '+esc(fname(f))+'…" autocomplete="off"><button type="submit" class="primary">Envoyer</button></form>';

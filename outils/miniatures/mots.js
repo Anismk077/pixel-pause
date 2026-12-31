@@ -1,9 +1,9 @@
-/* Miniatures et vidéos de Mot mystère, Mots mêlés, Le compte est bon et Yams : les jeux se dessinent eux-mêmes, image par image, joués par leurs robots.
+/* Miniatures et vidéos de Mot mystère, Mots mêlés et Le compte est bon : les jeux se dessinent eux-mêmes, image par image, joués par leurs robots.
    python3 -m http.server 8123 à la racine du site, puis : node outils/miniatures/mots.js http://localhost:8123 /tmp/mots */
 const {chromium}=require('playwright'),fs=require('fs'),{execFileSync}=require('child_process'),path=require('path');
 (async()=>{const [url,out]=process.argv.slice(2),racine=path.join(__dirname,'../..');
   /* l'image fixe : [quoi, clé, secondes à passer], puis les deux films */
-  const F={mjmot:{g:812345678,t:['menu',0,5],v:[['menu',0,1],['mini','double',1]]},mjmotsmeles:{g:1712345678,t:['menu',0,6],v:[['menu',0,2],['mini','lampe',2]]},mjcomptebon:{g:1512345679,t:['menu',0,1.2],v:[['menu',0,.5],['menu',0,.5]]},mjyams:{g:2012345678,t:['menu',0,6.8],v:[['menu',0,2],['menu',0,2]]}};
+  const F={mjmot:{g:812345678,t:['menu',0,5],v:[['menu',0,1],['mini','double',1]]},mjmotsmeles:{g:1712345678,t:['menu',0,6],v:[['menu',0,2],['mini','lampe',2]]},mjcomptebon:{g:1512345679,t:['menu',0,1.2],v:[['menu',0,.5],['menu',0,.5]]}};
   const b=await chromium.launch();
   await Promise.all(Object.keys(F).map(async id=>{const d=path.join(out,id);fs.mkdirSync(d,{recursive:true});
     const p=await (await b.newContext({locale:'fr-FR'})).newPage();await p.route(/^https?:\/\/(?!localhost)/,r=>/fonts\.g/.test(r.request().url())?r.continue():r.abort());await p.goto(url+'/#'+id);const pp=id;await p.waitForFunction(id=>window.PP&&PP[id],pp);await p.evaluate(()=>document.fonts.ready);await p.waitForTimeout(1500);

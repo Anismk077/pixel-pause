@@ -1,6 +1,9 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-31 21:33", "quoi": "Site plus propre et plus simple : jeux rangés par genre, recherche en haut de toutes les pages, favoris et derniers jeux sur l'accueil. Classement général des joueurs, et pages Amis, Paramètres et Admin refaites.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-site-plus-propre.jpg", "commit": ""},
+    {"date": "2026-12-31 21:27", "quoi": "Bataille navale et Croque-points (Pac-Man) redessinés : vraie mer, navires détaillés, flammes, fumée et explosions ; un décor par monde dans le labyrinthe, un nouveau croqueur et des robots qui ont chacun leur caractère", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-navale-croque.jpg", "commit": ""},
+    {"date": "2026-12-31 21:18", "quoi": "3 jeux retirés : Interrupteurs, Inondation et Yams. Il reste 109 jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-interrupteurs-inondation-yams-retires.jpg", "commit": ""},
     {"date": "2026-12-31 21:16", "quoi": "2 jeux retirés : Le plus probable et Envol. Il reste 112 jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-probable-envol-retires.jpg", "commit": ""},
     {"date": "2026-12-31 16:41", "quoi": "Mot imposteur, Le plus probable et Dessine et devine refaits : nouvelle interface, partie sur un seul écran, Téléphone dessiné, Tu préfères, une enquête en solo et un robot qui dessine", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-jeux-de-soiree.jpg", "commit": ""},
     {"date": "2026-12-31 16:14", "quoi": "Échecs et Hextris refaits : 120 niveaux chacun, un nouveau robot aux échecs, 12 mini-jeux et des salons jusqu'à 8", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-echecs-hextris.jpg", "commit": ""},

@@ -70,6 +70,6 @@
 .ad-side .ad-tabs [data-tab=done]{margin-top:18px}
 @media (max-width:1000px){.ad-side .ad-tabs [data-tab=done]{margin-top:0}.ad-tabs button{gap:8px;padding:12px 14px}}
 @media (max-width:1240px) and (min-width:601px){.ad-g,.ad-g.nb{grid-template-columns:minmax(0,1fr) auto auto}.ad-g .ad-bt{grid-row:2;grid-column:1/-1}}
-.fr-top .fr-mei b{color:var(--text)}
+#v-friends .fr-top .fr-mei b{color:var(--text);font-size:26px}
 #v-friends .fr-chat .ch-log{border:0!important;background:transparent!important}
 @media (max-width:820px){.se{grid-template-columns:minmax(0,1fr)}.cl-gen .cl-tabs{flex-wrap:nowrap}.cl-wrap.cl-gen .cl-tabs button{padding:11px 10px;font-size:13px}}

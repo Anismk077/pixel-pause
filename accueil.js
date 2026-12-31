@@ -16,7 +16,7 @@
     ['arcade','Arcade','mjcroque snake snakeio bricks stack briques hextris reflex wire marz mjrythme mjbuche mjtraversee mjequilibre mjbille mjserveur mjpompiers mjbarbouille mjgrenouille mjsurf mjbouclier mjinvasion m3nuages m3pieces m3sol m3marteau m3chamboule m3poules m3tondeuse m3peinture m3ricochets m3pinata m3rochers'],
     ['reflexion','Réflexion','potion debouche blocs mines mjsudoku memory mjfusion mjtaquin mjaiguillage mjinter mjinondation mjsolitaire m3dalles'],
     ['plateau','Plateau','chess garde tours navale c4 mjmorpion mjothello mjpoints mjsolitaire'],
-    ['cartes','Casino','poker bj roue rr mjyams'],
+    ['cartes','Casino','poker bj roue rr'],
     ['mots','Lettres','mjmot typing mjmotsmeles mjcomptebon'],
     ['soiree','Entre potes','party imp draw sumo reflex geo time m3soleil m3chaises m3prisonniers m3pont'],
     ['savoir','Culture','geo time term cisco typing']
@@ -39,7 +39,7 @@
   function son(n){if(PP.sfx&&PP.sfx.play)PP.sfx.play(n)}
 
   /* ---------- Favoris et derniers jeux (rangés dans le profil, donc sauvegardés avec le compte) ---------- */
-  document.addEventListener('pp-go',function(e){var id=e.detail;if(!id||!ligne(id)){if(id==='menu')rayonsPlusTard();return}
+  document.addEventListener('pp-go',function(e){var id=e.detail;if(id!=='menu'&&q){vide();applique()}if(!id||!ligne(id)){if(id==='menu')rayonsPlusTard();return}
     var r=lit('recent').filter(function(x){return x!==id});r.unshift(id);ecrit('recent',r.slice(0,12));barreJeu(id)});
   function etoiles(){var f=lit('favs');rows().forEach(function(r){var st=r.querySelector('.rg-fav');if(!st){st=document.createElement('span');st.className='rg-fav';st.setAttribute('role','button');st.tabIndex=0;r.appendChild(st)}peintFav(st,f.indexOf(r.dataset.go)>=0)});
     document.querySelectorAll('.jeu-fav').forEach(function(b){var on=f.indexOf(b.dataset.fav)>=0;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);b.textContent=on?'★ Dans tes favoris':'☆ Ajouter aux favoris'})}
