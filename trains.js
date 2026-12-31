@@ -3,7 +3,7 @@
    Règles r : ga (nombre de gares), v (vitesse), iv (secondes entre deux trains), n (trains à livrer), deux (deux entrées), tun (tunnel), long (wagons), nuit (couleur cachée au départ), auto (aiguillages automatiques), exp (trains express), chg (les gares échangent leurs couleurs), monte (ça accélère) */
 (function(){
   'use strict';
-  var M=PP_MALIN,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,cl=U.cl,A;
+  var M=PP_MALIN,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,circ=U.circ,cl=U.cl,A;
   var COL=['#e2361b','#2f7fe0','#f3c623','#2fae63','#9a5bd6','#f08a1c','#38b8cc','#e06aa6'],LET='ABCDEFGH';
   var DIF=T.dif([{t:'4 gares et des trains tranquilles'},{t:'5 gares, les trains se suivent'},{t:'6 gares, il faut prévoir à l\'avance'},{t:'7 gares et des trains partout'}]);
   var WO=[{n:'La campagne',c:'#5e8f2c',s:'foret',t:'Envoie chaque train dans la gare de sa couleur',r:{}},
@@ -64,11 +64,11 @@
   /* un point du train, d pixels derrière la tête */
   function recule(s,V,t){var k=t.h.length-1,u=t.u,pt=[],p=V.p(u,vAt(s.vo[t.h[k]],u)),d=0;pt.push([p[0],p[1],0]);while(d<190&&u>-.3){u-=.006;while(k>0&&u<s.vo[t.h[k]].a.u)k--;var q=V.p(u,vAt(s.vo[t.h[k]],u));d+=Math.hypot(q[0]-p[0],q[1]-p[1]);pt.push([q[0],q[1],d]);p=q}return pt}
   function au(pt,d){for(var i=1;i<pt.length;i++)if(pt[i][2]>=d){var a=pt[i-1],b=pt[i],k=(d-a[2])/((b[2]-a[2])||1);return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]}return pt[pt.length-1]}
-  function arbre(g,x,y,z,c){circ(g,x+z*.12,y+z*.18,z,'rgba(20,18,16,.18)');circ(g,x,y,z,Q.nuance(c,-.28));circ(g,x-z*.22,y-z*.25,z*.6,Q.nuance(c,-.12))}
+  function arbre(g,x,y,z,c){var n=Math.round(x*3+y*7);PP_TERRAIN_DESSIN.feuille(g,x,y,z*2.7,c,n%5===4?2:1,0,n)}
   function decor(s,V,R){var k=[R.x,R.y,R.w,R.h].join();if(s.deco&&s.deco.k===k)return s.deco.l;var l=[],h=T.hasard(s.r.g*7+s.nb),i,j,n=Math.round(R.w*R.h/9000),P=[];s.vo.forEach(function(o){for(j=0;j<=16;j++){var u=o.a.u+(o.b.u-o.a.u)*j/16;P.push(V.p(u,vAt(o,u)))}});s.ga.forEach(function(q){P.push(V.p(1.08,q.v));P.push(V.p(1,q.v))});
     for(i=0;i<n*4&&l.length<n;i++){var x=R.x+h()*R.w,y=R.y+h()*R.h,z=9+h()*11;if(P.every(function(p){return Math.hypot(p[0]-x,p[1]-y)>z+(R.v?34:40)})&&l.every(function(q){return Math.hypot(q[0]-x,q[1]-y)>(z+q[2])*.8}))l.push([x,y,z])}s.deco={k:k,l:l};return l}
   function peint(g,s,R,p,nu){var V=vue(R),c=p.c,i,pet=R.w<420||R.h<420&&R.v,ec=pet?.8:R.v?.92:1;g.save();g.beginPath();g.rect(R.x,R.y,R.w,R.h);g.clip();g.fillStyle=Q.nuance(c,s.r.nuit?-.45:.16);g.fillRect(R.x,R.y,R.w,R.h);
-    g.fillStyle='rgba(255,255,255,.045)';for(i=0;i<8;i++)g.fillRect(R.v?R.x:R.x+R.w*i/8,R.v?R.y+R.h*i/8:R.y,R.v?R.w:R.w/16,R.v?R.h/16:R.h);
+    g.save();g.translate(R.x,R.y);PP_MATIERE.pre(g,Math.round(R.w),Math.round(R.h),c,s.r.nuit);g.restore();
     decor(s,V,R).forEach(function(q){arbre(g,q[0],q[1],q[2],s.r.nuit?"#3f5a4a":c)});
     /* le ballast, les traverses, les rails */
     g.lineCap='round';g.lineJoin='round';g.strokeStyle=s.r.nuit?'#8b8169':'#cdbd9c';g.lineWidth=30*ec;s.vo.forEach(function(o){trace(g,V,o,o.a.u,o.b.u)});
@@ -80,7 +80,7 @@
     if(s.r.tun)tunnel(g,V,R,c);
     s.ai.forEach(function(o){aig(g,s,V,o,ec,p,R,nu)});g.restore()}
   
-  function tunnel(g,V,R,c){var a=V.p(.44,0),b=V.p(.6,1);var x=a[0],y=a[1],w=b[0]-a[0],h=b[1]-a[1];if(R.v){x=R.x-10;w=R.w+20}else{y=R.y-10;h=R.h+20}box(g,x-6,y-6,w+12,h+12,16,'#3a342c');box(g,x,y,w,h,12,'#8d857a');g.fillStyle='#7a7368';for(var i=0;i<14;i++){var k=i/14,X=x+(i*37%Math.max(30,w-30)),Y=y+k*h;U.rr(g,X,Y+6,26,14,5);g.fill()}
+  function tunnel(g,V,R,c){var a=V.p(.44,0),b=V.p(.6,1);var x=a[0],y=a[1],w=b[0]-a[0],h=b[1]-a[1];if(R.v){x=R.x-10;w=R.w+20}else{y=R.y-10;h=R.h+20}PP_MATIERE.roche(g,x-8,y-8,w+16,h+16,c);var i;
     g.fillStyle='#f1ece2';g.beginPath();if(R.v)for(i=0;i<9;i++){g.moveTo(x+w*(i+.1)/9,y);g.lineTo(x+w*(i+.5)/9,y+16);g.lineTo(x+w*(i+.9)/9,y)}g.fill()}
   function gare(g,s,V,q,R,ec,p){var P=V.p(1,q.v),c=COL[q.col],z=Math.min(62,(R.v?R.w:R.h)/s.nb-14),x=P[0]+(R.v?0:42),y=P[1]+(R.v?40:0),cl0=s.ch&&(s.ch.a===q||s.ch.b===q)&&Math.sin(p.h*14)>0,k=q.ok>0?Math.sin(q.ok/.7*3.14)*.12:0,w=R.v?z:70,h=R.v?64:z;if(q.ko>0)x+=Math.sin(q.ko*50)*5;if(cl0)c=COL[(s.ch.a===q?s.ch.b:s.ch.a).col];
     g.save();g.translate(x,y);g.scale(1+k,1+k);box(g,-w/2-4,-h/2-4+4,w+8,h+8,11,'rgba(20,18,16,.35)');box(g,-w/2-4,-h/2-4,w+8,h+8,11,q.ko>0?CO.R:'#141210');box(g,-w/2,-h/2,w,h,8,c);g.fillStyle='rgba(20,18,16,.22)';g.fillRect(-w/2,-h/2,w,h*.2);for(var i=0;i<4;i++){g.fillStyle=i%2?'rgba(255,255,255,.4)':'rgba(20,18,16,.18)';g.fillRect(-w/2+i*w/4,-h/2+h*.2,w/4,5)}
@@ -91,7 +91,7 @@
       if(!i){box(g,L/2-13*ec,-W/2+1,8*ec,W-2,2,'#dff3ff');if(t.x){g.fillStyle='#fff';g.beginPath();g.moveTo(-L/2+3,-W/2+3);g.lineTo(2,0);g.lineTo(-L/2+3,W/2-3);g.fill()}circ(g,L/2-1,-W/2+3,2.6,'#fff6c8');circ(g,L/2-1,W/2-3,2.6,'#fff6c8')}else{g.fillStyle='rgba(20,18,16,.25)';g.fillRect(-L/2+6,-1.5,L-12,3)}g.restore()}
     var q=au(pt,L*.55+(t.w?L*.7:0));circ(g,q[0],q[1],10*ec,'#f1ece2');lab(g,t.vu?LET[t.c]:'?',q[0],q[1]+1,14*ec,'#141210')}
   function aig(g,s,V,o,ec,p,R,nu){var P=V.p(o.u,o.v),r=(s.nb>5&&R.v?20:R.h<460&&s.nb>5?21:25)*Math.max(.86,ec),b=pris(s,o),e=1+Math.sin(cl(o.an)*3.14)*.14;if(o.no>0)P=[P[0]+Math.sin(o.no*60)*4,P[1]];var on=s.vise===o.i&&!s.bot||s.kb&&s.k===o.i;
-    circ(g,P[0],P[1]+3,r*e+3,'rgba(20,18,16,.35)');circ(g,P[0],P[1],r*e+3,on?'#fff':'#141210');circ(g,P[0],P[1],r*e-1,b?'#b9b0a0':o.auto?'#f3c623':'#f1ece2');
+    PP_BEAU.ombre(g,P[0]+3,P[1]+6,r*e*1.5,r*e*1.45,.6);circ(g,P[0],P[1],r*e+3,on?'#fff':'#141210');circ(g,P[0],P[1],r*e-1,PP_ARCADE_DESSIN.lin(g,0,P[1]-r,0,P[1]+r,b?['#cfc6b6','#a59c8d']:o.auto?['#ffe58a','#e0a800']:['#ffffff','#e2dac9','#c4baa6']));
     if(o.auto){g.strokeStyle='#e2361b';g.lineWidth=5;g.beginPath();g.arc(P[0],P[1],r+1,-1.57,-1.57+6.283*cl(o.ta/o.auto));g.stroke();g.fillStyle='#141210';for(var i=0;i<8;i++){var z=i*Math.PI/4+p.h*.8;circ(g,P[0]+Math.cos(z)*(r+6),P[1]+Math.sin(z)*(r+6),3.4,'#141210')}}
     var f=s.vo[o.c[o.sw]],w=V.p(o.u+.07,vAt(f,o.u+.07)),an=Math.atan2(w[1]-P[1],w[0]-P[0]),old=s.vo[o.c[o.sw^1]],w2=V.p(o.u+.07,vAt(old,o.u+.07)),a2=Math.atan2(w2[1]-P[1],w2[0]-P[0]);an=a2+(an-a2)*U.eo(o.an);
     g.save();g.translate(P[0],P[1]);g.rotate(an);g.strokeStyle='#141210';g.lineWidth=5.5*Math.max(.8,ec);g.lineCap='round';g.lineJoin='round';g.beginPath();g.moveTo(-r*.5,0);g.lineTo(r*.48,0);g.moveTo(r*.08,-r*.4);g.lineTo(r*.5,0);g.lineTo(r*.08,r*.4);g.stroke();g.restore();

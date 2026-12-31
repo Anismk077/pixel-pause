@@ -55,21 +55,22 @@ window.PP_C4=(function(){
   function signe(g,p,x,y,r){g.beginPath();if(p===1)g.arc(x,y,r*.42,0,6.29);else if(p===2){for(var i=0;i<10;i++){var a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.24:r*.52;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath()}else if(p===3){g.moveTo(x,y-r*.5);g.lineTo(x+r*.48,y+r*.34);g.lineTo(x-r*.48,y+r*.34);g.closePath()}else g.rect(x-r*.34,y-r*.34,r*.68,r*.68)}
   var NU={};
   function teinte(p,k){var c=p+','+k;return NU[c]||(NU[c]=PP_GRILLES.nuance(COL[p-1],k))}
-  function jeton(g,p,x,y,r,a){if(p===9){rocher(g,x,y,r);return}g.globalAlpha=a==null?1:a;g.beginPath();g.arc(x,y,r,0,6.29);g.fillStyle=teinte(p,-.24);g.fill();g.beginPath();g.arc(x,y-r*.05,r*.93,0,6.29);g.fillStyle=COL[p-1];g.fill();g.beginPath();g.arc(x,y,r*.7,0,6.29);g.strokeStyle=teinte(p,-.2);g.lineWidth=r*.09;g.stroke();signe(g,p,x,y,r);g.fillStyle=teinte(p,-.2);g.fill();
+  function teinteC(c,k){return PP_BEAU.ton(c,k)}
+  function jeton(g,p,x,y,r,a){if(p===9){rocher(g,x,y,r);return}g.globalAlpha=a==null?1:a;g.beginPath();g.arc(x,y,r,0,6.29);g.fillStyle=teinte(p,-.24);g.fill();g.beginPath();g.arc(x,y-r*.05,r*.93,0,6.29);g.fillStyle=PP_ARCADE_DESSIN.lin(g,x,y-r,x,y+r,[teinteC(COL[p-1],.4),COL[p-1],teinteC(COL[p-1],-.18)]);g.fill();g.beginPath();g.arc(x,y,r*.7,0,6.29);g.strokeStyle=teinte(p,-.2);g.lineWidth=r*.09;g.stroke();signe(g,p,x,y,r);g.fillStyle=teinte(p,-.2);g.fill();
     g.beginPath();g.arc(x,y-r*.03,r*.82,-2.6,-1.5);g.strokeStyle='rgba(255,255,255,.5)';g.lineWidth=r*.08;g.lineCap='round';g.stroke();g.globalAlpha=1}
   function rocher(g,x,y,r){g.beginPath();for(var i=0;i<9;i++){var a=i*6.283/9+.2,q=r*(.9+(i*7%3)*.05);g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q)}g.closePath();g.fillStyle='#6d675e';g.fill();g.beginPath();g.moveTo(x-r*.6,y-r*.1);g.lineTo(x-r*.1,y-r*.62);g.lineTo(x+r*.45,y-r*.35);g.lineTo(x,y);g.closePath();g.fillStyle='#8c8579';g.fill()}
   function flocon(g,x,y,r){g.strokeStyle='#fff';g.lineWidth=r*.16;g.lineCap='round';g.beginPath();for(var i=0;i<3;i++){var a=i*Math.PI/3+Math.PI/2,c=Math.cos(a)*r,s=Math.sin(a)*r;g.moveTo(x-c,y-s);g.lineTo(x+c,y+s)}g.stroke()}
   /* L = {x, y, cs} ; o : an (jetons qui tombent), dec (colonne qui descend après un retrait), vis {m, p}, der, gagne, t, c (couleur du cadre) */
   function dessine(g,P,L,o){o=o||{};var cs=L.cs,R=cs*.41,w=P.co*cs,h=P.li*cs,x0=L.x,y0=L.y,c,r,v,q=cs*.2,cad=o.c||'#2563b8',t=o.t||0;
     /* pieds et ombre */
-    g.fillStyle='rgba(0,0,0,.18)';U.rr(g,x0-10,y0-2,w+20,h+20,q+8);g.fill();
+    PP_BEAU.ombre(g,x0+w/2+6,y0+h/2+20,w*.72,h*.72,.6);
     g.fillStyle='#1b1815';U.rr(g,x0-4,y0-4,w+8,h+8,q);g.fill();
     g.save();g.beginPath();g.rect(x0-4,o.haut||0,w+8,y0+h+4-(o.haut||0));g.clip();
     for(c=0;c<P.co;c++)for(r=0;r<P.h[c];r++){v=P.b[c*P.li+r];if(!v||o.an&&o.an.some(function(a){return a.c===c&&a.r===r}))continue;var dy=o.dec&&o.dec.c===c?-cs*o.dec.k:0;jeton(g,v,x0+c*cs+cs/2,y0+(P.li-1-r)*cs+cs/2+dy,R)}
     (o.an||[]).forEach(function(a){jeton(g,a.p,x0+a.c*cs+cs/2,y0+(P.li-1-a.r)*cs+cs/2-a.y*cs,R)});
     g.restore();
     /* la façade percée */
-    g.beginPath();U.rr(g,x0-10,y0-10,w+20,h+20,q+6);/* rr ouvre son propre tracé */for(c=0;c<P.co;c++)for(r=0;r<P.li;r++){var X=x0+c*cs+cs/2,Y=y0+r*cs+cs/2;g.moveTo(X+R,Y);g.arc(X,Y,R,0,6.29,true)}g.fillStyle=cad;g.fill('evenodd');
+    g.beginPath();U.rr(g,x0-10,y0-10,w+20,h+20,q+6);/* rr ouvre son propre tracé */for(c=0;c<P.co;c++)for(r=0;r<P.li;r++){var X=x0+c*cs+cs/2,Y=y0+r*cs+cs/2;g.moveTo(X+R,Y);g.arc(X,Y,R,0,6.29,true)}g.fillStyle=L.petit?cad:PP_ARCADE_DESSIN.lin(g,x0,y0,x0+w*.35,y0+h,[teinteC(cad,.26),cad,teinteC(cad,-.28)]);g.fill('evenodd');if(!L.petit){U.rr(g,x0-8.5,y0-8.5,w+17,h+17,q+5);g.strokeStyle='rgba(255,255,255,.38)';g.lineWidth=1.8;g.stroke();for(c=0;c<P.co;c++)for(r=0;r<P.li;r++){X=x0+c*cs+cs/2;Y=y0+r*cs+cs/2;PP_ARCADE_DESSIN.im(g,'tro'+Math.round(cs),X,Y,cs,cs,function(g){var d=g.createRadialGradient(0,R*.22,R*.6,0,R*.22,R*1.12);d.addColorStop(0,'rgba(0,0,0,0)');d.addColorStop(1,'rgba(0,0,0,.6)');g.fillStyle=d;g.beginPath();g.arc(0,0,R,0,7);g.fill()})}}
     if(!L.petit){g.lineWidth=cs*.045;g.strokeStyle='rgba(0,0,0,.22)';g.beginPath();for(c=0;c<P.co;c++)for(r=0;r<P.li;r++){X=x0+c*cs+cs/2;Y=y0+r*cs+cs/2;g.moveTo(X+R*Math.cos(3.3),Y+R*Math.sin(3.3));g.arc(X,Y,R,3.3,6.1)}g.stroke();g.strokeStyle='rgba(255,255,255,.22)';g.beginPath();for(c=0;c<P.co;c++)for(r=0;r<P.li;r++){X=x0+c*cs+cs/2;Y=y0+r*cs+cs/2;g.moveTo(X+(R+2)*Math.cos(.5),Y+(R+2)*Math.sin(.5));g.arc(X,Y,R+2,.5,2.6)}g.stroke()}
     if(P.gel>=0){g.fillStyle='rgba(190,232,255,.42)';U.rr(g,x0+P.gel*cs+3,y0-6,cs-6,h+12,q);g.fill();flocon(g,x0+P.gel*cs+cs/2,y0-cs*.52,cs*.26)}
     if(o.indice>=0){g.fillStyle='rgba(255,255,255,'+(.16+.12*Math.sin(t*5))+')';U.rr(g,x0+o.indice*cs+2,y0-6,cs-4,h+12,q);g.fill()}
@@ -79,6 +80,6 @@ window.PP_C4=(function(){
     if(o.gagne){var k=Math.min(1,t/.35),A=o.gagne[0],B=o.gagne[o.gagne.length-1],ax=x0+A[0]*cs+cs/2,ay=y0+(P.li-1-A[1])*cs+cs/2,bx=x0+B[0]*cs+cs/2,by=y0+(P.li-1-B[1])*cs+cs/2;g.lineCap='round';g.strokeStyle='rgba(20,18,16,.5)';g.lineWidth=cs*.24;g.beginPath();g.moveTo(ax,ay);g.lineTo(ax+(bx-ax)*k,ay+(by-ay)*k);g.stroke();g.strokeStyle='#fff';g.lineWidth=cs*.13;g.stroke();
       o.gagne.forEach(function(z,i){if(k<i/(o.gagne.length-1))return;var X=x0+z[0]*cs+cs/2,Y=y0+(P.li-1-z[1])*cs+cs/2;g.beginPath();g.arc(X,Y,R*(1.02+.06*Math.sin(t*7-i)),0,6.29);g.strokeStyle='#fff';g.lineWidth=cs*.07;g.stroke()})}}
   /* le fond : une couleur unie et de grands ronds, comme la façade de la grille */
-  function fond(g,W,H,c,t){g.fillStyle=c;g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.07)';for(var i=0;i<12;i++){var r=34+i*17%60,k=(i*.137+t*(.008+i%4*.003))%1;g.beginPath();g.arc((i*211+90)%(W+80)-40,H+r-k*(H+r*2),r,0,6.29);g.fill()}}
+  function fond(g,W,H,c,t){PP_MATIERE.fond(g,W,H,c);g.fillStyle='rgba(255,255,255,.045)';for(var i=0;i<12;i++){var r=34+i*17%60,k=(i*.137+t*(.008+i%4*.003))%1;g.beginPath();g.arc((i*211+90)%(W+80)-40,H+r-k*(H+r*2),r,0,6.29);g.fill()}}
   return {neuf:neuf,copie:copie,gele:gele,peut:peut,coups:coups,pose:pose,enleve:enleve,aligne:aligne,gagnant:gagnant,ligneDe:ligneDe,robot:robot,force:force,tient:tient,resiste:resiste,rejoue:rejoue,essai:essai,jeton:jeton,dessine:dessine,fond:fond,COL:COL,NOM:NOM};
 })();

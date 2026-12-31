@@ -123,6 +123,6 @@ window.PP_BLOCS=(function(){
   /* la grille d'un autre joueur, en petit */
   function petite(g,t,x,y,cs,mort){var w=COLS*cs,h=ROWS*cs,i;U.box(g,x-4,y-4,w+8,h+8,7,'#1b1815');U.box(g,x,y,w,h,2,'#2a2622');for(i=0;i<t.length;i++){var v=+t[i];if(v)carre(g,x+i%COLS*cs,y+Math.floor(i/COLS)*cs,cs,v)}if(mort){g.fillStyle='rgba(27,24,21,.78)';g.fillRect(x,y,w,h);U.big(g,'K.O.',x+w/2,y+h/2,cs*3.2,'#ff6a4a')}}
   /* le fond : une couleur unie et de grandes pièces qui descendent doucement */
-  function fond(g,W,H,c,t){g.fillStyle=c;g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.07)';for(var i=0;i<9;i++){var k=SH[NOMS[i%7]].c,z=26+i*13%22,y=((i*.217+t*(.012+i%3*.005))%1)*(H+200)-150,x=(i*197+40)%(W+60)-60;k.forEach(function(p){U.rr(g,x+p[0]*z+1,y+p[1]*z+1,z-2,z-2,4);g.fill()})}}
+  function fond(g,W,H,c,t){PP_MATIERE.fond(g,W,H,c);g.fillStyle='rgba(255,255,255,.07)';for(var i=0;i<9;i++){var k=SH[NOMS[i%7]].c,z=26+i*13%22,y=((i*.217+t*(.012+i%3*.005))%1)*(H+200)-150,x=(i*197+40)%(W+60)-60;k.forEach(function(p){U.rr(g,x+p[0]*z+1,y+p[1]*z+1,z-2,z-2,4);g.fill()})}}
   return {COLS:COLS,ROWS:ROWS,HID:HID,TOT:TOT,COL:COL,SH:SH,neuf:neuf,pas:pas,effets:effets,fleche:fleche,bouge:bouge,tourne:tourne,tombe:tombe,reserve:reserve,avance:avance,cible:cible,reste:reste,fin:fin,code:code,hasard:hasard,grille:grille,petite:petite,mini:mini,carre:carre,fond:fond,sort:sort,descend:function(s){if(s.cur&&!s.clr&&va(s,s.cur.c,s.cur.x,s.cur.y+1)){s.cur.y++;s.score++;s.lastRot=false;s.dropT=0;if(s.cur.y>s.low){s.low=s.cur.y;s.resets=0;s.lock=0}}}};
 })();

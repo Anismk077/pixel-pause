@@ -12,8 +12,8 @@
    o.suite(p) : le plateau suivant (épreuves en série) ; o.tmax : temps de toute la série ; o.tt : chacun son tour {n:[noms], sc:[0,0], tour, bot}. */
 window.PP_LOGIQUE=(function(){
   'use strict';
-  var T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,cl=U.cl,net=PP.net,HB=T.HB,CT=['#e2361b','#2f7fe0'];
-  function fond(g,W,H,c,t){g.fillStyle=c;g.fillRect(0,0,W,H);g.fillStyle='rgba(255,255,255,.06)';for(var i=0;i<11;i++){var r=40+i*23%70,k=(i*.173+t*(.006+i%4*.002))%1,x=(i*197+70)%(W+80)-40,y=H+r-k*(H+r*2);g.save();g.translate(x,y);g.rotate(i+t*.05);g.fillRect(-r/2,-r/2,r,r);g.restore()}}
+  var T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,cl=U.cl,net=PP.net,HB=T.HB,CT=['#e2361b','#2f7fe0'];
+  function fond(g,W,H,c,t){PP_MATIERE.fond(g,W,H,c);g.fillStyle='rgba(255,255,255,.06)';for(var i=0;i<11;i++){var r=40+i*23%70,k=(i*.173+t*(.006+i%4*.002))%1,x=(i*197+70)%(W+80)-40,y=H+r-k*(H+r*2);g.save();g.translate(x,y);g.rotate(i+t*.05);g.fillRect(-r/2,-r/2,r,r);g.restore()}}
   function plateau(r,o){return Object.assign({r:r,t:0,err:0,vies:r.vies||3,gel:0,fini:false,ok:false},o)}
   function finit(s,ok,why){if(!s.fini){s.fini=true;s.ok=ok;s.why=why||''}}
   /* une erreur : un cœur de moins, ou quelques secondes sans pouvoir jouer */

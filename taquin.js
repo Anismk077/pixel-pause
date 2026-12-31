@@ -4,7 +4,7 @@
    ruban (pas de trou : on fait tourner une ligne ou une colonne), fix (tuiles fixes), cmax, tmax. */
 (function(){
   'use strict';
-  var X=PP_LOGIQUE,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,cl=U.cl,ID='mjtaquin',PM=12;
+  var X=PP_LOGIQUE,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,cl=U.cl,ID='mjtaquin',PM=12;
   var DIF=T.dif([{t:'Une petite grille de 3 × 3',g:3,cle:'facile'},{t:'Le classique : 4 × 4, de 1 à 15',g:4,cle:'solo'},{t:'5 × 5, de 1 à 24',g:5,cle:'dur'},{t:'6 × 6, de 1 à 35',g:6,cle:'exp'}]);
   var IMG=['geo','kart','saut','tours','time','hoops','plane','golf','run','debouche','marz','party','hexgl','arch','volt','draw'],CH={};
   function image(k){var a=CH[k];if(!a){a=CH[k]=new Image();a.src=PP_MINIATURE(k)}return a.complete&&a.naturalWidth?a:null}
@@ -54,7 +54,7 @@
   function morceau(g,im,s,i,x,y,w){var k=Math.min(im.naturalWidth/s.w,im.naturalHeight/s.h),ox=(im.naturalWidth-k*s.w)/2,oy=(im.naturalHeight-k*s.h)/2;g.drawImage(im,ox+(i%s.w)*k,oy+((i/s.w)|0)*k,k,k,x,y,w,w)}
   var RUB=['#d93a20','#f28c3a','#e0b400','#2c9a5c','#2f7fe0','#8a4bd8'];
   function dessine(g,s,z,p,o){var K=cadre(s,z),c=K.cs,i,t,im=s.r.img?image(s.r.img):null,m=Math.max(5,c*.09),e=o.petit?.6:Math.max(1.200,c*.022),fin=s.fini&&s.ok?cl((s.tf||0)/.35):0;
-    box(g,K.x-m,K.y-m,c*s.w+2*m,c*s.h+2*m,o.petit?5:12,'#1b1815');if(!o.petit)box(g,K.x-m*.4,K.y-m*.4,c*s.w+m*.8,c*s.h+m*.8,7,'#332c25');
+    if(o.petit)box(g,K.x-m,K.y-m,c*s.w+2*m,c*s.h+2*m,5,'#1b1815');else PP_MATIERE.cadre(g,K.x-m,K.y-m,c*s.w+2*m,c*s.h+2*m,14,'#241f1b');
     /* en escargot, la place de chaque nombre est écrite au fond et un trait montre le chemin */
     if(s.r.esc&&!o.petit){g.strokeStyle='rgba(243,190,20,.35)';g.lineWidth=c*.08;g.lineJoin='round';g.beginPath();for(t=1;t<=s.N;t++){i=s.but[t%s.N];g.lineTo(K.x+(i%s.w+.5)*c,K.y+(((i/s.w)|0)+.5)*c)}g.stroke();for(t=1;t<s.N;t++){i=s.but[t];big(g,t,K.x+(i%s.w+.5)*c,K.y+(((i/s.w)|0)+.5)*c,c*.3,'rgba(255,255,255,.4)')}}
     g.save();g.beginPath();g.rect(K.x-1,K.y-1,c*s.w+2,c*s.h+2);g.clip();
@@ -64,7 +64,7 @@
     if(s.kb&&s.r.ruban&&!o.petit&&!s.fini){g.strokeStyle='#fff';g.lineWidth=4;g.strokeRect(K.x+s.sel%s.w*c+3,K.y+((s.sel/s.w)|0)*c+3,c-6,c-6)}
     function carreau(t,ax,ay,bt,q){var x=K.x+ax*c+e,y=K.y+ay*c+e,w=c-2*e,vis=s.fx[bt],gr=Math.max(2,c*.05),cx=x+w/2,cy=y+w/2;
       if(im){if(fin){x-=e*fin;y-=e*fin;w+=2*e*fin}morceau(g,im,s,bt,x,y,w);if(!o.petit&&fin<1){g.globalAlpha=1-fin;g.fillStyle='rgba(255,255,255,.28)';g.fillRect(x,y,w,2);g.fillStyle='rgba(20,18,16,.4)';g.fillRect(x,y+w-3,w,3);if(!s.r.nu){var u=c*.3;box(g,x+3,y+3,u,u*.85,5,q?'rgba(31,143,82,.92)':'rgba(20,18,16,.78)');big(g,t,x+3+u/2,y+3+u*.42,u*.62,'#fff',u-4)}g.globalAlpha=1}}
-      else{var col=s.r.ruban?RUB[((bt/s.w)|0)%6]:q?'#2f9d5f':'#f1e4c8',tx=s.r.ruban?'#fff':q?'#fff':'#3b2c1c';if(vis){col='#8d8375';tx='#fff'}if(o.petit){g.fillStyle=col;g.fillRect(x,y,w,w)}else{box(g,x,y,w,w,c*.1,Q.nuance(col,-.32));box(g,x,y,w,w-gr,c*.1,col);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+c*.1,y+2,w-c*.2,Math.max(1.500,c*.025))}
+      else{var col=s.r.ruban?RUB[((bt/s.w)|0)%6]:q?'#2f9d5f':'#f1e4c8',tx=s.r.ruban?'#fff':q?'#fff':'#3b2c1c';if(vis){col='#8d8375';tx='#fff'}if(o.petit){g.fillStyle=col;g.fillRect(x,y,w,w)}else{PP_MATIERE.tuile(g,x,y,w,w,c*.1,col,gr);g.fillStyle='rgba(255,255,255,.25)';g.fillRect(x+c*.1,y+2,w-c*.2,Math.max(1.500,c*.025))}
         if(c>17)big(g,t,cx,cy-gr/2,c*(t>9?.44:.52),tx)}
       if(vis&&!o.petit)[[.13,.13],[.87,.13],[.13,.87],[.87,.87]].forEach(function(v){var a=x+w*v[0],b=y+w*v[1];U.circ(g,a,b,c*.055,'#3a342c');g.strokeStyle='#d8d0c1';g.lineWidth=1.500;g.beginPath();g.moveTo(a-c*.03,b-c*.03);g.lineTo(a+c*.03,b+c*.03);g.stroke()})}}
 
