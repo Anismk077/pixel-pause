@@ -53,21 +53,6 @@
   function donpath(x,y){for(var i=1;i<DP.length;i++){var a=DP[i-1],b=DP[i];if(x>Math.min(a[0],b[0])-40&&x<Math.max(a[0],b[0])+40&&y>Math.min(a[1],b[1])-40&&y<Math.max(a[1],b[1])+40)return true}return false}
   /* mjdefense retiré (v-tri) */
 
-  /* ===== 98. MONTGOLFIÈRE ===== */
-  PP.mini({id:'mjmontgolfiere',intro:'Maintiens pour chauffer le ballon et monter, relâche pour redescendre. Évite les oiseaux, les montagnes et les lignes électriques. Attrape les étoiles.',keys:'Maintiens <kbd>Espace</kbd> ou le clic',
-    init:function(S){S.y=250;S.vy=0;S.o=[];S.d=0;S.sp=0;S.stars=0;S.heat=false},
-    hud:function(S){return '<span>Distance <b>'+Math.round(S.d/10)+' m</b></span><span>Étoiles <b>'+S.stars+'</b></span>'},
-    step:function(S,C,dt){var on=S.heat||C.keys.Space;S.vy+=(on?-320:200)*dt;S.vy=K.clamp(S.vy,-200,200);S.y+=S.vy*dt;if(S.y<40){S.y=40;S.vy=0}var spd=180+S.t*3;S.d+=spd*dt;S.score=Math.round(S.d/10)+S.stars*20;
-      S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.6,1.6-S.t/80);var r=Math.random();if(r<.35)S.o.push({t:'m',x:W+150,h:K.rnd(120,280)});else if(r<.6)S.o.push({t:'l',x:W+40,gap:K.rnd(140,380)});else S.o.push({t:'b',x:W+30,y:K.rnd(60,400),ph:K.rnd(6)});if(Math.random()<.5)S.o.push({t:'s',x:W+K.rnd(60,200),y:K.rnd(60,380)})}
-      var bx=200,by=S.y;S.o.forEach(function(o){o.x-=spd*dt;var hit=false;if(o.t==='m'){var top=H-o.h,half=150;if(Math.abs(bx-o.x)<half){var hy=top+Math.abs(bx-o.x)/half*o.h;if(by+40>hy)hit=true}}else if(o.t==='l'){if(Math.abs(bx-o.x)<34&&(by-40<o.gap-90||by+40>o.gap+90))hit=true}else if(o.t==='b'){o.y+=Math.sin(S.t*4+o.ph)*60*dt;if(K.dist(bx,by-10,o.x,o.y)<40)hit=true}else if(o.t==='s'&&!o.dead&&K.dist(bx,by-10,o.x,o.y)<46){o.dead=true;S.stars++;K.sfx('pickup')}
-        if(hit){K.sfx('crash');S.C.shake(10);S.end('Crash ! Distance <b>'+Math.round(S.d/10)+' m</b> · étoiles <b>'+S.stars+'</b>')}});S.o=S.o.filter(function(o){return o.x>-200&&!o.dead});if(S.y>H-20){K.sfx('crash');S.end('Posé trop tôt ! Distance <b>'+Math.round(S.d/10)+' m</b>')}},
-    key:function(S,k,down){if(k==='Space')S.heat=down},mouse:function(S,t){if(t==='down')S.heat=true;if(t==='up')S.heat=false},
-    draw:function(S,g){K.bg(g,'#f3c08a');
-      S.o.forEach(function(o){if(o.t==='m'){g.beginPath();g.moveTo(o.x-150,H);g.lineTo(o.x,H-o.h);g.lineTo(o.x+150,H);g.fillStyle='#6a7a8a';g.fill();g.beginPath();g.moveTo(o.x-40,H-o.h+o.h*.27);g.lineTo(o.x,H-o.h);g.lineTo(o.x+40,H-o.h+o.h*.27);g.fillStyle='#fff';g.fill()}
-        else if(o.t==='l'){K.box(g,o.x-6,0,12,o.gap-90,'#3a3630');K.box(g,o.x-6,o.gap+90,12,H-o.gap-90,'#3a3630');K.line(g,o.x-30,o.gap-90,o.x+30,o.gap-90,YEL,3);K.line(g,o.x-30,o.gap+90,o.x+30,o.gap+90,YEL,3)}
-        else if(o.t==='b'){var f=Math.sin(S.t*14)*10;K.line(g,o.x-18,o.y-f,o.x,o.y,INK,3);K.line(g,o.x+18,o.y-f,o.x,o.y,INK,3)}else if(o.t==='s')star(g,o.x,o.y,15,YEL)});
-      var y=S.y;K.circ(g,200,y-30,40,RED,INK,3);K.line(g,200,y-70,200,y+10,'rgba(255,255,255,.5)',6);K.line(g,175,y,190,y+26,INK,2);K.line(g,225,y,210,y+26,INK,2);K.box(g,186,y+24,28,22,'#8a5a3a',INK,2,4);if(S.heat||S.vy<-50){g.beginPath();g.moveTo(194,y+24);g.lineTo(200,y+6+Math.random()*6);g.lineTo(206,y+24);g.fillStyle=ORA;g.fill()}}});
-
   /* ===== 103. ARROSAGE ===== */
   /* mjarrosage retiré (v-tri) */
 

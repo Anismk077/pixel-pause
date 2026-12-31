@@ -49,20 +49,17 @@
 
   /* ---------- quel décor pour quel jeu ; x = le décor glisse avec S[x] ---------- */
   var F={
-    mjpluie:function(g,r){nuit(g,r,{y:520})},mjpanier:function(g,r){jour(g,r,{y:512});for(var i=0;i<5;i++)tree(g,60+i*210,512,r(.8,1.1))},mjcible:function(g,r){planches(g,r,['#6a4328','#5f3b22','#744b2e'])},mjfusion:function(g,r){studio(g,r,{t:'248',c:['#5a3a2a','#3a261e','#221814'],l:'rgba(255,180,90,.45)'})},
+    mjfusion:function(g,r){studio(g,r,{t:'248',c:['#5a3a2a','#3a261e','#221814'],l:'rgba(255,180,90,.45)'})},
     mjinter:function(g,r){studio(g,r,{t:'✦●',c:['#2a2a5a','#1b1a34','#121126'],l:'rgba(255,220,110,.35)'})},mjtaquin:function(g,r){planches(g,r,['#8a5a34','#7e5230','#96643c'])},
-    mjmorpion:function(g,r){studio(g,r,{t:'XO',l:'rgba(80,150,255,.35)'})},mjpfc:function(g,r){studio(g,r,{t:'✊✋✌',c:['#5a2030','#3a1828','#20101c'],l:'rgba(255,120,90,.42)'})},mjcaillasse:function(g,r){espace(g,r)},
-    mjhaies:[function(g,r){jour(g,r,{y:428,sx:700})},'x',.25],mjchrono:function(g,r){studio(g,r,{t:'0123456789',l:'rgba(243,198,35,.3)'})},mjcouleur:function(g,r){studio(g,r,{t:'●■▲★'})},mjcanon:function(g,r){jour(g,r,{y:468,m:1})},mjbarrage:function(g,r){espace(g,r,{px:130,py:120})},
-    mjfil:function(g,r){studio(g,r,{t:'⚡~',c:['#1f3048','#16233a','#0e1626'],l:'rgba(63,224,154,.3)'})},mjequilibre:function(g,r){fete(g,r)},mjbuche:function(g,r){planches(g,r,['#54382a','#4a3024','#5e4030'])},mjsudoku:function(g,r){studio(g,r,{t:'123456789',c:['#2a3f5a','#1d2a40','#121a2a'],l:'rgba(120,190,255,.35)'})},
+    mjmorpion:function(g,r){studio(g,r,{t:'XO',l:'rgba(80,150,255,.35)'})},
+    mjequilibre:function(g,r){fete(g,r)},mjbuche:function(g,r){planches(g,r,['#54382a','#4a3024','#5e4030'])},mjsudoku:function(g,r){studio(g,r,{t:'123456789',c:['#2a3f5a','#1d2a40','#121a2a'],l:'rgba(120,190,255,.35)'})},
     mjmot:function(g,r){studio(g,r,{t:'ABCDEFGHIJKLMNOPQRSTUVWXYZ',c:['#3a2a5a','#261d40','#171228']})},
     mjbouclier:function(g,r){nuit(g,r,{y:470})},
-    mjinondation:function(g,r){studio(g,r,{t:'●',l:'rgba(255,255,255,.18)'})},mjrythme:function(g,r){studio(g,r,{t:'♪♫♩♬',c:['#3a1650','#220e36','#120818'],l:'rgba(255,80,180,.4)'})},mjalunissage:function(g,r){espace(g,r,{px:760,py:110,pr:60})},
+    mjinondation:function(g,r){studio(g,r,{t:'●',l:'rgba(255,255,255,.18)'})},mjrythme:function(g,r){studio(g,r,{t:'♪♫♩♬',c:['#3a1650','#220e36','#120818'],l:'rgba(255,80,180,.4)'})},
     mjaiguillage:function(g,r){gare(g,r)},
-    mjtuiles:function(g,r){papier(g,r)},mjzigzag:function(g,r){studio(g,r,{t:'◆',c:['#3a3a6a','#26264a','#16162c'],l:'rgba(110,130,255,.4)'})},
     mjsolitaire:function(g,r){planches(g,r,['#7a4c2c','#6e4326','#865634'])},mjothello:function(g,r){papier(g,r)},mjpoints:function(g,r){papier(g,r)},mjyams:function(g,r){tapis(g,r,'#2f6a3a')},mjmotsmeles:function(g,r){papier(g,r,{a:.3})},
-    mjcomptebon:function(g,r){studio(g,r,{t:'+−×÷=',c:['#2a4f8a','#1d3a6a','#122546'],l:'rgba(120,190,255,.45)'})},mjcouteaux:function(g,r){fete(g,r)},mjinvasion:function(g,r){espace(g,r,{a:'rgba(30,150,120,.45)'})},mjcroque:function(g,r){studio(g,r,{t:'●',c:['#141434','#0e0d1a','#0a0914'],l:'rgba(63,120,255,.3)'})},
-    mjmontgolfiere:[function(g,r){full(g,['#f0a06a','#f8cfa0','#cfe6ee','#a9d6ef']);halo(g,700,130,260,'rgba(255,248,214,.9)');for(var i=0;i<9;i++)cloud(g,r(0,W),r(50,330),r(.5,1.2),'rgba(255,246,236,.7)');peaks(g,r,H,150,'#b8b4c8',null,5);ridge(g,r,500,16,'#a8b890',2)},null,0]
-  };
+    mjcomptebon:function(g,r){studio(g,r,{t:'+−×÷=',c:['#2a4f8a','#1d3a6a','#122546'],l:'rgba(120,190,255,.45)'})},mjinvasion:function(g,r){espace(g,r,{a:'rgba(30,150,120,.45)'})},mjcroque:function(g,r){studio(g,r,{t:'●',c:['#141434','#0e0d1a','#0a0914'],l:'rgba(63,120,255,.3)'})},
+    };
   function piste2(g,r){jour(g,r,{y:470,n:6});for(var i=0;i<2;i++){var x=i?800:60;g.strokeStyle='#fff';g.lineWidth=6;g.strokeRect(x,392,110,82);g.lineWidth=1;g.strokeStyle='rgba(255,255,255,.6)';for(var k=1;k<8;k++){g.beginPath();g.moveTo(x+k*14,392);g.lineTo(x+k*14,474);g.stroke();if(k<6){g.beginPath();g.moveTo(x,392+k*14);g.lineTo(x+110,392+k*14);g.stroke()}}}}
   function make(id){var f=F[id],c=document.createElement('canvas');c.width=W;c.height=H;var s=7;for(var i=0;i<id.length;i++)s=(s*31+id.charCodeAt(i))%99991;(f.call?f:f[0])(c.getContext('2d'),rng(s*13+17));return c}
 
