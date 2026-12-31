@@ -14,10 +14,6 @@ window.LIBRES=[
     desc:'Trois tours de piste futuriste au volant d\'un vaisseau qui frôle le sol. Évite les murs, prends les boosts, bats ton chrono.',
     keys:'<kbd>↑</kbd> accélérer · <kbd>←</kbd><kbd>→</kbd> tourner · <kbd>Q</kbd> / <kbd>D</kbd> aérofreins · Manette : choisie d\'office si elle est branchée · Téléphone : commandes tactiles',
     auteur:'Thibaut Despoulain (BKcore)',licence:'MIT',src:'https://github.com/BKcore/HexGL'},
-  {id:'briques',dir:'tower-game',n:'Tour de Briques',sub:'Adresse · lâche les étages pile au bon moment',pl:'1–8',salon:'La plus haute tour gagne',cat:'pc tel solo',
-    desc:'La grue balance un étage : lâche-le pile sur la tour. Les tirs parfaits rapportent plus. Trois ratés et la partie s\'arrête.',
-    keys:'Clic, doigt, <kbd>Espace</kbd> ou <kbd>A</kbd> : lâcher l\'étage',
-    auteur:'iamkun',licence:'MIT',src:'https://github.com/iamkun/tower_game'},
   {id:'radius',dir:'radius-raid',n:'Radius Raid',sub:'Shoot\'em up · tiens bon face aux vagues dans l\'espace',pl:'1–8',salon:'Le meilleur score contre les vagues',cat:'pc solo',
     desc:'Ton vaisseau est encerclé : vise, tire et ramasse les bonus pour survivre aux vagues d\'ennemis, de plus en plus nombreuses.',
     keys:'<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : bouger · souris : viser et tirer · <kbd>F</kbd> : tir auto · Manette : stick gauche bouger, stick droit viser, RT tirer',
@@ -55,7 +51,6 @@ window.LIBRES=[
     shuggers:{k:'lvl',v:function(o){return o.level||0},c:function(o){return Math.min(40,(o.level||1)*4)},t:function(v){return 'niveau '+v}},
     edelweiss:{k:'fleurs',v:function(o){return o.flowers||0},c:function(){return 0},t:function(v){return v+' edelweiss'}},
     hexgl:{k:'t',v:function(o){return o.win?Math.round(o.time/100)/10:0},low:1,c:function(o){return o.win?25:3},t:fmtT},
-    briques:{k:'h',v:function(o){return o.floors||0},c:function(o){return Math.min(40,Math.floor((o.floors||0)/2))},t:function(v){return v+' étages'}},
     hextris:{k:'pts',v:function(o){return o.score||0},c:function(o){return Math.min(40,Math.floor((o.score||0)/150))},t:function(v){return Math.round(v).toLocaleString('fr-FR')+' pts'}},
     radius:{k:'pts',v:function(o){return o.score||0},c:function(o){return Math.min(40,Math.floor((o.score||0)/2500))},t:function(v){return Math.round(v).toLocaleString('fr-FR')+' pts'}}
   };
@@ -85,7 +80,6 @@ window.LIBRES=[
   function begin(g){stop(g);var b={};PP.net.players.forEach(function(p){b[p.id]={n:p.name,v:null,o:false}});T={id:g.id,on:true,b:b,n:0,left:g.id==='edelweiss'?EDEL:null};start(g);pousser(g)}
   /* en concours, le bouton « Lancer » du salon suffit : on passe tout seul le menu du jeu dans son cadre */
   var MENU={
-    briques:function(w,d){var a=d.getElementById('accueil');if(!a||a.classList.contains('hide'))return;d.getElementById('start').click();return true},
     hextris:function(w){if(w.gameState!==0||!w.$||!w.$('#startBtn').is(':visible'))return;w.$('#startBtn').trigger(w.settings&&w.settings.platform==='mobile'?'touchstart':'mousedown');return true},
     radius:function(w){if(!w.$||w.$.state!=='menu')return;w.$.reset();w.$.setState('play');return true},
     hexgl:function(w,d){var a=d.getElementById('step-1'),b=d.getElementById('step-2');if(!a||!d.getElementById('start').onclick||!b.onclick)return;

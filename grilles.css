@@ -1,8 +1,8 @@
-/* Pixel Pause — Quatre en ligne et Blocs : ce qui s'ajoute aux classes rx-* de Réflexes (reflex.css). Voir grilles.js */
-:is(#v-c4,#v-blocs) .stage canvas{touch-action:none}:is(#v-c4,#v-blocs) .stage{scroll-margin-top:72px}
-:is(#v-c4,#v-blocs) .hud:empty,:is(#v-c4,#v-blocs) .ag-who{display:none!important}
-.pp-touch :is(#v-c4,#v-blocs) .stage.fs-on>canvas:first-child{width:auto;max-width:100%;max-height:calc(100dvh - 70px - env(safe-area-inset-top,0px));margin:0 auto}
-@media (orientation:landscape){.pp-touch :is(#v-c4,#v-blocs) .stage.fs-on>canvas:first-child{max-height:100dvh}}
+/* Pixel Pause — Quatre en ligne, Blocs, Tour de Briques, Air Hockey, Paquet Snake et Tanks : ce qui s'ajoute aux classes rx-* de Réflexes (reflex.css). Voir grilles.js */
+:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .stage canvas{touch-action:none}:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .stage{scroll-margin-top:72px}
+:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .hud:empty,:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .ag-who{display:none!important}
+.pp-touch :is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .stage.fs-on>canvas:first-child{width:auto;max-width:100%;max-height:calc(100dvh - 70px - env(safe-area-inset-top,0px));margin:0 auto}
+@media (orientation:landscape){.pp-touch :is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .stage.fs-on>canvas:first-child{max-height:100dvh}}
 /* menu : des rangées pleines, et des mini-jeux dont l'image est le vrai jeu */
 .gr-c3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.gr-c4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
 .gr-v{display:block;overflow:hidden}.gr-g canvas{transition:scale .3s cubic-bezier(.16,.84,.3,1)}.av .gr-g .rx-j:hover canvas{scale:1.05}
@@ -14,24 +14,30 @@
 .ic-bl .r{transform-origin:16px 14px;animation:grTour calc(2.4s*var(--v,1)) cubic-bezier(.5,0,.2,1) infinite}@keyframes grTour{0%,12%{transform:none}30%,45%{transform:rotate(90deg)}62%,78%{transform:rotate(180deg)}95%,100%{transform:rotate(360deg)}}
 .ic-bl .l{animation:grLig calc(1.1s*var(--v,1)) calc(var(--i)*-.22s) steps(2,jump-none) infinite alternate}@keyframes grLig{from{opacity:.25}}
 /* fin de partie */
-:is(#c4-ov,#blocs-ov){background:rgba(20,18,16,.955)}:is(#c4-ov,#blocs-ov) .mm-link{font:500 15px var(--font);color:#d8d0c1}:is(#c4-ov,#blocs-ov) p{max-width:64ch}:is(#c4-ov,#blocs-ov) p small{font-size:14px;color:#bdb4a5}:is(#c4-ov,#blocs-ov) .rx-st{margin-top:12px}
+:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov){background:rgba(20,18,16,.955)}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) .mm-link{font:500 15px var(--font);color:#d8d0c1}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) p{max-width:64ch}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) p small{font-size:14px;color:#bdb4a5}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) .rx-st{margin-top:12px}
 .q4-sc{display:flex;justify-content:center;gap:28px;margin:8px 0 14px}.q4-sc>span{display:grid;font:500 15px var(--font);color:#d8d0c1}.q4-sc b{font:400 48px/1.1 var(--display);color:var(--c)}
 /* salon : un seul grand panneau, comme les autres jeux refaits */
-:is(#v-c4,#v-blocs) .rx-rg button{min-height:34px;padding:6px 12px;font:600 14px/1 var(--font);background:transparent;border:1px solid #6a6257;color:#cfc7b8;border-radius:var(--r);transition:background-color .16s,color .16s,border-color .16s}
-:is(#v-c4,#v-blocs) .rx-rg button:hover{border-color:#f1ece2;color:#fff}:is(#v-c4,#v-blocs) .rx-rg button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}
-.view.pl-on:is(#v-c4,#v-blocs) .overlay>.pl-i{display:none}
-.view.pl-on:is(#v-c4,#v-blocs) .stage>.overlay{grid-template-columns:minmax(0,1fr);padding:6px 36px!important;min-height:420px;background:repeating-linear-gradient(117deg,#141210 0 70px,#1b1815 70px 140px)}
-.view.pl-on:is(#v-c4,#v-blocs) .overlay>*{grid-column:1}.view.pl-on:is(#v-c4,#v-blocs) .overlay>p{max-width:none;width:100%}
-:is(#c4-ov,#blocs-ov) .rx-regs{gap:12px;width:100%}:is(#c4-ov,#blocs-ov):has(.rx-regs) p{max-width:none;width:min(860px,100%)}
-:is(#c4-ov,#blocs-ov) .rx-att{display:block;margin-top:16px;font:500 16px var(--font);font-style:normal;color:#d8d0c1}
+:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .rx-rg button{min-height:34px;padding:6px 12px;font:600 14px/1 var(--font);background:transparent;border:1px solid #6a6257;color:#cfc7b8;border-radius:var(--r);transition:background-color .16s,color .16s,border-color .16s}
+:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .rx-rg button:hover{border-color:#f1ece2;color:#fff}:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .rx-rg button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}
+.view.pl-on:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .overlay>.pl-i{display:none}
+.view.pl-on:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .stage>.overlay{grid-template-columns:minmax(0,1fr);padding:6px 36px!important;min-height:420px;background:repeating-linear-gradient(117deg,#141210 0 70px,#1b1815 70px 140px)}
+.view.pl-on:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .overlay>*{grid-column:1}.view.pl-on:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .overlay>p{max-width:none;width:100%}
+:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) .rx-regs{gap:12px;width:100%}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov):has(.rx-regs) p{max-width:none;width:min(860px,100%)}
+:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) .rx-att{display:block;margin-top:16px;font:500 16px var(--font);font-style:normal;color:#d8d0c1}
 .gr-ms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:6px}.gr-ms.un{grid-template-columns:minmax(0,440px)}
-:is(#v-c4,#v-blocs) .gr-ms>*{display:grid;grid-template-columns:80px 1fr;gap:3px 16px;align-items:center;align-content:center;padding:13px 16px;text-align:left;text-transform:none;letter-spacing:0;border:1px solid #6a6257;border-radius:var(--r2);background:transparent;color:#f1ece2;box-shadow:none;transition:background-color .16s,color .16s,border-color .16s}
-:is(#v-c4,#v-blocs) .gr-ms>button:hover{border-color:#f1ece2}:is(#v-c4,#v-blocs) .gr-ms>button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}
+:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .gr-ms>*{display:grid;grid-template-columns:80px 1fr;gap:3px 16px;align-items:center;align-content:center;padding:13px 16px;text-align:left;text-transform:none;letter-spacing:0;border:1px solid #6a6257;border-radius:var(--r2);background:transparent;color:#f1ece2;box-shadow:none;transition:background-color .16s,color .16s,border-color .16s}
+:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .gr-ms>button:hover{border-color:#f1ece2}:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .gr-ms>button[aria-pressed=true]{background:#f1ece2;color:#141210;border-color:#f1ece2}
 .gr-ms svg{grid-row:1/3;width:80px;height:43px;overflow:visible}.gr-ms .a{fill:#e2361b}.gr-ms .b{fill:#e0a800}.gr-ms .c{fill:#2f7fe0}
-:is(#v-c4,#v-blocs) .gr-ms b{align-self:end;font:400 22px/1.1 var(--display);text-transform:uppercase;color:inherit}:is(#v-c4,#v-blocs) .gr-ms small{align-self:start;font:400 14px/1.35 var(--font);color:inherit;opacity:.82}
+:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .gr-ms b{align-self:end;font:400 22px/1.1 var(--display);text-transform:uppercase;color:inherit}:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .gr-ms small{align-self:start;font:400 14px/1.35 var(--font);color:inherit;opacity:.82}
 .gr-ms .d,.gr-ms .p{animation:grBas 1.6s cubic-bezier(.5,0,.5,1) infinite}@keyframes grBas{0%,40%{transform:none;opacity:1}70%{transform:translateY(9px);opacity:0}71%{transform:translateY(-9px);opacity:0}100%{transform:none;opacity:1}}.gr-ms .e{animation:grLig .5s steps(2,jump-none) infinite alternate}
 @media (max-width:1000px){.gr-c4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:900px){.gr-g{grid-template-columns:repeat(2,minmax(0,1fr))}.gr-c3{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:720px){.gr-c3,.gr-c4{grid-template-columns:minmax(0,1fr)}.gr-g .rx-j em{padding:0 10px 10px}.view.pl-on:is(#v-c4,#v-blocs) .stage>.overlay{padding:0!important}.gr-ms{grid-template-columns:1fr}:is(#v-c4,#v-blocs) .gr-ms>*{grid-template-columns:64px 1fr;padding:11px 12px}.gr-ms svg{width:64px;height:34px}}
-@media (max-height:430px){:is(#c4-ov,#blocs-ov) .prc-b{display:none!important}:is(#c4-ov,#blocs-ov):not(:has(.rx-regs)) h3{font-size:30px;margin:0}:is(#c4-ov,#blocs-ov):not(:has(.rx-regs)) p{margin:4px 0;line-height:1.25}:is(#c4-ov,#blocs-ov) .av-st{font-size:30px;line-height:1;margin:2px 0}:is(#c4-ov,#blocs-ov) .rx-st{margin:4px 0;gap:26px}:is(#c4-ov,#blocs-ov) .rx-st b{font-size:24px;line-height:1.1}:is(#c4-ov,#blocs-ov) .av-lk{margin:4px 0 6px}}
+@media (max-width:720px){.gr-c3,.gr-c4{grid-template-columns:minmax(0,1fr)}.gr-g .rx-j em{padding:0 10px 10px}.view.pl-on:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .stage>.overlay{padding:0!important}.gr-ms{grid-template-columns:1fr}:is(#v-c4,#v-blocs,#v-briques,#v-hockey,#v-snake,#v-tanks) .gr-ms>*{grid-template-columns:64px 1fr;padding:11px 12px}.gr-ms svg{width:64px;height:34px}}
+@media (max-height:430px){:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) .prc-b{display:none!important}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov):not(:has(.rx-regs)) h3{font-size:30px;margin:0}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov):not(:has(.rx-regs)) p{margin:4px 0;line-height:1.25}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) .av-st{font-size:30px;line-height:1;margin:2px 0}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) .rx-st{margin:4px 0;gap:26px}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) .rx-st b{font-size:24px;line-height:1.1}:is(#c4-ov,#blocs-ov,#briques-ov,#hockey-ov,#snake-ov,#tanks-ov) .av-lk{margin:4px 0 6px}}
 @media (prefers-reduced-motion:reduce){.gr-ms svg *{animation:none!important}}
+
+/* Tour de Briques, Air Hockey, Paquet Snake, Tanks : icônes */
+.ic-bn path{transform-box:fill-box;transform-origin:center;animation:grBon calc(1.3s*var(--v,1)) ease-in-out infinite}@keyframes grBon{0%,100%{transform:none}50%{transform:scale(1.12) rotate(-6deg)}}
+.ic-sn .q{fill:none;stroke:currentColor;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:50 8;animation:grSer calc(1.6s*var(--v,1)) linear infinite}@keyframes grSer{to{stroke-dashoffset:-58}}.ic-sn .p{transform-box:fill-box;transform-origin:center;animation:grBon calc(1s*var(--v,1)) ease-in-out infinite}
+.gr-ms .s{fill:none!important;stroke-width:7;stroke-linecap:round;stroke-linejoin:round}.gr-ms .s.a{stroke:#e2361b}.gr-ms .s.c{stroke:#2f7fe0}
+.ic-tk .o{animation:grTir calc(1.4s*var(--v,1)) ease-in infinite}@keyframes grTir{0%{transform:translate(-6px,6px);opacity:0}25%{opacity:1}100%{transform:translate(4px,-5px);opacity:0}}
