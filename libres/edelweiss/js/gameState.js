@@ -1,249 +1,96 @@
 
+/* État de la partie : chargement, menu, morts et retours, grottes, sauvegarde.
+   Pixel Pause : réécrit. Une seule mort à la fois, retour au dernier sol sûr après une chute, et un fichier
+   qui n'arrive pas ne laisse plus l'écran noir. */
 function GameState() {
 
-	const domStartMenu = document.getElementById('start-menu');
-    const domStartButton = document.getElementById('start-button');
-    const domStartLoaded = document.getElementById( 'start-loaded' );
-    const domStartBack = document.getElementById('start-background');
-    const domHomepageLoadingIcon = document.getElementById('homepage-loading-icon');
+    const dom = ( id )=> document.getElementById( id );
+    const domStartMenu = dom( 'start-menu' ), domStartButton = dom( 'start-button' ), domStartLoaded = dom( 'start-loaded' ),
+        domTitleBackground = dom( 'title-background' ), domBlackScreen = dom( 'black-screen' ), domHud = dom( 'hud' ),
+        domFleurs = dom( 'hud-fleurs' ), domReglages = dom( 'reglages' );
 
-    const domTitleBackground = document.getElementById('title-background');
+    // hold the sceneGraphs of the caves as well
+    var sceneGraphs = { mountain: undefined };
 
-	const domStaminaBar = document.getElementById('stamina-bar');
-
-	const domJoystickContainer = document.getElementById('joystick-container');
-	const domActionButton = document.getElementById('action-button');
-
-	const domBlackScreen = document.getElementById('black-screen');
-
-    // will hold the sceneGraphs of the caves as well
-    var sceneGraphs = {
-        mountain: undefined
+    var params = {
+        isGamePaused: true,
+        isCrashing: false,
+        isDying: false
     };
 
-	var params = {
-		isGamePaused: true,
-		isCrashing: false,
-		isDying: false
-	};
-
-	var respawnPos = new THREE.Vector3();
+    var respawnPos = new THREE.Vector3();
     var gateTilePos = new THREE.Vector3();
 
-	var enterGateTime ;
-	const ENTER_GATE_DURATION = 300;
+    var chargementFini = false, menu = true, passage = false ;
 
-    var loadingFinished = false;
+    // GROTTES : de la montagne vers…, et toujours la montagne au retour
+    const GROTTES = {'cave-0': 'cave-A', 'cave-1': 'cave-B', 'cave-2': 'cave-B', 'cave-3': 'cave-C', 'cave-4': 'cave-C', 'cave-5': 'cave-D', 'cave-6': 'cave-D', 'cave-7': 'cave-E', 'cave-8': 'cave-F', 'cave-9': 'cave-F', 'cave-10': 'cave-E', 'cave-11': 'dev-home'} ;
 
-	/// EVENTS
+    //////////////////
+    ///  CHARGEMENT
+    //////////////////
 
-    domStartButton.addEventListener( 'touchstart', (e)=> {
+    THREE.DefaultLoadingManager.onStart = THREE.DefaultLoadingManager.onProgress = function( url, faits, total ) {
+        if ( !chargementFini ) domStartLoaded.style.width = Math.min( 95, faits / total * 100 ) + '%' ;
+    };
+    THREE.DefaultLoadingManager.onError = function( url ) { if ( menu ) window.ppChargementRate( url ); };
 
-        if ( loadingFinished ) {
-            startGame( true );
-        };
-
-    });
-
-    domStartButton.addEventListener( 'click', (e)=> {
-
-        if ( loadingFinished ) {
-            startGame();
-        };
-
-    });
-
-    // LOADING MANAGER
-
-    THREE.DefaultLoadingManager.onStart = function ( url, itemsLoaded, itemsTotal ) {
-
-        // console.log( `${ (itemsLoaded / itemsTotal) * 100 }%` )
-        // console.log( 'Started loading file: ' + url + '.\nLoaded ' + itemsLoaded + ' of ' + itemsTotal + ' files.' );
-        updateLoadingBar( (itemsLoaded / itemsTotal) * 100 );
+    function pretAJouer() {
+        if ( chargementFini || !sceneGraphs.mountain || !mapManager.pret() ) return ;
+        chargementFini = true ;
+        domStartLoaded.style.width = '100%' ;
+        domStartButton.classList.add( 'pp-pret' );
+        domStartButton.disabled = false ;
     };
 
-    THREE.DefaultLoadingManager.onLoad = function ( ) {
+    fileLoader.load( DONNEES + 'mountain.json', function( file ) {
 
-        // console.log( 'Loading Complete!');
-        unlockStartButton();
+        sceneGraphs.mountain = parseJSON( file );
+        atlas.init( sceneGraphs.mountain );
 
+    } );
+
+    dom( 'homepage-loading-icon' ).style.display = 'none' ;
+
+    // un seul événement pour la souris et le doigt ( avant, le doigt lançait la partie deux fois )
+    domStartButton.addEventListener( 'pointerdown', ( e )=> { if ( e.pointerType === 'touch' ) auDoigt = true ; } );
+    domStartButton.addEventListener( 'click', ()=> jouer() );
+    var auDoigt = false ;
+
+    // appelé par la carte quand le point de départ est connu
+    function premierPas() {
+        controler.arreter();
+        atlas.player.position.copy( respawnPos );
+        cameraControl.resetCameraPos();
     };
 
-    THREE.DefaultLoadingManager.onProgress = function ( url, itemsLoaded, itemsTotal ) {
+    function jouer() {
 
-        // console.log( `${ (itemsLoaded / itemsTotal) * 100 }%` )
-        // console.log( 'Loading file: ' + url + '.\nLoaded ' + itemsLoaded + ' of ' + itemsTotal + ' files.' );
-        updateLoadingBar( (itemsLoaded / itemsTotal) * 100 );
-    };
+        if ( !menu || !chargementFini ) return ;
+        menu = false ;
 
-    //
-
-    function updateLoadingBar( percent ) {
-
-        domStartLoaded.style.width = percent + '%' ;
-
-        if ( percent >= 100 ) {
-            unlockStartButton();
-        };
-
-    };
-
-    //
-
-    function unlockStartButton() {
-
-        domStartButton.style.color = "#111111" ;
-        domStartLoaded.style.backgroundColor = "#111111" ;
-        loadingFinished = true ;
-
-    };
-
-	/// LAYOUT INIT
-
-	domStartMenu.style.display = 'flex';
-    domHomepageLoadingIcon.style.display = 'none';
-
-	fileLoader.load( 'https://edelweiss-game.s3.eu-west-3.amazonaws.com/mountain.json', function( file ) {
-
-        var graph = parseJSON( file );
-
-        // Initialize atlas with the scene graph
-        atlas.init( graph );
-
-        // store this sceneGraph into the graphs object
-        sceneGraphs.mountain = graph ;
-
-    });
-
-    //
-
-    function debugLoadGraph( graphData, graphName ) {
-
-        var sceneGraph = (typeof graphData === 'string' ) ? parseJSON( graphData ) : graphData;
-
-        console.log( `Loaded ${ graphName } graph:`, sceneGraph );
-
-        // at this point the game is already started so we
-        // want to load the json as if it was another cave
-
-        params.isGamePaused = true ;
-
-        sceneGraphs[ graphName ] = sceneGraph;
-
-        atlas.switchGraph( graphName, null, function() {
-
-            soundMixer.animEnd();
-
-            // try to place the player on the ground
-
-            var pos;
-
-            for ( let tilesGraphStage of sceneGraph.tilesGraph ) {
-
-                if ( tilesGraphStage && !pos ) {
-
-                    for ( let logicTile of tilesGraphStage ) {
-
-                        if ( /ground-s/.test( logicTile.type ) ) {
-
-                            pos = new THREE.Vector3 (
-                                (logicTile.points[0].x + logicTile.points[1].x) / 2,
-                                (logicTile.points[0].y + logicTile.points[1].y) / 2,
-                                (logicTile.points[0].z + logicTile.points[1].z) / 2
-                            );
-
-                            break;
-                        };
-                    };
-                };
-            };
-
-            resetPlayerPos( pos );
-
-            controler.setSpeedUp( 0 );
-
-            params.isCrashing = false ;
-            params.isDying = false ;
-            params.isGamePaused = false ;
-
-            domBlackScreen.classList.remove( 'show-black-screen' );
-            domBlackScreen.classList.add( 'hide-black-screen' );
-
-        } );
-    };
-
-    //
-
-    document.querySelector( '#json-load input' ).onchange = function( event ) {
-
-        var files = event.target.files;
-    
-        // FileReader support
-        if (FileReader && files && files.length) {
-
-            var matches = files[0].name.match(/^(.*)\.json$/);
-
-            var graphName = matches ? matches[1] : 'unknown';
-
-            var fr = new FileReader();
-
-            fr.onload = function () {
-
-                debugLoadGraph( fr.result, graphName );
-
-            };
-
-            fr.readAsText(files[0]);
-
-            files.length = 0;
-
-            document.querySelector( '#json-load input' ).blur();
-        };
-
-    };
-
-    /// STARTING THE GAME
-
-	function startGame( isTouchScreen ) {
-
+        bruitages.demarrer();
         soundMixer.start();
 
         domStartMenu.style.display = 'none' ;
         domTitleBackground.style.display = 'none' ;
+        domHud.hidden = false ;
 
-        domStaminaBar.style.display = 'flex' ;
+        if ( auDoigt ) input.initJoystick();
 
         if ( window.ppNouvellePartie ) effacerSauvegarde();
         else reprendreSauvegarde();
 
-        if ( isTouchScreen ) {
-
-        	domJoystickContainer.style.display = 'block' ;
-        	domActionButton.style.display = 'inherit' ;
-
-        	input.initJoystick();
-
-        };
-
         params.isGamePaused = false ;
-
-        const gamePass = document.getElementById( 'game-pass' ).value.substr( 0, 15 );
-
-        if ( gamePass ) {
-
-            socketIO.joinGame(
-                atlas.player.id,
-                gamePass,
-                document.getElementById( 'game-name' ).value.substr( 0, 15 ) || ( 'Anon ' + atlas.player.id.substr(0, 5) )
-            );
-
-        }
+        solSur = null ;
+        afficherFleurs();
+        input.capturer();
 
     };
 
-	/////////////////////
+    ////////////////////////
     ///   IMPORT JSON
-    /////////////////////
+    ////////////////////////
 
     var hashTable = {
         true: '$t',
@@ -267,490 +114,262 @@ function GameState() {
         'cube-trigger': '$o'
     };
 
-	function parseJSON( file ) {
+    function parseJSON( file ) {
 
         let data = lzjs.decompress( file );
 
-        for ( let valueToReplace of Object.keys( hashTable ) ) {
-
-            text = hashTable[ valueToReplace ]
-            text = text.replace(/[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&');
-
-            data = data.replace( new RegExp( text , 'g' ), valueToReplace );
-
+        for ( let valeur of Object.keys( hashTable ) ) {
+            const texte = hashTable[ valeur ].replace( /[-[\]{}()*+?.,\\^$|#\s]/g, '\\$&' );
+            data = data.replace( new RegExp( texte, 'g' ), valeur );
         };
 
-        return JSON.parse( data ) ;
+        return JSON.parse( data );
     };
 
-    //
+    ////////////////////////
+    ///  MORT ET RETOUR
+    ////////////////////////
 
-    document.getElementById( 'json-save' ).onclick = function() {
+    var solSur = null ;       // { carte, pos } : dernier endroit stable
+    var dernierRetour = 0 ;
 
-        const curentSceneGraph = atlas.getSceneGraph();
-
-        for( let graphName in sceneGraphs ) {
-
-            if( sceneGraphs[ graphName ] == curentSceneGraph ) {
-
-                let data = JSON.stringify( curentSceneGraph );
-
-                for ( let valueToReplace of Object.keys( hashTable ) ) {
-
-                    data = data.replace( new RegExp( valueToReplace, 'g' ), hashTable[ valueToReplace ] );
-
-                };
-
-                let link = document.createElement( 'a' );
-
-                link.download = graphName + '.json';
-
-                link.href = URL.createObjectURL( new File( [lzjs.compress( data )], graphName + '.json', { type: 'text/plain;charset=utf-8' } ) );
-
-                link.dispatchEvent( new MouseEvent( 'click' ) );
-            }
-        }
+    function noterSolSur( pos ) {
+        if ( params.isDying || passage ) return ;
+        const carte = atlas.getSceneGraph();
+        if ( !solSur || solSur.carte !== carte ) solSur = { carte, pos: pos.clone() };
+        else solSur.pos.copy( pos );
     };
 
-    ///////////////////////
-    /// GENERAL FUNCTIONS
-    ///////////////////////
+    function ecranNoir( oui ) {
+        domBlackScreen.classList.toggle( 'show-black-screen', oui );
+        domBlackScreen.classList.toggle( 'hide-black-screen', !oui );
+    };
 
-	// This function is called when the player fell from too high.
-	// Show a black screen, wait one second, respawn, remove black screen.
-	function die( hasCrashed ) {
+    // hasCrashed : écrasé au sol ( on laisse voir la chute ) ; sinon eau ou vide
+    function die( hasCrashed ) {
 
-		params.isDying = true ;
-		if ( hasCrashed ) params.isCrashing = true ;
+        if ( params.isDying || params.isGamePaused ) return ;
 
-		domBlackScreen.classList.remove( 'hide-black-screen' );
-		domBlackScreen.classList.add( 'show-black-screen' );
-
+        params.isDying = true ;
+        params.isCrashing = !!hasCrashed ;
         soundMixer.animStart();
+        if ( hasCrashed ) { cameraControl.secouer( 0.09 ); bruitages.jouer( 'reception', 1 ); };
 
-        setTimeout( function() {
-
-            if ( atlas.getSceneGraph() != sceneGraphs.mountain ) {
-
-                atlas.switchGraph( 'mountain', null, respawn );
-
-            } else {
-
-                setTimeout( respawn, 1300 );
-
-            };
-
-        }, 250 );
+        // deux chutes coup sur coup au même endroit : on revient au campement
+        const pres = solSur && solSur.carte === atlas.getSceneGraph() && Date.now() - dernierRetour > 2500 ;
+        setTimeout( ()=> {
+            ecranNoir( true );
+            setTimeout( ()=> { if ( pres ) replacer( solSur.pos ); else retourCampement(); }, 260 );
+        }, hasCrashed ? 700 : 60 );
 
     };
 
-    //
+    function retourCampement() {
+        if ( atlas.getSceneGraph() != sceneGraphs.mountain ) {
+            atlas.switchGraph( 'mountain', null, ()=> replacer( respawnPos ) );
+        } else replacer( respawnPos );
+    };
 
-	function respawn() {
+    function replacer( pos ) {
 
+        controler.arreter();
         charaAnim.respawn();
         soundMixer.animEnd();
+        atlas.player.position.copy( pos );
+        cameraControl.resetCameraPos();
+        dernierRetour = Date.now();
+        params.isCrashing = params.isDying = false ;
+        ecranNoir( false );
 
-		atlas.player.position.copy( respawnPos );
-		cameraControl.resetCameraPos();
+    };
 
-		controler.setSpeedUp( 0 );
-
-        params.isCrashing = false ;
-        params.isDying = false ;
-
-		domBlackScreen.classList.remove( 'show-black-screen' );
-		domBlackScreen.classList.add( 'hide-black-screen' );
-
-	};
-
-    //
+    ////////////////////
+    ///   GROTTES
+    ////////////////////
 
     function switchMapGraph( gateName ) {
 
-    	if ( params.isGamePaused ) return ;
+        if ( params.isGamePaused || params.isDying || passage ) return ;
 
-        params.isGamePaused = true ;
+        const graphName = atlas.getSceneGraph() == sceneGraphs.mountain ? GROTTES[ gateName ] : 'mountain' ;
+        if ( !graphName ) return ;
 
-    	let graphName = getDestinationFromGate( gateName ) ;
-
+        passage = params.isGamePaused = true ;
         soundMixer.animStart();
+        ecranNoir( true );
 
-    	domBlackScreen.classList.remove( 'hide-black-screen' );
-		domBlackScreen.classList.add( 'show-black-screen' );
+        const attente = new Promise( ( r )=> setTimeout( r, 280 ) );
+        const carte = sceneGraphs[ graphName ] ? Promise.resolve() : new Promise( ( ok, non )=> {
+            fileLoader.load( DONNEES + graphName + '.json', ( f )=> { sceneGraphs[ graphName ] = parseJSON( f ); ok(); }, null, non );
+        } );
 
-		enterGateTime = Date.now();
-
-        setTimeout( ()=> {
-
-	        if ( !sceneGraphs[ graphName ] ) {
-
-	            load( `https://edelweiss-game.s3.eu-west-3.amazonaws.com/${ graphName }.json` );
-
-	            function load( url ) {
-
-	                fileLoader.load( url, ( file )=> {
-
-	                    var sceneGraph = parseJSON( file );
-
-	                    sceneGraphs[ graphName ] = sceneGraph ;
-
-	                    atlas.switchGraph( graphName, gateName );
-
-                        soundMixer.animEnd();
-
-	                });
-
-	            };
-
-	        } else {
-
-	             atlas.switchGraph( graphName, gateName );
-
-                 soundMixer.animEnd();
-
-	        };
-
-        }, 220);
+        Promise.all( [ attente, carte ] ).then( ()=> atlas.switchGraph( graphName, gateName ) ).catch( ()=> rater() );
 
     };
 
-    //
+    // la grotte n'a pas pu être chargée : on ressort devant l'entrée au lieu de rester dans le noir
+    function rater() {
+        passage = params.isGamePaused = false ;
+        interaction.showMessage( 'La grotte ne se charge pas. <br> Vérifie ta connexion et réessaie.', 4000 );
+        if ( solSur ) replacer( solSur.pos ); else retourCampement();
+    };
 
+    // appelé par la carte quand la nouvelle zone est prête
     function endPassGateAnim() {
-
-    	if ( Date.now() > enterGateTime + ENTER_GATE_DURATION ) {
-
-    		show();
-
-    	} else {
-
-    		setTimeout( ()=> {
-
-    			show();
-
-    		}, (enterGateTime + ENTER_GATE_DURATION) - Date.now() );
-
-    	};
-
-        function show() {
-
-            resetPlayerPos( gateTilePos );
-            gameState.params.isGamePaused = false ;
-
-            domBlackScreen.classList.remove( 'show-black-screen' );
-            domBlackScreen.classList.add( 'hide-black-screen' );
-
-        };
-
-    };
-
-    //
-
-    function resetPlayerPos( vec ) {
-
-        atlas.player.position.copy( typeof vec != 'undefined' ? vec : respawnPos );
-
+        controler.arreter();
+        solSur = null ;
+        atlas.player.position.copy( gateTilePos );
+        cameraControl.setYaw( 0 );
         cameraControl.resetCameraPos();
-
+        soundMixer.animEnd();
+        passage = params.isGamePaused = false ;
+        ecranNoir( false );
     };
 
-    //
-
-    function getDestinationFromGate( gateName ) {
-
-    	switch( gateName ) {
-
-            // village
-    		case 'cave-0' :
-
-    			if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-    				return 'cave-A';
-
-    			} else {
-
-    				return 'mountain';
-
-    			};
-
-            // cow field
-    		case 'cave-1' :
-
-    			if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-    				return 'cave-B';
-
-    			} else {
-
-    				return 'mountain';
-
-    			};
-
-            // dash
-            case 'cave-2' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'cave-B';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-
-            // forest
-            case 'cave-3' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'cave-C';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-
-            // end forest
-            case 'cave-4' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'cave-C';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-
-            // checkpoint bottom cliff
-            case 'cave-5' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'cave-D';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-
-            // behind pillar in the cliff
-            case 'cave-6' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'cave-D';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-
-            // middle of the cliff bottom
-            case 'cave-7' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'cave-E';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-
-            // middle of the cliff top (lead to other side)
-            case 'cave-8' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'cave-F';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-
-            // other side cliff
-            case 'cave-9' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'cave-F';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-
-            // checkpoint peak
-            case 'cave-10' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'cave-E';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-
-            // dev home
-            case 'cave-11' :
-
-                if ( atlas.getSceneGraph() == sceneGraphs.mountain ) {
-
-                    return 'dev-home';
-
-                } else {
-
-                    return 'mountain';
-
-                };
-    			
-    	};
-
-    };
-
-    //
-
-    /* Pixel Pause : la sauvegarde est gardée dans le navigateur (avant, elle était perdue en quittant le jeu) */
-    const CLE_SAUVEGARDE = 'pp-edelweiss-sauvegarde';
+    ////////////////////
+    ///  SAUVEGARDE
+    ////////////////////
+
+    const CLE_SAUVEGARDE = 'pp-edelweiss-sauvegarde' ;
 
     function lireSauvegarde() {
-        try { return JSON.parse( localStorage.getItem( CLE_SAUVEGARDE ) ) || null; } catch ( e ) { return null; }
+        try { return JSON.parse( localStorage.getItem( CLE_SAUVEGARDE ) ) || null ; } catch ( e ) { return null ; };
     };
 
     function ecrireSauvegarde( changes ) {
-        const s = lireSauvegarde() || { respawn: null, bonus: [] };
-        Object.assign( s, changes );
+        const s = Object.assign( { respawn: null, bonus: [] }, lireSauvegarde(), changes );
         try { localStorage.setItem( CLE_SAUVEGARDE, JSON.stringify( s ) ); } catch ( e ) {}
     };
 
     function noterBonus( nom ) {
-        const s = lireSauvegarde() || { respawn: null, bonus: [] };
-        if ( s.bonus.indexOf( nom ) < 0 ) s.bonus.push( nom );
-        ecrireSauvegarde( { bonus: s.bonus } );
+        const s = lireSauvegarde() || { bonus: [] }, b = s.bonus || [];
+        if ( b.indexOf( nom ) < 0 ) b.push( nom );
+        ecrireSauvegarde( { bonus: b } );
     };
 
     function reprendreSauvegarde() {
         const s = lireSauvegarde();
-        if ( !s ) return false;
-        ( s.bonus || [] ).forEach( ( nom )=> { try { interaction.restoreBonus( nom ); } catch ( e ) {} } );
-        if ( s.respawn !== null && s.respawn !== undefined ) {
-            setSavedPosition( s.respawn, true );
-            resetPlayerPos();
-        };
-        return true;
+        if ( !s ) return false ;
+        ( s.bonus || [] ).forEach( ( nom )=> { try { interaction.restoreBonus( nom ); } catch ( e ) { console.warn( e ); } } );
+        if ( s.respawn !== null && s.respawn !== undefined && placerCampement( s.respawn ) ) premierPas();
+        campement = s.respawn ;
+        return true ;
     };
 
     function effacerSauvegarde() {
         try { localStorage.removeItem( CLE_SAUVEGARDE ); } catch ( e ) {}
     };
 
-    function setSavedPosition( respawnID, sansEcrire ) {
+    var campement = null ;
 
-        if ( !sansEcrire ) ecrireSauvegarde( { respawn: respawnID } );
-
-        if ( atlas.getSceneGraph() == sceneGraphs.mountain && !sansEcrire ) {
-
-            checkStage( Math.floor( atlas.player.position.y ) );
-            checkStage( Math.floor( atlas.player.position.y ) -1 );
-            checkStage( Math.floor( atlas.player.position.y ) +1 );
-
-            function checkStage( stage ) {
-
-                if ( !sceneGraphs.mountain.tilesGraph[ stage ] ) return ;
-
-                sceneGraphs.mountain.tilesGraph[ stage ].forEach( (logicTile)=> {
-
-                    if ( logicTile.tag && logicTile.tag == 'respawn-' + respawnID ) {
-
-                        setTileAsRespawn( logicTile );
-
-                    };
-
-                });
-
-            };
-
-        } else {
-
-            sceneGraphs.mountain.tilesGraph.forEach( ( stage )=> {
-
-                if ( !stage ) return ;
-
-                stage.forEach( ( logicTile )=> {
-
-                    if ( logicTile.tag && logicTile.tag == 'respawn-' + respawnID ) {
-
-                        setTileAsRespawn( logicTile );
-
-                    };
-
-                });
-
-            });
-
+    function placerCampement( id ) {
+        for ( let etage of sceneGraphs.mountain.tilesGraph ) if ( etage ) for ( let t of etage ) if ( t.tag == 'respawn-' + id ) {
+            respawnPos.copy( t.points[ 0 ] ).add( t.points[ 1 ] ).multiplyScalar( 0.5 );
+            return true ;
         };
+        return false ;
+    };
 
-        function setTileAsRespawn( logicTile ) {
+    function setSavedPosition( id ) {
+        placerCampement( id );
+        campement = id ;
+        ecrireSauvegarde( { respawn: id } );
+    };
 
-            respawnPos.set(
-                (logicTile.points[0].x + logicTile.points[1].x) / 2,
-                (logicTile.points[0].y + logicTile.points[1].y) / 2,
-                (logicTile.points[0].z + logicTile.points[1].z) / 2
-            );
+    // passer près d'un campeur suffit pour sauvegarder
+    function passerCampement( id ) {
+        if ( campement !== null && campement !== undefined && +campement === +id ) return ;
+        setSavedPosition( id );
+        bruitages.jouer( 'camp' );
+        interaction.showMessage( 'Campement atteint <br> Partie sauvegardée' );
+    };
 
+    ////////////////////
+    ///   AFFICHAGE
+    ////////////////////
+
+    function afficherFleurs() {
+        const n = window.ppFleurs || 0 ;
+        if ( domFleurs.textContent != n + ' / 7' ) {
+            domFleurs.textContent = n + ' / 7' ;
+            domFleurs.parentNode.classList.remove( 'gagne' );
+            if ( n && !window.ppRestauration ) { void domFleurs.offsetWidth ; domFleurs.parentNode.classList.add( 'gagne' ); };
         };
+    };
+
+    // RÉGLAGES EN JEU
+    function reglages( ouvrir ) {
+
+        if ( menu || passage || params.isDying || interaction.isInDialogue() ) return ;
+        const oui = ouvrir === undefined ? domReglages.hidden : ouvrir ;
+        if ( oui === !domReglages.hidden ) return ;
+        domReglages.hidden = !oui ;
+        params.isGamePaused = oui ;
+        input.toutLacher();
+        if ( oui ) { input.liberer(); input.montrerTactile( false ); }
+        else { input.montrerTactile( true ); input.capturer(); };
 
     };
 
+    dom( 'hud-reglages' ).addEventListener( 'click', ()=> reglages( true ) );
+    dom( 'reglages-fermer' ).addEventListener( 'click', ()=> reglages( false ) );
+    dom( 'reglages-campement' ).addEventListener( 'click', ()=> {
+        reglages( false );
+        if ( params.isDying ) return ;
+        params.isDying = true ;
+        ecranNoir( true );
+        setTimeout( retourCampement, 260 );
+    } );
+
+    const c = cameraControl.reglages, sens = dom( 'r-sens' ), inv = dom( 'r-inv' ), auto = dom( 'r-auto' ), son = dom( 'r-son' );
+    sens.value = c.sensibilite ; inv.checked = c.inverser ; auto.checked = c.auto ; son.value = bruitages.getVolume();
+    sens.addEventListener( 'input', ()=> cameraControl.regler( 'sensibilite', +sens.value ) );
+    inv.addEventListener( 'change', ()=> cameraControl.regler( 'inverser', inv.checked ) );
+    auto.addEventListener( 'change', ()=> cameraControl.regler( 'auto', auto.checked ) );
+    son.addEventListener( 'input', ()=> { bruitages.setVolume( +son.value ); soundMixer.reglerVolume( +son.value ); } );
+
+    // CHOIX DU PERSONNAGE ( menu et réglages )
+    const choixPerso = [].slice.call( document.querySelectorAll( '[data-perso]' ) );
+    function montrerChoix() {
+        const id = assetManager.lireChoix().id ;
+        choixPerso.forEach( ( b )=> {
+            b.setAttribute( 'aria-pressed', b.dataset.perso == id );
+            if ( b.dataset.perso != 'site' ) return ;
+            b.hidden = !window.ppPerso ;
+            const image = b.querySelector( 'img' ), src = window.ppPerso && window.ppPerso.portrait();
+            if ( src && image.src !== src ) image.src = src ;
+            image.hidden = !src ;
+        } );
+    };
+    choixPerso.forEach( ( b )=> b.addEventListener( 'click', ()=> { assetManager.changerPerso( b.dataset.perso ); montrerChoix(); } ) );
+    montrerChoix();
+
     //
 
-    function update( mustUpdate ) {
-
-        if ( !mustUpdate ) return ;
-
-        if ( !loadingFinished ) {
-
-            if ( domStartLoaded.clientWidth / domStartBack.clientWidth < 0.3 ) {
-
-                domStartLoaded.style.width = ( domStartLoaded.clientWidth + 1 ) + 'px' ;
-
-            };
-
-        };
-
+    function update() {
+        if ( !chargementFini ) pretAJouer();
     };
 
-    //
-
-	return {
-		die,
-		params,
+    return {
+        die,
+        params,
         sceneGraphs,
         switchMapGraph,
-        resetPlayerPos,
         respawnPos,
         gateTilePos,
         endPassGateAnim,
+        rater,
+        premierPas,
+        noterSolSur,
         setSavedPosition,
+        passerCampement,
         lireSauvegarde,
         noterBonus,
-        reprendreSauvegarde,
-        effacerSauvegarde,
-        debugLoadGraph,
+        afficherFleurs,
+        reglages,
+        jouer,
+        menuOuvert: ()=> menu,
         update
-	};
+    };
 
 };

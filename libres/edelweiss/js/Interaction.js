@@ -4,6 +4,9 @@ function Interaction() {
 	const domTalkContainer = document.getElementById('talk-container');
 	var isInAnim = false ;
 
+	// on ne parle que des touches que le joueur a sous la main
+	const selonAppareil = ( t )=> t.replace( /Espace(, A)? ou le bouton d'action/g, input.params.isTouchScreen ? 'le bouton Saut' : 'Espace' );
+
 	const domTextContainer = document.getElementById( 'text-container' );
 
 	const domAnswersContainer = document.getElementById('answers-container');
@@ -25,7 +28,7 @@ function Interaction() {
 
 	const DIALOGUEBREAKTIME = 1000 ; // time in ms to wait between dialogues
 
-	questionTree = {
+	var questionTree = {
 		isQuestionAsked: false,
 		currentChoice: 0,
 		answers: []
@@ -313,7 +316,7 @@ function Interaction() {
 
 					hasTalkedToDev = true ;
 
-					if ( stamina.params.stamina == 9 ) {
+					if ( stamina.params.maxStamina == 9 ) {
 
 						startDialogue( 'dev-greeting-finish' );
 
@@ -325,7 +328,7 @@ function Interaction() {
 
 				} else {
 
-					if ( stamina.params.stamina == 9 ) {
+					if ( stamina.params.maxStamina == 9 ) {
 
 						startDialogue( 'dev-main-finish' );
 
@@ -631,12 +634,16 @@ function Interaction() {
 	///	   MESSAGES UI
 	///////////////////////////
 
-	function showMessage( message ) {
+	var minuterieMessage ;
+
+	function showMessage( message, duree ) {
+
+		clearTimeout( minuterieMessage );
 
 		domMessage.style.display = 'inherit';
 		domMessage.innerHTML = message ;
 
-		setTimeout( ()=> {
+		minuterieMessage = setTimeout( ()=> {
 
 			if ( domMessage.style.display == 'inherit' ) {
 
@@ -644,7 +651,7 @@ function Interaction() {
 
 			};
 
-		}, 2000);
+		}, duree || 2600 );
 
 	};
 
@@ -669,10 +676,8 @@ function Interaction() {
 
 		// Hide joystick div
 
-		document.getElementById('joystick-container').style.display = 'inherit' ;
-		if ( input.params.isTouchScreen ) {
-			document.getElementById('action-button').style.display = 'inherit' ;
-		};
+		input.montrerTactile( true );
+		input.capturer(); // la souris reprend la caméra
 
 		// Dialogue UI animations
 
@@ -707,8 +712,8 @@ function Interaction() {
 
 		// Hide joystick div
 
-		document.getElementById('joystick-container').style.display = 'none' ;
-		document.getElementById('action-button').style.display = 'none' ;
+		input.montrerTactile( false );
+		input.liberer();
 
 
 		//// Dialogue UI animations 
@@ -841,7 +846,7 @@ function Interaction() {
 
 				setupQuestion( line );
 
-				domTextContainer.innerHTML = line.question ;
+				domTextContainer.innerHTML = selonAppareil( line.question );
 
 			} else {
 
@@ -857,7 +862,7 @@ function Interaction() {
 	// function in the line's parameters
 	function executeLine( line ) {
 
-		domTextContainer.innerHTML = line.m ;
+		domTextContainer.innerHTML = selonAppareil( line.m );
 
 		if ( line.onCall ) {
 
@@ -916,7 +921,7 @@ function Interaction() {
 		if ( !input.params.isTouchScreen ) {
 
 			// Clean all the answer of the blinking class
-			for ( domAnswer of domAnswersContainer.children ) {
+			for ( let domAnswer of domAnswersContainer.children ) {
 				domAnswer.classList.remove( 'selected-answer' );
 			};
 
@@ -991,7 +996,10 @@ function Interaction() {
 			questionTree.answers[ i ].dom = div ;
 
 			// Add event to select this answer with a touchscreen
-			div.addEventListener( 'touchend', ()=> {
+			// au doigt comme à la souris ( avant, un clic ne faisait rien )
+			div.addEventListener( 'click', ( e )=> {
+
+				e.stopPropagation();
 
 				questionTree.currentChoice = i ;
 
@@ -1360,25 +1368,6 @@ function Interaction() {
 				{ m: `Descends simplement par les racines juste devant moi.` },
 				{ m: `Je le faisais souvent, dans le temps...` }
 			]
-		},
-
-		///// EXAMPLE
-
-		'init-merch' : {
-			char: dialogueChars.dad,
-			story: [
-				{ m: `Quoi ?` },
-				{ m: `Tu peux me laisser tranquille pendant que je travaille ?` },
-				{ question: `Tu peux m'aider ?`, answers: [
-					{ m: `Oui`, next: 'help_yes' },
-					{ m: `Non`, next: 'help_no' }
-				] },
-				{ label: 'help_yes', m: `Apporte-moi une pomme`, onCall: ()=> {
-					console.log( 'call onCall function' );
-				} },
-				{ label: 'help_no', m: `Je ne t'ai jamais aimé`, end: true },
-				{ m: `Au revoir` }
-			]
 		}
 
 	};
@@ -1393,6 +1382,11 @@ function Interaction() {
 		try { b.onGet(); } finally { window.ppRestauration = false; }
 		b.isFound = true ;
 	};
+
+	// clic ou doigt sur la boîte de dialogue : ligne suivante
+	for ( let d of [ domTalkContainer, domChar, domOverlay ] ) d.addEventListener( 'click', ()=> {
+		if ( currentDialogue && !questionTree.isQuestionAsked ) requestNextLine();
+	} );
 
 	return {
 		restoreBonus,

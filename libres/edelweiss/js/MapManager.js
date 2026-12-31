@@ -6,21 +6,21 @@ function MapManager() {
 
 	// LIGHTS
 
-	const LIGHT_BASE_INTENS = 0.48;
-	const LIGHT_CAVE_INTENS = 0.30;
+	const LIGHT_BASE_INTENS = 0.66;
+	const LIGHT_CAVE_INTENS = 0.5;
 
-	const POINT_LIGHT_INTENS = 0.5;
-	const POINT_LIGHT_LENGTH = 9;
+	const POINT_LIGHT_INTENS = 1.1;
+	const POINT_LIGHT_LENGTH = 10;
 
 	// FOG
 
-	const FOG = new THREE.FogExp2( 0xd7cbb1, 0.06 );
+	const FOG = new THREE.FogExp2( new THREE.Color( 0xd2d2c8 ).convertSRGBToLinear().getHex(), 0.034 );
 
 	scene.fog = FOG;
 
 	// CUBEMAP
 
-    var path = 'https://edelweiss-game.s3.eu-west-3.amazonaws.com/skybox/';
+    var path = DONNEES + 'skybox/';
     var format = '.jpg';
     var urls = [
         path + 'px' + format, path + 'nx' + format,
@@ -30,6 +30,7 @@ function MapManager() {
 
     var reflectionCube = new THREE.CubeTextureLoader().load( urls );
     reflectionCube.format = THREE.RGBFormat;
+    reflectionCube.encoding = THREE.sRGBEncoding;
 
     var caveBackground = new THREE.Color( 0x251e16 );
     var caveBackgroundGrey = new THREE.Color( 0x171614 );
@@ -90,12 +91,12 @@ function MapManager() {
 			let z = Math.floor( -atlas.player.position.z / CHUNK_SIZE ) ;
 			if ( z < 0 ) z = 0 ;
 
-			// request chunks of map near player's position
+			// Pixel Pause : aussi derrière soi, maintenant que la caméra se retourne
+			// ( après une partie reprise en hauteur, le décor derrière était vide )
+			for ( let k of [ 0, 1, -1, 2, -2, 3 ] ) if ( z + k >= 0 ) requestChunk( z + k );
 
-			requestChunk( z );
-			requestChunk( z + 1 );
-			requestChunk( z + 2 );
-			requestChunk( z + 3 );
+			for ( let id in morceaux ) morceaux[ id ].visible = Math.abs( id - z ) <= 4 ;
+
 
 			function requestChunk( z ) {
 
@@ -116,9 +117,29 @@ function MapManager() {
 
 	//
 
-	function loadMap( mapName, resolve ) {
+	var morceaux = {};
 
-		gltfLoader.load( `https://edelweiss-game.s3.eu-west-3.amazonaws.com/map/${ mapName }.glb`, (glb)=> {
+	// la mer continue jusqu'à la brume ; elle s'arrêtait net à quelques pas du village
+	var mer = null ;
+
+	function ajouterMer() {
+		const g = new THREE.PlaneBufferGeometry( 120, 120 );
+		for ( let i = 0 ; i < 4 ; i++ ) g.attributes.uv.setXY( i, 0.15, 0.57 );
+		g.rotateX( -Math.PI / 2 );
+		mer = new THREE.Mesh( g, decor.mer( decor.matiere().map ) );
+		mer.position.set( 3, 0.43, -10 );
+		mer.receiveShadow = true ;
+		maps.mountain.add( mer );
+	};
+
+	function lisser( t ) { if ( t ) t.anisotropy = 4 ; return t ; };
+
+	function loadMap( mapName, resolve, rejeter ) {
+
+		// la carte de destination est notée maintenant : le joueur peut changer de carte pendant le chargement
+		const destination = typeof mapName == 'number' ? 'mountain' : mapName ;
+
+		gltfLoader.load( `${ DONNEES }map/${ mapName }.glb`, (glb)=> {
 
 			// console.log( '///// MAP LOADED : ' + mapName );
 
@@ -126,10 +147,7 @@ function MapManager() {
 
 				if ( child.material ) {
 
-					child.material = new THREE.MeshLambertMaterial({
-						map: child.material.map,
-						side: THREE.FrontSide
-					});
+					child.material = decor.matiere( lisser( child.material.map ) );
 
 					child.castShadow = true ;
 					child.receiveShadow = true ;
@@ -138,7 +156,9 @@ function MapManager() {
 
 			});
 			
-			maps[ params.currentMap ].add( glb.scene );
+			if ( destination == 'mountain' ) { morceaux[ mapName ] = glb.scene ; glb.scene.matrixAutoUpdate = false ; };
+			maps[ destination ].add( glb.scene );
+			if ( destination == 'mountain' && !mer ) ajouterMer();
 			record[ mapName ] = true;
 
 			if ( resolve ) resolve();
@@ -147,69 +167,39 @@ function MapManager() {
 
 			console.error( `Impossible to load file ${ mapName }.glb` );
 
-			if ( resolve ) resolve();
+			record[ mapName ] = false ; // on réessaiera
+			if ( rejeter ) rejeter( err );
 
 		});
 
 	};
 
-	// Make current map disappear, and show a new map
-	function switchMap( newMapName ) {
+	// Pixel Pause : on charge d'abord, on change ensuite ; un échec laisse la carte actuelle en place
+	function switchMap( nom ) {
 
-		if ( newMapName === "mountain" ) {
+		if ( !maps[ nom ] ) addMapGroup( nom );
 
-			scene.fog = FOG;
-			scene.background = reflectionCube;
-			ambientLight.intensity = LIGHT_BASE_INTENS;
+		const pret = nom == 'mountain' || record[ nom ] ? Promise.resolve() :
+			new Promise( ( ok, non )=> loadMap( nom, ok, non ) );
 
-		} else {
+		return pret.then( ()=> {
 
-			scene.fog = undefined;
-			scene.background = caveBackground;
-			ambientLight.intensity = LIGHT_CAVE_INTENS;
-
-		};
-
-		if ( newMapName === "cave-F" ) scene.background = caveBackgroundGrey;
-		if ( newMapName === "dev-home" ) ambientLight.intensity = LIGHT_BASE_INTENS;
-
-		return new Promise( (resolve, reject)=> {
-
-			if ( !maps[ newMapName ] ) addMapGroup( newMapName );
+			const montagne = nom == 'mountain' ;
 
 			maps[ params.currentMap ].visible = false ;
-			maps[ newMapName ].visible = true ;
-			params.currentMap = newMapName ;
+			maps[ nom ].visible = true ;
+			params.currentMap = nom ;
 
-			// change lighting according to future map
-			if ( newMapName == 'mountain' ) {
+			decor.dehors( montagne );
+			scene.fog = montagne ? FOG : null ;
+			scene.background = montagne ? reflectionCube : nom == 'cave-F' ? caveBackgroundGrey : caveBackground ;
+			ambientLight.intensity = montagne || nom == 'dev-home' ? LIGHT_BASE_INTENS : LIGHT_CAVE_INTENS ;
 
-				cameraControl.showLight();
-				removeCaveLights();
+			removeCaveLights();
+			if ( montagne ) cameraControl.showLight();
+			else { cameraControl.hideLight(); createCaveLights( nom ); };
 
-			} else {
-
-				cameraControl.hideLight();
-				createCaveLights( newMapName );
-
-			};
-
-			/*
-			if the new map is the mountain, then the map will be udpated
-			on the fly. If not, then the cave map is loaded here.
-			*/
-			if ( newMapName == 'mountain' ||
-				 record[ newMapName ] ) {
-
-				resolve();
-
-			} else {
-
-				loadMap( newMapName, resolve );
-
-			};
-
-		});
+		} );
 
 	};
 
@@ -267,6 +257,8 @@ function MapManager() {
 
 	return {
 		update,
+		// le décor autour du départ est là : on peut jouer
+		pret: ()=> !!( morceaux[ 0 ] && morceaux[ 1 ] ),
 		switchMap,
 		params
 	};

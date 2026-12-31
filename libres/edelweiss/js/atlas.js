@@ -156,7 +156,7 @@ function Atlas() {
 
 		};
 
-		if ( gateName == 'init' ) gameState.die();
+		if ( gateName == 'init' ) gameState.premierPas();
 
 	};
 
@@ -244,7 +244,7 @@ function Atlas() {
 			arrow.position.y = PLAYERHEIGHT / 2 ;
 			arrow.visible = false;
 
-		let { model, actions } = assetManager.createCharacter( utils.stringHash( id ) );
+		let { model, actions } = assetManager.createCharacter();
 		charaGroup.add( model );
 
 		return {
@@ -263,45 +263,6 @@ function Atlas() {
 	/////////////////////////
 	///    COLLISIONS
 	/////////////////////////
-
-	function collideCamera() {
-
-		cameraCollision = false ;
-
-		checkStage( Math.floor( camera.position.y ) );
-		checkStage( Math.floor( camera.position.y ) + 1 );
-		checkStage( Math.floor( camera.position.y ) -1 );
-
-		return cameraCollision ;
-
-		function checkStage( stage ) {
-
-			if ( sceneGraph.tilesGraph[ stage ] ) {
-
-				// loop through the group of tiles at the same height as the player
-				sceneGraph.tilesGraph[ stage ].forEach( ( logicTile )=> {
-
-					// AABB collision detection
-					if ( !( Math.min( logicTile.points[0].x, logicTile.points[1].x ) > camera.position.x + ( cameraControl.CAMERA_WIDTH / 2 ) ||
-							Math.max( logicTile.points[0].x, logicTile.points[1].x ) < camera.position.x - ( cameraControl.CAMERA_WIDTH / 2 ) ||
-							Math.min( logicTile.points[0].y, logicTile.points[1].y ) > camera.position.y + ( cameraControl.CAMERA_WIDTH / 2 ) ||
-							Math.max( logicTile.points[0].y, logicTile.points[1].y ) < camera.position.y - ( cameraControl.CAMERA_WIDTH / 2 ) ||
-							Math.min( logicTile.points[0].z, logicTile.points[1].z ) > camera.position.z + ( cameraControl.CAMERA_WIDTH / 2 ) ||
-							Math.max( logicTile.points[0].z, logicTile.points[1].z ) < camera.position.z - ( cameraControl.CAMERA_WIDTH / 2 )  ) ) {
-
-						cameraCollision = true ;
-
-					};
-
-				});
-
-			};
-
-		};
-
-	};
-
-	//
 
 	function collidePlayerCubes() {
 
@@ -377,6 +338,16 @@ function Atlas() {
 				/////////////////////////
 				//	GENERAL COLLISION
 				/////////////////////////
+
+				// fleurs et bonus : on les ramasse en passant à côté, sans devoir marcher pile dessus
+				if ( logicCube.type == 'cube-trigger' && /^bonus/.test( logicCube.tag ) &&
+					 Math.abs( logicCube.position.y - player.position.y - 0.3 ) < 0.8 &&
+					 Math.hypot( logicCube.position.x - player.position.x, logicCube.position.z - player.position.z ) < 0.62 ) {
+
+					interaction.trigger( logicCube.tag );
+					return
+
+				};
 
 				// check for X Z collision
 				if ( cubeCollides( logicCube ) ) {
@@ -644,55 +615,29 @@ function Atlas() {
 		return xCollision ;
 
 		// This function check for collision with the scene's limit planes
+		// Pixel Pause : on repousse toujours vers l'intérieur de la carte. Avant, selon la direction
+		// du regard, on pouvait être envoyé de l'autre côté du monde.
 		function checkPlanes() {
 
-			planes.forEach( (plane)=> {
+			for ( let plane of planes ) {
 
-				// Plane is parallel to camera
+				const demi = PLAYERWIDTH / 2 ;
+
 				if ( plane.normal.z != 0 ) {
 
-					let limit = plane.normal.z * (plane.constant * -1);
+					const limite = -plane.normal.z * plane.constant ;
+					if ( plane.normal.z < 0 && player.position.z + demi > limite ) xCollision.zPoint = limite - demi ;
+					if ( plane.normal.z > 0 && player.position.z - demi < limite ) xCollision.zPoint = limite + demi ;
 
-					if ( player.position.z + (atlas.PLAYERWIDTH / 2) > limit &&
-						 player.position.z - (atlas.PLAYERWIDTH / 2) < limit ) {
-
-
-						if ( direction > -Math.PI / 2 &&
-							 direction < Math.PI / 2 ) {
-
-							xCollision.zPoint = plane.constant - (atlas.PLAYERWIDTH / 2) ;
-
-						} else {
-
-							xCollision.zPoint = - plane.constant + (atlas.PLAYERWIDTH / 2) ;
-
-						};
-						
-					};
-
-				// plane is right or left
 				} else {
 
-					let limit = plane.normal.x * (plane.constant * -1);
-
-					if ( player.position.x + (atlas.PLAYERWIDTH / 2) > limit &&
-						 player.position.x - (atlas.PLAYERWIDTH / 2) < limit ) {
-
-						if ( direction > 0 ) {
-
-							xCollision.xPoint = plane.constant - (atlas.PLAYERWIDTH / 2) ;
-
-						} else {
-
-							xCollision.xPoint = - plane.constant + (atlas.PLAYERWIDTH / 2) ;
-
-						};
-
-					};
+					const limite = -plane.normal.x * plane.constant ;
+					if ( plane.normal.x < 0 && player.position.x + demi > limite ) xCollision.xPoint = limite - demi ;
+					if ( plane.normal.x > 0 && player.position.x - demi < limite ) xCollision.xPoint = limite + demi ;
 
 				};
 
-			});
+			};
 
 		};
 
@@ -706,13 +651,13 @@ function Atlas() {
 
 					// Check that the tile is not a ground,
 					// and check that the wall is at an interacting height with the player
-					if ( logicTile.isWall &&
+					if ( logicTile.isWall && (
 						 // Is bottom limit of player intersecting with tile ?
 						 ( Math.min( logicTile.points[0].y, logicTile.points[1].y ) <= player.position.y + 0.1 && 
 						   Math.max( logicTile.points[0].y, logicTile.points[1].y ) >= player.position.y + 0.1 )  ||
 						 // Is top limit of player intersecting with tile ?
 						 ( Math.min( logicTile.points[0].y, logicTile.points[1].y ) <= player.position.y + PLAYERHEIGHT - 0.1 && 
-						   Math.max( logicTile.points[0].y, logicTile.points[1].y ) >= player.position.y + PLAYERHEIGHT - 0.1 )  ) {
+						   Math.max( logicTile.points[0].y, logicTile.points[1].y ) >= player.position.y + PLAYERHEIGHT - 0.1 ) ) ) {
 
 						// Save the colliding tile into the array that is used to know
 						// the major wall type, and compute the max and min wall limits
@@ -853,208 +798,51 @@ function Atlas() {
 
 	//
 
-	function intersectRay( ray, stages, mustTestGrounds ) {
+	/* Pixel Pause : distance libre le long d'un rayon. Toutes les tuiles font 1 × 1 et suivent la grille,
+	   donc on avance de case en case au lieu de tester chaque tuile : assez rapide pour cinq rayons par image. */
+	var grilles = new WeakMap();
 
-		rayCollision.points[ 0 ].set( 0, 0, 0 ) ;
-		rayCollision.points[ 1 ].set( 0, 0, 0 ) ;
-		rayCollision.closestTile = undefined ;
+	function grille() {
 
-		stages.forEach( ( id )=> {
-			checkStage( id );
-		});
+		let g = grilles.get( sceneGraph );
+		if ( g ) return g ;
 
-		return rayCollision.points[ 0 ].length() > 0 ? rayCollision : false ;
-
-		function checkStage( stage ) {
-
-			if ( sceneGraph.tilesGraph[ stage ] ) {
-
-				sceneGraph.tilesGraph[ stage ].forEach( (logicTile, i)=> {
-
-					// does not test grounds if not asked for in argument
-					if ( !mustTestGrounds && logicTile.isWall ||
-						 mustTestGrounds ) {
-
-						// Depending on the tile's direction, we create temporary vectors
-						// for the ray intersection with a triangle
-						if ( logicTile.isWall ) {
-
-							if ( logicTile.isXAligned ) {
-
-								tempTriVec1.set( logicTile.points[0].x, logicTile.points[1].y, logicTile.points[0].z );
-								tempTriVec2.set( logicTile.points[1].x, logicTile.points[0].y, logicTile.points[0].z );
-								
-							} else {
-
-								tempTriVec1.set( logicTile.points[0].x, logicTile.points[1].y, logicTile.points[0].z );
-								tempTriVec2.set( logicTile.points[0].x, logicTile.points[0].y, logicTile.points[1].z );
-
-							};
-
-						} else {
-
-							tempTriVec1.set( logicTile.points[0].x, logicTile.points[0].y, logicTile.points[1].z );
-							tempTriVec2.set( logicTile.points[1].x, logicTile.points[0].y, logicTile.points[0].z );
-
-						};
-
-						// Intersection check with the two triangles formed by the tile
-
-						logicTile.points.forEach( (baseVec)=> {
-
-							tempRayCollision.set( 0, 0, 0 );
-
-							ray.intersectTriangle(
-								tempTriVec1,
-								tempTriVec2,
-								baseVec,
-								false,
-								tempRayCollision
-							);
-
-							if ( tempRayCollision.length() > 0 ) {
-
-								// Here we check if the collision point found is closer than
-								// the two we already have, and if so, we position it accordingly
-								// in the array
-
-								if ( tempCollisionShorterThan( rayCollision.points[ 0 ] ) ) {
-
-									rayCollision.points[ 1 ].copy( rayCollision.points[ 0 ] );
-									rayCollision.points[ 0 ].copy( tempRayCollision );
-
-									rayCollision.closestTile = logicTile ;
-
-								} else if ( tempCollisionShorterThan( rayCollision.points[ 1 ] ) ) {
-
-									rayCollision.points[ 1 ].copy( tempRayCollision );
-
-								};
-
-								function tempCollisionShorterThan( collisionVec ) {
-
-									if ( collisionVec.length() == 0 ) return true ;
-
-									if ( tempRayCollision.distanceTo( ray.origin ) <
-										 collisionVec.distanceTo( ray.origin ) ) {
-
-										return true ;
-
-									} else {
-
-										return false ;
-
-									};
-
-								};
-
-							};
-
-						});
-
-					};
-
-				});
-
-			};
-
+		g = new Set();
+		for ( let stage of sceneGraph.tilesGraph ) if ( stage ) for ( let t of stage ) {
+			if ( t.type == 'wall-limit' ) continue ; // murs invisibles
+			const a = t.points[ 0 ], b = t.points[ 1 ],
+				x = Math.min( a.x, b.x ), y = Math.min( a.y, b.y ), z = Math.min( a.z, b.z );
+			g.add( ( t.isWall ? ( t.isXAligned ? 'z' : 'x' ) : 'y' ) + x + ',' + y + ',' + z );
 		};
+		grilles.set( sceneGraph, g );
+		return g ;
 
 	};
 
-	/////////////////////////
-	///    FUNCTIONS
-	/////////////////////////
+	const AXES = [ 'x', 'y', 'z' ];
 
-	// transform [{x:0, y:1}, {x:1, y:0}] into [{x:1, y:1}, {x:0, y:0}],
-	// which is the same for the collision system, but might be needed for
-	// tiles equality check
+	function rayonLibre( o, d, max ) {
 
-	function toggleTile( tile ) {
+		const g = grille(), c = {}, pas = {}, t = {}, dt = {};
 
-		const newVecs = [];
-		
-		for ( let dir of Object.keys( tile[ 0 ] ) ) {
-			
-			if ( tile[ 0 ][ dir ] !== tile[ 1 ][ dir ] ) {
-
-				// copy first vector
-				const newVec = {
-					x: tile[0].x,
-					y: tile[0].y,
-					z: tile[0].z
-				};
-
-				newVec[ dir ] = tile[ 1 ][ dir ];
-
-				newVecs.push( newVec );
-
-			};
-
+		for ( let a of AXES ) {
+			c[ a ] = Math.floor( o[ a ] );
+			pas[ a ] = d[ a ] > 0 ? 1 : -1 ;
+			dt[ a ] = Math.abs( d[ a ] ) < 1e-9 ? Infinity : Math.abs( 1 / d[ a ] );
+			t[ a ] = dt[ a ] === Infinity ? Infinity : ( d[ a ] > 0 ? c[ a ] + 1 - o[ a ] : o[ a ] - c[ a ] ) * dt[ a ];
 		};
 
-		tile[ 0 ].copy( newVecs[ 0 ] );
-		tile[ 1 ].copy( newVecs[ 1 ] );
-
-	};
-
-	// adjTileExists is used by cameraControl to know if the tile
-	// obstructing the camera path has an adjacent tile in the
-	// specified direction.
-
-	var testTileVecs = [
-		new THREE.Vector3(),
-		new THREE.Vector3()
-	];
-
-	function adjTileExists( testTile, dir, sign ) {
-
-		let exists = false ;
-
-		// create the vectors of the hypotetic tile
-
-		testTileVecs[ 0 ].copy( testTile.points[ 0 ] );
-		testTileVecs[ 1 ].copy( testTile.points[ 1 ] );
-
-		testTileVecs[ 0 ][ dir ] += sign ;
-		testTileVecs[ 1 ][ dir ] += sign ;
-
-		// test each tile of this tilesGraph stage for equality
-
-		if ( !sceneGraph.tilesGraph[ Math.min( testTileVecs[0].y, testTileVecs[1].y ) ] ) return ;
-
-		sceneGraph.tilesGraph[ Math.min( testTileVecs[0].y, testTileVecs[1].y ) ].forEach( (logicTile)=> {
-
-			if ( (utils.vecEquals( testTileVecs[0], logicTile.points[0] ) && utils.vecEquals( testTileVecs[1], logicTile.points[1] ) ) ||
-				 (utils.vecEquals( testTileVecs[1], logicTile.points[0] ) && utils.vecEquals( testTileVecs[0], logicTile.points[1] ) ) ) {
-
-				exists = true ;
-
-			};
-
-		});
-
-		// We do the same here with the other possible set of points
-		// for the hypothetic tile.
-
-		if ( !exists ) {
-
-			toggleTile( testTileVecs );
-
-			sceneGraph.tilesGraph[ Math.min( testTileVecs[0].y, testTileVecs[1].y ) ].forEach( (logicTile)=> {
-
-				if ( (utils.vecEquals( testTileVecs[0], logicTile.points[0] ) && utils.vecEquals( testTileVecs[1], logicTile.points[1] ) ) ||
-					 (utils.vecEquals( testTileVecs[1], logicTile.points[0] ) && utils.vecEquals( testTileVecs[0], logicTile.points[1] ) ) ) {
-
-					exists = true ;
-
-				};
-
-			});
-
+		for ( let n = 0 ; n < 40 ; n++ ) {
+			const a = t.x < t.y ? ( t.x < t.z ? 'x' : 'z' ) : ( t.y < t.z ? 'y' : 'z' );
+			if ( t[ a ] >= max ) return max ;
+			const q = { x: c.x, y: c.y, z: c.z };
+			if ( pas[ a ] > 0 ) q[ a ] += 1 ;
+			if ( g.has( a + q.x + ',' + q.y + ',' + q.z ) ) return t[ a ];
+			c[ a ] += pas[ a ];
+			t[ a ] += dt[ a ];
 		};
 
-		return exists ;
+		return max ;
 
 	};
 
@@ -1062,30 +850,25 @@ function Atlas() {
 
 	function switchGraph( graphName, gateName, respawn ) {
 
-		sceneGraph = gameState.sceneGraphs[ graphName ];
+		const avant = sceneGraph ;
 
-		// hide/show the relevant assets according to the next map
-		assetManager.updateGraph( graphName );
+		return mapManager.switchMap( graphName ).then( ()=> {
 
-		soundMixer.switchGraph( graphName );
-
-		mapManager.switchMap( graphName ).then( ()=> {
-
+			sceneGraph = gameState.sceneGraphs[ graphName ];
+			assetManager.updateGraph( graphName );
+			soundMixer.switchGraph( graphName );
 			planes = [];
-
 			initHelpers( gateName );
 
-			if ( respawn ) {
+			if ( respawn ) respawn(); else gameState.endPassGateAnim();
 
-				respawn();
+		} ).catch( ( e )=> {
 
-			} else {
+			console.warn( e );
+			sceneGraph = avant ;
+			gameState.rater();
 
-				gameState.endPassGateAnim();
-
-			};
-
-		});
+		} );
 
 	};
 
@@ -1097,478 +880,16 @@ function Atlas() {
 
 	//
 
-	function openPropertiesDialog( node, types ) {
-		const select = document.querySelector( '#properties select' );
-		select.innerHTML = types.map( function( type ) {
-			return '<option value="' + type + '"' + (( type === node.type ) ? ' selected' : '') + '>' + type + '</option>';
-		}).join( '' );
-		select.onchange = function() {
-			node.type = select.value;
-		};
-
-		const input = document.querySelector( '#properties input' );
-		input.value = node.tag || '';
-		input.onchange = function() {
-			if (input.value) {
-				node.tag = input.value;
-			} else {
-				delete node.tag;
-			}
-		};
-
-		document.getElementById( 'properties' ).style.display = 'block';
-	};
-
-	//
-
-	function closePropertiesDialog() {
-		document.getElementById( 'properties' ).style.display = 'none';
-	};
-
-	//
-
-	var helpers, tileGizmo, transformControls, raycaster, shouldRaycast;
-
-	function makeTileGizmo() {
-		const gizmoTexture = (new THREE.TextureLoader).load( 'assets/tile-gizmo.png' );
-
-		gizmoTexture.anisotropy = ( renderer.capabilities.getMaxAnisotropy() >> 1 );
-		gizmoTexture.magFilter = THREE.NearestFilter;
-
-		const gizmo = new THREE.Mesh( new THREE.PlaneBufferGeometry( 1, 1 ), new THREE.MeshBasicMaterial( {
-			map: gizmoTexture, side: THREE.DoubleSide, transparent: true, depthTest: false
-		} ) );
-
-		gizmo.attach = function( object ) {
-			this.position.copy( object.position );
-			this.rotation.copy( object.rotation );
-			this.object = object;
-			this.visible = true;
-
-			// with the code above tile gizmo ends up behind tile planes with depthTest already set to false, so...
-			this.position.multiplyScalar( 1 - 0.01 ).addScaledVector( camera.position, 0.01 );
-		};
-
-		gizmo.detach = function() {
-			this.object = undefined;
-			this.visible = false;
-		};
-		gizmo.detach();
-
-		return gizmo;
-	};
-
-	//
-
-	function debug() {
-
-		if ( !helpers ) {
-
-			scene.add( helpers = new THREE.Group() );
-			scene.add( tileGizmo = makeTileGizmo() );
-			scene.add( transformControls = new THREE.TransformControls( camera, renderer.domElement ) );
-
-			transformControls.addEventListener( 'change', function() {
-				var mesh = transformControls.object;
-				if( mesh ) {
-					// block the raycast to let the cube transform finish
-					shouldRaycast = false;
-
-					var logicCube = mesh.userData.cube;
-					if( logicCube ) {
-
-						logicCube.position.x = (( mesh.position.x *100)|0)/100 ;
-						logicCube.position.y = (( mesh.position.y *100)|0)/100 ;
-						logicCube.position.z = (( mesh.position.z *100)|0)/100 ;
-
-						logicCube.scale.x = (( mesh.scale.x *100)|0)/100 ;
-						logicCube.scale.y = (( mesh.scale.y *100)|0)/100 ;
-						logicCube.scale.z = (( mesh.scale.z *100)|0)/100 ;
-					}
-				}
-			} );
-
-			renderer.domElement.addEventListener( 'mousedown', function() {
-				shouldRaycast = true;
-			} );
-
-			raycaster = new THREE.Raycaster();
-			renderer.domElement.addEventListener( 'click', function( event ) {
-				if( shouldRaycast ) {
-					raycaster.setFromCamera( {
-						x: ( event.layerX / renderer.domElement.offsetWidth ) * 2 - 1,
-						y: ( event.layerY / renderer.domElement.offsetHeight ) * -2 + 1
-					}, camera );
-
-					var intersections = raycaster.intersectObject( helpers, true );
-					if( intersections.length ) {
-						var mesh = intersections[0].object;
-						if( mesh.name == 'cube' ) {
-							tileGizmo.detach();
-
-							if( transformControls.object == mesh ) {
-								transformControls.detach();
-							} else {
-								transformControls.attach( mesh );
-							}
-						} else {
-							transformControls.detach();
-
-							if( mesh.name == 'tile' ) {
-								if( tileGizmo.object == mesh ) {
-									tileGizmo.detach();
-								} else {
-									tileGizmo.attach( mesh );
-								}
-							}
-						}
-					} else {
-						tileGizmo.detach();
-						transformControls.detach();
-					}
-
-					closePropertiesDialog();
-				}
-			} );
-
-
-			const tileGeometry = new THREE.PlaneBufferGeometry( 1, 1 );
-			const tileTexture = (new THREE.TextureLoader).load( 'assets/matrix.gif' );
-
-			tileTexture.anisotropy = ( renderer.capabilities.getMaxAnisotropy() >> 1 );
-
-			for( let i = 0; i < 20; i++ ) {
-				let mesh = new THREE.Mesh( tileGeometry, new THREE.ShaderMaterial( {
-					vertexShader : `
-						varying vec2 textureCoordinates;
-						void main () {
-							textureCoordinates = uv;
-							gl_Position = projectionMatrix * modelViewMatrix * vec4 (position, 1.0);
-						}
-					`,
-					fragmentShader : `
-						uniform vec3 color;
-						uniform sampler2D textureMap;
-						varying vec2 textureCoordinates;
-						void main () {
-							float t = texture2D (textureMap, textureCoordinates).g;
-							gl_FragColor = vec4( color * 2.0 * t, t );
-						}
-					`,
-					uniforms: {
-						textureMap: { value: tileTexture },
-						color: { value: new THREE.Color( 0xff66 ) }
-					},
-					side: THREE.DoubleSide,
-					transparent: true,
-					depthTest: false
-				} ) );
-
-				mesh.name = 'tile' ;
-				helpers.add( mesh );
-			}
-
-
-			const cubeGeometry = new THREE.BoxBufferGeometry( CUBEWIDTH, CUBEWIDTH, CUBEWIDTH );
-			const edgeGeometry = new THREE.EdgesGeometry( cubeGeometry );
-
-			for( let i = 0; i < 10; i++ ) {
-				let mesh = new THREE.Mesh( cubeGeometry, new THREE.MeshLambertMaterial( {
-					transparent: true
-				} ) );
-
-				mesh.name = 'cube' ;
-				helpers.add( mesh );
-
-				let box = new THREE.LineSegments( edgeGeometry, new THREE.LineBasicMaterial( {
-					transparent: true,
-					depthTest: false,
-					opacity: 0.5
-				} ) );
-
-				box.raycast = function() {};
-				mesh.add( box );
-			}
-
-
-			controler.permission.gliding = true ;
-			controler.permission.airborne = true ;
-
-
-			document.getElementById( 'gui' ).style.display = 'block';
-
-
-			document.getElementById( 'tile-properties' ).onclick = function() {
-				if( tileGizmo.object && tileGizmo.object.userData.tile ) {
-					openPropertiesDialog( tileGizmo.object.userData.tile, [
-						'ground-basic', 'ground-special', 'ground-start',
-						'wall-limit', 'wall-slip', 'wall-easy', 'wall-medium', 'wall-hard', 'wall-fall'
-					] );
-				}
-			};
-
-			document.getElementById( 'cube-add' ).onclick = function() {
-				var d = Math.sqrt( 0.5 ) * ( CUBEWIDTH + PLAYERWIDTH + CUBE_INTERSECTION_OFFSET );
-				var dz = d * Math.cos( charaAnim.group.rotation.y );
-				var dx = d * Math.sin( charaAnim.group.rotation.y );
-
-				var logicCube = {
-					position: {
-						x: player.position.x + dx,
-						y: player.position.y + 0.5 * CUBEWIDTH,
-						z: player.position.z + dz
-					},
-					scale: { x: 1, y: 1, z: 1 },
-					type: 'cube-inert'
-				};
-
-				var stage = Math.floor( logicCube.position.y );
-				sceneGraph.cubesGraph[ stage ].push( logicCube );
-				debugUpdate( true, logicCube );
-			};
-
-			document.getElementById( 'cube-remove' ).onclick = function() {
-				if( transformControls.object && transformControls.object.userData.cube ) {
-					deleteCubeFromGraph( transformControls.object.userData.cube );
-					debugUpdate( true );
-				}
-			};
-
-			document.getElementById( 'cube-properties' ).onclick = function() {
-				if( transformControls.object && transformControls.object.userData.cube ) {
-					openPropertiesDialog( transformControls.object.userData.cube, [
-						'cube-inert', 'cube-interactive', 'cube-trigger', 'cube-trigger-invisible', 'cube-anchor'
-					] );
-				}
-			};
-
-			document.getElementById( 'cube-transform' ).onclick = function() {
-				if ( transformControls.mode != 'scale' ) {
-					transformControls.setMode( 'scale' );
-				} else {
-					transformControls.setMode( 'translate' );
-				}
-			};
-
-			document.getElementById( 'teleport' ).onclick = function() {
-				const selects = document.querySelectorAll( '#destinations select' );
-
-				// special places to go to
-
-				const places = [];
-				for ( let stage in sceneGraph.tilesGraph ) if ( sceneGraph.tilesGraph[ stage ] )
-				for ( let logicTile of sceneGraph.tilesGraph[ stage ] ) if ( /ground-s/.test( logicTile.type ) ) {
-					places.push( {
-						name: logicTile.tag || '(no tag)',
-						coordinates: JSON.stringify( {
-							x: ( logicTile.points[0].x + logicTile.points[1].x ) / 2,
-							y: ( logicTile.points[0].y + logicTile.points[1].y ) / 2,
-							z: ( logicTile.points[0].z + logicTile.points[1].z ) / 2
-						} )
-					} );
-				}
-				places.sort( function( a, b ) { return (( a.name > b.name ) || (
-					// try to make the sorting order prettier with some simple hack like...
-					( a.name.length > b.name.length ) && ( a.name.charAt( 0 ) == b.name.charAt( 0 ) )
-				)) ? 1 : -1 } );
-
-				selects[0].innerHTML = '<option selected disabled>pick a place:</option>' + places.map( function( place ) {
-					return '<option value="' + btoa( place.coordinates ) + '">' + place.name + '</option>';
-				}).join( '' );
-				selects[0].onchange = function() {
-					gameState.resetPlayerPos( JSON.parse( atob( selects[0].value ) ) );
-
-					document.getElementById( 'destinations' ).style.display = 'none';
-				};
-
-				// pre-defined list of graphs to load
-
-				const jsons = 'ABCDEF'.split( '' ).map( function( x ) { return 'cave-' + x } ); jsons.push( 'dev-home' );
-				for ( let key in gameState.sceneGraphs ) if ( jsons.indexOf( key ) < 0 ) jsons.push( key );
-
-				selects[1].innerHTML = jsons.map( function( key ) {
-					return '<option value="' + key + '" ' + ((
-						gameState.sceneGraphs[ key ] == sceneGraph
-					) ? 'selected' : '' ) + '>' + key + '</option>';
-				}).join( '' );
-				selects[1].onchange = function() {
-					const graphName = selects[1].value;
-
-					if ( gameState.sceneGraphs[ graphName ] ) {
-						gameState.debugLoadGraph( gameState.sceneGraphs[ graphName ], graphName );
-
-						document.getElementById( 'destinations' ).style.display = 'none';
-					} else
-
-					fileLoader.load( 'https://edelweiss-game.s3.eu-west-3.amazonaws.com/' + graphName + '.json', function( graphText ) {
-						gameState.debugLoadGraph( graphText, graphName );
-
-						document.getElementById( 'destinations' ).style.display = 'none';
-					} );
-				};
-
-				document.getElementById( 'destinations' ).style.display = 'block';
-			};
-		}
-	}
-
-	//
-
-	const helperColors = {
-		'ground-basic'     : 0x00ff66, // matrix effect
-		'ground-special'   : 0xffff00,
-		'ground-start'     : 0x00ffff,
-		'wall-limit'       : 0x0000ff,
-		'wall-easy'        : 0xffffff,
-		'wall-medium'      : 0x66ff00,
-		'wall-hard'        : 0xff6600,
-		'wall-fall'        : 0xff0000,
-		'wall-slip'        : 0x00ff66, // matrix effect
-		'cube-inert'       : 0x9d9d9e,
-		'cube-interactive' : 0xffdebd,
-		'cube-trigger'     : 0x276b00,
-		'cube-trigger-invisible' : 0x276b00,
-		'cube-anchor'      : 0xfc0703
-	};
-
-	const closestTiles = [], closestCubes = [], closestCompare = function( a, b ) { return b.distance - a.distance };
-
-	//
-
-	function debugUpdate( mustUpdate, selectedCube ) {
-
-		if ( !mustUpdate || !helpers ) return;
-
-		// show the closest tiles
-
-		closestTiles.length = 0;
-		closestCubes.length = 0;
-
-		shiftedPlayerPos.copy( player.position );
-		shiftedPlayerPos.y += PLAYERHEIGHT / 2 ;
-
-		const cubeScaleFactor = 0.5 * CUBEWIDTH / Math.sqrt( 3 );
-
-		for ( let stage = Math.floor( player.position.y ) -2; stage <= Math.floor( player.position.y ) +2; stage++ ) {
-			if ( sceneGraph.tilesGraph[ stage ] ) for ( let logicTile of sceneGraph.tilesGraph[ stage ] ) {
-
-				tileCenter.set(
-					( logicTile.points[0].x + logicTile.points[1].x ) / 2,
-					( logicTile.points[0].y + logicTile.points[1].y ) / 2,
-					( logicTile.points[0].z + logicTile.points[1].z ) / 2
-				);
-
-				let distance = shiftedPlayerPos.distanceTo( tileCenter );
-				if ( distance < 3 ) closestTiles.push ( { distance, logicTile } );
-
-			}
-
-			if ( sceneGraph.cubesGraph[ stage ] ) for ( let logicCube of sceneGraph.cubesGraph[ stage ] ) {
-
-				let cubeScaleLength = tileCenter.copy( logicCube.scale ).length();
-
-				let distance = Math.max ( 0, shiftedPlayerPos.distanceTo( logicCube.position ) - cubeScaleLength * cubeScaleFactor );
-				if ( distance < 5 ) closestCubes.push ( { distance, logicCube } );
-
-			}
-		}
-
-		closestTiles.sort ( closestCompare );
-		closestCubes.sort ( closestCompare );
-
-		let selectedTile = tileGizmo.object ? tileGizmo.object.userData.tile : undefined ;
-
-		selectedCube = selectedCube || (
-			transformControls.object ? transformControls.object.userData.cube : undefined
-		);
-
-		for ( let mesh of helpers.children ) {
-			if ( mesh.name == 'tile' ) {
-
-				if ( mesh.visible = ( closestTiles.length > 0 ) ) {
-
-					let logicTile = closestTiles.pop ().logicTile;
-
-					mesh.material.uniforms.color.value.setHex ( helperColors[ logicTile.type ] );
-
-					mesh.position.set (
-						( logicTile.points[0].x + logicTile.points[1].x ) / 2,
-						( logicTile.points[0].y + logicTile.points[1].y ) / 2,
-						( logicTile.points[0].z + logicTile.points[1].z ) / 2
-					);
-
-					mesh.rotation.set ( 0, 0, 0 );
-
-					if ( logicTile.isWall ) {
-
-						if ( logicTile.points[0].x == logicTile.points[1].x ) {
-							mesh.rotation.y = Math.PI / 2 ;
-						};
-
-					} else {
-
-						mesh.rotation.x = -Math.PI / 2 ;
-
-					};
-
-					// unlike transformControls, tileGizmo.attach() needs up-to-date position/rotation
-
-					if ( logicTile == selectedTile ) tileGizmo.attach( mesh );
-
-					mesh.userData.tile = logicTile;
-				}
-			} else
-
-			if ( mesh.name == 'cube' ) {
-
-				if ( mesh.visible = ( closestCubes.length > 0 ) ) {
-
-					let logicCube = closestCubes.pop ().logicCube;
-
-					if ( logicCube == selectedCube ) transformControls.attach( mesh );
-
-					mesh.children[0].material.color.setHex ( helperColors[ logicCube.type ] );
-
-					mesh.material.color.setHex ( helperColors[ logicCube.type ] );
-					mesh.material.opacity = ( logicCube.type == 'cube-trigger-invisible' ) ? 0.3 : 0.6;
-
-					mesh.position.copy ( logicCube.position );
-					mesh.scale.copy ( logicCube.scale );
-
-					mesh.userData.cube = logicCube;
-				}
-			}
-		}
-
-		if ( tileGizmo.object && (
-			!tileGizmo.object.visible || ( tileGizmo.object.userData.tile != selectedTile )
-		) ) {
-			tileGizmo.detach(); closePropertiesDialog(); // detach if walked away from the tile
-		}
-
-		if ( transformControls.object && (
-			!transformControls.object.visible || ( transformControls.object.userData.cube != selectedCube )
-		) ) {
-			transformControls.detach(); closePropertiesDialog(); // detach if walked away from the cube
-		}
-	}
-
-	//
-
 	var api = {
-		debug,
-		debugUpdate,
 		getSceneGraph,
 		collidePlayerGrounds,
 		collidePlayerWalls,
 		collidePlayerCubes,
-		intersectRay,
+		rayonLibre,
 		PLAYERHEIGHT,
 		PLAYERWIDTH,
 		player,
 		startPos,
-		collideCamera,
-		adjTileExists,
 		switchGraph,
 		init
 	};
