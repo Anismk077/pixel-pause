@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2026-12-31 15:37", "quoi": "Démineur, Sudoku, Fusion et Taquin refaits : nouveau menu, 120 niveaux chacun, 4 difficultés, robots, 4 mini-jeux, 2 joueurs, salons jusqu'à 8 et téléphone en vertical. Au Démineur, on n'a plus jamais besoin de deviner.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-demineur-sudoku-fusion-taquin.jpg", "commit": ""},
     {"date": "2026-12-31 14:45", "quoi": "En coulisses : tous les prochains jeux refaits partagent le même style de menu et de salon. Rien ne change dans les jeux déjà en ligne.", "qui": "Anis", "avec": "Claude", "capture": "", "commit": ""},
     {"date": "2026-12-31 14:43", "quoi": "16 petits jeux 2D retirés : Pluie de blocs, Panier, Cible, Pierre feuille ciseaux, Caillasse, Saute-haies, Pile 10 secondes, Bonne couleur, Canon, Barrage, Fil de fer, Lancer de couteaux, Montgolfière, Touches noires, Zigzag et Alunissage. Il reste 114 jeux.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-16-jeux-retires.jpg", "commit": ""},
     {"date": "2026-12-31 12:00", "quoi": "Saute-Pixel entièrement refait : 10 mondes, 120 niveaux, 10 boss, nouveaux menus, 4 mini-jeux, contre la montre, et course ou lave à plusieurs jusqu'à 8. Jouable aussi sur téléphone.", "qui": "Anis", "avec": "Claude", "capture": "2026-12-31-saute-pixel-refait.jpg", "commit": ""},

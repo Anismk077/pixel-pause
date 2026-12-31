@@ -4,16 +4,18 @@
     /* vrais duels entre joueurs (d.vs dans le jeu) */
     VS={mjmorpion:1,mjothello:1,mjpoints:1,m3petanque:1,m3volley:1},DUEL=['online','Entre potes','Un contre un, le gagnant reste'];
   function g(id,n,sub,modes,pl,cat){var m=(modes||S).concat([VS[id]?DUEL:SALON]);return {id:id,n:n,sub:sub,pl:VS[id]?'1–2':'1–8',cat:'mini solo tel'+(cat?' '+cat:''),modes:m}}
+  /* jeux refaits, avec leur propre menu (logique.js) */
+  function r(id,n,sub,on){return {id:id,n:n,sub:sub,pl:'1–8',cat:'mini pc solo tel',modes:[['solo','Solo','120 niveaux, robot, mini-jeux'],['online','Entre potes',on]]}}
   var IA=[['solo','Contre l\'ordi','Un adversaire coriace'],['facile','Ordi facile','Il fait des erreurs'],['duel','2 joueurs','Même écran, chacun son tour']];
   function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat=o.cat.replace('mini solo','mini solo 3d perso');return o}
   window.MINI_LIST=[
-    g('mjfusion','Fusion','Réflexion · fais glisser et additionne jusqu\'à 2048'),
+    r('mjfusion','Fusion','Réflexion · 120 niveaux, additionne jusqu\'à 2048','2 à 8, le meilleur score ou la course'),
     g('mjinter','Interrupteurs','Casse-tête · éteins toutes les lampes'),
-    g('mjtaquin','Taquin','Casse-tête · remets 1 à 15 dans l\'ordre'),
+    r('mjtaquin','Taquin','Casse-tête · 120 niveaux, nombres, images et rubans','2 à 8, la même grille pour tous'),
     g('mjmorpion','Morpion','Duel · 3 manches gagnantes',IA,'1–2','pc'),
     g('mjequilibre','Équilibre','3D · funambule entre les toits'),
     g('mjbuche','Bûche','Adresse · plante les couteaux dans la bûche'),
-    g('mjsudoku','Sudoku','Réflexion · grilles générées à l\'infini',[['facile','Facile','Beaucoup de chiffres donnés'],['solo','Moyen','Le classique'],['dur','Difficile','Très peu d\'indices']]),
+    r('mjsudoku','Sudoku','Réflexion · 120 niveaux, 7 règles différentes','La course, ou tous sur la même grille'),
     g('mjmot','Mot mystère','Mots · 5 lettres, 6 essais'),
     g('mjbouclier','Bouclier','Arcade · protège les villes des missiles'),
     g('mjtraversee','Traversée','Arcade · la route puis la rivière'),

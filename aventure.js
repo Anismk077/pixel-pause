@@ -12,9 +12,8 @@
   /* id : [score d'une bonne partie, durée en secondes, unité, réglages]
      réglages : n = pas d'accélération (jeu de réflexion), max = score maximum possible, low = le plus petit gagne, win = il faut gagner le match */
   var T={
-    mjfusion:[2600,240,'pts',{n:1}],mjinter:[4,180,'grilles',{n:1}],
-    mjtaquin:[170,170,'s',{low:1,n:1}],
-    mjequilibre:[1000,60,'pts'],mjbuche:[42,60,'pts'],mjsudoku:[600,600,'s',{low:1,n:1}],
+    mjinter:[4,180,'grilles',{n:1}],
+    mjequilibre:[1000,60,'pts'],mjbuche:[42,60,'pts'],
     mjmot:[2,200,'mots',{n:1}],mjbouclier:[750,70,'pts'],
     mjtraversee:[300,60,'pts'],mjinondation:[2,100,'grilles',{n:1}],mjrythme:[900,60,'pts'],
     mjaiguillage:[16,60,'trains'],
@@ -28,7 +27,7 @@
     m3chamboule:[900,90,'pts',{max:1900}],m3boxe:[2400,75,'pts'],m3trampoline:[1700,75,'pts'],m3dalles:[230,90,'pts',{n:1}],
     /* grands jeux : g = nom du record donné à C.best (le score n'est connu qu'à la fin), m = modes joués par difficulté */
     stack:[26,60,'étages',{g:'h',m:['solo']}],bricks:[3200,120,'pts',{g:'pts',m:['solo']}],flap:[24,60,'cheminées',{g:'pts',m:['solo','solo','hard','hard']}],wire:[11,60,'panneaux',{g:'pts',m:['solo'],n:1}],marz:[260,90,'kg',{g:'kg',m:['solo']}],
-    bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}],snakeio:[260,120,'points',{g:'m',m:['solo','solo','big','big']}],pool:[34,240,'coups',{g:'coups',low:1,n:1,m:['solo']}],mines:[70,120,'s',{g:'*',low:1,n:1,m:['easy','easy','mid','mid']}],
+    bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}],snakeio:[260,120,'points',{g:'m',m:['solo','solo','big','big']}],pool:[34,240,'coups',{g:'coups',low:1,n:1,m:['solo']}],
     pong:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}]};
   /* grands jeux qui ont déjà leurs propres niveaux : même écran d'accueil, avec leurs modes */
   var SOLO=['maze','bj','poker','roue','rr','navale','plane','baton','tennis'];
@@ -154,7 +153,7 @@
       C._first=1;try{setup.call(def,C)}finally{C._first=0}C.hide();view(C).classList.add('av-solo');menu(C)};
     if(step)def.step=function(C,dt){var R=C._av,sp=R&&R.t==='n'&&!salon(C)?R.L.sp:1;step.call(def,C,dt*sp)};
     def.close=function(C){if(C){strip(C,false);C._av=null}if(close)return close.apply(def,arguments)}}
-  function mode(C){var r=C._av;if(r.t==='m')return r.m;var l=C.L.modes.map(function(m){return m[0]});if(isWin(C.id)&&r.t==='n')return r.L.k===0&&l.indexOf('facile')>=0?'facile':l[0];if(C.id==='mjsudoku')return ['facile','solo','dur','dur'][r.L?r.L.k:Math.min(2,r.i||0)];return l.indexOf('solo')>=0?'solo':l[0]}
+  function mode(C){var r=C._av;if(r.t==='m')return r.m;var l=C.L.modes.map(function(m){return m[0]});if(isWin(C.id)&&r.t==='n')return r.L.k===0&&l.indexOf('facile')>=0?'facile':l[0];return l.indexOf('solo')>=0?'solo':l[0]}
   function act(C,a,b){var p=a.split(':'),id=C.id,o=data(id);K.sfx('ui');
     if(a==='menu')menu(C);else if(a==='aventure')map(C,o.k||0);else if(a==='ordi')ordi(C);
     else if(a==='suite'){var k=o.k||0;play(C,{t:'n',L:level(id,k,Math.min(TOT-1,done(id,k)))})}
@@ -232,6 +231,6 @@
   PP.aventure={level:level,table:T,dif:DIF,games:INFO,ct:CT,play:play,menu:menu};
 
   /* ---------- classements : record et étoiles de chaque mini-jeu ---------- */
-  function boards(){if(!PP.lb||!PP.lb.add)return;Object.keys(INFO).forEach(function(id){var t=T[id],l=[],o=t&&t[3]||{};if(t)l.push(['ag-'+id+'-av','Étoiles',0,' ★']);if(!INFO[id].grand&&INFO[id].rec!==false&&t&&!INFO[id].recKey)l.push(['ag-'+id+'-solo','Record',o.low?1:0,' '+t[2]]);if(INFO[id].recKey&&id==='mjsudoku')l.push(['ag-mjsudoku-solo','Record',1,' s']);if(l.length)PP.lb.add(id,l)})}
+  function boards(){if(!PP.lb||!PP.lb.add)return;Object.keys(INFO).forEach(function(id){var t=T[id],l=[],o=t&&t[3]||{};if(t)l.push(['ag-'+id+'-av','Étoiles',0,' ★']);if(!INFO[id].grand&&INFO[id].rec!==false&&t&&!INFO[id].recKey)l.push(['ag-'+id+'-solo','Record',o.low?1:0,' '+t[2]]);if(l.length)PP.lb.add(id,l)})}
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boards);else boards();
 })();
