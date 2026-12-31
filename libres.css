@@ -4,10 +4,8 @@
 .libre-frame:not([src]){visibility:hidden}
 .libre-stage .overlay{position:absolute;inset:0}
 .libre-stage.fs-on{left:0!important;top:0!important;transform:none!important;width:100vw!important;height:100vh;height:100dvh;aspect-ratio:auto}
-#v-chess .libre-stage{aspect-ratio:auto;height:min(78vh,640px)}
-#v-chess .libre-stage.fs-on{height:100dvh}
 .libre-credit{font:400 12px var(--mono);color:var(--mute);text-align:center;margin:6px 0 0}
 .libre-credit a{color:var(--text)}
-@media (max-width:700px){.libre-stage{aspect-ratio:4/3}#v-chess .libre-stage{height:72vh}}
+@media (max-width:700px){.libre-stage{aspect-ratio:4/3}}
 .libre-hud{font-family:var(--mono);font-size:13px;margin:.5em 0 0;min-height:1.2em}
 .libre-hud b{color:#e2361b}

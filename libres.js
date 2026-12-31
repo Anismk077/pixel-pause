@@ -17,15 +17,7 @@ window.LIBRES=[
   {id:'radius',dir:'radius-raid',n:'Radius Raid',sub:'Shoot\'em up · tiens bon face aux vagues dans l\'espace',pl:'1–8',salon:'Le meilleur score contre les vagues',cat:'pc solo',
     desc:'Ton vaisseau est encerclé : vise, tire et ramasse les bonus pour survivre aux vagues d\'ennemis, de plus en plus nombreuses.',
     keys:'<kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> : bouger · souris : viser et tirer · <kbd>F</kbd> : tir auto · Manette : stick gauche bouger, stick droit viser, RT tirer',
-    auteur:'Jack Rugile',licence:'MIT',src:'https://github.com/jackrugile/radius-raid-js13k'},
-  {id:'hextris',dir:'hextris',n:'Hextris',sub:'Réflexion · tourne l\'hexagone, aligne les couleurs',pl:'1–8',salon:'Le meilleur score gagne',cat:'pc tel solo',
-    desc:'Des blocs de couleur tombent vers l\'hexagone : tourne-le pour coller 3 blocs pareils et les faire disparaître. Ne dépasse pas le bord.',
-    keys:'<kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd> : tourner · <kbd>↓</kbd> ou <kbd>S</kbd> : accélérer · Téléphone : touche à gauche ou à droite · Manette : croix et A',
-    auteur:'Logan Engstrom et Garrett Finucane',licence:'GPL-3.0',src:'https://github.com/Hextris/hextris'},
-  {id:'chess',dir:'echecs',n:'Échecs',sub:'Stratégie · contre l\'ordi ou contre un pote',pl:'1–2',salon:'De vraies parties, le gagnant reste',cat:'pc tel solo',
-    desc:'Une partie contre l\'ordinateur, ou de vraies parties dans un salon. Touche une pièce puis sa case d\'arrivée. Ta partie est gardée si tu quittes.',
-    keys:'Souris ou doigt : touche une pièce puis une case · Manette : croix pour bouger, A choisir, B annuler, Y revenir d\'un coup, X nouvelle partie',
-    auteur:'Lauri Hartikka (IA), Jeff Hlywa (règles chess.js), pièces Wikipédia (Cburnett)',licence:'Apache-2.0, BSD, CC BY-SA',src:'https://github.com/lhartikk/simple-chess-ai'}
+    auteur:'Jack Rugile',licence:'MIT',src:'https://github.com/jackrugile/radius-raid-js13k'}
 ];
 (function(){
   var tiles=document.getElementById('tiles'),anchor=document.getElementById('v-geo');if(!tiles||!anchor)return;
@@ -51,7 +43,6 @@ window.LIBRES=[
     shuggers:{k:'lvl',v:function(o){return o.level||0},c:function(o){return Math.min(40,(o.level||1)*4)},t:function(v){return 'niveau '+v}},
     edelweiss:{k:'fleurs',v:function(o){return o.flowers||0},c:function(){return 0},t:function(v){return v+' edelweiss'}},
     hexgl:{k:'t',v:function(o){return o.win?Math.round(o.time/100)/10:0},low:1,c:function(o){return o.win?25:3},t:fmtT},
-    hextris:{k:'pts',v:function(o){return o.score||0},c:function(o){return Math.min(40,Math.floor((o.score||0)/150))},t:function(v){return Math.round(v).toLocaleString('fr-FR')+' pts'}},
     radius:{k:'pts',v:function(o){return o.score||0},c:function(o){return Math.min(40,Math.floor((o.score||0)/2500))},t:function(v){return Math.round(v).toLocaleString('fr-FR')+' pts'}}
   };
   function best(id,k,v,low){var key='ag-'+id+'-'+k,b=PP.store(key);if(PP.score)PP.score(key,v);if(!b||(low?v<b:v>b)){PP.store(key,v);return true}return false}
@@ -80,7 +71,6 @@ window.LIBRES=[
   function begin(g){stop(g);var b={};PP.net.players.forEach(function(p){b[p.id]={n:p.name,v:null,o:false}});T={id:g.id,on:true,b:b,n:0,left:g.id==='edelweiss'?EDEL:null};start(g);pousser(g)}
   /* en concours, le bouton « Lancer » du salon suffit : on passe tout seul le menu du jeu dans son cadre */
   var MENU={
-    hextris:function(w){if(w.gameState!==0||!w.$||!w.$('#startBtn').is(':visible'))return;w.$('#startBtn').trigger(w.settings&&w.settings.platform==='mobile'?'touchstart':'mousedown');return true},
     radius:function(w){if(!w.$||w.$.state!=='menu')return;w.$.reset();w.$.setState('play');return true},
     hexgl:function(w,d){var a=d.getElementById('step-1'),b=d.getElementById('step-2');if(!a||!d.getElementById('start').onclick||!b.onclick)return;
       if(a.style.display!=='none'){d.getElementById('start').onclick();setTimeout(function(){if(b.style.display==='block')b.click()},2500)}return true}};
@@ -103,15 +93,8 @@ window.LIBRES=[
       if(m.t==='lb-ask'&&net.isHost){if(G(m.g)&&PP.cur()===m.g&&!(T&&T.on))net.all({t:'lb-go',g:m.g});return}
       if(m.t==='rel'&&m.d&&m.d.t==='lb-s'&&T&&T.id===m.d.g){var q=T.b[m.from]=T.b[m.from]||{n:(net.players.filter(function(p){return p.id===m.from})[0]||{}).name||'?'};q.v=m.d.v;q.o=m.d.o;if(T.on)live();else show();return}
       if(m.t==='players'){var c=G(PP.cur());if(!c)return;if(T&&T.id===c.id&&!T.on&&mine().o)show();else if(!T&&!document.getElementById(c.id+'-ov').hidden)intro(c)}
-      /* échecs : la page du jeu parle au salon par ici (texte JSON, car un objet venu d'un cadre ne passe pas dans le réseau) */
-      if(/^ch-/.test(m.t)||m.t==='players'){var f=document.getElementById('chess-frame');try{if(PP.cur()==='chess'&&f.contentWindow.PPCH)f.contentWindow.PPCH(JSON.stringify(m.t==='players'?{t:'players'}:m),from||'')}catch(e){console.warn(e)}}
     });
     setInterval(function(){if(!T||!T.on||T.left==null||PP.isPaused&&PP.isPaused())return;T.left--;live();if(T.left<=0)finish(T.n)},1000)}
-  window.PP_libres.salon={
-    info:function(){var n=PP.net;return JSON.stringify(n&&n.inRoom()?{me:n.me.id,host:n.isHost,l:n.players.map(function(p){return {id:p.id,n:p.name}})}:null)},
-    envoyer:function(j){var m=JSON.parse(j);if(PP.net.isHost)PP.net.broadcast(m);else PP.net.send(m)},
-    points:function(n){if(PP.soiree)PP.soiree.add([String(n)])},
-    inviter:function(){PP.go('room')}};
   function frame(g){return document.getElementById(g.id+'-frame')}
   function start(g){
     var f=frame(g),ov=document.getElementById(g.id+'-ov');
@@ -128,7 +111,7 @@ window.LIBRES=[
     LIBRES.forEach(function(g){
       document.getElementById(g.id+'-start').addEventListener('click',function(){if(this._salon)this._salon();else start(g)});
       /* dans un salon, les jeux en ligne (Space Huggers) se lancent tout seuls pour tout le monde */
-      if(window.PP&&PP.games)PP.games[g.id]={open:function(){T=null;if((g.online||g.id==='chess')&&PP.net&&PP.net.inRoom()){stop(g);start(g)}else intro(g)},close:function(){stop(g);if(T&&T.id===g.id&&T.on){T.on=false;mine().o=true;send()}T=null},restart:function(){if(salon(g)){PP.toast('Dans un concours, on ne peut pas recommencer','warn');return true}stop(g);start(g);return true}};
+      if(window.PP&&PP.games)PP.games[g.id]={open:function(){T=null;if(g.online&&PP.net&&PP.net.inRoom()){stop(g);start(g)}else intro(g)},close:function(){stop(g);if(T&&T.id===g.id&&T.on){T.on=false;mine().o=true;send()}T=null},restart:function(){if(salon(g)){PP.toast('Dans un concours, on ne peut pas recommencer','warn');return true}stop(g);start(g);return true}};
     });
   });
   /* un clic dans le cadre ou sur la scène redonne le clavier au jeu */
