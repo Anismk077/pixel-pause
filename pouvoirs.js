@@ -22,7 +22,6 @@ PP.pouv=(function(){
     snake:{t:[['god','Traverse tout','Murs, rochers et serpents']],a:[['grand','Grandir de 5']]},
     snakeio:{t:[['god','Invincible','Tu traverses les autres et le bord te retient'],['vite','Accélérer sans maigrir','']],a:[['grand','+200 de taille']]},
     flap:{t:[['god','Traverse les cheminées','']],a:[['pts','+10 cheminées']]},
-    bricks:{t:[['vies','Vies infinies','']],a:[]},
     saut:{t:[['god','Étoile permanente','Invincible, et tu cours plus vite'],['vies','Vies infinies','Même en tombant dans un trou']],a:[['monde','Monde suivant'],['feu','Pouvoir du feu']]},
     baton:{t:[['god','Invincible',''],['jauge','Tourniquet à volonté','La jauge reste pleine'],['one','Un coup suffit','Même contre les chefs']],a:[]},
     bitume:{t:[['god','Invincible','Toi et ta voiture'],['police','La police te laisse tranquille','Sauf en mode Chaos']],a:[['argent','+10 000 $'],['voiture','Faire apparaître une voiture de sport']]},
