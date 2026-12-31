@@ -13,8 +13,7 @@ function Controler( player ) {
         permission.dash = bool ;
     };
 
-    var deathTimeoutToken;
-    const FALL_DEATH_TIMEOUT = 400 ;
+    const FALL_DEATH_TIMEOUT = 0.4 ; // secondes à pleine vitesse
     const MAX_FALL_SPEED = 4 ;
     var speedDeathLevel = 0 ; // when 4, fallSpeedDeath is 0.65
     var fallSpeedDeath = 0.6 ; // btwn 0 and 1
@@ -35,10 +34,12 @@ function Controler( player ) {
     var interactiveTag; // will be undefined if no interactive cube in range
 
     /// STAMINA PRICE
-    const CLIMBPRICE = 0.00855 ;
-    const GLIDINGPRICE = 0.015 ;
-    const JUMPPRICE = 2.0 ;
-    const DASHPRICE = 3.0 ;
+    const CLIMBPRICE = 0.72 ; // par seconde d'escalade
+    const GLIDINGPRICE = 1.0 ; // par seconde de vol
+    const JUMPPRICE = 0.25 ; // saut au sol
+    const WALLJUMPPRICE = 0.9 ; // saut depuis une paroi
+    const DASHPRICE = 1.4 ;
+    const GLISSADE = 0.55 ; // vitesse de glissade, bras épuisés
 
     // animations
     const HAULDURATION = 250 ;
@@ -68,7 +69,22 @@ function Controler( player ) {
     var requestedMove ;
     var currentDirection = 0 ;
     var requestedDirection = 0 ;
-    var directionBrute = 0 ; // Pixel Pause : direction demandée avant la rotation de la caméra
+    /* Pixel Pause : la direction demandée est relative à la caméra au moment où on appuie. Tant que la touche
+       ne change pas, on garde le même cap, même si la caméra automatique tourne (sinon on marche en rond). */
+    var directionBrute = 0 ;  // direction des touches ou du stick
+    var directionCalee = 0 ;  // directionBrute au dernier calage
+    var yawCale = 0 ;         // orientation de la caméra au dernier calage
+    var enMarche = false ;
+    var toucheGardee = false ; // la touche n'a pas changé depuis qu'on a touché la paroi
+    var directionMur = 0 ;    // direction d'escalade : haut = vers le sommet, quelle que soit la paroi
+    var etaitSurMur = false ;
+    var tempsChute = 0 ;
+    var appuiSurParoi = false ; // l'appui en cours a commencé sur une paroi ( sinon il ne charge pas de bond )
+    var appuiSaut = -1000 ;   // dernier appui sur saut, pour ne pas en perdre juste avant l'atterrissage
+    const TAMPON_SAUT = 160 ;
+    const YAW_MUR = { up: 0, down: Math.PI, right: Math.PI / 2, left: -Math.PI / 2 };
+    const CAP_MUR = { up: Math.PI, down: 0, right: Math.PI / 2, left: -Math.PI / 2 };
+    var tempsSolSur = 0 ;
     var angleToApply = 0 ;
     var inertia = 0 ;
 
@@ -175,9 +191,10 @@ function Controler( player ) {
 
         if ( !collision.point ) {
 
+            if ( name == 'haulUp' ) calerSurMur( contactDirection );
+
             pendingAction = {
                 name,
-                startTime : Date.now(),
                 duration,
                 startAngle,
                 endAngle,
@@ -223,7 +240,8 @@ function Controler( player ) {
         };
 
         // update timer
-        actionTime = ( Date.now() - pendingAction.startTime ) / pendingAction.duration ;
+        pendingAction.ecoule = ( pendingAction.ecoule || 0 ) + delta * 1000 ;
+        actionTime = Math.min( 1, pendingAction.ecoule / pendingAction.duration );
 
         // move and rotate
 
@@ -239,7 +257,7 @@ function Controler( player ) {
             actionTime
         ));
 
-        if ( actionTime > 1 ) {
+        if ( actionTime >= 1 ) {
             
             // Reset all movements value,
             // so at the end of the action, the player will
@@ -261,8 +279,12 @@ function Controler( player ) {
 
         moveSpeedRatio = delta / ( 1 / 60 ) ;
 
-        // Pixel Pause : si la caméra tourne pendant qu'on avance, la direction suit
-        requestedDirection = utils.toPiRange( directionBrute - ( window.ppCameraYaw || 0 ) ) ;
+        requestedDirection = utils.toPiRange( directionBrute - yawCale );
+
+        // personne ne marche pendant un dialogue
+        const avance = input.moveKeys.length > 0 && !interaction.isInDialogue();
+
+        calculerDirectionMur();
 
         // Handle the gliding action on the stamina level,
         // and stop gliding of the stamina is over
@@ -275,7 +297,7 @@ function Controler( player ) {
 
             } else if ( !permission.airborne ) {
 
-                stamina.reduceStamina( GLIDINGPRICE );
+                stamina.reduceStamina( GLIDINGPRICE * delta );
 
             };
             
@@ -292,6 +314,7 @@ function Controler( player ) {
 
         // abort the update if player is dying and will respawn
         if ( gameState.params.isCrashing ||
+             gameState.params.isDying ||
              gameState.params.isGamePaused ) return ;
 
         // slipRecovering get set to around 500 when the player access
@@ -317,7 +340,7 @@ function Controler( player ) {
 
         if ( state.isFlying && input.params.isSpacePressed ) {
 
-            glidingCount += delta * 1000 ;
+            if ( speedUp < 0.15 ) glidingCount += delta * 1000 ; // d'abord finir de monter
 
             if ( glidingCount >= GLIDINGTIME &&
                 permission.gliding &&
@@ -331,7 +354,7 @@ function Controler( player ) {
             };
 
         } else if ( !cancelSpace &&
-                    state.isClimbing &&
+                    state.isClimbing && appuiSurParoi &&
                     input.params.isSpacePressed ) {
 
             dashCount += delta * 1000 ;
@@ -358,7 +381,7 @@ function Controler( player ) {
         ///       HORIZONTAL MOVEMENT
         ///////////////////////////////////////
 
-        if ( ( input.moveKeys.length > 0 ) &&
+        if ( ( avance ) &&
             !state.isClimbing &&
             ( !state.isSlipping || hasCollidedCube ) &&
             !state.isDashing &&
@@ -443,7 +466,7 @@ function Controler( player ) {
         ///  CLIMBING MOVEMENTS
         //////////////////////////
 
-        } else if ( ( input.moveKeys.length > 0 ) &&
+        } else if ( avance && !stamina.params.epuise &&
                     ( state.isClimbing || ( state.isSlipping && !hasCollidedCube ) ) &&
                     !state.chargingDash &&
                     !state.isDashing &&
@@ -457,36 +480,31 @@ function Controler( player ) {
 
                 charaAnim.climb(
                     contactDirection,
-                    requestedDirection,
+                    directionMur,
                     climbSpeedFactor * climbAcceleration
                 );
-
-            } else if ( !state.isSlipping &&
-                        stamina.params.stamina <= 0 ) {
-
-                charaAnim.idleClimb();
 
             };
 
             switch ( contactDirection ) {
 
                 case 'up' :
-                    climb( AXISZ, -1, requestedDirection );
+                    climb( AXISZ, -1, directionMur );
                     charaAnim.setCharaRot( Math.PI );
                     break;
 
                 case 'down' :
-                    climb( AXISZ, 1, -requestedDirection );
+                    climb( AXISZ, 1, -directionMur );
                     charaAnim.setCharaRot( 0 );
                     break;
 
                 case 'left' :
-                    climb( AXISX, 1, utils.toPiRange( requestedDirection + (Math.PI / 2) ) );
+                    climb( AXISX, 1, utils.toPiRange( directionMur + (Math.PI / 2) ) );
                     charaAnim.setCharaRot( -Math.PI / 2 );
                     break;
 
                 case 'right' :
-                    climb( AXISX, -1, utils.toPiRange( (requestedDirection + (Math.PI / 2)) * -1 ) );
+                    climb( AXISX, -1, utils.toPiRange( (directionMur + (Math.PI / 2)) * -1 ) );
                     charaAnim.setCharaRot( Math.PI / 2 );
                     break;
 
@@ -499,15 +517,13 @@ function Controler( player ) {
                      state.isSlipping ) {
 
                     if ( contactType != 'wall-slip' ) {
-                        stamina.reduceStamina( CLIMBPRICE * ( moveSpeedRatio * 2 ) );
+                        stamina.reduceStamina( CLIMBPRICE * delta );
                     };
 
                     CLIMBVEC.set( 0, moveSpeedRatio * CLIMBSPEED * vecInversion, 0 );
                     CLIMBVEC.applyAxisAngle( axis, angle );
 
                     player.position.addScaledVector( CLIMBVEC, climbSpeedFactor * climbAcceleration );
-
-                    if ( Number.isNaN( player.position.x ) ) console.log( climbAcceleration )
 
                     // This part is to allow the player to go down the wall when they
                     // touch the ground
@@ -516,8 +532,8 @@ function Controler( player ) {
                         state.isClimbing = false ;
 
                         // Get the player out of the wall
-                        angleToApply = utils.toPiRange( requestedDirection - currentDirection ) ;
-                        currentDirection = requestedDirection ;
+                        angleToApply = utils.toPiRange( directionMur - currentDirection ) ;
+                        currentDirection = directionMur ;
                         HORIZMOVEVECT.applyAxisAngle( AXISHORIZMOVEROT, angleToApply );
                         player.position.addScaledVector( HORIZMOVEVECT, 0.5 );
 
@@ -531,26 +547,26 @@ function Controler( player ) {
         ///  DASH DIRECTION SETTING
         /////////////////////////////
 
-        } else if ( ( input.moveKeys.length > 0 ) &&
+        } else if ( avance &&
                     state.chargingDash ) {
 
 
             switch ( contactDirection ) {
 
                 case 'up' :
-                    setDashVec( AXISZ, -1, requestedDirection );
+                    setDashVec( AXISZ, -1, directionMur );
                     break;
 
                 case 'down' :
-                    setDashVec( AXISZ, -1, requestedDirection );
+                    setDashVec( AXISZ, 1, -directionMur );
                     break;
 
                 case 'left' :
-                    setDashVec( AXISX, 1, utils.toPiRange( requestedDirection + (Math.PI / 2) ) );
+                    setDashVec( AXISX, 1, utils.toPiRange( directionMur + (Math.PI / 2) ) );
                     break;
 
                 case 'right' :
-                    setDashVec( AXISX, -1, utils.toPiRange( (requestedDirection + (Math.PI / 2)) * -1 ) );
+                    setDashVec( AXISX, -1, utils.toPiRange( (directionMur + (Math.PI / 2)) * -1 ) );
                     break;
 
             };
@@ -568,7 +584,7 @@ function Controler( player ) {
 
         } else if ( state.isDashing ) {
 
-            charaAnim.dash( contactDirection, requestedDirection );
+            charaAnim.dash( contactDirection, directionMur );
 
             inertia = 0 ;
 
@@ -615,6 +631,12 @@ function Controler( player ) {
 
         };
 
+        // bras épuisés : on glisse doucement vers le bas
+        if ( state.isClimbing && stamina.params.epuise && !state.isDashing ) player.position.y -= GLISSADE * delta ;
+
+        // stick à peine poussé = on marche
+        if ( avance && !state.isFlying ) inertia = Math.min( inertia, Math.max( 0.3, input.params.force ) );
+
         ////////////  PLAYER X Z TRANSLATION ///////////////////////
         player.position.addScaledVector( HORIZMOVEVECT, inertia * moveSpeedRatio );
 
@@ -648,15 +670,15 @@ function Controler( player ) {
 
                 if ( - speedUp / MAX_FALL_SPEED > fallSpeedDeath ) {
 
-                    clearTimeout( deathTimeoutToken );
-                    deathTimeoutToken = undefined ;
-
+                    player.position.y = yCollision.point ; // il s'enfonçait dans le sol
                     charaAnim.die();
                     gameState.die( true );
 
                 } else {
 
                     charaAnim.hitGround();
+                    cameraControl.secouer( -speedUp * 0.03 );
+                    bruitages.jouer( 'reception', -speedUp / 2.4 );
                     hitGroundRecovering = HITGROUNDRECOVERYTIME ;
 
                 };
@@ -677,8 +699,14 @@ function Controler( player ) {
                 flyingStartTimestamp = null;
                 hasJumped = false;
 
-                // The player can recover all their stamina
-                stamina.resetStamina();
+                // au sol, l'endurance remonte en douceur
+                stamina.recuperer( delta );
+                noterSolSur( delta );
+
+                if ( Date.now() - appuiSaut < TAMPON_SAUT && hitGroundRecovering <= 0 && !state.isClimbing ) {
+                    sauterDuSol();
+                    return ;
+                };
 
                 /////////////////////////
                 ///  HAUL DOWN ACTION
@@ -815,35 +843,16 @@ function Controler( player ) {
 
         // Die if the user is falling very fast :
         // They will either hit the ground to death, or fall for ever
-        if ( Math.max( - speedUp, 0 ) / MAX_FALL_SPEED > 0.95 && !deathTimeoutToken ) {
+        tempsChute = speedUp < -MAX_FALL_SPEED * 0.95 ? tempsChute + delta : 0 ;
 
-            if ( !gameState.params.isDying ) {
+        // Pixel Pause : tout passe par gameState.die(), qui ignore les appels en double. Avant, tomber très vite
+        // dans l'eau annulait la mort en attente et la chute ne finissait jamais.
+        if ( tempsChute > FALL_DEATH_TIMEOUT ||
+             player.position.y + ( atlas.PLAYERHEIGHT / 2 ) < 0.5 ) {
 
-                gameState.params.isDying = true ;
-
-                deathTimeoutToken = setTimeout( ()=> {
-
-                    deathTimeoutToken = undefined ;
-
-                    gameState.die();
-
-                }, FALL_DEATH_TIMEOUT );
-
-            };
-
-        };
-
-        // Die if fell into the water at the stage 0
-        if ( player.position.y + ( atlas.PLAYERHEIGHT / 2 ) < 0.5 ) {
-
-            clearTimeout( deathTimeoutToken );
-            deathTimeoutToken = undefined ;
-
-            if ( !gameState.params.isDying ) {
-
-                 gameState.die();
-
-            };
+            tempsChute = 0 ;
+            gameState.die();
+            return ;
 
         };
 
@@ -872,9 +881,6 @@ function Controler( player ) {
                     
                     if ( Math.max( - speedUp, 0 ) / MAX_FALL_SPEED > fallSpeedDeath ) {
 
-                        clearTimeout( deathTimeoutToken );
-                        deathTimeoutToken = undefined ;
-
                         charaAnim.die();
                         gameState.die( true );
 
@@ -902,6 +908,8 @@ function Controler( player ) {
 
             if ( interactiveTag != cubeCollision.tag ) {
                 dynamicItems.showInteractionSign( cubeCollision.tag );
+                const camp = /npc-respawn-(\d+)/.exec( cubeCollision.tag );
+                if ( camp ) gameState.passerCampement( camp[ 1 ] );
             };
 
             interactiveTag = cubeCollision.tag ;
@@ -923,11 +931,11 @@ function Controler( player ) {
         // COLLISIONS FROM ATLAS MODULE
         xCollision = atlas.collidePlayerWalls( currentDirection );
 
-        if ( xCollision.xPoint ) {
+        if ( xCollision.xPoint !== undefined ) {
             player.position.x = xCollision.xPoint ;
         };
 
-        if ( xCollision.zPoint ) {
+        if ( xCollision.zPoint !== undefined ) {
             player.position.z = xCollision.zPoint ;
         };
 
@@ -938,7 +946,7 @@ function Controler( player ) {
              xCollision.direction &&
              contactDirection != xCollision.direction ) {
     
-            let x, z ;
+            let x, z, finalAnimationAngle ;
 
             // blick switching, because we don't want the player to be able
             // to swith to a non-climbable tile.
@@ -959,7 +967,7 @@ function Controler( player ) {
                         break;
 
                     case 'down' :
-                        player.position.z += 0.01 ;
+                        player.position.z -= 0.01 ;
                         break;
 
                 };
@@ -1503,11 +1511,11 @@ function Controler( player ) {
 
             // Reposition the player on the wall they collided while dashing
 
-            if ( xCollision.xPoint ) {
+            if ( xCollision.xPoint !== undefined ) {
                 player.position.x = xCollision.xPoint ;
             };
             
-            if ( xCollision.zPoint ) {
+            if ( xCollision.zPoint !== undefined ) {
                 player.position.z = xCollision.zPoint ;
             };
 
@@ -1610,9 +1618,9 @@ function Controler( player ) {
              !state.isGliding &&
              !state.isSlipping ) {
 
-            if ( input.moveKeys.length > 0 ) {
+            if ( avance ) {
 
-                charaAnim.run();
+                charaAnim.run( Math.min( 1, inertia ) );
 
             } else {
 
@@ -1630,7 +1638,11 @@ function Controler( player ) {
 
         } else if ( state.isClimbing ) {
 
-            if ( input.moveKeys.length == 0 ) {
+            if ( stamina.params.epuise ) {
+
+                charaAnim.slip();
+
+            } else if ( !avance ) {
 
                 charaAnim.idleClimb();
 
@@ -1680,48 +1692,99 @@ function Controler( player ) {
     ///    GENERAL FUNCTIONS
     ///////////////////////////
 
+    var dejaParle = {};
+
+    // touche E, X de la manette ou bouton Parler
+    function parler() {
+
+        if ( !interactiveTag ) return false ;
+        dejaParle[ interactiveTag ] = true ;
+        interaction.interactWith( interactiveTag );
+        return true ;
+
+    };
+
+    function peutParler() { return !!interactiveTag ; };
+
     function pressAction() {
 
-        if ( interactiveTag ) {
-            interaction.interactWith( interactiveTag );
+        if ( gameState.params.isDying ) return ;
+        appuiSurParoi = false ;
+
+        // la première fois, Espace parle aussi ; ensuite il sert à sauter, même devant quelqu'un
+        if ( interactiveTag && !dejaParle[ interactiveTag ] && !state.isFlying ) {
+            parler();
             return
         };
 
-        // JUMP
-        
-        if ( (( !state.isFlying || state.isSlipping ) ||
-              (state.isFlying && !state.isSlipping &&
-              (Date.now() - flyingStartTimestamp < JUMP_WHILE_FLYING_THRESHOLD) &&
-              !hasJumped )) &&
-             hitGroundRecovering <= 0 &&
-             stamina.params.stamina > 0 &&
-             !state.isClimbing ) {
+        if ( pendingAction ) { appuiSaut = Date.now(); return };
 
-            // Reset timestamp
-            flyingStartTimestamp = null ;
-            hasJumped = true;
- 
-            input.blockPressAction();
+        // SUR UNE PAROI
+        if ( state.isClimbing ) {
 
-            // Animate the jump
-            charaAnim.jump();
-
-            // Take the price in stamina
-            stamina.reduceStamina( JUMPPRICE, true );
-
-            player.position.y += 0.1 ;
-
-            if ( !state.isSlipping ) {
-
-                speedUp = 1.25 ;
-
-            } else {
-
-                jumpOutWall( WALLJUMPINERTIA, WALLJUMPSPEEDUP );
-
-            };
+            // avec le Bond, garder la touche charge un bond : le saut part au relâchement
+            if ( permission.dash && !stamina.params.epuise ) { appuiSurParoi = true ; return };
+            quitterParoi();
+            return
 
         };
+
+        // SAUT AU SOL (ou juste après avoir quitté le bord), ET SAUT CONTRE UNE PAROI GLISSANTE
+        const tardif = state.isFlying && !state.isSlipping && !hasJumped &&
+                       flyingStartTimestamp !== null && Date.now() - flyingStartTimestamp < JUMP_WHILE_FLYING_THRESHOLD ;
+
+        if ( ( !state.isFlying || tardif ) && !state.isSlipping ) {
+
+            if ( hitGroundRecovering > 0 ) { appuiSaut = Date.now(); return };
+            sauterDuSol(); // en gardant la touche, le planeur s'ouvre tout seul à la descente
+
+        } else if ( state.isSlipping ) {
+
+            if ( stamina.params.stamina <= 0 ) return ;
+            hasJumped = true ;
+            stamina.reduceStamina( WALLJUMPPRICE );
+            player.position.y += 0.1 ;
+            jumpOutWall( WALLJUMPINERTIA, WALLJUMPSPEEDUP );
+            bruitages.jouer( 'saut' );
+
+        // DOUBLE SAUT : dès l'appui ; garder la touche ouvre ensuite le planeur
+        } else if ( permission.infinityJump && !hasDoubledJumped && stamina.params.stamina > 0 ) {
+
+            hasDoubledJumped = true ;
+            stamina.reduceStamina( WALLJUMPPRICE );
+            charaAnim.jump( true );
+            speedUp = 1.1 ;
+            bruitages.jouer( 'saut' );
+
+        } else {
+
+            appuiSaut = Date.now();
+
+        };
+
+    };
+
+    function sauterDuSol() {
+
+        appuiSaut = -1000 ;
+        flyingStartTimestamp = null ;
+        hasJumped = true ;
+        charaAnim.jump();
+        stamina.reduceStamina( JUMPPRICE );
+        player.position.y += 0.1 ;
+        speedUp = 1.25 ;
+        state.isFlying = true ;
+        bruitages.jouer( 'saut' );
+
+    };
+
+    function quitterParoi() {
+
+        const force = stamina.params.stamina > 0 && !stamina.params.epuise ;
+        if ( force ) stamina.reduceStamina( WALLJUMPPRICE );
+        player.position.y += force ? 0.1 : 0 ;
+        jumpOutWall( force ? WALLJUMPINERTIA : WALLJUMPINERTIA / 3, force ? WALLJUMPSPEEDUP : WALLJUMPSPEEDUP / 3 );
+        if ( force ) bruitages.jouer( 'saut' );
 
     };
 
@@ -1734,61 +1797,94 @@ function Controler( player ) {
             return
         };
 
-        if ( state.chargingDash &&
-             input.moveKeys.length > 0 &&
-             stamina.params.stamina > 0 ) {
+        if ( state.chargingDash ) {
 
             state.chargingDash = false ;
-            state.isDashing = true ;
-            state.isClimbing = false ;
-            state.isSlipping = false ;
 
-            // Take dash price to the stamina level
-            stamina.reduceStamina( DASHPRICE, true );
+            if ( input.moveKeys.length > 0 && stamina.params.stamina > 0 ) {
 
-            return
+                state.isDashing = true ;
+                state.isClimbing = false ;
+                state.isSlipping = false ;
+                stamina.reduceStamina( DASHPRICE );
+                bruitages.jouer( 'saut' );
 
-        } else if ( state.chargingDash &&
-                    ( input.moveKeys.length == 0 ||
-                      stamina.params.stamina <= 0 ) ) {
+            } else {
 
-            state.chargingDash = false ;
-            state.isClimbing = true ;
+                state.isClimbing = true ;
 
-            return
-
-        };
-
-        // JUMP
-
-        // Here we check that the player can jump because they are on a wall
-        if ( ( ( permission.infinityJump && state.isFlying && !hasDoubledJumped ) ||
-               state.isClimbing ) &&
-              hitGroundRecovering <= 0 &&
-              stamina.params.stamina > 0 ) {
-
-            if ( state.isFlying ) {
-                hasDoubledJumped = true ;
             };
 
-            // Animate the jump
-            charaAnim.jump();
+        } else if ( state.isClimbing && permission.dash && appuiSurParoi ) {
 
-            // Take the price in stamina
-            stamina.reduceStamina( JUMPPRICE, true );
-
-            player.position.y += 0.1 ;
-
-            jumpOutWall( WALLJUMPINERTIA, WALLJUMPSPEEDUP );
-
-        // FALL FROM THE WALL BECAUSE OF LACK OF STAMINA
-        } else if ( ( state.isClimbing || state.isSlipping ) &&
-                    stamina.params.stamina <= 0 ) {
-
-            jumpOutWall( WALLJUMPINERTIA / 3, WALLJUMPSPEEDUP / 3 );
+            quitterParoi();
 
         };
 
+    };
+
+    // direction d'escalade à partir des touches
+    function calculerDirectionMur() {
+
+        const surMur = ( state.isClimbing || state.chargingDash || state.isDashing ) && contactDirection ;
+
+        if ( surMur && !etaitSurMur ) toucheGardee = enMarche ;
+        etaitSurMur = !!surMur ;
+
+        if ( !contactDirection ) { directionMur = requestedDirection ; return };
+
+        const cap = CAP_MUR[ contactDirection ], w = YAW_MUR[ contactDirection ];
+
+        if ( toucheGardee ) {
+
+            // on est arrivé en marchant vers la paroi : on monte tout droit
+            directionMur = Math.abs( utils.minDiffRadians( requestedDirection, cap ) ) < 1 ? cap : requestedDirection ;
+
+        } else {
+
+            // haut = monter, gauche et droite comme à l'écran
+            const derriere = Math.cos( cameraControl.getYaw() - w ) < -0.3 ;
+            directionMur = utils.toPiRange( ( derriere ? -directionBrute : directionBrute ) - w );
+
+        };
+
+    };
+
+    // après un rétablissement, continuer d'appuyer fait avancer sur le plateau
+    function calerSurMur( cote ) {
+        if ( !enMarche || toucheGardee || !cote ) return ;
+        yawCale = YAW_MUR[ cote ];
+        directionCalee = directionBrute ;
+    };
+
+    // dernier endroit stable : c'est là qu'on revient après une chute
+    function noterSolSur( delta ) {
+
+        const m = 0.12 ;
+        const stable = yCollision.maxX - player.position.x > m && player.position.x - yCollision.minX > m &&
+                       yCollision.maxZ - player.position.z > m && player.position.z - yCollision.minZ > m ;
+        tempsSolSur = stable ? tempsSolSur + delta : 0 ;
+        if ( tempsSolSur > 0.35 ) gameState.noterSolSur( player.position );
+
+    };
+
+    // la caméra demande où regarder
+    function suivi() {
+
+        const mur = contactDirection && ( state.isClimbing || state.chargingDash || state.isDashing ||
+                    ( pendingAction && pendingAction.name != 'haulDown' ) ) ? YAW_MUR[ contactDirection ] : null ;
+        return { mur, cap: currentDirection, allure: state.isClimbing || state.isSlipping ? 0 : Math.min( 1, inertia ) };
+
+    };
+
+    function decalerCamera( d ) { yawCale += d ; };
+
+    function arreter() {
+        speedUp = 0 ; inertia = 0 ; tempsChute = 0 ; tempsSolSur = 0 ; hitGroundRecovering = 0 ; slipRecovering = 0 ;
+        pendingAction = undefined ; dashTime = undefined ; contactDirection = undefined ; appuiSaut = -1000 ;
+        cancelSpace = false ; flyingStartTimestamp = null ; hasJumped = false ; interactiveTag = undefined ;
+        for ( let k in state ) state[ k ] = false ;
+        dynamicItems.clearInteractionSign();
     };
 
     //
@@ -1852,13 +1948,18 @@ function Controler( player ) {
 
         requestedMove = requestMove ;
 
-        if ( typeof requestedDir != 'undefined' ) {
+        if ( requestMove && typeof requestedDir != 'undefined' ) {
 
-            // Pixel Pause : les directions suivent la caméra (avancer = s'éloigner de la caméra)
+            if ( !enMarche || Math.abs( utils.minDiffRadians( requestedDir, directionCalee ) ) > 0.3 ) {
+                yawCale = cameraControl.getYaw();
+                directionCalee = requestedDir ;
+                toucheGardee = false ;
+            };
             directionBrute = requestedDir ;
-            requestedDirection = utils.toPiRange( requestedDir - ( window.ppCameraYaw || 0 ) ) ;
 
         };
+
+        enMarche = !!requestMove ;
 
     };
 
@@ -1901,6 +2002,12 @@ function Controler( player ) {
         setSpeedUp,
         upgradeAcceleration,
         upgradeSpeedDeath,
+        parler,
+        peutParler,
+        suivi,
+        decalerCamera,
+        arreter,
+        state,
         dashVec
     };
 

@@ -9,10 +9,11 @@ function DynamicItems() {
 
 	// INIT
 
-	var spriteMap = textureLoader.load( "https://edelweiss-game.s3.eu-west-3.amazonaws.com/assets/bubble.png" );
-	var spriteMaterial = new THREE.SpriteMaterial( { map: spriteMap, color: 0xffffff } );
+	var spriteMap = textureLoader.load( DONNEES + 'images/bulle.png' );
+	var spriteMaterial = new THREE.SpriteMaterial( { map: spriteMap, color: 0xffffff, depthTest: false, fog: false } );
 	
-	sprite = new THREE.Sprite( spriteMaterial );
+	spriteMap.encoding = THREE.sRGBEncoding ;
+	var sprite = new THREE.Sprite( spriteMaterial );
 	sprite.scale.set( 0.3, 0.6, 1 );
 	sprite.position.y = 0.6 ;
 
@@ -27,7 +28,7 @@ function DynamicItems() {
 
 			case 'cube-interactive' :
 
-				interactiveCubes.push( logicCube );
+				if ( interactiveCubes.indexOf( logicCube ) < 0 ) interactiveCubes.push( logicCube );
 
 				if ( logicCube.tag.match( /npc/ ) &&
 					 !logicCube.tag.match( /npc-respawn/ ) &&
@@ -94,7 +95,13 @@ function DynamicItems() {
 
 	//
 
+	function update() {
+		if ( interactionSign.visible ) sprite.position.y = 0.55 + Math.sin( performance.now() / 260 ) * 0.03 ;
+		if ( interaction.isInDialogue() ) sprite.visible = false ; else sprite.visible = true ;
+	};
+
 	return {
+		update,
 		showInteractionSign,
 		clearInteractionSign,
 		addCube

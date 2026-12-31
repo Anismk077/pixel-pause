@@ -9,12 +9,12 @@
   function copieTexture(t){
     if(!t||!t.image)return null;
     try{var c=document.createElement('canvas');c.width=t.image.width;c.height=t.image.height;c.getContext('2d').drawImage(t.image,0,0);
-      var n=new THREE.CanvasTexture(c);n.wrapS=n.wrapT=THREE.RepeatWrapping;if(t.repeat)n.repeat.set(t.repeat.x,t.repeat.y);return n}catch(e){return null}
+      var n=new THREE.CanvasTexture(c);n.encoding=THREE.sRGBEncoding;n.wrapS=n.wrapT=THREE.RepeatWrapping;if(t.repeat)n.repeat.set(t.repeat.x,t.repeat.y);return n}catch(e){return null}
   }
-  function couleur(c){return new THREE.Color('#'+c.getHexString())}
+  function couleur(c){return new THREE.Color('#'+c.getHexString()).convertSRGBToLinear()}
   function copieMatiere(m){
     if(Array.isArray(m))return m.map(copieMatiere);
-    var o={color:m.color?couleur(m.color):undefined,transparent:!!m.transparent,opacity:m.opacity==null?1:m.opacity,side:m.side||0};
+    var o={visible:m.visible!==false,color:m.color?couleur(m.color):undefined,transparent:!!m.transparent,opacity:m.opacity==null?1:m.opacity,side:m.side||0};
     var map=copieTexture(m.map);if(map)o.map=map;
     if(m.vertexColors)o.vertexColors=THREE.VertexColors||true;
     if(m.isMeshBasicMaterial)return new THREE.MeshBasicMaterial(o);
@@ -25,14 +25,17 @@
   function copieForme(g){
     var n=new THREE.BufferGeometry();
     ['position','normal','uv'].forEach(function(k){var a=g.attributes[k];if(a)n.addAttribute(k,new THREE.BufferAttribute(new Float32Array(a.array),a.itemSize))});
-    var co=g.attributes.color;if(co){var ca=new Float32Array(co.array.length);for(var i=0;i<ca.length;i++){var v=co.itemSize===4&&i%4===3?1:co.array[i];ca[i]=v<=.0031308?v*12.92:1.055*Math.pow(v,1/2.4)-.055}n.addAttribute('color',new THREE.BufferAttribute(ca,co.itemSize))}  /* couleurs par sommet (cheveux) : passées en sRGB, l'ancienne version ne convertit pas */
+    ['skinIndex','skinWeight'].forEach(function(k){var a=g.attributes[k];if(a)n.addAttribute(k,new THREE.BufferAttribute(k==='skinIndex'?new Uint16Array(a.array):new Float32Array(a.array),4))});
+    var co=g.attributes.color;if(co){var ca=new Float32Array(co.array.length);for(var i=0;i<ca.length;i++){var v=co.itemSize===4&&i%4===3?1:co.array[i];ca[i]=v}n.addAttribute('color',new THREE.BufferAttribute(ca,co.itemSize))}  /* couleurs par sommet : déjà linéaires, comme le rendu du jeu */
     if(g.index){var Ctor=g.index.array.constructor.name==='Uint32Array'?Uint32Array:Uint16Array;n.setIndex(new THREE.BufferAttribute(new Ctor(g.index.array),1))}  /* tableaux recréés ici : ceux du site viennent d'une autre fenêtre */
     (g.groups||[]).forEach(function(gr){n.addGroup(gr.start,gr.count,gr.materialIndex)});
     return n;
   }
   function copie(o,lien){
     var n;
-    if(o.isMesh)n=new THREE.Mesh(copieForme(o.geometry),copieMatiere(o.material));
+    if(o.isSkinnedMesh){n=new THREE.SkinnedMesh(copieForme(o.geometry),copieMatiere(o.material));n.frustumCulled=false;[].concat(n.material).forEach(function(m){m.skinning=true;if(o.geometry.attributes.mat){m.metalness=0;m.roughness=.78}})}  /* « mat » : matière par sommet, propre au site */
+    else if(o.isMesh)n=new THREE.Mesh(copieForme(o.geometry),copieMatiere(o.material));
+    else if(o.isBone)n=new THREE.Bone();
     else n=new THREE.Group();
     n.name=o.name;n.visible=o.visible;n.position.copy(o.position);n.quaternion.set(o.quaternion.x,o.quaternion.y,o.quaternion.z,o.quaternion.w);n.scale.copy(o.scale);
     n.castShadow=!!o.castShadow;n.receiveShadow=!!o.receiveShadow;
@@ -43,12 +46,15 @@
   function construire(){
     var src=P.perso.build(P.perso.get());if(!src)return null;
     var lien=new Map(),md=copie(src,lien),p=src.userData.parts||{},parts={};
+    /* le corps du site est articulé par des os : même squelette, recopié */
+    src.traverse(function(o){if(!o.isSkinnedMesh)return;var n=lien.get(o),k=o.skeleton;
+      n.bind(new THREE.Skeleton(k.bones.map(function(b){return lien.get(b)}),k.boneInverses.map(function(m){return new THREE.Matrix4().fromArray(m.elements)})),new THREE.Matrix4().fromArray(o.bindMatrix.elements))});
     Object.keys(p).forEach(function(k){var v=p[k];parts[k]=Array.isArray(v)?v.map(function(x){return lien.get(x)}):lien.get(v)});
     md.userData.parts=parts;
     src.traverse(function(o){if(o.geometry)o.geometry.dispose()});
     return md;
   }
-  window.ppPerso={construire:construire,animer:function(md,t,st){try{P.perso.animate(md,t,st)}catch(e){}}};
+  window.ppPerso={construire:construire,portrait:function(){try{return window.parent.document.querySelector('.moi-av .perso-pic,img.perso-pic').src}catch(e){return ''}},animer:function(md,t,st){try{P.perso.animate(md,t,st)}catch(e){}}};
 })();
 
 /* animation de ton perso, d'après ce que fait l'alpiniste */

@@ -8,7 +8,7 @@ window.LIBRES=[
     auteur:'Frank Force',licence:'GPL-3.0',src:'https://github.com/KilledByAPixel/SpaceHuggers',online:1},
   {id:'edelweiss',dir:'edelweiss',n:'Edelweiss',sub:'3D · grimpe la montagne, trouve les edelweiss',pl:'1–8',salon:'Cinq minutes pour trouver le plus de fleurs',cat:'pc tel solo 3d',
     desc:'Escalade les Alpes, parle aux habitants et récolte les edelweiss pour gagner endurance, double saut et planeur.',
-    keys:'<kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd> : bouger · <kbd>Espace</kbd> : sauter, parler · Manette : stick et A · Téléphone : joystick à l\'écran',
+    keys:'<kbd>ZQSD</kbd> ou flèches : bouger · souris : caméra · <kbd>Espace</kbd> : sauter · <kbd>E</kbd> : parler · avance contre un mur pour grimper · Manette : sticks et A · Téléphone : pouce gauche pour bouger, pouce droit pour la caméra',
     auteur:'Félix Mariotto',licence:'CC0',src:'https://github.com/felixmariotto/Edelweiss'},
   {id:'hexgl',dir:'hexgl',n:'HexGL',sub:'Course 3D · vaisseaux anti-gravité à pleine vitesse',pl:'1–8',salon:'La même course, le meilleur chrono gagne',cat:'pc tel solo 3d',
     desc:'Trois tours de piste futuriste au volant d\'un vaisseau qui frôle le sol. Évite les murs, prends les boosts, bats ton chrono.',
@@ -99,7 +99,7 @@ window.LIBRES=[
   function start(g){
     var f=frame(g),ov=document.getElementById(g.id+'-ov');
     ov.hidden=true;
-    f.src='libres/'+g.dir+'/index.html?v=10';
+    f.src='libres/'+g.dir+'/index.html?v=11';
     f.onload=function(){try{f.focus({preventScroll:true})}catch(e){}};
   }
   function stop(g){

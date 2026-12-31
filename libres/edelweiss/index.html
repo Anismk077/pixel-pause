@@ -1,958 +1,232 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<meta charset="utf-8">
 <script src="../pp-pont.js?v=2"></script>
-
-	<title>Edelweiss : Pixel Pause</title>
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Inter+Tight:wght@500;700&display=swap" rel="stylesheet">
-	<meta charset="utf-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, shrink-to-fit=no">
-
-    <style>
-
-        @font-face {
-            font-family: grobold;
-            src: url( ./assets/GROBOLD.ttf );
-        }
-
-        html, body {
-            height: 100%;
-            width: 100%;
-            margin: 0;
-            padding: 0;
-        }
-    
-        * {
-            margin: 0;
-            padding: 0;
-            font-family: grobold;
-            -webkit-touch-callout: none;
-            -webkit-user-select: none;
-            -khtml-user-select: none;
-            -moz-user-select: none;
-            -ms-user-select: none;
-            user-select: none;
-        }
-
-        label, input {
-            color: grey;
-        }
-
-        .dialogue-box {
-            background-color: white;
-            border-radius: 10px;
-            border-color: black;
-            border-width: 5px;
-            border-style: solid;
-            cursor: default;
-        }
-
-        #title-background {
-            position: fixed;
-            height: 100vh;
-            width: 100vw;
-            object-fit: cover;
-            pointer-events: none;
-            background-color: #e3f9ff;
-        }
-
-        #homepage-loading-icon {
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            height: 70px;
-            width: 70px;
-            transform: translate(-50%, -50%);
-        }
-
-        #black-screen {
-            position: fixed;
-            height: 100vh;
-            width: 100vw;
-            background-color: black;
-            pointer-events: none;
-            opacity: 0;
-        }
-
-            #loading-icon {
-                position: fixed;
-                width: 128px;
-                top: 0px;
-                right: 0px;
-            }
-
-        .show-black-screen {
-            animation: show_black_screen 0.22s linear forwards;
-        }
-
-        .hide-black-screen {
-            animation: hide_black_screen 1s ease-in-out forwards;
-        }
-
-        @keyframes show_black_screen {
-            0% {
-                opacity: 0;
-            }
-            100% {
-                opacity: 1;
-            }
-        }
-
-        @keyframes hide_black_screen {
-            0% {
-                opacity: 1;
-            }
-            100% {
-                opacity: 0;
-            }
-        }
-
-
-
-
-
-
-
-        
-
-        #start-menu {
-            position: fixed;
-            display: none;
-            flex-direction: column;
-            justify-content: space-evenly;
-            top: 50%;
-            left: 50%;
-            transform: translate( -50%, -50% );
-            width: calc( 100vw - 50px );
-            height: calc( 100vh - 50px );
-        }
-
-            #title-image-container {
-                text-align: center;
-                margin-top: auto;
-                margin-bottom: 20px;
-            }
-
-                #title {
-                    max-height: 50px; 
-                }
-
-            #menu-element {
-                display: flex;
-                flex-direction: row;
-                justify-content: space-evenly;
-            }
-
-            #menu-element > div {
-                display: flex;
-                flex-direction: column;
-            }
-
-            .input {
-                width: 250px;
-                border: 1px solid #111;
-                border-radius: 4px;
-                margin-bottom: 30px;
-                white-space: nowrap;
-            }
-
-            .input input, .input button {
-                border: none;
-            }
-            .input button {
-                height: 24px;
-                background-color: transparent;
-                background-image: url(assets/redo-alt-solid.svg);
-                background-size: auto 75%;
-                background-repeat: no-repeat;
-                background-position: 35% 60%;
-                outline: none !important;
-                padding: 10px 20px 10px 20px;
-                cursor: pointer;
-            }
-            .input input {
-                height: 28px;
-                width: 200px;
-                font-size: 20px;
-                border-right: 1px solid #111;
-                border-top-left-radius: 4px;
-                border-bottom-left-radius: 4px;
-                margin: 0 1px; padding: 2px 0 0 5px;
-            }
-
-            #credits {
-                text-align: center;
-                margin-top: auto;
-                display: flex;
-                flex-direction: row;
-                justify-content: space-evenly;
-            }
-
-            /* show the credits as long as we can, but if we cant - just dont: */
-
-            @media screen and ( max-height: 400px ) {
-                #credits { display: none; }
-            }
-
-            #credits > div:first-child {
-                max-width: 250px;
-            }
-
-                    .section-title {
-                        font-size: 1.3em;
-                    }
-
-                    #start-button {
-                        display: inline-block;
-                        font-size: 1.6em;
-                        border-style: solid;
-                        border-width: 1px;
-                        border-color: #111111;
-                        border-radius: 4px;
-                        padding: 15px;
-                        color: #d7dee3;
-                        background-color: #f2f6f9;
-                        cursor: pointer;
-                    }
-
-                        #start-background {
-                            background-color: #d7dee3;
-                            height: 10px;
-                        }
-
-                            #start-loaded {
-                                background-color: green;
-                                height: 10px;
-                                width: 0;
-                            }
-
-
-
-
-
-
-
-
-
-
-
-
-        #joystick-container {
-            height: 100vh;
-            width: 100vw;
-            display: none;
-            -webkit-user-select : none;
-            -moz-user-select    : none;
-        }
-
-        #base {
-            width: 75px;
-            height: 75px;
-        }
-
-        #stick {
-            width: 75px;
-            height: 75px;
-        }
-
-        #cross {
-            position: fixed;
-            width: 75px;
-            height: 75px;
-            left: 52.5px;
-            opacity: 0.0 ;
-        }
-
-        .blink-cross {
-            animation: blink_cross 1s infinite ;
-        }
-
-        @keyframes blink_cross {
-            0% {
-                opacity: 1.0 ;
-            }
-            50% {
-                opacity: 0.0 ;
-            }
-            100% {
-                opacity: 1.0 ;
-            }
-        }
-
-        #action-button {
-            position: fixed;
-            height: 75px;
-            widows: 75px;
-            bottom: 52.5px;
-            right: 35px;
-            opacity: 0.5;
-            display: none;
-        }
-
-        .push-button {
-            animation: push_button 0.07s ease-in-out 1 forwards ;
-        }
-
-        .release-button {
-            animation: release_button 0.07s ease-in-out 1 forwards ;
-        }
-
-        @keyframes push_button {
-            0% {
-                width: 75px;
-                height: 75px;
-                bottom: 52.5px;
-                right: 35px;
-            }
-            100% {
-                width: 80px;
-                height: 80px;
-                bottom: 50px;
-                right: 32.5px;
-            }
-        }
-
-        @keyframes release_button {
-            0% {
-                width: 80px;
-                height: 80px;
-                bottom: 50px;
-                right: 32.5px;
-            }
-            100% {
-                width: 75px;
-                height: 75px;
-                bottom: 52.5px;
-                right: 35px;
-            }
-        }
-
-
-
-
-
-
-
-
-
-
-
-
-        #world {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100vw;
-            height: 100vh;
-            background-color: pink;
-        }
-
-        #gui {
-            position: fixed;
-            bottom: 0;
-            right: 0;
-            left: 0;
-            display: none;
-            padding: 10px;
-            text-align: right;
-            background-color: rgba(0,0,0,0.5);
-        }
-
-        #gui button {
-            background: transparent;
-            border: 1px dotted #aaa;
-            border-radius: 0;
-            color: #bfd;
-            position: relative;
-            overflow: hidden;
-            padding: 4px 5px 1px;
-            outline: none;
-            cursor: pointer;
-        }
-
-        #gui button:hover {
-            border-color: white;
-            color: white;
-        }
-
-        #json-load input {
-            position: absolute;
-            top: 0;
-            left: -100px;
-            width: 300px;
-            height: 300px;
-            opacity: 0;
-            cursor: pointer;
-        }
-
-        #gui .dialog {
-            position: fixed;
-            top: 10%; left: 50%; margin-left: -130px;
-            padding: 20px 30px;
-            background-color: rgba(0,0,0,0.4); border: 1px dotted white;
-            text-align: center;
-            display: none;
-        }
-
-        #gui .dialog div {
-            text-align: left; margin-bottom: 10px;
-        }
-
-        #gui .dialog button {
-            width: 50px; margin-top: 10px;
-        }
-
-        #gui .dialog div, #gui .dialog button {
-            color: #bfd; line-height: 1.6;
-        }
-
-        #gui .dialog select, #gui .dialog input {
-            box-sizing: border-box;
-            display: block;
-            padding: 5px;
-            width: 200px;
-            color: #333;
-        }
-
-        #message-box {
-            position: fixed;
-            left: 50%;
-            top: 25%;
-            transform: translate(-50%);
-            background-color: white;
-            padding: 20px;
-            font-size: calc( 100% + 1.5vh );
-            text-align: center;
-            display: none;
-        }
-
-
-
-
-        #stamina-bar {
-            position: fixed;
-            left: 20px;
-            top: 20px;
-            height: 20px;
-            display: flex;
-            flex-direction: row-reverse;
-            justify-content: flex-end;
-            display: none;
-        }
-
-        .blink-stamina {
-            animation: blink_stamina 0.15s infinite ;
-        }
-
-        @keyframes blink_stamina {
-            0% {
-                opacity: 1.0 ;
-            }
-            50% {
-                opacity: 0.3 ;
-            }
-            100% {
-                opacity: 1.0 ;
-            }
-        }
-
-            .stamina-section {
-                height: 100%;
-                width: calc( ( ( 100vw - 40px ) / 9 ) - 4px );
-                margin-right: -2px;
-                background-color: rgba(153, 228, 78, 0.294);
-                border-radius: 4px;
-                border-color: white;
-                border-width: 2px;
-                border-style: solid;
-                display: flex;
-                flex-direction: column;
-                justify-content: flex-end;
-            }
-
-                .show-stamina {
-                    animation: show_stamina 0.8s linear 1 forwards ;
-                }
-
-                @keyframes show_stamina {
-                    0% {
-                        opacity: 1 ;
-                    }
-                    10% {
-                        opacity: 0 ;
-                    }
-                    20% {
-                        opacity: 1 ;
-                    }
-                    30% {
-                        opacity: 0 ;
-                    }
-                    40% {
-                        opacity: 1 ;
-                    }
-                    50% {
-                        opacity: 0 ;
-                    }
-                    60% {
-                        opacity: 1 ;
-                    }
-                    70% {
-                        opacity: 0 ;
-                    }
-                    80% {
-                        opacity: 1 ;
-                    }
-                    90% {
-                        opacity: 0 ;
-                    }
-                    100% {
-                        opacity: 1 ;
-                    }
-                }
-
-                .stamina-gauge {
-                    width: 100%;
-                    height: 100%;
-                    background-image: url( 'assets/stamina-backgorund.png' );
-                }
-
-
-
-        #overlay {
-            position: fixed;
-            width: 100vw;
-            height: 100vh;
-            background-color: rgba( 0, 0, 0, 0.5 );
-            display: none;
-        }
-
-
-
-
-
-        
-
-
-        #talk-container {
-            position: fixed;
-            padding: 20px 0px 20px 0px;
-            bottom: -210px;
-            left: 10px;
-            width: calc( 100vw - 10px - 20px );
-            height: 160px;
-            max-height: calc( 25vh - 40px );
-        }
-
-            @media screen and ( max-height: 750px ) {
-
-                #talk-container {
-                    padding: 5px 0px 5px 0px;
-                    height: 190px;
-                    max-height: calc( 25vh - 10px );
-                }
-
-            }
-
-            #talk-subcontainer {
-                position: relative;
-                width: 70vw;
-                max-height: 100%;
-                left: 50%;
-                top: 50%;
-                transform: translate( -50%, -50% );
-                overflow-y: auto;
-            }
-
-                #text-container {
-                    font-size: calc( 100% + 1vh );
-                    text-align: center;
-                }
-
-                #answers-container {
-                    padding-top: 10px;
-                    display: none;
-                    justify-content: space-evenly;
-                }
-
-                    .answer {
-                        display: inline-block;
-                        margin: 0px 10px 0px 10px;
-                        text-align: center;
-                        font-size: 2em;
-                    }
-
-                    .selected-answer {
-                        text-decoration: underline;
-                        animation: blink_selected_answer 0.7s infinite ;
-                    }
-
-                    @keyframes blink_selected_answer {
-                        0% {
-                            color: black;
-                        }
-                        50% {
-                            color: #888888;
-                        }
-                        100% {
-                            color:black;
-                        }
-                    }
-
-
-
-            .show-talk {
-                animation: show_talk 0.25s ease-out 1 forwards;
-            }
-
-            .hide-talk {
-                animation: hide_talk 0.15s ease-in 1 forwards;
-            }
-
-            @keyframes show_talk {
-                0% {
-                    bottom: -210px;
-                }
-                100% {
-                    bottom: 10px;
-                }
-            }
-
-            @keyframes hide_talk {
-                0% {
-                    bottom: 10px;
-                }
-                100% {
-                    bottom: -210px;
-                }
-            }
-
-
-
-
-        #talker-name-container {
-            position: fixed;
-            padding: 10px 20px 10px 20px;
-            bottom: -80px;
-            right: 5vw;
-            font-size: calc( 100% + 2vh );
-        }
-
-            .show-talker-name {
-                animation: show_talker_name 0.6s ease-out 1 forwards;
-            }
-
-            .hide-talker-name {
-                animation: hide_talker_name 0.25s ease-in 1 forwards;
-            }
-
-            @keyframes show_talker_name {
-                0% {
-                    bottom: -80px;
-                }
-                100% {
-                    bottom: 25vh;
-                }
-            }
-
-            @keyframes hide_talker_name {
-                0% {
-                    bottom: 30vh;
-                }
-                100% {
-                    bottom: -80px;
-                }
-            }
-
-
-
-
-
-        #char-container {
-            position: fixed;
-            height: 100%;
-            width: 300px;
-            max-width: 50vh;
-            bottom: 0px;
-            right: -305px;
-            display: flex;
-            flex-direction: column-reverse;
-        }
-
-            #char-img-cont {
-                position: absolute;
-                width: 100%;
-                max-width: 75vw;
-                bottom: 0px;
-                right: 0px;
-            }
-
-                .char-img {
-                    width: 100%;
-                }
-
-            .show-char {
-                animation: show_char 0.3s ease-out 1 forwards;
-            }
-
-            .hide-char {
-                animation: hide_char 0.3s ease-in 1 forwards;
-            }
-
-            @keyframes show_char {
-                0% {
-                    right: -250px;
-                }
-                100% {
-                    right: 0px;
-                }
-            }
-
-            @keyframes hide_char {
-                0% {
-                    right: 0px;
-                }
-                100% {
-                    right: -305px;
-                }
-            }
-
-
-
-    
-
-        /* ===== Pixel Pause : habillage ===== */
-        :root{--pp-bg:#f1ece2;--pp-ink:#141210;--pp-red:#e2361b}
-        * { font-family: "Inter Tight", "Helvetica Neue", Arial, sans-serif; }
-        .pp-tag{display:inline-block;background:var(--pp-ink);color:var(--pp-bg);font:600 12px "IBM Plex Mono",monospace;letter-spacing:.08em;text-transform:uppercase;padding:5px 10px}
-        .pp-title{font:400 clamp(64px,13vw,150px)/.85 Anton,Impact,sans-serif;text-transform:uppercase;color:var(--pp-ink);margin:14px 0 10px;text-shadow:5px 5px 0 var(--pp-bg)}
-        .pp-title span{color:var(--pp-red);font-family:Anton,Impact,sans-serif}
-        .pp-sub{font:500 clamp(14px,2vw,18px)/1.4 "Inter Tight",sans-serif;color:var(--pp-ink);background:var(--pp-bg);display:inline-block;padding:6px 12px;border:2px solid var(--pp-ink)}
-        .pp-keys{margin-top:14px;font:400 12px "IBM Plex Mono",monospace;color:var(--pp-ink);background:rgba(241,236,226,.9);padding:6px 10px;border:2px solid var(--pp-ink)}
-        .pp-keys kbd{font:600 11px "IBM Plex Mono",monospace;border:1.5px solid var(--pp-ink);border-bottom-width:3px;border-radius:3px;padding:0 5px;background:#fff;margin:0 2px}
-        #menu-element > div{align-items:center}
-        #start-button{font:400 30px/1 Anton,Impact,sans-serif!important;text-transform:uppercase;letter-spacing:.02em;border:3px solid var(--pp-ink)!important;border-radius:0!important;background:var(--pp-bg)!important;padding:14px 46px 12px!important;box-shadow:6px 6px 0 var(--pp-red);text-align:center}
-        #start-button:hover{background:var(--pp-ink)!important;color:var(--pp-bg)!important}
-        #start-background{background:#d8d0c0!important;height:8px!important;margin-top:10px}
-        #start-loaded{background:var(--pp-red)!important;height:8px!important}
-        #credits{font:400 12px "IBM Plex Mono",monospace;color:var(--pp-ink)}
-        #credits > div{background:rgba(241,236,226,.9);border:2px solid var(--pp-ink);padding:8px 12px}
-        #credits a{color:var(--pp-ink)}
-        .section-title{font:400 16px Anton,Impact,sans-serif!important;text-transform:uppercase;color:var(--pp-red)}
-        .dialogue-box{background:var(--pp-bg)!important;border:3px solid var(--pp-ink)!important;border-radius:0!important;box-shadow:6px 6px 0 var(--pp-ink)}
-        #message-box{font-weight:700}
-        #talker-name-container{font:400 calc(100% + 2vh) Anton,Impact,sans-serif;text-transform:uppercase;background:var(--pp-ink)!important;color:var(--pp-bg)}
-        .answer{font:400 1.8em Anton,Impact,sans-serif;text-transform:uppercase}
-        .selected-answer{color:var(--pp-red)!important;animation:none!important}
-        /* ===== Pixel Pause : écran d'accueil animé ===== */
-        #credits{display:none!important}
-        #title-background{animation:pp-fond 26s ease-in-out infinite alternate;transform-origin:60% 70%}
-        @keyframes pp-fond{0%{transform:scale(1.04) translate(0,0)}100%{transform:scale(1.16) translate(-2.5%,-1.5%)}}
-        .pp-tag{animation:pp-glisse .7s cubic-bezier(.2,.9,.3,1.3) both .1s}
-        @keyframes pp-glisse{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
-        .pp-title i{display:inline-block;font-style:normal;font-family:Anton,Impact,sans-serif;animation:pp-lettre .8s cubic-bezier(.2,1.4,.4,1) both}
-        .pp-title i:nth-child(1){animation-delay:.25s}.pp-title i:nth-child(2){animation-delay:.31s}.pp-title i:nth-child(3){animation-delay:.37s}.pp-title i:nth-child(4){animation-delay:.43s}
-        .pp-title span i:nth-child(1){animation-delay:.55s}.pp-title span i:nth-child(2){animation-delay:.61s}.pp-title span i:nth-child(3){animation-delay:.67s}.pp-title span i:nth-child(4){animation-delay:.73s}.pp-title span i:nth-child(5){animation-delay:.79s}
-        @keyframes pp-lettre{0%{transform:translateY(-120%) rotate(-12deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
-        .pp-title span{display:inline-block;animation:pp-flotte 4s ease-in-out infinite 1.6s}
-        @keyframes pp-flotte{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-6px) rotate(-1.2deg)}}
-        .pp-sub{animation:pp-monte .7s ease-out both 1s}
-        .pp-keys,.pp-camera{animation:pp-monte .7s ease-out both 1.35s}
-        @keyframes pp-monte{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
-        #start-button{animation:pp-pop .6s cubic-bezier(.2,1.6,.4,1) both 1.15s;transition:transform .15s,box-shadow .15s}
-        #start-button.pp-pret{animation:pp-pop .6s cubic-bezier(.2,1.6,.4,1) both 1.15s,pp-pulse 1.8s ease-in-out infinite 1.8s}
-        #start-button:hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--pp-red)}
-        @keyframes pp-pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
-        @keyframes pp-pulse{0%,100%{box-shadow:6px 6px 0 var(--pp-red)}50%{box-shadow:10px 10px 0 var(--pp-red)}}
-        .pp-camera{margin-top:8px;font:400 11px "IBM Plex Mono",monospace;color:var(--pp-ink);background:rgba(241,236,226,.85);padding:4px 10px;border:2px solid var(--pp-ink)}
-        #pp-nouvelle{margin-top:10px;font:400 11px "IBM Plex Mono",monospace;color:var(--pp-ink);display:flex;gap:8px;align-items:center;background:rgba(241,236,226,.85);padding:4px 8px;border:2px solid var(--pp-ink)}
-        #pp-nouvelle[hidden]{display:none}
-        #pp-nouvelle button{font:400 14px Anton,Impact,sans-serif;text-transform:uppercase;background:var(--pp-ink);color:var(--pp-bg);border:0;padding:4px 10px;cursor:pointer}
-        #pp-nouvelle button:hover{background:var(--pp-red)}
-        #pp-neige{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
-        #start-menu{z-index:2}
-        #pp-neige b{position:absolute;top:-30px;color:#fff;text-shadow:0 0 2px rgba(0,0,0,.25);animation:pp-tombe linear infinite;font-weight:400}
-        #pp-neige b.fleur{color:#fffaf0;text-shadow:0 0 0 #000,1px 1px 0 rgba(20,18,16,.35)}
-        @keyframes pp-tombe{0%{transform:translate(0,-5vh) rotate(0)}100%{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
-        @media (prefers-reduced-motion:reduce){#title-background,.pp-title span,#start-button.pp-pret{animation:none!important}#pp-neige{display:none}}
-    </style>
-
-
-    <script src="libs/three.js"></script>
-    <script src="libs/TransformControls.js"></script>
-    <script src="libs/GLTFLoader.js"></script>
-    <script src="libs/DRACOLoader.js"></script>
-    <script src="libs/SkeletonUtils.js"></script>
-    <script src="libs/EffectComposer.js"></script>
-    <script src="libs/RenderPass.js"></script>
-    <script src="libs/ShaderPass.js"></script>
-    <script src="libs/CopyShader.js"></script>
-    <script src="libs/FXAAShader.js"></script>
-
-    <script src="libs/lzjs.js"></script>
-    <script src='libs/virtualjoystick.js'></script>
-    <script src='libs/ua-parser.min.js'></script>
-
-    <script src="js/init.js?v=4"></script>
-    <script src="js/loop.js?v=4"></script>
-    <script src="js/input.js?v=4"></script>
-    <script src="js/manette.js?v=4"></script>
-    <script src="js/atlas.js?v=4"></script>
-    <script src="js/controler.js?v=4"></script>
-    <script src="js/charaAnim.js?v=4"></script>
-    <script src="js/Utils.js?v=4"></script>
-    <script src="js/CameraControl.js?v=4"></script>
-    <script src="js/Easing.js?v=4"></script>
-    <script src="js/Stamina.js?v=4"></script>
-    <script src="js/Interaction.js?v=4"></script>
-    <script src="js/DynamicItems.js?v=4"></script>
-    <script src="js/MapManager.js?v=4"></script>
-    <script src="js/Optimizer.js?v=4"></script>
-    <script src="js/gameState.js?v=4"></script>
-    <script src="js/perso.js?v=5"></script>
-    <script src="js/accueil.js?v=4"></script>
-    <script src="js/AssetManager.js?v=4"></script>
-    <script src="js/SocketIO.js?v=4"></script>
-    <script src="js/soundMixer.js?v=4"></script>
-
+<title>Edelweiss : Pixel Pause</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Inter+Tight:wght@500;700&display=swap" rel="stylesheet">
+<!-- Edelweiss, jeu de Félix Mariotto ( CC0 ). Version Pixel Pause : commandes, caméra, endurance, personnages et affichage refaits. -->
+<style>
+:root{--bg:#f1ece2;--ink:#141210;--red:#e2361b;--titre:Anton,Impact,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace;--texte:"Inter Tight","Helvetica Neue",Arial,sans-serif;
+  --h:max(16px,env(safe-area-inset-top));--b:max(18px,env(safe-area-inset-bottom));--g:max(18px,env(safe-area-inset-left));--d:max(18px,env(safe-area-inset-right))}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;width:100%;overflow:hidden;background:#a9c6d8;font-family:var(--texte);color:var(--ink);overscroll-behavior:none}
+[hidden]{display:none!important}
+button{font-family:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+#world{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+
+/* ---- en jeu ---- */
+#hud{position:fixed;top:var(--h);left:var(--g);right:var(--d);display:flex;align-items:center;gap:14px;pointer-events:none}
+#stamina-bar{display:flex;gap:3px;height:16px;padding:3px;background:rgba(20,18,16,.62)}
+.stamina-section{width:clamp(18px,4.2vw,44px);height:100%;background:rgba(255,255,255,.18);overflow:hidden}
+.stamina-gauge{width:100%;height:100%;background:#8fd94a;transform-origin:0 50%;transition:background-color .25s}
+#stamina-bar[data-niveau="1"] .stamina-gauge{background:#f0a02a}
+#stamina-bar[data-niveau="2"] .stamina-gauge{background:var(--red)}
+.stamina-section.nouvelle{animation:nouvelle .5s ease-in-out 4}
+@keyframes nouvelle{50%{background:#fff}}
+.fleurs{display:flex;align-items:center;gap:7px;background:rgba(20,18,16,.62);color:#fff;font:600 14px/1 var(--mono);padding:6px 10px 6px 8px;font-variant-numeric:tabular-nums}
+.fleurs svg{width:18px;height:18px;display:block}
+.fleurs.gagne{animation:gagne .7s cubic-bezier(.2,1.6,.4,1)}
+@keyframes gagne{30%{transform:scale(1.35);background:var(--red)}}
+#hud-reglages{pointer-events:auto;margin-left:auto;width:44px;height:44px;border:0;background:rgba(20,18,16,.62);color:#fff;cursor:pointer;display:grid;place-items:center}
+#hud-reglages:hover{background:var(--ink)}
+#hud-reglages svg{width:22px;height:22px}
+#roue-endurance{position:fixed;left:0;top:0;width:64px;height:64px;pointer-events:none;opacity:0;will-change:transform}
+#aide-souris{position:fixed;left:50%;bottom:calc(var(--b) + 6px);transform:translate(-50%,8px);opacity:0;transition:opacity .3s,transform .3s;pointer-events:none;background:rgba(20,18,16,.72);color:#fff;font:400 13px/1.3 var(--mono);padding:8px 14px;white-space:nowrap}
+#aide-souris.vu{opacity:1;transform:translate(-50%,0)}
+#message-box{position:fixed;left:50%;top:18%;transform:translateX(-50%);width:max-content;max-width:min(520px,86vw);padding:16px 24px;font:700 clamp(16px,2.6vh,22px)/1.35 var(--texte);text-align:center;display:none;pointer-events:none;animation:message .3s cubic-bezier(.2,1.3,.4,1)}
+@keyframes message{from{transform:translate(-50%,-14px);opacity:0}}
+.cadre{background:var(--bg);border:3px solid var(--ink);box-shadow:6px 6px 0 var(--ink)}
+
+/* ---- au doigt ---- */
+#tactile{position:fixed;inset:0;display:none;touch-action:none}
+#manche{position:absolute;left:calc(var(--g) + 78px);top:calc(100% - var(--b) - 88px);width:120px;height:120px;margin:-60px 0 0 -60px;border:3px solid rgba(255,255,255,.55);border-radius:50%;background:rgba(20,18,16,.18);opacity:.6;pointer-events:none;transition:opacity .2s}
+#manche.tenu{opacity:1}
+#pomme{position:absolute;left:50%;top:50%;width:54px;height:54px;margin:-27px 0 0 -27px;border-radius:50%;background:rgba(255,255,255,.88);box-shadow:0 2px 8px rgba(20,18,16,.35)}
+#tactile button{position:absolute;border:3px solid rgba(255,255,255,.75);border-radius:50%;background:rgba(20,18,16,.42);color:#fff;font:400 18px/1 var(--titre);text-transform:uppercase;letter-spacing:.03em;touch-action:none}
+#tactile button.presse{background:var(--red);transform:scale(.94)}
+#bouton-saut{right:var(--d);bottom:calc(var(--b) + 8px);width:92px;height:92px}
+#bouton-parler{right:calc(var(--d) + 104px);bottom:calc(var(--b) + 2px);width:74px;height:74px;font-size:15px!important;opacity:0;pointer-events:none;transition:opacity .2s}
+#bouton-parler.vu{opacity:1;pointer-events:auto}
+#bouton-recentrer{right:calc(var(--d) + 14px);bottom:calc(var(--b) + 116px);width:56px;height:56px;display:grid;place-items:center}
+#bouton-recentrer svg{width:26px;height:26px}
+.tactile #aide-souris{display:none}
+
+/* ---- dialogue ---- */
+#overlay{position:fixed;inset:0;display:none;background:linear-gradient(rgba(20,18,16,.1),rgba(20,18,16,.55))}
+#char-container{position:fixed;right:0;bottom:0;height:min(76vh,620px);width:min(40vw,440px);pointer-events:none;transform:translateX(120%);visibility:hidden}
+#char-img-cont{position:absolute;inset:0}
+.char-img{position:absolute;right:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:100% 100%}
+.show-char{animation:charin .35s cubic-bezier(.2,.9,.3,1) forwards;visibility:visible!important}
+.hide-char{animation:charin .22s ease-in reverse forwards;visibility:visible!important}
+@keyframes charin{from{transform:translateX(120%)}to{transform:none}}
+#talk-container{position:fixed;left:50%;bottom:var(--b);width:min(860px,calc(100vw - 28px));min-height:112px;max-height:46vh;padding:20px 26px;transform:translate(-50%,calc(100% + 60px));cursor:pointer;overflow-y:auto}
+#text-container{font:500 clamp(16px,2.5vh,21px)/1.45 var(--texte);text-align:left}
+#answers-container{display:none;gap:10px;flex-wrap:wrap;margin-top:14px}
+.answer{font:700 16px/1.25 var(--texte);background:#fff;border:2px solid var(--ink);padding:10px 16px;min-height:44px;cursor:pointer}
+.selected-answer,.answer:hover{background:var(--ink);color:var(--bg)}
+.show-talk{animation:talkin .25s ease-out forwards}
+.hide-talk{animation:talkin .16s ease-in reverse forwards}
+@keyframes talkin{from{transform:translate(-50%,calc(100% + 60px))}to{transform:translate(-50%,0)}}
+#talker-name-container{display:inline-block;background:var(--red);color:#fff;font:400 16px/1 var(--titre);text-transform:uppercase;letter-spacing:.04em;padding:6px 10px 5px;margin-bottom:10px}
+
+/* ---- noir et erreurs ---- */
+#black-screen{position:fixed;inset:0;background:#000;pointer-events:none;opacity:0}
+.show-black-screen{animation:noir .22s linear forwards}
+.hide-black-screen{animation:noir .7s ease-in-out reverse forwards}
+@keyframes noir{from{opacity:0}to{opacity:1}}
+#erreur-chargement{position:fixed;left:50%;bottom:calc(var(--b) + 10px);transform:translateX(-50%);z-index:5;padding:14px 18px;display:flex;gap:14px;align-items:center;font:500 15px/1.4 var(--texte);width:max-content;max-width:calc(100vw - 28px)}
+#erreur-chargement button,.plein{background:var(--ink);color:var(--bg);border:0;font:400 17px/1 var(--titre);text-transform:uppercase;padding:12px 16px;min-height:44px;cursor:pointer}
+#erreur-chargement button:hover,.plein:hover{background:var(--red)}
+
+/* ---- réglages ---- */
+#reglages{position:fixed;inset:0;display:grid;place-items:center;background:rgba(20,18,16,.6);padding:14px;z-index:4}
+#reglages>div{width:min(480px,100%);max-height:100%;overflow-y:auto;padding:22px 24px}
+#reglages h2{font:400 32px/1 var(--titre);text-transform:uppercase;margin-bottom:16px}
+.ligne{display:flex;align-items:center;justify-content:space-between;gap:18px;min-height:46px;font:500 16px/1.3 var(--texte);cursor:pointer}
+.ligne input[type=range]{width:170px;accent-color:var(--red);height:32px}
+.ligne input[type=checkbox]{width:24px;height:24px;accent-color:var(--red)}
+.fin{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap;position:sticky;bottom:-22px;background:var(--bg);padding:10px 0 22px;margin-bottom:-22px}
+.fin button{flex:1}
+.vide{background:transparent;color:var(--ink);border:2px solid var(--ink);font:700 15px/1.2 var(--texte);padding:10px 14px;min-height:44px;cursor:pointer}
+.vide:hover{background:var(--ink);color:var(--bg)}
+.touches{font:400 13px/2 var(--mono);margin-top:12px}
+kbd{font:600 12px var(--mono);border:1.5px solid var(--ink);border-bottom-width:3px;border-radius:3px;padding:1px 6px;background:#fff}
+.choix{display:flex;gap:8px;flex-wrap:wrap}
+.choix button{display:flex;flex-direction:column;align-items:center;gap:4px;border:3px solid var(--ink);background:rgba(241,236,226,.92);font:700 14px/1.1 var(--texte);padding:6px 8px 8px;width:96px;cursor:pointer}
+.choix img{width:72px;height:72px;object-fit:cover;object-position:50% 0;display:block;background:#b9cbd6}
+.choix button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:4px 4px 0 var(--red)}
+
+/* ---- menu ---- */
+#title-background{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;object-position:70% 50%;pointer-events:none;animation:fond 26s ease-in-out infinite alternate;transform-origin:65% 60%}
+@keyframes fond{from{transform:scale(1.02)}to{transform:scale(1.1) translate(-1%,-1%)}}
+#start-menu{position:fixed;inset:0;z-index:2;overflow-y:auto;display:flex;padding:max(24px,env(safe-area-inset-top)) max(5vw,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(5vw,env(safe-area-inset-left))}
+.colonne{margin:auto 0;display:flex;flex-direction:column;align-items:flex-start;gap:16px;max-width:560px}
+.titre{white-space:nowrap;font:400 clamp(58px,15vh,148px)/.9 var(--titre);text-transform:uppercase;color:var(--bg);text-shadow:4px 4px 0 var(--ink)}
+.titre i{display:inline-block;font-style:normal;animation:lettre .7s cubic-bezier(.2,1.4,.4,1) both;animation-delay:calc(var(--i)*55ms + .1s)}
+@keyframes lettre{from{transform:translateY(-90%) rotate(-10deg);opacity:0}}
+.but{font:500 clamp(15px,2.4vh,19px)/1.45 var(--texte);background:var(--bg);border:2px solid var(--ink);padding:8px 14px}
+#start-button{position:relative;border:3px solid var(--ink);background:var(--red);color:#fff;font:400 32px/1 var(--titre);text-transform:uppercase;padding:16px 46px 20px;cursor:pointer;box-shadow:6px 6px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+#start-button:disabled{background:var(--bg);color:var(--ink);cursor:progress}
+#start-button:not(:disabled):hover{transform:translate(-3px,-3px);box-shadow:9px 9px 0 var(--ink)}
+#start-background{position:absolute;left:0;right:0;bottom:0;height:7px;background:rgba(20,18,16,.18)}
+.pp-pret #start-background{display:none}
+#start-loaded{height:100%;width:0;background:var(--red);transition:width .3s}
+.depart{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.commandes{font:400 13px/2 var(--mono);background:rgba(241,236,226,.92);border:2px solid var(--ink);padding:6px 12px}
+.commandes.doigt{display:none}
+@media (pointer:coarse){.commandes.souris,.touches{display:none}.commandes.doigt{display:block;line-height:1.6}}
+#homepage-loading-icon{display:none}
+.credits{font:400 11px/1.5 var(--mono);color:var(--ink);background:rgba(241,236,226,.8);padding:3px 8px}
+#pp-neige{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:1}
+#pp-neige b{position:absolute;top:-30px;color:#fff;animation:tombe linear infinite;font-weight:400}
+@keyframes tombe{from{transform:translate(0,-5vh)}to{transform:translate(var(--dx),110vh) rotate(var(--rot))}}
+@media (max-height:560px){.colonne{gap:9px}.titre{font-size:52px}.choix img{width:48px;height:48px}.choix button{width:82px;font-size:13px}#start-button{font-size:25px;padding:11px 34px 14px}.credits{display:none}#start-menu{padding-top:12px;padding-bottom:12px}}
+@media (max-width:640px) and (orientation:portrait){.titre{font-size:23vw}#char-container{width:74vw;bottom:120px;height:50vh}.stamina-section{width:min(28px,5vw)}}
+@media (prefers-reduced-motion:reduce){#title-background,.titre i{animation:none}#pp-neige{display:none}}
+</style>
+<script src="libs/three.js"></script>
+<script src="libs/GLTFLoader.js"></script>
+<script src="libs/DRACOLoader.js"></script>
+<script src="libs/SkeletonUtils.js"></script>
+<script src="libs/lzjs.js"></script>
+<script src="js/init.js?v=11"></script>
+<script src="js/loop.js?v=11"></script>
+<script src="js/input.js?v=11"></script>
+<script src="js/atlas.js?v=11"></script>
+<script src="js/controler.js?v=11"></script>
+<script src="js/charaAnim.js?v=11"></script>
+<script src="js/Utils.js?v=11"></script>
+<script src="js/CameraControl.js?v=11"></script>
+<script src="js/Stamina.js?v=11"></script>
+<script src="js/Interaction.js?v=11"></script>
+<script src="js/DynamicItems.js?v=11"></script>
+<script src="js/decor.js?v=11"></script>
+<script src="js/MapManager.js?v=11"></script>
+<script src="js/Optimizer.js?v=11"></script>
+<script src="js/bruitages.js?v=11"></script>
+<script src="js/gameState.js?v=11"></script>
+<script src="js/perso.js?v=11"></script>
+<script src="js/accueil.js?v=11"></script>
+<script src="js/AssetManager.js?v=11"></script>
+<script src="js/SocketIO.js?v=11"></script>
+<script src="js/soundMixer.js?v=11"></script>
+<script src="js/main.js?v=11"></script>
 </head>
-
-
-
-
-
-
 <body>
 
+<audio loop id="music" preload="none"></audio>
 
-    <audio loop id="music" preload="auto" style="display: none">
-      <source src="https://edelweiss-game.s3.eu-west-3.amazonaws.com/sounds/music/AK+-+Pulses.ogg" type="audio/ogg">
-    </audio>
+<canvas id="world"></canvas>
+<canvas id="roue-endurance" width="128" height="128"></canvas>
 
+<div id="tactile">
+    <div id="manche"><div id="pomme"></div></div>
+    <button type="button" id="bouton-saut">Saut</button>
+    <button type="button" id="bouton-parler">Parler</button>
+    <button type="button" id="bouton-recentrer" aria-label="Remettre la caméra derrière le personnage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/><circle cx="12" cy="12" r="2.2" fill="currentColor"/></svg></button>
+</div>
 
+<div id="hud" hidden>
+    <div id="stamina-bar" role="img" aria-label="Endurance"></div>
+    <div class="fleurs" title="Edelweiss trouvés"><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="#fff"><ellipse cx="12" cy="5" rx="2.6" ry="5"/><ellipse cx="12" cy="19" rx="2.6" ry="5"/><ellipse cx="5" cy="12" rx="5" ry="2.6"/><ellipse cx="19" cy="12" rx="5" ry="2.6"/><ellipse cx="12" cy="12" rx="2.4" ry="9" transform="rotate(45 12 12)"/><ellipse cx="12" cy="12" rx="2.4" ry="9" transform="rotate(-45 12 12)"/></g><circle cx="12" cy="12" r="3.4" fill="#f4c430"/></svg><span id="hud-fleurs">0 / 7</span></div>
+    <button type="button" id="hud-reglages" aria-label="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M3 7h10M19 7h2M3 17h2M11 17h10"/><circle cx="16" cy="7" r="2.8"/><circle cx="8" cy="17" r="2.8"/></svg></button>
+</div>
+<div id="aide-souris">Clique dans le jeu pour tourner la caméra avec la souris</div>
+<div id="message-box" class="cadre" role="status"></div>
 
+<div id="overlay"></div>
+<div id="char-container"><div id="char-img-cont">
+    <img class="char-img" id="img-camper" src="donnees/images/campeur.webp" alt="">
+    <img class="char-img" id="img-lady" src="donnees/images/grandmere.webp" alt="">
+    <img class="char-img" id="img-dev" src="donnees/images/dev.png" alt="">
+</div></div>
+<div id="talk-container" class="cadre">
+    <div id="talker-name-container"></div>
+    <div id="text-container"></div>
+    <div id="answers-container"></div>
+</div>
 
-    <script src="js/main.js?v=4"></script>
+<div id="black-screen"></div>
 
-
-
-    <!-- General Game UI -->
-
-    <canvas id="world"></canvas>
-
-    <div id="stamina-bar"></div>
-
-    <div id="overlay"></div>
-
-    <div id="message-box" class="dialogue-box"></div>
-
-
-    <!-- Dialogue UI -->
-
-    <div id="char-container">
-        
-        <div id="char-img-cont">
-            
-            <img class="char-img" id="img-camper" src="https://edelweiss-game.s3.eu-west-3.amazonaws.com/char-pictures/char-picture-alpinist.png">
-
-            <img class="char-img" id="img-lady" src="https://edelweiss-game.s3.eu-west-3.amazonaws.com/char-pictures/char-picture-lady.png">
-
-            <img class="char-img" id="img-dev" src="https://edelweiss-game.s3.eu-west-3.amazonaws.com/char-pictures/char-picture-dev.png">
-
-        </div>
-
+<div id="reglages" role="dialog" aria-modal="true" aria-labelledby="titre-reglages" hidden><div class="cadre">
+    <h2 id="titre-reglages">Réglages</h2>
+    <div class="choix">
+        <button type="button" data-perso="homme"><img src="donnees/images/p-homme.jpg" alt="">Alpiniste</button>
+        <button type="button" data-perso="femme"><img src="donnees/images/p-femme.jpg" alt="">Grimpeuse</button>
+        <button type="button" data-perso="site"><img alt="" hidden>Mon perso</button>
     </div>
+    <label class="ligne">Vitesse de la caméra <input type="range" id="r-sens" min="0.3" max="2.5" step="0.1"></label>
+    <label class="ligne">Son <input type="range" id="r-son" min="0" max="1" step="0.05"></label>
+    <label class="ligne">La caméra suit le personnage <input type="checkbox" id="r-auto"></label>
+    <label class="ligne">Inverser haut et bas <input type="checkbox" id="r-inv"></label>
+    <p class="touches"><kbd>ZQSD</kbd> ou flèches : bouger · <kbd>Espace</kbd> : sauter · <kbd>E</kbd> : parler · <kbd>C</kbd> : recentrer · <kbd>P</kbd> : réglages</p>
+    <div class="fin"><button type="button" class="plein" id="reglages-fermer">Reprendre</button><button type="button" class="vide" id="reglages-campement">Retour au dernier campement</button></div>
+</div></div>
 
-    <div id="talk-container" class='dialogue-box'>
-
-        <div id="talk-subcontainer">
-
-            <div id="text-container"></div>
-
-            <div id="answers-container"></div>
-
-        </div>
-
+<img id="title-background" src="donnees/images/accueil.jpg" alt="">
+<div id="pp-neige" aria-hidden="true"></div>
+<div id="homepage-loading-icon"></div>
+<div id="start-menu"><div class="colonne">
+    <h1 class="titre" aria-label="Edelweiss"><i style="--i:0">E</i><i style="--i:1">d</i><i style="--i:2">e</i><i style="--i:3">l</i><i style="--i:4">w</i><i style="--i:5">e</i><i style="--i:6">i</i><i style="--i:7">s</i><i style="--i:8">s</i></h1>
+    <p class="but">Grimpe la montagne et trouve les 7 edelweiss. Chaque fleur te rend plus fort.</p>
+    <div class="choix">
+        <button type="button" data-perso="homme"><img src="donnees/images/p-homme.jpg" alt="">Alpiniste</button>
+        <button type="button" data-perso="femme"><img src="donnees/images/p-femme.jpg" alt="">Grimpeuse</button>
+        <button type="button" data-perso="site"><img alt="" hidden>Mon perso</button>
     </div>
-
-    <div id="talker-name-container" class='dialogue-box'>Name</div>
-
-
-    <!-- Black screen for death -->
-
-    <div id="black-screen">
-        
-        <img id="loading-icon" src="https://edelweiss-game.s3.eu-west-3.amazonaws.com/assets/loading-icon.gif">
-
+    <div class="depart">
+        <button type="button" id="start-button" disabled>Jouer<span id="start-background"><span id="start-loaded" style="display:block"></span></span></button>
+        <span id="pp-nouvelle" hidden><button type="button" class="vide" id="pp-nouvelle-btn" style="background:var(--bg)">Nouvelle partie</button></span>
     </div>
-
-
-
-    <!-- UI Buttons -->
-
-    <div id='joystick-container'></div>
-
-    <img id="action-button" src="assets/action.png">
-
-
-
-    <!-- Title background -->
-
-    <img id="title-background" src="https://edelweiss-game.s3.eu-west-3.amazonaws.com/assets/home_background.png">
-
-    <img id="homepage-loading-icon" src="assets/loading.gif">
-
-    <!-- Menus -->
-
-    <div id="start-menu">
-        <div id="title-image-container">
-            <span class="pp-tag">Pixel Pause · plateforme 3D</span>
-            <h1 class="pp-title" aria-label="Edelweiss"><i>E</i><i>d</i><i>e</i><i>l</i><span><i>w</i><i>e</i><i>i</i><i>s</i><i>s</i></span></h1>
-            <p class="pp-sub">Grimpe la montagne, trouve les edelweiss et gagne de nouveaux pouvoirs.</p>
-        </div>
-        <div id="menu-element">
-                <div>
-                    <input type="hidden" id="game-name" value="">
-                    <input type="hidden" id="game-pass" value="">
-                    <div id="start-button">
-                        Jouer
-                        <div id="start-background">
-                            <div id="start-loaded"></div>
-                        </div>
-                    </div>
-                    <p class="pp-keys"><kbd>←</kbd><kbd>→</kbd> ou <kbd>Q</kbd><kbd>D</kbd> bouger · <kbd>Espace</kbd> sauter · manette : stick et A</p>
-                </div>
-        </div>
-        <div id="pp-nouvelle" hidden><button type="button" id="pp-nouvelle-btn">Nouvelle partie</button><span>ta partie sauvegardée sera effacée</span></div>
-        <p class="pp-camera">Caméra : clique dans le jeu puis bouge la souris pour tourner (Échap libère la souris) · molette pour zoomer · au doigt, glisse sur le décor · manette : stick droit</p>
-    </div>
-    <div id="pp-neige" aria-hidden="true"></div>
-    <!-- TEMPORARY -->
-
-    <div id="gui">
-        <button id="tile-properties" title="Tile properties"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M3 3v6h2V5h4V3H3zm2 12H3v6h6v-2H5v-4zm14 4h-4v2h6v-6h-2v4zm2-16h-6v2h4v4h2V3z" fill="currentColor"/><path d="M19.44 12.99l-.01.02c.04-.33.08-.67.08-1.01 0-.34-.03-.66-.07-.99l.01.02 2.44-1.92-2.43-4.22-2.87 1.16.01.01c-.52-.4-1.09-.74-1.71-1h.01L14.44 2H9.57l-.44 3.07h.01c-.62.26-1.19.6-1.71 1l.01-.01-2.88-1.17-2.44 4.22 2.44 1.92.01-.02c-.04.33-.07.65-.07.99 0 .34.03.68.08 1.01l-.01-.02-2.1 1.65-.33.26 2.43 4.2 2.88-1.15-.02-.04c.53.41 1.1.75 1.73 1.01h-.03L9.58 22h4.85s.03-.18.06-.42l.38-2.65h-.01c.62-.26 1.2-.6 1.73-1.01l-.02.04 2.88 1.15 2.43-4.2s-.14-.12-.33-.26l-2.11-1.66zM12 15.5c-1.93 0-3.5-1.57-3.5-3.5s1.57-3.5 3.5-3.5 3.5 1.57 3.5 3.5-1.57 3.5-3.5 3.5z" fill="currentColor" transform="translate(12 12) scale(0.66 0.66) translate(-12 -12)"/></svg></button>
-        &nbsp;
-        <button id="cube-add" title="Add the box"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M21 3H3v18h18V3zm-4 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z" fill="currentColor"/></svg></button>
-        <button id="cube-remove" title="Remove the box"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0z" fill="none"/><path d="M21 3H3v18h18V3zm-4 10H7v-2h10v2z" fill="currentColor"/></svg></button>
-        <button id="cube-properties" title="Box properties"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 3H3v18h18V3zm-1.75 9c0 .24-.02.47-.05.71l.01-.02 1.47 1.16c.14.1.23.18.23.18l-1.7 2.94-2.02-.8.02-.03c-.37.29-.77.53-1.21.71h.01l-.27 1.85c-.02.17-.04.3-.04.3h-3.4l-.31-2.15H10c-.44-.18-.84-.42-1.21-.71l.02.03-2.02.8-1.7-2.94s.1-.08.23-.18l1.47-1.16.01.02c-.03-.24-.05-.47-.05-.71s.02-.47.05-.69l-.01.01-1.7-1.34 1.7-2.95 2.01.81v.01c.37-.28.77-.52 1.2-.7h-.01L10.3 5h3.41l.3 2.15H14c.43.18.83.42 1.2.7v-.01l2.01-.81 1.7 2.95-1.71 1.34-.01-.01c.04.22.06.45.06.69z" fill="currentColor"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
-        <button id="cube-transform" title="Box transform mode"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M10 9h4V6h3l-5-5-5 5h3v3zm-1 1H6V7l-5 5 5 5v-3h3v-4zm14 2l-5-5v3h-3v4h3v3l5-5zm-9 3h-4v3H7l5 5 5-5h-3v-3z" fill="currentColor"/></svg></button>
-        &nbsp;
-        <button id="teleport" title="Jump to..."><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M16.49 15.5v-1.75L14 16.25l2.49 2.5V17H22v-1.5h-5.51zm3.02 4.25H14v1.5h5.51V23L22 20.5 19.51 18v1.75zM9.5 5.5c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zM5.75 8.9L3 23h2.1l1.75-8L9 17v6h2v-7.55L8.95 13.4l.6-3C10.85 12 12.8 13 15 13v-2c-1.85 0-3.45-1-4.35-2.45l-.95-1.6C9.35 6.35 8.7 6 8 6c-.25 0-.5.05-.75.15L2 8.3V13h2V9.65l1.75-.75" fill="currentColor"/></svg></button>
-        &nbsp;
-        <button id="json-load"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 12v7H5v-7H3v9h18v-9h-2zm-6 .67l2.59-2.58z" fill="currentColor"/><path d="M15.7 10L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z" transform="translate(24 19) rotate(180)" fill="currentColor"/></svg><input type="file" title="Load JSON"></input></button>
-        <button id="json-save" title="Save JSON"><svg xmlns="http://www.w3.org/2000/svg" height="24" viewBox="0 0 24 24" width="24"><path d="M0 0h24v24H0V0z" fill="none"/><path d="M19 12v7H5v-7H3v9h18v-9h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z" fill="currentColor"/></svg></button>
-        <div id="properties" class="dialog">
-            <div>Type:<select autocomplete="off"></select></div>
-            <div>Tag:<input autocomplete="off" placeholder="(optional)" type="text"></input></div>
-            <button onclick="this.parentElement.style.display='none'">OK</input>
-        </div>
-        <div id="destinations" class="dialog">
-            <div>Current JSON:<select autocomplete="off"></select></div>
-            <div>Another JSON:<select autocomplete="off"></select></div>
-            <button onclick="this.parentElement.style.display='none'">OK</input>
-        </div>
-    </div>
-
+    <p class="commandes souris"><kbd>ZQSD</kbd> ou flèches : bouger · souris : caméra<br><kbd>Espace</kbd> : sauter · avance contre un mur : grimper</p>
+    <p class="commandes doigt">Pouce gauche : bouger · pouce droit : caméra<br>Avance contre un mur pour grimper</p>
+    <p class="credits">Jeu original de Félix Mariotto (CC0) · corps MakeHuman (CC0)</p>
+</div></div>
+<div id="erreur-chargement" class="cadre" hidden>La montagne ne s'est pas chargée en entier. <button type="button" onclick="location.reload()">Réessayer</button></div>
 </body>
 </html>

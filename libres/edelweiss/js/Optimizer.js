@@ -1,180 +1,63 @@
 
+/* Pixel Pause : qualité adaptée à la machine. On baisse la finesse d'image par petites touches, puis les ombres
+   en dernier recours. On remonte rarement et une seule fois par palier, pour que l'image ne change pas sans arrêt. */
 function Optimizer() {
 
-	/*
-		These two constants define in what range of FPS the game
-		will be displayed. The larger the range, the more stable
-		it will be, as there will be fewer attempts or optimization/ deoptimization
-	*/
+    const NIVEAUX = [
+        { finesse: 2,    ombres: true,  loin: 46 },
+        { finesse: 1.5,  ombres: true,  loin: 42 },
+        { finesse: 1,    ombres: true,  loin: 36 },
+        { finesse: 0.85, ombres: true,  loin: 30 },
+        { finesse: 0.75, ombres: false, loin: 26 },
+        { finesse: 0.6,  ombres: false, loin: 22 }
+    ];
+    const MAX = Math.min( window.devicePixelRatio || 1, 2 );
 
-	const OPTFPS = 1 / 28 ;	// FPS rate above which optimization must occur
-	const DEOPTFPS = 1 / 53 ; // FPS rate under which de-optimisation will occur
+    const doigt = window.matchMedia && matchMedia( '(pointer:coarse)' ).matches ;
+    var params = { level: MAX > 1.5 && !doigt ? 0 : MAX > 1 ? 1 : 2 };
+    var plancher = params.level ; // meilleur niveau permis ; monte après un échec
+    var somme = 0, nb = 0, duree = 0, bons = 0, attente = 1.5 ;
 
-	//
+    function appliquer() {
 
-	var optStep = 50 ; // ms duration of FPS sampling between each opti
-	var lastOptiTime = 0 ;
-	var samples = [];
+        const n = NIVEAUX[ params.level ];
+        renderer.setPixelRatio( Math.min( n.finesse, MAX * Math.min( 1, n.finesse ) ) );
+        cameraControl.directionalLight.castShadow = n.ombres ;
+        decor.regler( params.level < 4 );
+        camera.far = n.loin ;
+        camera.updateProjectionMatrix();
 
-	//
-	
-	const domWorldCheap = document.getElementById('worldCheap');
-    const domWorldHigh = document.getElementById('worldHigh');
-    
-    var params = {
-    	level: 0,
-    	attempts: [ 0, 0, 0, 0, 0 ], // holds the number of failed attempt to set the optimization at given level
-    	timeOpti: Date.now() // last time an optimisation was done
     };
 
-    /*
-		optimize is called by the loop everytime the frame rate
-		is above the OPTFPS (which means rendering is slow).
-		It will increment the level of optimization by one,
-		so rendering will be faster, with worst graphics as
-		a trade-off
-    */
-	function optimize() {
+    appliquer();
 
-		// Will disable FXAA
-		if ( params.level == 0 ) {
+    function update( delta ) {
 
-			renderer.setPixelRatio( 1 );
-			params.level = 1 ;
+        if ( attente > 0 ) { attente -= delta ; return };
 
-		// set pixel ratio to 1, which has effect mostly on smartphones
-		} else if ( params.level == 1 ) {
+        somme += delta ; nb++ ; duree += delta ;
+        if ( duree < 1.6 ) return ;
 
-			params.level = 2 ;
+        const moyenne = somme / nb ;
+        somme = nb = duree = 0 ;
 
-		// Remove the shadow from the dynamic objects,
-		// and stop rendering shadows dynamically
-		} else if ( params.level == 2 ) {
+        if ( moyenne > 1 / 42 && params.level < NIVEAUX.length - 1 ) {
 
-			assetManager.toggleCharacterShadows( false );
+            // plusieurs paliers d'un coup si c'est vraiment lent
+            params.level = Math.min( NIVEAUX.length - 1, params.level + ( moyenne > 1 / 22 ? 2 : 1 ) );
+            plancher = Math.max( plancher, params.level - ( bons < 0 ? 0 : 1 ) );
+            bons = 0 ;
+            attente = 1 ;
+            appliquer();
 
-			setTimeout( ()=> {
-				renderer.shadowMap.enabled = false;
-			}, 0);
+        } else if ( moyenne < 1 / 56 && params.level > plancher ) {
 
-	    	params.level = 3 ;
+            if ( ++bons >= 6 ) { bons = -1 ; params.level -= 1 ; attente = 1 ; appliquer(); };
 
-		} else if ( params.level == 3 ) {
+        };
 
-			camera.far = 11.5 ;
-			camera.updateProjectionMatrix();
+    };
 
-			params.level = 4 ;
-
-		};
-
-	};
-
-	/*
-		deOptimize is called by the loop every time the frame rate
-		is under DEOPTFPS (meaning rendering is fast).
-		It will decrement the level of optimization by one,
-		which will make graphics better but frame rate maybe lower
-	*/
-	function deOptimize() {
-
-		// There is already no optimization occuring
-		if ( params.level == 0 ) {
-
-			return
-
-		// enable FXAA
-		} else if ( params.level == 1 ) {
-
-			renderer.setPixelRatio( window.devicePixelRatio );
-			params.level = 0 ;
-
-		// set pixel ratio to the default device pixel ratio
-		} else if ( params.level == 2 ) {
-
-			params.level = 1 ;
-
-		// enable shadows on dynamic objects
-		} else if ( params.level == 3 ) {
-
-			renderer.shadowMap.enabled = true;
-
-			assetManager.toggleCharacterShadows( true );
-
-	    	params.level = 2 ;
-
-		} else if ( params.level == 4 ) {
-
-			camera.far = 23.5 ;
-			camera.updateProjectionMatrix();
-
-			params.level = 3 ;
-
-		};
-
-	};
-
-	//////////////////////////////
-	///    GENERAL FUNCTIONS
-	//////////////////////////////
-
-	/*
-	update will sample the current frame's delta, then when it's time
-	to decide if an opti/de-opti is needed, it decides over an average of
-	the sampled deltas.
-	*/
-	function update( delta ) {
-
-		// We don't want neither to optimize or to sample the performance
-		// inside the caves, because it would necessarily be better,
-		// and lead to uneven randering and opti/deopti
-		if ( mapManager.params.currentMap != 'mountain' ) return ;
-
-		if ( Date.now() > lastOptiTime + optStep ) {
-
-			lastOptiTime = Date.now();
-
-			if ( optStep < 3200 ) {
-
-				optStep *= 2 ;
-
-			};
-
-			let total = samples.reduce( ( accu, current )=> {
-
-				return accu + current ;
-				
-			}, 0 );
-
-			let average = total / ( samples.length - 1 );
-			samples = [];
-
-			if ( average < DEOPTFPS &&
-				 params.level != 0 &&
-				 params.attempts[ params.level - 1 ] <= 2 ) {
-
-	            deOptimize();
-
-	        } else if ( average > OPTFPS ) {
-
-	        	params.attempts[ params.level ] ++ ; // record the failure of the current opti level
-	        	optimize();
-
-	        };
-
-		} else {
-
-			samples.push( delta );
-
-		};
-
-	};
-
-	//
-
-	return {
-		params,
-		update
-	};
+    return { params, update, appliquer };
 
 };
