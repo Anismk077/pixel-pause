@@ -1,6 +1,6 @@
 /* Pixel Pause — comptes en ligne (Firebase).
-   Connexion par mail + mot de passe (ou Google), adresse mail à confirmer, et confirmation par lien
-   envoyé sur le mail à chaque nouvel appareil. Sauvegarde en ligne du profil (records, survie, perso, réglages),
+   Connexion par identifiant ou mail + mot de passe, ou par Google. L'adresse mail est facultative : on peut l'ajouter après.
+   Quand il y en a une, elle est à confirmer, et chaque nouvel appareil est validé par un lien envoyé dessus. Sauvegarde en ligne du profil (records, survie, perso, réglages),
    pseudo unique, amis, messages privés, présence (en ligne / dans un salon). */
 window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt4lZWdo8Fc',authDomain:'pixel-pause.firebaseapp.com',projectId:'pixel-pause',storageBucket:'pixel-pause.firebasestorage.app',messagingSenderId:'928047436508',appId:'1:928047436508:web:b95eeb6701f520e7d2da19'};
 (function(){
@@ -27,8 +27,37 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
   C.cleanName=clean;
   function av(){try{return PP.perso?JSON.parse(JSON.stringify(PP.perso.get())):null}catch(e){return null}}
   var ERR={'auth/email-already-in-use':'Un compte existe déjà avec ce mail. Connecte-toi.','auth/invalid-email':'Adresse mail invalide.','auth/weak-password':'Mot de passe trop faible.','auth/invalid-credential':'Mail ou mot de passe incorrect.','auth/invalid-login-credentials':'Mail ou mot de passe incorrect.','auth/wrong-password':'Mail ou mot de passe incorrect.','auth/user-not-found':'Mail ou mot de passe incorrect.','auth/too-many-requests':'Trop d\'essais. Attends quelques minutes puis réessaie.','auth/network-request-failed':'Pas de connexion Internet.','auth/popup-closed-by-user':'Fenêtre Google fermée.','auth/cancelled-popup-request':'Fenêtre Google fermée.','auth/popup-blocked':'Le navigateur a bloqué la fenêtre Google.','auth/user-disabled':'Ce compte est désactivé.','auth/requires-recent-login':'Reconnecte-toi puis recommence.','auth/invalid-action-code':'Lien expiré ou déjà utilisé.','auth/expired-action-code':'Lien expiré.','auth/missing-password':'Entre ton mot de passe.','permission-denied':'Action refusée par le serveur. Recharge la page puis réessaie.','unavailable':'Serveur injoignable, réessaie.','auth/provider-already-linked':'Ton compte a déjà un mot de passe.','auth/credential-already-in-use':'Ce mail est déjà utilisé par un autre compte.','auth/user-mismatch':'Choisis le même compte Google que celui connecté.'};
+  /* ---------- Identifiant : Firebase ne connaît que des mails, donc « Léo K » devient leo-k@joueur.pixelpause.fr.
+     Cette adresse n'existe pas : elle n'est jamais montrée et on n'y envoie jamais rien. ---------- */
+  var IDDOM='@joueur.pixelpause.fr';
+  function slug(n){return clean(n).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')}
+  function faux(m){return !!m&&m.slice(-IDDOM.length)===IDDOM}
+  function me(){return auth&&auth.currentUser||C.user}
+  C.slug=slug;
+  C.mail=function(){var u=me(),m=u&&u.email||'';return faux(m)?'':m};
+  C.ident=function(){var u=me(),m=u&&u.email||'';return faux(m)?m.slice(0,-IDDOM.length):''};
+  C.googleMail=function(){var u=me(),g=u&&u.providerData.filter(function(p){return p.providerId==='google.com'})[0];return g?(g.email||'Google'):''};
+  /* identifiant (ou pseudo) → mail, gardé sur cet appareil : on peut continuer à taper son identifiant après avoir ajouté un mail */
+  function ids(){try{return JSON.parse(localStorage.getItem('pp-ids'))||{}}catch(e){return {}}}
+  function retiens(k,mail){k=slug(k);if(!k||!mail||faux(mail))return;var o=ids();o[k]=mail;try{localStorage.setItem('pp-ids',JSON.stringify(o))}catch(e){}}
+  /* adresse ajoutée mais pas encore confirmée : {uid, email, id, t} */
+  C.attente=function(){try{var a=JSON.parse(localStorage.getItem('pp-mail-att'));return a&&Date.now()-a.t<7*864e5&&(!C.user||a.uid===C.user.uid)?a:null}catch(e){return null}};
+  /* la nouvelle adresse est en place */
+  function confirme(u){var a=C.attente();if(a&&a.email.toLowerCase()===String(u.email).toLowerCase()){retiens(a.id,u.email);retiens(C.name,u.email);attend(null);passe=null;if(C.user&&C.local)push(true);return true}}
+  function attend(o){try{if(o)localStorage.setItem('pp-mail-att',JSON.stringify(o));else localStorage.removeItem('pp-mail-att')}catch(e){}}
   C.msg=function(e){return ERR[e&&e.code]||(e&&e.message)||String(e)};
   function fail(m){return Promise.reject({message:m})}
+
+  var sortie=false,rouv=null,passe=null;/* passe : mot de passe tapé pour ajouter l'adresse, gardé en mémoire seulement, jusqu'à la confirmation */
+  function rouvre(){
+    if(rouv)return rouv;var a=C.attente(),mp=passe;if(!a)return Promise.resolve(false);passe=null;holding=true;
+    function rate(){holding=false;rouv=null;stopSocial();C.user=null;C.name=null;C.verified=false;C.state='ready';attend(null);if(a.id)retiens(a.id,a.email);
+      C.prefill=a.email;C.relogin=true;C.note='Si tu viens de confirmer ton adresse, reconnecte-toi avec elle et ton mot de passe habituel.';
+      /* sans ça, Firebase croit la session toujours ouverte et ne prévient pas de la reconnexion */
+      return (auth.currentUser?auth.signOut():Promise.resolve()).catch(noop).then(function(){emit();return false})}
+    rouv=!mp?Promise.resolve().then(rate):auth.signInWithEmailAndPassword(a.email,mp).then(function(r){holding=false;rouv=null;stopSocial();if(userUn){userUn();userUn=null}C.user=r.user;C.verified=!!r.user.emailVerified;proceed(r.user);return C.verified},rate);
+    return rouv;
+  }
 
   function init(){
     firebase.initializeApp(cfg);auth=firebase.auth();db=firebase.firestore();FV=firebase.firestore.FieldValue;C.ready=true;C.state='ready';C.db=db;C.FV=FV;readyCbs.forEach(function(f){try{f(db)}catch(e){console.error(e)}});readyCbs=[];
@@ -36,6 +65,9 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
     try{auth.languageCode=(document.documentElement.lang||'fr').slice(0,2)}catch(e){}
     if(auth.isSignInWithEmailLink(location.href)){holding=true;finishLink()}
     auth.onAuthStateChanged(function(u){
+      /* l'adresse vient d'être confirmée : Firebase ferme la session, on la rouvre avec la nouvelle adresse */
+      if(!u&&C.user&&!sortie&&C.attente()){rouvre();return}
+      if(!u&&holding&&rouv)return;
       C.user=u;
       if(!u){stopSocial();C.name=null;C.verified=false;if(C.state!=='need-device')C.state='ready';emit();return}
       if(holding)return;
@@ -69,15 +101,15 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
     ref.get().then(function(doc){
       var data=doc.exists?doc.data():{},devs=data.devs||[];
       var viaGoogle=method==='google'||(method===null&&u.providerData.some(function(p){return p.providerId==='google.com'}));
-      if(!viaGoogle&&devs.length&&devs.indexOf(dev())<0)return askDevice(u);
+      if(!viaGoogle&&!faux(u.email)&&devs.length&&devs.indexOf(dev())<0)return askDevice(u);
       method=null;
       if(devs.indexOf(dev())<0)ref.set({devs:FV.arrayUnion(dev())},{merge:true}).catch(noop);
       var fresh=u.emailVerified?Promise.resolve():u.reload().then(function(){if(auth.currentUser&&auth.currentUser.emailVerified)return auth.currentUser.getIdToken(true)}).catch(noop);
-      return fresh.then(function(){u=auth.currentUser||u;return db.collection('banned').doc(u.uid).get().then(function(b){if(b.exists){C.note='Ce compte a été banni du site.'+(b.data().why?' Raison : '+b.data().why:'');C.state='ready';throw {banned:1}}},function(){})}).then(function(){return db.collection('profiles').doc(u.uid).get()}).then(function(pd){
+      return fresh.then(function(){if(!auth.currentUser)throw {parti:1};u=auth.currentUser;return db.collection('banned').doc(u.uid).get().then(function(b){if(b.exists){C.note='Ce compte a été banni du site.'+(b.data().why?' Raison : '+b.data().why:'');C.state='ready';throw {banned:1}}},function(){})}).then(function(){return db.collection('profiles').doc(u.uid).get()}).then(function(pd){
         if(!pd.exists||!pd.data().name){C.state='need-name';emit();return}
-        C.name=pd.data().name;C.noReq=!!pd.data().noReq;C.verified=!!u.emailVerified;attach(u,data);
+        C.name=pd.data().name;C.noReq=!!pd.data().noReq;C.verified=!!u.emailVerified;confirme(u);retiens(C.name,u.email);attach(u,data);
       });
-    }).catch(function(e){if(e&&e.banned){auth.signOut();emit();return}C.state='error';C.err=C.msg(e);emit()});
+    }).catch(function(e){if(e&&e.parti)return;if(e&&e.banned){auth.signOut();emit();return}C.state='error';C.err=C.msg(e);emit()});
   }
   function profiles(){try{return JSON.parse(localStorage.getItem('pp-profiles'))||[]}catch(e){return []}}
   function prefix(name){return 'pp-p-'+name+'-'}
@@ -148,7 +180,7 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
   }
   function push(force){
     if(!C.user||!C.local)return Promise.resolve();var d=snapshot(C.local),js=JSON.stringify(d);if(!force&&js===lastSent)return Promise.resolve();lastSent=js;var t=Date.now(),sent=dirty;dirty={};saveDirty();
-    var o={d:d,t:t,name:C.name,email:C.user.email||''},ref=db.collection('users').doc(C.user.uid);
+    var o={d:d,t:t,name:C.name,email:C.mail()},ref=db.collection('users').doc(C.user.uid);if(C.ident())o.id=C.ident();
     return ref.update(o).catch(function(e){if(e&&e.code==='not-found')return ref.set(o,{merge:true});throw e}).then(function(){localStorage.setItem(prefix(C.local)+'cloud-t',t);C.lastSync=t;if(C.state!=='checking')C.state='sync';emit()}).catch(function(e){lastSent='';Object.keys(sent).forEach(function(k){if(!(k in dirty))dirty[k]=sent[k]});saveDirty();C.state='error';C.err=C.msg(e);emit()});
   }
   /* sauvegarde immédiate : chaque changement du profil part en ligne (regroupé, au plus toutes les 3 s) */
@@ -162,53 +194,87 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
   try{Storage.prototype.setItem=function(k,v){var old=this===window.localStorage?oGet.call(this,k):null;oSet.call(this,k,v);if(old!==String(v))mark(this,k,old)};Storage.prototype.removeItem=function(k){var old=this===window.localStorage?oGet.call(this,k):null;oDel.call(this,k);if(old!=null)mark(this,k,old)}}catch(e){}
   document.addEventListener('pp-perso',function(){if(socialOn)setTimeout(presence,300)});
   window.addEventListener('pagehide',function(){push(false)});
-  function schedule(){clearInterval(pushT);pushT=setInterval(function(){push(false);if(C.user&&!C.verified&&document.visibilityState==='visible')C.checkVerified().then(function(ok){if(ok)PP.toast&&PP.toast('Adresse mail confirmée','ok')})},20000)}
+  function schedule(){clearInterval(pushT);pushT=setInterval(function(){push(false);if(C.user&&document.visibilityState==='visible'&&(C.attente()||(!C.verified&&C.mail()))){var av1=!!C.attente();C.checkVerified().then(function(ok){if(ok&&!(av1&&C.attente())&&!rouv)PP.toast&&PP.toast('Adresse mail confirmée','ok')}).catch(noop)}},20000)}
   document.addEventListener('visibilitychange',function(){if(document.visibilityState==='hidden')push(false)});
 
   /* ---------- Actions du compte ---------- */
   function goodPass(p){return p&&p.length>=8&&/[a-zA-Z]/.test(p)&&/\d/.test(p)}
   C.goodPass=goodPass;
+  var PRIS='Cet identifiant est déjà pris. Choisis-en un autre.';
+  /* libre ou déjà pris ? (pendant qu'on tape) */
+  C.free=function(name){var k=low(name);if(!db||!k)return Promise.reject({});return db.collection('usernames').doc(k).get().then(function(d){return !d.exists||!!(C.user&&d.data().uid===C.user.uid)})};
+  /* un compte à identifiant garde le même pour se connecter, même s'il change de pseudo : le nouveau pseudo y renvoie (champ l) */
+  function fichePseudo(u,name){var o={uid:u.uid,name:name};if(faux(u.email))o.l=u.email.slice(0,-IDDOM.length);return o}
   C.signup=function(name,email,pass){
-    name=clean(name);if(name.length<2)return fail('Choisis un pseudo d\'au moins 2 lettres.');
+    name=clean(name);if(slug(name).length<2)return fail('Choisis un identifiant d\'au moins 2 lettres ou chiffres.');
+    var sans=!email;if(sans)email=slug(name)+IDDOM;
     if(!goodPass(pass))return fail('Mot de passe : 8 caractères minimum, avec au moins une lettre et un chiffre.');
     var key=name.toLowerCase(),u=null;holding=true;method='password';
-    return db.collection('usernames').doc(key).get().then(function(d){if(d.exists)throw {message:'Ce pseudo est déjà pris.'};return auth.createUserWithEmailAndPassword(email,pass)})
-      .then(function(r){u=r.user;return db.collection('usernames').doc(key).set({uid:u.uid,name:name}).catch(function(){return u.delete().then(function(){u=null;throw {message:'Ce pseudo vient d\'être pris. Choisis-en un autre.'}})})})
+    return db.collection('usernames').doc(key).get().then(function(d){if(d.exists)throw {message:PRIS};return auth.createUserWithEmailAndPassword(email,pass).catch(function(e){if(sans&&e&&e.code==='auth/email-already-in-use')throw {message:PRIS};throw e})})
+      .then(function(r){u=r.user;return db.collection('usernames').doc(key).set({uid:u.uid,name:name}).catch(function(){return u.delete().then(function(){u=null;throw {message:PRIS}})})})
       .then(function(){return Promise.all([u.updateProfile({displayName:name}),db.collection('profiles').doc(u.uid).set({name:name,av:av(),seen:Date.now()}),db.collection('users').doc(u.uid).set({devs:[dev()]},{merge:true})])})
-      .then(function(){return u.sendEmailVerification({url:HOME+'#account'}).catch(noop)})
+      .then(function(){if(!sans)return u.sendEmailVerification({url:HOME+'#account'}).catch(noop)})
       .then(function(){holding=false;method=null;if(PP.site&&PP.site.newAccount)PP.site.newAccount();try{PP.track&&PP.track.log&&PP.track.log('signup')}catch(e){}proceed(u)})
       .catch(function(e){holding=false;if(auth.currentUser)proceed(auth.currentUser);throw e});
   };
-  C.login=function(email,pass){method='password';C.note='';return auth.signInWithEmailAndPassword(email,pass).catch(function(e){method=null;throw e})};
+  function mauvais(e){return e&&/^auth\/(invalid-credential|invalid-login-credentials|wrong-password|user-not-found)$/.test(e.code)}
+  /* id : une adresse mail, un identifiant, ou le pseudo actuel */
+  C.login=function(id,pass){
+    id=String(id||'').trim();method='password';C.note='';
+    var k=slug(id),essais=id.indexOf('@')>0?[id]:[ids()[k],k&&k+IDDOM].filter(Boolean),fait={},cherche=id.indexOf('@')<0;
+    function va(){
+      var m=essais.shift();
+      if(m){if(fait[m])return va();fait[m]=1;return auth.signInWithEmailAndPassword(m,pass).catch(function(e){if(!mauvais(e))throw e;return va()})}
+      if(cherche){cherche=false;var c=low(id);return (c?db.collection('usernames').doc(c).get():Promise.resolve(null)).then(function(d){var l=d&&d.exists&&d.data().l;if(typeof l==='string'&&slug(l)===l&&l)essais.push(l+IDDOM)},noop).then(va)}
+      return fail(id.indexOf('@')>0?'Mail ou mot de passe incorrect.':'Identifiant ou mot de passe incorrect. Si ton compte a une adresse mail, connecte-toi avec elle.');
+    }
+    return va().catch(function(e){method=null;throw e})};
   C.google=function(){method='google';C.note='';var p=new firebase.auth.GoogleAuthProvider();return auth.signInWithPopup(p).catch(function(e){if(e&&e.code==='auth/popup-blocked')return auth.signInWithRedirect(p);method=null;throw e})};
-  C.reset=function(email){return auth.sendPasswordResetEmail(email,{url:HOME+'#account'})};
+  /* oublié : par mail seulement. Un identifiant marche si cet appareil connaît son adresse */
+  C.reset=function(id){id=String(id||'').trim();var email=id.indexOf('@')>0?id:ids()[slug(id)];
+    if(!email||faux(email))return fail('Tape l\'adresse mail de ton compte. Sans adresse mail ni compte Google relié, le mot de passe ne peut pas être récupéré.');
+    return auth.sendPasswordResetEmail(email,{url:HOME+'#account'})};
   /* mot de passe depuis la page Compte : changer (on redemande l'ancien), ou en ajouter un à un compte Google */
   C.hasPw=function(){var u=auth&&auth.currentUser;return !!(u&&u.providerData.some(function(p){return p.providerId==='password'}))};
   C.changePw=function(oldp,newp){var u=auth&&auth.currentUser;if(!u)return fail('Pas connecté');
-    return u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,oldp)).then(function(){return u.updatePassword(newp)})};
+    return prouve(u,oldp).then(function(){return u.updatePassword(newp)}).then(function(){if(passe)passe=newp})};
   C.addPw=function(newp){var u=auth&&auth.currentUser;if(!u)return fail('Pas connecté');var cred=function(){return firebase.auth.EmailAuthProvider.credential(u.email,newp)};
     return u.linkWithCredential(cred()).catch(function(e){if(!e||e.code!=='auth/requires-recent-login')throw e;
       return u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider()).then(function(){return u.linkWithCredential(cred())})})};
-  C.resendVerify=function(){var u=auth&&auth.currentUser;return u?u.sendEmailVerification({url:HOME+'#account'}):fail('Pas connecté')};
-  C.checkVerified=function(){var u=auth&&auth.currentUser;if(!u)return Promise.resolve(false);return u.reload().then(function(){return auth.currentUser.getIdToken(true)}).then(function(){C.verified=!!auth.currentUser.emailVerified;emit();if(C.verified)startSocial();return C.verified})};
+  /* redemande une preuve avant un changement sensible : le mot de passe, sinon la fenêtre Google */
+  function prouve(u,pass){return C.hasPw()?u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,pass)).catch(function(e){throw mauvais(e)?{message:'Mot de passe actuel incorrect.'}:e}):u.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider())}
+  /* ajoute ou change l'adresse mail : elle ne remplace l'ancienne qu'après le clic sur le lien reçu */
+  C.setMail=function(mail,pass){var u=auth&&auth.currentUser;if(!u)return fail('Pas connecté');mail=String(mail||'').trim();
+    if(faux(mail.toLowerCase()))return fail('Adresse mail invalide.');
+    if(mail.toLowerCase()===String(u.email).toLowerCase())return fail('C\'est déjà ton adresse.');
+    return prouve(u,pass).then(function(){return u.verifyBeforeUpdateEmail(mail,{url:HOME+'#account'})})
+      .then(function(){passe=pass||null;attend({uid:u.uid,email:mail,id:C.ident(),t:Date.now()});emit()},function(e){throw e&&e.code==='auth/email-already-in-use'?{message:'Cette adresse sert déjà à un autre compte.'}:e})};
+  C.oublieMail=function(){attend(null);passe=null;emit()};
+  C.linkGoogle=function(){var u=auth&&auth.currentUser;if(!u)return fail('Pas connecté');
+    return u.linkWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){throw e&&(e.code==='auth/credential-already-in-use'||e.code==='auth/email-already-in-use')?{message:'Ce compte Google est déjà relié à un autre compte Pixel Pause.'}:e})
+      .then(function(){return u.reload().then(function(){return u.getIdToken(true)}).catch(noop)}).then(function(){C.verified=!!u.emailVerified;emit();if(C.verified)startSocial();return C.googleMail()})};
+  C.unlinkGoogle=function(){var u=auth&&auth.currentUser;if(!u)return fail('Pas connecté');if(!C.hasPw())return fail('Ajoute d\'abord un mot de passe, sinon tu ne pourrais plus te connecter.');
+    return u.unlink('google.com').then(function(){emit()})};
+  C.resendVerify=function(){var u=auth&&auth.currentUser;var at=C.attente();if(u&&at)return u.verifyBeforeUpdateEmail(at.email,{url:HOME+'#account'}).catch(function(e){throw e&&e.code==='auth/requires-recent-login'?{message:'Retape ton adresse et ton mot de passe pour renvoyer le mail.'}:e});if(u&&faux(u.email))return fail('Ajoute d\'abord une adresse mail.');return u?u.sendEmailVerification({url:HOME+'#account'}):fail('Pas connecté')};
+  C.checkVerified=function(){var u=auth&&auth.currentUser;if(!u)return Promise.resolve(false);return u.reload().then(function(){return auth.currentUser.getIdToken(true)}).then(function(){C.verified=!!auth.currentUser.emailVerified;confirme(auth.currentUser);emit();if(C.verified)startSocial();return C.verified}).catch(function(e){if(rouv)return rouv;if(e&&e.code==='auth/user-token-expired'&&C.attente())return rouvre();throw e})};
   C.claimName=function(name){
     var u=auth&&auth.currentUser;if(!u)return fail('Pas connecté');name=clean(name);if(name.length<2)return fail('Choisis un pseudo d\'au moins 2 lettres.');var key=name.toLowerCase();
-    return db.collection('usernames').doc(key).get().then(function(d){if(d.exists&&d.data().uid!==u.uid)throw {message:'Ce pseudo est déjà pris.'};if(!d.exists)return db.collection('usernames').doc(key).set({uid:u.uid,name:name})})
+    return db.collection('usernames').doc(key).get().then(function(d){if(d.exists&&d.data().uid!==u.uid)throw {message:'Ce pseudo est déjà pris.'};if(!d.exists)return db.collection('usernames').doc(key).set(fichePseudo(u,name))})
       .then(function(){return db.collection('profiles').doc(u.uid).set({name:name,av:av(),seen:Date.now()},{merge:true})}).then(function(){return u.updateProfile({displayName:name}).catch(noop)}).then(function(){proceed(u)});
   };
   /* v58 : changer de pseudo — le nouveau doit être libre, l'ancien est libéré pour les autres */
   C.rename=function(name){var u=auth&&auth.currentUser;if(!u)return Promise.reject({message:'Pas connecté'});name=clean(name);if(name.length<2)return Promise.reject({message:'Choisis un pseudo d\'au moins 2 lettres.'});
     var key=name.toLowerCase(),old=String(C.name||'').toLowerCase();if(name===C.name)return Promise.resolve(name);
-    return db.collection('usernames').doc(key).get().then(function(d){if(d.exists&&d.data().uid!==u.uid)throw {message:'Ce pseudo est déjà pris.'};if(!d.exists)return db.collection('usernames').doc(key).set({uid:u.uid,name:name})})
+    return db.collection('usernames').doc(key).get().then(function(d){if(d.exists&&d.data().uid!==u.uid)throw {message:'Ce pseudo est déjà pris.'};if(!d.exists)return db.collection('usernames').doc(key).set(fichePseudo(u,name))})
       .then(function(){return db.collection('profiles').doc(u.uid).set({name:name},{merge:true})})
       .then(function(){if(old&&old!==key)return db.collection('usernames').doc(old).delete().catch(noop)})
-      .then(function(){return u.updateProfile({displayName:name}).catch(noop)}).then(function(){C.name=name;emit();return name})};
+      .then(function(){return u.updateProfile({displayName:name}).catch(noop)}).then(function(){C.name=name;retiens(name,u.email);emit();return name})};
   C.cancel=function(){C.state='ready';C.note='';C.pendingEmail=null;emit()};
-  C.logout=function(){try{PP.track&&PP.track.log&&PP.track.log('logout')}catch(e){}stopSocial();if(userUn){userUn();userUn=null}var p=push(true);setTimeout(function(){p.then(function(){return auth.signOut()},function(){return auth.signOut()}).then(function(){localStorage.setItem('pp-profile','');location.hash='account';location.reload()})},200)};
+  C.logout=function(){sortie=true;try{PP.track&&PP.track.log&&PP.track.log('logout')}catch(e){}stopSocial();if(userUn){userUn();userUn=null}var p=push(true);setTimeout(function(){p.then(function(){return auth.signOut()},function(){return auth.signOut()}).then(function(){localStorage.setItem('pp-profile','');location.hash='account';location.reload()})},200)};
   C.syncNow=function(){return push(true)};
 
   /* avis des joueurs : une note (1 à 5) par compte et par jeu, lisible par tous */
-  C.rate=function(id,n){if(!db||!C.user)return;if(!C.verified){PP.toast&&PP.toast('Confirme ton adresse mail pour noter','warn');return}var o={};o['u:'+C.user.uid]=n;db.collection('ratings').doc(id).set(o,{merge:true}).catch(function(){})};
+  C.rate=function(id,n){if(!db||!C.user)return;if(!C.verified){PP.toast&&PP.toast('Ajoute et confirme une adresse mail pour noter','warn');return}var o={};o['u:'+C.user.uid]=n;db.collection('ratings').doc(id).set(o,{merge:true}).catch(function(){})};
   C.ratings=function(cb){if(!db)return;db.collection('ratings').get().then(function(s){var d={};s.forEach(function(doc){d[doc.id]=doc.data()});cb(d)}).catch(function(){})};
 
   /* ---------- Présence : en ligne, dans quel salon ---------- */
@@ -278,7 +344,7 @@ window.PP_CLOUD_CFG=window.PP_CLOUD_CFG||{apiKey:'AIzaSyBM4-trHYAvg0bPShkUOhJAIt
       .then(function(){return o.name},function(e){console.warn('ami',e);throw {message:denied(e)?'Impossible d\'envoyer la demande à '+o.name+'. Recharge la page puis réessaie.':C.msg(e)}});
   }
   C.addFriend=function(name){
-    if(!C.user||!C.verified)return fail('Connecte-toi et confirme ton mail d\'abord.');
+    if(!C.user||!C.verified)return fail('Ajoute et confirme une adresse mail d\'abord (page Compte).');
     var key=low(name);if(key.length<2)return fail('Entre le pseudo de ton ami.');
     return db.collection('usernames').doc(key).get().then(function(d){
       if(!d.exists)throw {message:'Aucun joueur avec ce pseudo.'};var o=d.data();
