@@ -46,7 +46,7 @@
       var acts='';
       if(uid&&!me){
         if(!C||!C.user)acts+='<button type="button" class="primary" data-auth="signup">Crée un compte pour l\'ajouter</button>';
-        else if(!C.verified)acts+='<button type="button" class="ghost" disabled>Confirme ton mail pour ajouter des amis</button>';
+        else if(!C.verified)acts+='<button type="button" class="ghost" data-compte="mail">Confirme ton mail pour ajouter des amis</button>';
         else if(!f)acts+='<button type="button" class="primary" data-add>Ajouter en ami</button>';
         else if(f.status==='pending_in')acts+='<button type="button" class="primary" data-accept>Accepter sa demande</button>';
         else if(f.status==='pending_out')acts+='<button type="button" class="ghost" disabled>Demande envoyée</button>';
@@ -81,6 +81,7 @@
     if(C&&C.whenReady){var done=false;C.on(function(){if(done||C.state==='loading'||C.state==='checking')return;if(C.user&&!C.name)return;done=true;setTimeout(go,300)})}})();
 
   /* ---------- Page Amis ---------- */
+  function att(){var a=C&&C.attente&&C.attente();return a?a.email:''}
   function gate(){
     if(!C||C.state==='off')return '<div class="panel fr-gate"><p class="muted">Les comptes en ligne ne sont pas disponibles pour l\'instant.</p></div>';
     if(C.state==='loading'||C.state==='checking')return '<div class="panel fr-gate"><p class="wait">Connexion…</p></div>';
@@ -88,13 +89,15 @@
     if(C.state==='need-device')return '<div class="panel fr-gate"><h3 class="t">Confirme cet appareil</h3><p class="muted">On t\'a envoyé un lien à <b>'+esc(C.pendingEmail||'')+'</b>. Ouvre-le sur cet appareil pour finir la connexion.</p></div>';
     if(!C.user&&PP.profile())return '<div class="panel fr-gate"><h3 class="t">Ton profil « '+esc(PP.profile())+' » n\'est pas encore un compte en ligne</h3><p class="muted">Il est gardé seulement sur cet appareil, donc personne ne peut t\'ajouter. Crée ton compte en ligne avec le même pseudo : tes records, ta survie et ton perso sont gardés. Si tu as déjà un compte en ligne, connecte-toi.</p><div class="row"><button type="button" class="primary" data-auth="signup">Créer mon compte en ligne</button><button type="button" class="ghost" data-auth="login">J\'ai déjà un compte</button></div></div>';
     if(!C.user||!C.name)return '<div class="panel fr-gate"><h3 class="t">Connecte-toi pour avoir des amis</h3><p class="muted">Avec un compte, tu ajoutes tes potes avec leur pseudo, tu leur écris, tu vois quand ils sont en ligne et tu les invites dans tes salons.</p><div class="row"><button type="button" class="primary" data-auth="signup">Créer un compte</button><button type="button" class="ghost" data-auth="login">Se connecter</button></div></div>';
+    if(!C.verified&&C.attente())return '<div class="panel fr-gate"><h3 class="t">Confirme ton adresse mail</h3><p class="muted">On t\'a envoyé un lien à <b>'+esc(C.attente().email)+'</b>. Clique dessus, puis reviens ici.</p><div class="row"><button type="button" class="primary" id="fr-chk">J\'ai cliqué sur le lien</button><button type="button" class="ghost" id="fr-re">Renvoyer le mail</button></div></div>';
+    if(!C.verified&&!C.mail())return '<div class="panel fr-gate"><h3 class="t">Ajoute une adresse mail</h3><p class="muted">Il en faut une, confirmée, pour les amis et les messages. Elle sert aussi à retrouver ton mot de passe. Les autres joueurs ne la voient pas.</p><button type="button" class="primary" data-compte="mail">Ajouter mon adresse</button></div>';
     if(!C.verified)return '<div class="panel fr-gate"><h3 class="t">Confirme ton adresse mail</h3><p class="muted">On t\'a envoyé un lien à <b>'+esc(C.user.email||'')+'</b>. Clique dessus, puis reviens ici.</p><div class="row"><button type="button" class="primary" id="fr-chk">J\'ai cliqué sur le lien</button><button type="button" class="ghost" id="fr-re">Renvoyer le mail</button></div></div>';
     return null;
   }
   function render(){
     if(!box)return;
-    var g=gate();gateSig=g?'g'+(C&&C.state)+(C&&C.verified):'ok';
-    if(g){box.innerHTML=g;var c=$('fr-chk');if(c)c.onclick=function(){C.checkVerified().then(function(ok){if(!ok)PP.toast('Pas encore confirmée : clique sur le lien dans le mail.','warn');render()})};var r=$('fr-re');if(r)r.onclick=function(){C.resendVerify().then(function(){PP.toast('Mail renvoyé','ok')})};return}
+    var g=gate();gateSig=g?'g'+(C&&C.state)+(C&&C.verified)+att():'ok';
+    if(g){box.innerHTML=g;var c=$('fr-chk');if(c)c.onclick=function(){C.checkVerified().then(function(ok){if(!ok)PP.toast('Pas encore confirmée : clique sur le lien dans le mail.','warn');render()})};var r=$('fr-re');if(r)r.onclick=function(){C.resendVerify().then(function(){PP.toast('Mail renvoyé','ok')}).catch(function(e){PP.toast(C.msg(e),'warn')})};return}
     var s=C.status();
     box.innerHTML='<div class="fr-top">'+pic(PP.perso.get(),48)+'<div class="fr-mei"><b>'+esc(C.name)+'</b><span>Ton lien : <button type="button" class="linkbtn" id="fr-mylink">'+esc(link(C.name))+'</button></span></div>'+
       '<div class="gr-f fr-stseg" role="group" aria-label="Ton statut">'+[['on','En ligne'],['busy','Occupé'],['off','Invisible']].map(function(x){return '<button type="button" data-st="'+x[0]+'" class="'+(s===x[0]?'on':'')+'"><i class="dot s-'+x[0]+'"></i>'+x[1]+'</button>'}).join('')+'</div><button type="button" class="ghost" id="fr-copy">Copier mon lien</button></div>'+
@@ -155,7 +158,7 @@
   if(C&&C.on)C.on(function(){
     badge();
     if(PP.cur()!=='friends')return;
-    var g=gate(),s=g?'g'+C.state+C.verified:'ok';
+    var g=gate(),s=g?'g'+C.state+C.verified+att():'ok';
     if(s!==gateSig||!$('fr-lists'))return render();
     lists();
     var f=sel&&C.friend(sel);if(sel&&(!f||f.status!=='friends'))chatPane();else if(f){var h=$('fr-hst');if(h)h.textContent=st(f.prof).t}
