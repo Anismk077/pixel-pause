@@ -43,6 +43,7 @@
     {id:'arch',name:'Tir à l\'arc 3D',desc:'Concours de 3 min dans le village, le meilleur score gagne',min:2},
     {id:'hoops',name:'Basket 3D',desc:'Toute la ville, matchs entre potes',min:2},
     {id:'pool',name:'Billard',desc:'Nettoie la table en moins de coups',min:2},
+    {id:'saut',name:'Saute-Pixel',desc:'Course ou lave qui monte, jusqu\'à 8',min:2,max:8},
     {id:'memory',name:'Memory',desc:'La course, chacun son tour, ou tous ensemble',min:2,max:8},
     {id:'mines',name:'Démineur',desc:'Le plus rapide à déminer gagne',min:2},
     {id:'bricks',name:'Casse-Briques Néon',desc:'Le meilleur score gagne',min:2},

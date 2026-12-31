@@ -420,9 +420,9 @@ window.PP_SAUT=(function(){
   function pasRebond(S,dt){if(S.fini)return;if(S.vt==null){S.vt=.3;for(var i=0;i<7;i++){volant(S,'vo',i%2,(5.8+(i%3)*.7)*T,120);var e=S.en[S.en.length-1];e.t0-=(i<4?2.6:.8)+i%4*.75;place(e,S.t)}}S.vt-=dt;if(S.vt<=0){var u=Math.min(1,S.t/70),D=S.o.dur||0;S.vt=(.62+u*.45)*(1+D*.25);S.vn=!S.vn;volant(S,'vo',S.vn,(5.6+S.rnd()*(2.2+u))*T,120+u*70+D*45)}}
 
   /* ---------- la caméra et les effets ---------- */
-  function camera(S,dt){var W=S.vw||960,H=S.vh||540,LW=S.L.W*T,LH=S.L.H*T,l=S.ps.filter(function(p){return !p.out}),c=S.cam,x=0,y=0;if(!l.length)l=S.ps;
+  function camera(S,dt){var W=S.vw||960,H=S.vh||540,LW=S.L.W*T,LH=S.L.H*T,ba=S.bas||0,l=S.ps.filter(function(p){return !p.out}),c=S.cam,x=0,y=0;if(!l.length)l=S.ps;
     l.forEach(function(p){var ap=p.mort?p.apx||p.x:p.x;x+=ap+14+p.f*(S.L.haut||S.L.arene?0:W*.09)+(S.L.haut||S.L.arene?0:p.vx*.16);y+=Math.min(p.y,LH)});x/=l.length;y/=l.length;
-    var tx=LW<=W?(LW-W)/2:cl(x-W*.46,0,LW-W),ty=LH<=H?LH-H:cl(y-H*(S.L.haut?.52:.54),0,LH-H);if(!S.L.haut&&LH>H&&LH-H<200){/* terrain presque aussi haut que l'écran : la caméra ne monte que si besoin */ty=cl(y-H*.34,-110,LH-H)}
+    var tx=LW<=W?(LW-W)/2:cl(x-W*.46,0,LW-W),ty=LH<=H?LH-H+ba:cl(y-H*(S.L.haut?.52:.54),0,LH-H+ba);if(!S.L.haut&&LH>H&&LH-H<200){/* terrain presque aussi haut que l'écran : la caméra ne monte que si besoin */ty=cl(y-H*.34,-110,LH-H+ba)}
     if(!c.ok){c.x=tx;c.y=ty;c.ok=1;return}
     c.x+=(tx-c.x)*Math.min(1,dt*5.5);c.y+=(ty-c.y)*Math.min(1,dt*(S.L.haut?5:4))}
   function effets(S,dt){S.trem=Math.max(0,S.trem-dt*26);

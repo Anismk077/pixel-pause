@@ -43,12 +43,13 @@
   /* ---------- dessin ---------- */
   var ZO=.8,HV=650; /* téléphone vertical : le terrain en haut, les boutons en bas */
   function vue(p,g,W,H,o){if(H>W){g.save();g.beginPath();g.rect(0,0,W,HV);g.clip();g.scale(ZO,ZO);D.peint(p.s,g,W/ZO,HV/ZO,o);g.restore();return}if(p.zo&&p.zo!==1){g.save();g.scale(p.zo,p.zo);D.peint(p.s,g,W/p.zo,H/p.zo,o);g.restore();return}D.peint(p.s,g,W,H,o)}
-  function chiffres(p){var s=p.s,L=p.L,l=[],te=['Temps',Q.duree(s.t)];
+  function chiffres(p){return listeC(p).map(function(q){q.w=62+Math.max(String(q[1]).length*13,34)+14;return q})}
+  function listeC(p){var s=p.s,L=p.L,l=[],te=['Temps',Q.duree(s.t)];
     if(p.salon){l.push(te);l.push(['Place',p.place||'–',CO.Y]);return l}
     if(L){if(!L.boss&&L.k!=='fuite')te[2]=s.t>L.t3?'#ff8a6a':'#fff';l.push(te);return l}
     if(p.mk==='lave'||p.mk==='droit')l.push(['Mètres',Q.fr(metres(p))]);else if(p.mk==='rebond')l.push(['Rebonds',s.ko]);else if(p.mk==='pieces'){var r=Math.max(0,Math.ceil(s.o.temps-s.t));l.push(['Reste',Q.duree(r),r<11?'#ff6a4a':'#fff'])}else if(p.mk==='chrono'||p.mk==='boss')l.push(['Temps',Q.duree((p.t0||0)+s.t)]);else l.push(['Points',Q.fr(s.score)]);
-    if(p.rec&&!Q.droit())l.push(['Record',p.rec,CO.Y]);l.forEach(function(q){q.w=62+Math.max(String(q[1]).length*13,34)+14});return l}
-  function peint(p,g,W,H,nu){g.globalAlpha=1;var s=p.s,v=H>W,i,h=v?HV:H;
+    if(p.rec&&!Q.droit())l.push(['Record',p.rec,CO.Y]);return l}
+  function peint(p,g,W,H,nu){g.globalAlpha=1;var s=p.s,v=H>W,h=v?HV:H;s.bas=!nu&&p.live&&!v&&doigt()?84:0;
     vue(p,g,W,H,{nu:nu,cri:!!p.L&&!p.L.boss&&!p.salon,etoiles:p.L&&!p.salon?p.ph==='jeu'||p.ph==='finit'?etoilesDe(p):3:null,droite:nu?null:chiffres(p),barre:s.L.k==='course'&&!s.o.auto||s.L.haut&&s.L.H<100,autres:p.salon?amis(p):p.fant?fantome(p):null,al:p.al,noms:p.duo?['J1','J2']:null,coul:p.duo?[CO.R,'#3a6ad8']:null,sansP:p.mk==='rebond'||p.mk==='boss'});
     if(v){box(g,0,HV,W,H-HV,0,'#141210')}
     if(!nu&&p.live&&(v||doigt()))boutons(g,p,v);
@@ -118,7 +119,7 @@
   function metres(p){var s=p.s,q=s.ps[0];p.m=Math.max(p.m||0,p.mk==='lave'?s.L.dep[1]-(q.y+q.h)/T:q.x/T-2);return Math.max(0,Math.floor(p.m))}
   function sMini(k,d){var B=DIF[d],g=1+Math.floor(Math.random()*1e6);if(k==='lave')return X.neuf(X.niveau({w:8,d:.1+B.d*.9,g:g,k:'tour',long:420,monte:52+B.d*46}),{pv:Math.min(3,B.pv),acc:.55+B.d*.4});if(k==='pieces')return X.neuf(X.niveau({w:0,d:B.d,g:g,k:'pieces'}),{temps:60,dur:d/3});if(k==='rebond')return X.neuf(X.niveau({w:6,d:B.d,g:g,k:'rebond'}),{pv:1,dur:d/3});
     var s=X.neuf(X.niveau({w:[1,2,5,9][d],d:.05+B.d*.8,g:g,k:'course',doux:1,long:900}),{pv:Math.min(3,B.pv),auto:1,fuite:210+B.d*50});return s}
-  function valMini(k,v){return k==='pieces'?v+' pièces':k==='rebond'?v+' rebonds':Q.fr(v)+' m'}
+  function valMini(k,v){return k==='pieces'?v+' pièces attrapées':k==='rebond'?v+' rebonds':Q.fr(v)+' m'}
   function mkMini(k,o){var p=partie(Object.assign({mk:k,titre:NMI[k],c:WO[WMI[k]].c,regle:{lave:'Grimpe le plus haut possible, la lave ne s\'arrête jamais',pieces:'60 secondes pour attraper un maximum de pièces',rebond:'Rebondis de bestiole en bestiole, le plus longtemps possible',droit:'Tu cours tout seul : saute au bon moment'}[k]},o));met(p,sMini(k,A?A.diff():0));if(k==='droit')p.avant=function(){p.s.vit=1+Math.min(.45,p.s.t/160)};return p}
   function mini(C,k){var K='m-'+k+'-'+A.dif().id;part(C,function(){return mkMini(k,{rec:C.best(K)?valMini(k,C.best(K)).replace(/ (pièces|rebonds)$/,''):''})},function(p){var s=p.s,v=k==='pieces'?s.pieces:k==='rebond'?s.ko:metres(p),nb=v>0&&C.best(K,v);if(k!=='rebond')coins(p);if(nb)Q.gagne(2+A.diff()*2,'record à Saute-Pixel');if(v>={lave:80,pieces:25,rebond:25,droit:250}[k])C.win();
       A.ecran(C,s.ok&&k!=='pieces'?'Jusqu\'au bout !':valMini(k,v),Q.stats(k==='pieces'?[[s.ko,'bestioles battues']]:[[Q.duree(s.t),'temps'],[k==='rebond'?s.score:s.pieces,k==='rebond'?'points':'pièces']])+Q.record(nb,C.best(K)?valMini(k,C.best(K)):'—')+A.liens(),'Rejouer',null,!!nb)})}
@@ -126,7 +127,7 @@
   /* ---------- démonstrations : le robot joue au vrai jeu ---------- */
   function film(q,x){var p,i,L;if(q==='niveau'){L=niveau(x);p=mkNiveau(L,{live:false});p.zo=L.k==='tour'?1:L.boss?1:1.3}else if(q==='mini'){p=mkMini(x,{live:false});p.zo=x==='droit'?1.4:1}
     else{i=film.i=(film.i||0)+1;var w=i===1?Math.floor(Math.min(NB-1,A.etoiles().length)/PM):(i*3+1)%10;p=mkNiveau(niveau(w*PM+(i%4===3?11:i%3)),{live:false})}
-    p.ph='jeu';p.robot=1;p.s.ps.forEach(function(k){if(x!=='rebond')k.pv=9});for(i=0;i<(x==='rebond'?6:45);i++)pas(p,1/30);
+    p.s.vw=960/(p.zo||1);p.s.vh=540/(p.zo||1);p.ph='jeu';p.robot=1;p.s.ps.forEach(function(k){if(x!=='rebond')k.pv=9});for(i=0;i<(x==='rebond'?6:45);i++)pas(p,1/30);
     return {p:p,pas:function(dt){if(!p.fini)pas(p,dt);return p.s.fini&&p.s.ft>1.5||p.h>(q==='menu'?26:40)},peint:function(g){peint(p,g,960,540,1)}}}
 
   /* ---------- salon ---------- */
@@ -164,8 +165,8 @@
 
   /* ---------- le jeu ---------- */
   function svg(l){return '<svg class="ic-sp" viewBox="0 0 32 28" aria-hidden="true">'+l+'</svg>'}
-  var ICO={aventure:svg('<path d="M0 24h32v4H0z"/><path d="M24 4h2v20h-2z"/><path class="n f" d="M26 4h6l-2 3 2 3h-6z"/><g class="s"><rect class="n" x="4" y="17" width="6" height="7" rx="1.500"/><circle cx="7" cy="14" r="3.600"/></g>'),chrono:svg('<path fill-rule="evenodd" d="M13 0h6v3h-1.500v1.600A11.500 11.500 0 1 1 14.500 4.600V3H13zM16 7.300a8.600 8.600 0 1 0 0 17.200 8.600 8.600 0 0 0 0-17.200z"/><g style="transform:translateY(1.900px)"><path class="r n" d="M14.800 14V8.500h2.400V14a1.200 1.200 0 0 1-2.400 0z"/></g>'),
-    boss:svg('<g class="b"><path class="n" d="M9 9 7 1l5 4 4-5 4 5 5-4-2 8z"/><path fill-rule="evenodd" d="M2 28C2 15 8 9 16 9s14 6 14 19zM8 17l7 3a4 4 0 0 1-7-3zm16 0-7 3a4 4 0 0 0 7-3z"/></g>'),duo:Q.ICO.duo};
+  var ICO={aventure:svg('<path d="M0 24h32v4H0z"/><path d="M24 4h2v20h-2z"/><path class="f" d="M26 4h6l-2 3 2 3h-6z"/><g class="s"><rect x="4" y="17" width="6" height="7" rx="1.500"/><circle cx="7" cy="14" r="3.600"/></g>'),chrono:svg('<path fill-rule="evenodd" d="M13 0h6v3h-1.500v1.600A11.500 11.500 0 1 1 14.500 4.600V3H13zM16 7.300a8.600 8.600 0 1 0 0 17.200 8.600 8.600 0 0 0 0-17.200z"/><g style="transform:translateY(1.900px)"><path class="r" d="M14.800 14V8.500h2.400V14a1.200 1.200 0 0 1-2.400 0z"/></g>'),
+    boss:svg('<g class="b"><path d="M9 9 7 1l5 4 4-5 4 5 5-4-2 8z"/><path fill-rule="evenodd" d="M2 28C2 15 8 9 16 9s14 6 14 19zM8 17l7 3a4 4 0 0 1-7-3zm16 0-7 3a4 4 0 0 0 7-3z"/></g>'),duo:Q.ICO.duo};
   var CAR=[{k:'aventure',n:'L\'aventure',d:'10 mondes et 10 boss avec les mêmes cœurs',ico:ICO.aventure},{k:'chrono',n:'Contre la montre',d:'Le même terrain, contre ton fantôme',ico:ICO.chrono},{k:'boss',n:'Tous les boss',d:'Les 10 boss à la suite',ico:ICO.boss}];if(!Q.tactile())CAR.push({k:'duo',n:'2 joueurs',d:'L\'aventure à deux, même clavier',ico:ICO.duo});
   A=Q({id:ID,nom:'Saute-Pixel',px:'sx',dif:DIF,pm:PM,mondes:PMON,niveau:niveau,cols:CAR.length,cartes:CAR,
     recs:function(C){return {aventure:rec(C,'av',function(r){return 'Record : '+Q.fr(r)+' points'}),chrono:rec(C,'chrono',function(r){return 'Record : '+sec(r)}),boss:rec(C,'boss',function(r){return 'Record : '+r+' / 10'}),duo:rec(C,'duo',function(r){return 'Record : '+Q.fr(r)+' points'})}},
