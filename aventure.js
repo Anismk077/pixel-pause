@@ -195,7 +195,9 @@
       var sp=R.L?R.L.sp:1,k=dt*sp,n=k>.05?2:1;for(var i=0;i<n&&!R.dn;i++)step(C,k/n);if(!R.dn)after(R.S,C,R,dt)};
     def.close=function(C){strip(C,false);C._av=null;if(close)close(C)}}
   PP.mini=function(d){
-    if(!on(d.id)){base(d);return}
+    if(!on(d.id)){/* pas d'aventure pour ce jeu, mais le décor si */
+      if(d.three){var i0=d.init,s0=d.step;d.init=function(S,C){if(i0)i0(S,C);if(PP.decor)PP.decor(S,C,d.id)};d.step=function(S,C,dt){if(s0)s0(S,C,dt);if(PP.decor)PP.decor.step(S,C,dt)}}
+      base(d);return}
     if(!d.shop&&PP.avSkins)d.shop=PP.avSkins(d.id);INFO[d.id]=d;var A=PP.arcade,init=d.init;
     d.init=function(S,C){S.skin=d.shop?worn('s-'+d.id,d.shop.l):null;if(init)init(S,C);S.C=S.C||C;if(PP.decor)PP.decor(S,C,d.id);if(!S.live||C.mode==='online')return;
       if(C._av&&C._av.t!=='m')arm(S,C,C._av);else{strip(C,false);var e=S.end;S.end=function(m,r){if(S.over)return;e.call(S,m,r);var x=PP.$(d.id+'-msg');if(x)x.insertAdjacentHTML('beforeend',links())}}};

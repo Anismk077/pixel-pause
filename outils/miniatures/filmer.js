@@ -21,7 +21,7 @@ srv.listen(0,async()=>{
   const robots=['robots.js','robots-grands.js'].map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n');let file=ids.slice();
   async function un(id){
     const c=await b.newContext({viewport:{width:960,height:540}}),p=await c.newPage(),log=[];
-    p.on('pageerror',e=>log.push('ERR '+e.message.slice(0,160)));p.on('console',m=>{if(/^(ERR|BOT|LOG)/.test(m.text()))log.push(m.text().slice(0,200))});
+    p.on('pageerror',e=>log.push('ERR '+e.message.slice(0,160)));p.on('console',m=>{if(/^(ERR|BOT|LOG|décor)/.test(m.text()))log.push(m.text().slice(0,200))});
     await p.route(/^https?:\/\/(?!localhost)/,r=>/edelweiss-game\.s3/.test(r.request().url())?s3(r):/three(\.js|\.min|@)/.test(r.request().url())?r.fulfill({path:M+'/three/build/three.min.js'}):r.abort());
     await p.addInitScript({path:path.join(__dirname,'film-page.js')});
     await p.addInitScript(()=>{try{localStorage.setItem('pp-ob','1');localStorage.setItem('pp-seen','1')}catch(e){}});
