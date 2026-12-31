@@ -45,17 +45,4 @@
   /* ===== 72. DE 1 À 25 ===== */
   /* mjschulte retiré (v-tri) */
 
-  /* ===== 77. SOLITAIRE ===== */
-  function sval(x,y){return (x>=2&&x<=4)||(y>=2&&y<=4)}
-  PP.mini({id:'mjsolitaire',intro:'Le solitaire à billes : une bille saute par-dessus sa voisine (en ligne ou en colonne) pour atterrir dans un trou vide, et la bille sautée est retirée. Finis avec le moins de billes possible. Une seule = victoire !',keys:'Clic sur une bille puis sur le trou d\'arrivée · <kbd>U</kbd> annuler',
-    init:function(S){S.b={};for(var y=0;y<7;y++)for(var x=0;x<7;x++)if(sval(x,y))S.b[x+','+y]=!(x===3&&y===3);S.sel=null;S.hist=[]},
-    hud:function(S){return '<span>Billes restantes <b>'+solCount(S)+'</b></span><span>Score <b>'+S.score+'</b></span>'},
-    key:function(S,k,down){if(down&&(k==='KeyU'||k==='Backspace')){var h=S.hist.pop();if(h){S.b=h;S.score=32-solCount(S)}}},
-    mouse:function(S,t,x,y){if(t!=='down')return;var cx=Math.round((x-W/2)/66)+3,cy=Math.round((y-270)/66)+3;if(!sval(cx,cy)||cx<0||cx>6||cy<0||cy>6)return;var k=cx+','+cy;
-      if(S.b[k]){S.sel=[cx,cy];K.sfx('tick');return}if(!S.sel)return;var dx=cx-S.sel[0],dy=cy-S.sel[1];if(!((Math.abs(dx)===2&&dy===0)||(Math.abs(dy)===2&&dx===0))){S.sel=null;return}var mk=(S.sel[0]+dx/2)+','+(S.sel[1]+dy/2);if(!S.b[mk]){S.sel=null;return}
-      S.hist.push(Object.assign({},S.b));S.b[S.sel[0]+','+S.sel[1]]=false;S.b[mk]=false;S.b[k]=true;S.sel=null;K.sfx('hit');S.score=32-solCount(S);
-      if(!solMoves(S)){var n=solCount(S);if(n===1){S.score+=(S.b['3,3']?20:10);S.win('Une seule bille ! '+(S.b['3,3']?'Et pile au centre ! ':'')+'Score <b>'+S.score+'</b>')}else S.end('Plus de coup possible : il reste <b>'+n+'</b> billes. Score <b>'+S.score+'</b>')}},
-    draw:function(S,g){K.bg(g,'#8a5a3a');K.circ(g,W/2,270,250,'#a87048',INK,4);for(var y=0;y<7;y++)for(var x=0;x<7;x++){if(!sval(x,y))continue;var px=W/2+(x-3)*66,py=270+(y-3)*66;K.circ(g,px,py,14,'#5a3a22');if(S.b[x+','+y]){var sel=S.sel&&S.sel[0]===x&&S.sel[1]===y;K.circ(g,px,py+(sel?-4:0),24,sel?YEL:BLU,INK,3);K.circ(g,px-8,py-8+(sel?-4:0),6,'rgba(255,255,255,.6)')}}}});
-  function solCount(S){var n=0;for(var k in S.b)if(S.b[k])n++;return n}
-  function solMoves(S){for(var k in S.b){if(!S.b[k])continue;var p=k.split(',').map(Number);var D=[[1,0],[-1,0],[0,1],[0,-1]];for(var i=0;i<4;i++){var m=(p[0]+D[i][0])+','+(p[1]+D[i][1]),t=(p[0]+2*D[i][0])+','+(p[1]+2*D[i][1]);if(S.b[m]&&S.b[t]===false)return true}}return false}
 })();

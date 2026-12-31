@@ -63,7 +63,7 @@ window.PP_CHAMP=(function(){
   function commandes(tir){var VI=[null,null],DO={},FE=[0,0];
     return {vide:function(){VI=[null,null];DO={};FE=[0,0]},
       entree:function(C,p){var K=C.keys;function un(k,a){var x=0,f=FE[k];if(a!==1){if(K.KeyA||K.KeyQ)x--;if(K.KeyD)x++;if(K.Space||a===0&&(K.KeyW||K.KeyZ))f=1}if(a!==0){if(K.ArrowLeft)x--;if(K.ArrowRight)x++;if(K.Enter||K.ArrowUp)f=1}if(x)VI[k]=null;return x?{dx:x,f:f}:VI[k]!=null?{x:VI[k],f:f}:{f:f}}return p.duo?[un(0,0),un(1,1)]:[un(0,2)]},
-      pointe:function(p,t,x,y,e,C){var tac=e.pointerType==='touch',i=tac?e.pointerId:'s',k=0;if(t==='up'){if(DO[i]!=null)FE[DO[i]]=0;delete DO[i];return -1}if(p.duo&&!tac)return -1;if(t==='down')DO[i]=p.duo?sous(p,C,x,y):0;if(tac&&DO[i]==null)return -1;k=DO[i]||0;if(t==='down'||tac)FE[k]=1;VI[k]=vers(p,C,k,x,y)[0];return t==='down'?k:-1}}}
+      pointe:function(p,t,x,y,e,C){var tac=e.pointerType==='touch',i=tac?e.pointerId:'s',k=0;if(t==='up'){if(DO[i]!=null)FE[DO[i]]=0;delete DO[i];return -1}if(p.duo&&!tac)return -1;if(t==='down')DO[i]=p.duo?sous(p,C,x,y):0;if(tac&&DO[i]==null)DO[i]=p.duo?sous(p,C,x,y):0;k=DO[i]||0;if(t==='down'||tac)FE[k]=1;VI[k]=vers(p,C,k,x,y)[0];return t==='down'?k:-1}}}
   /* la place suivante d'une raquette ou d'un vaisseau */
   function mene(o,i,dt,v,m,W){if(i.dx)o.x+=i.dx*v*dt;else if(i.x!=null){var d=i.x-o.x,q=v*4*dt;o.x+=Math.max(-q,Math.min(q,d))}o.x=Math.max(m,Math.min(W-m,o.x))}
   /* en salon, chacun joue chez soi le même tirage : le total décide */

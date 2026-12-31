@@ -147,7 +147,7 @@
   function sens(C,x,y){var q=T.dir(C,x,y);return Math.abs(q[0])>Math.abs(q[1])?q[0]>0?1:3:q[1]>0?2:0}
   function touche(p,c,on,C){var k=DK[c];if(on&&k)ND[p.duo?k[0]:0]=sens(C,k[1],k[2])}
   function pointe(p,t,x,y,e,C){var tac=e.pointerType==='touch',i=e.pointerId,q=T.dans(C,x,y),k;if(!tac){if(t==='down'&&!p.duo){var j=p.pl[p.moi||0];if(j)ND[0]=sens(C,x-(C.H>C.W?(j.y+.5)*S:X0+(j.x+.5)*S),y-(C.H>C.W?T.HB+W-(X0+(j.x+.5)*S):T.HB+(j.y+.5)*S))}return}
-    if(t==='up'){delete TO[i];return}if(t==='down'){TO[i]={x:x,y:y,k:p.duo&&q[0]>W/2?1:0};return}k=TO[i];if(!k)return;var dx=x-k.x,dy=y-k.y;if(Math.hypot(dx,dy)>20){ND[k.k]=sens(C,dx,dy);k.x=x;k.y=y}}
+    if(t==='up'){delete TO[i];return}if(t==='down'){TO[i]={x:x,y:y,k:p.duo&&q[0]>W/2?1:0};return}k=TO[i];if(!k){TO[i]={x:x,y:y,k:p.duo&&q[0]>W/2?1:0};return}var dx=x-k.x,dy=y-k.y;if(Math.hypot(dx,dy)>20){ND[k.k]=sens(C,dx,dy);k.x=x;k.y=y}}
 
   /* ---------- salon ---------- */
   var MODR={points:{tun:1,fruit:1},chasse:{chasse:1,sf:1},nuit:{nuit:1,tun:1},vol:{vol:1}},SV='<svg viewBox="0 0 64 34" aria-hidden="true">',CQ=function(c,x){return '<path class="'+c+'" d="M'+x+' 17L'+(x+11)+' 9A14 14 0 1 0 '+(x+11)+' 25z"/>'};

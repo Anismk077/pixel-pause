@@ -123,7 +123,7 @@
     var v=T.victoire(C,k,DIF[d],d,p.ok,'Pong');return {t:p.ok?'Tu bats '+Q.BOT[d]+' !':Q.BOT[d]+' gagne',h:Q.stats([[p.sc[0]+' – '+p.sc[1],'points'],v]),b:'Revanche',ok:p.ok,v:p.ok}}
   var VI=[null,null],DO={};
   function entree(C,p){var Z=C.keys;function un(k,a){var y=0,v=C.H>C.W;if(a!==1){if(Z.KeyW||Z.KeyZ||v&&(Z.KeyA||Z.KeyQ))y--;if(Z.KeyS||v&&Z.KeyD)y++}if(a!==0){if(Z.ArrowUp||v&&Z.ArrowLeft)y--;if(Z.ArrowDown||v&&Z.ArrowRight)y++}if(y){VI[k]=null;return {dy:y}}return VI[k]!=null?{y:Math.round(VI[k])}:{}}return p.duo?[un(0,0),un(1,1)]:[un(0,2)]}
-  function pointe(p,t,x,y,e,C){var q=T.dans(C,x,y),k=0,i=e.pointerId;if(e.pointerType==='touch'){if(t==='up'){delete DO[i];return}if(t==='down')DO[i]=p.duo&&q[0]>W/2?1:0;if(DO[i]==null)return;k=DO[i]}else if(p.duo)return;VI[k]=q[1]}
+  function pointe(p,t,x,y,e,C){var q=T.dans(C,x,y),k=0,i=e.pointerId;if(e.pointerType==='touch'){if(t==='up'){delete DO[i];return}if(t==='down'||DO[i]==null)DO[i]=p.duo&&q[0]>W/2?1:0;k=DO[i]}else if(p.duo)return;VI[k]=q[1]}
 
   /* ---------- salon ---------- */
   var MODR={normal:{},bal:{bal:2},bonus:{bonus:1},bri:{bri:1}},SV='<svg viewBox="0 0 64 34" aria-hidden="true">';
