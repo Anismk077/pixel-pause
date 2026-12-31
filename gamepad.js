@@ -253,12 +253,13 @@
     plane:{mv:[ARROWS],a:['Space'],rt:['Space'],rb:['ShiftLeft'],b:['ShiftLeft'],rs:'cursor'},
     /* Casino : A valide, B rester / suivre, X carte, Y double / relance */
     bj:{mv:[ARROWS],a:['Space'],b:['KeyS'],x:['KeyH'],y:['KeyD'],lb:['Digit2'],rb:['Digit4'],rs:'cursor'},
-    poker:{mv:[ARROWS],a:['Space'],b:['KeyF'],x:['KeyC'],y:['KeyR'],lb:['KeyA'],rs:'cursor'},
+    poker:{mv:[ARROWS],a:['Space'],b:['KeyF'],x:['KeyC'],y:['KeyR'],lb:['KeyT'],rs:'cursor'},
+    roue:{mv:[ARROWS],a:['Space'],rs:'cursor'},
     /* Memory : la croix ou le stick choisit la carte, A (ou RT) la retourne */
     memory:{mv:[ARROWS],a:['Space'],rs:'cursor'},
     /* Débouche moi : la croix choisit une voiture, A l'attrape (puis la croix la fait glisser), B annule, X indice, Y recommence, LB carte */
     debouche:{mv:[ARROWS],a:['Space'],b:['KeyU'],x:['KeyH'],y:['KeyR'],lb:['KeyM'],rb:['KeyP'],rs:'cursor'},
-    rr:{mv:[ARROWS],a:['Space'],b:['KeyP'],x:['KeyR'],lb:['Digit2'],rb:['Digit4'],rs:'cursor'}
+    rr:{mv:[ARROWS],a:['Space'],b:['KeyP'],x:['KeyB'],lb:['Digit1'],rb:['Digit2'],rs:'cursor'}
   };
   /* jeux en vue à la souris capturée : le stick droit tourne la caméra, RT = clic gauche, LT = clic droit */
   var LOOKDEF={mv:[WASD],a:['Space'],b:['KeyE'],x:['KeyR'],y:['@wheel'],lb:['KeyC'],rb:['ShiftLeft'],l3:['ShiftLeft'],rt:['@lmb'],lt:['@rmb'],rs:'look'};
@@ -277,9 +278,10 @@
     hoops:[['Stick','Bouger'],['A','Sauter'],['X ou RT','Tirer'],['B','Passe'],['Y','Contrer']],
     baton:[['Croix / stick','Bouger'],['A ou RT','Coup'],['B','Saut'],['X','Esquive'],['Y','Tour']],
     plane:[['Croix / stick','Piloter'],['A ou RT','Tirer'],['B ou RB','Turbo']],
-    bj:[['A','Valider'],['X','Carte'],['B','Rester'],['Y','Doubler'],['LB / RB','Miser 25 / 100']],
+    bj:[['A','Valider'],['X','Carte'],['B','Rester'],['Y','Doubler'],['LB / RB','Miser 25 / 500']],
     poker:[['A','Suite'],['X','Suivre'],['Y','Relancer'],['B','Se coucher'],['LB','Tapis']],
-    rr:[['A','Valider, tirer'],['X','Barillet'],['B','Passer'],['LB / RB','Miser 25 / 100']],
+    roue:[['A','Lancer, freiner'],['Croix / stick','Choisir le jeton'],['Stick droit + RT','Poser le jeton']],
+    rr:[['A','Commencer, tirer'],['X','Tourner le barillet'],['B','Passer'],['LB / RB','Miser 20 / 100']],
     tours:[['LB / RB','Carte précédente / suivante'],['Stick gauche / croix','Déplacer le viseur'],['A ou RT','Poser la carte'],['B','Annuler'],['X ou Y','Emote'],['Stick droit','Curseur (comme une souris)'],['Start','Pause']]
   };
   /* jeux à plusieurs sur le même écran : une manette par joueur dès qu'il y en a deux */
