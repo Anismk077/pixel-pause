@@ -24,7 +24,6 @@
     {id:'prob',name:'Le plus probable',desc:'Votes entre potes',min:3},
     {id:'snake',name:'Paquet Snake',desc:'2 à 4 serpents',min:2,max:4},
     {id:'draw',name:'Dessine et devine',desc:'Un dessine, les autres devinent',min:2},
-    {id:'quiz',name:'Quiz',desc:'Culture générale, le plus rapide marque',min:2},
     {id:'typing',name:'Course de frappe',desc:'Le même texte pour tous, le plus rapide gagne',min:2},
     {id:'reflex',name:'Réflexes',desc:'Appuie dès que ça devient rouge',min:2},
     {id:'c4',name:'Quatre en ligne',desc:'4 règles au choix, de 2 à 4 joueurs',min:2,max:4},

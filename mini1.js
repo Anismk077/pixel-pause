@@ -53,32 +53,6 @@
     draw:function(S,g){K.bg(g,'#2b2622');var s=110,x0=W/2-2*s-15,y0=H/2-2*s-15;K.box(g,x0-10,y0-10,4*s+50,4*s+50,'#4a4038',null,0,14);
       S.g.forEach(function(v,i){var x=x0+(i%4)*(s+10),y=y0+Math.floor(i/4)*(s+10);K.box(g,x,y,s,s,v?TC[v]||'#141210':'#5b5048',v?INK:null,3,10);if(v)K.txt(g,String(v),x+s/2,y+s/2+2,v<100?52:v<1000?42:32,v>=1024||v===32||v===64||v===512||v===256?CR:INK)})}});
 
-  /* ===== 5. TAPE-TAUPE ===== */
-  PP.mini({id:'mjtaupe',intro:'45 secondes. Tape les taupes qui sortent des trous. Pas les bombes !',keys:'Clic ou toucher · ou les touches <kbd>1</kbd> à <kbd>9</kbd> du pavé',
-    init:function(S){S.h=[];for(var i=0;i<9;i++)S.h.push({s:0,up:0,b:false});S.sp=0},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,45-S.t).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){if(S.t>=45){S.end();return}S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.3,.9-S.t/80);var free=S.h.filter(function(h){return !h.s});if(free.length){var h=K.pick(free);h.s=1;h.up=0;h.life=Math.max(.6,1.4-S.t/60);h.b=Math.random()<.15}}
-      S.h.forEach(function(h){if(h.s===1){h.up=Math.min(1,h.up+dt*6);h.life-=dt;if(h.life<=0)h.s=2}else if(h.s===2){h.up-=dt*6;if(h.up<=0){h.s=0;h.up=0}}})},
-    mouse:function(S,t,x,y){if(t!=='down')return;S.h.forEach(function(h,i){var hx=240+(i%3)*240,hy=130+Math.floor(i/3)*150;if(Math.abs(x-hx)<80&&y>hy-80&&y<hy+40)whack(S,i)})},
-    key:function(S,k,down){if(!down)return;var m=/^(Numpad|Digit)([1-9])$/.exec(k);if(m){var n=+m[2]-1;var map=[6,7,8,3,4,5,0,1,2];whack(S,k.indexOf('Numpad')===0?map[n]:n)}},
-    draw:function(S,g){K.bg(g,'#4f7a3a');S.h.forEach(function(h,i){var x=240+(i%3)*240,y=130+Math.floor(i/3)*150;g.save();g.beginPath();g.rect(x-90,y-120,180,140);g.clip();
-      if(h.up>0){var yy=y+40-h.up*80;if(h.b){K.circ(g,x,yy,34,INK,CR,3);K.line(g,x+16,yy-28,x+26,yy-46,YEL,4)}else{K.circ(g,x,yy,38,'#8a5a3a',INK,3);K.circ(g,x-13,yy-8,6,INK);K.circ(g,x+13,yy-8,6,INK);K.circ(g,x,yy+8,8,'#f29a9a',INK,2);if(h.hit){K.line(g,x-20,yy-14,x-6,yy-2,INK,3);K.line(g,x-20,yy-2,x-6,yy-14,INK,3);K.line(g,x+6,yy-14,x+20,yy-2,INK,3);K.line(g,x+6,yy-2,x+20,yy-14,INK,3)}}}
-      g.restore();g.beginPath();g.ellipse(x,y+22,88,24,0,0,Math.PI*2);g.fillStyle='#2b1d12';g.fill();K.mono(g,String(i+1),x+80,y+40,14,'rgba(241,236,226,.5)')})}});
-  function whack(S,i){var h=S.h[i];if(!h||h.s!==1||h.up<.4)return;if(h.b){S.score=Math.max(0,S.score-20);K.sfx('crash');K.burst(S,240+(i%3)*240,100+Math.floor(i/3)*150,RED,30);S.C.shake(8)}else{S.add(10);K.sfx('hit');K.burst(S,240+(i%3)*240,100+Math.floor(i/3)*150,YEL,12)}h.s=2;h.hit=!h.b;setTimeout(function(){h.hit=false},300)}
-
-  /* ===== 6. ÉCHO : retiens la suite de couleurs ===== */
-  var EC=[RED,YEL,GRN,BLU];
-  function eplay(S){S.ph='show';S.i=0;S.tm=.6}
-  PP.mini({id:'mjecho',intro:'Regarde la suite de couleurs, puis rejoue-la. Une couleur de plus à chaque tour.',keys:'Clic, ou <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd>',
-    init:function(S){S.seq=[K.ri(0,3)];S.lit=-1;eplay(S)},
-    hud:function(S){return '<span>Suite <b>'+S.seq.length+'</b></span><span>'+(S.ph==='show'?'Regarde…':'À toi !')+'</span>'},
-    step:function(S,C,dt){S.tm-=dt;if(S.ph==='show'&&S.tm<=0){if(S.lit>=0){S.lit=-1;S.tm=.15;S.i++;if(S.i>=S.seq.length){S.ph='play';S.i=0}}else{S.lit=S.seq[S.i];S.tm=Math.max(.25,.55-S.seq.length*.02);K.sfx('count')}}
-      if(S.ph==='play'&&S.lit>=0&&S.tm<=0)S.lit=-1},
-    key:function(S,k,down){if(!down)return;var m=/^(Digit|Numpad)([1-4])$/.exec(k);if(m)press(S,+m[2]-1)},
-    mouse:function(S,t,x,y){if(t!=='down')return;var i=(x<W/2?0:1)+(y<H/2?0:2);press(S,i)},
-    draw:function(S,g){K.bg(g,INK);for(var i=0;i<4;i++){var x=W/2-250+(i%2)*260,y=30+Math.floor(i/2)*250;K.box(g,x,y,240,230,EC[i],CR,S.lit===i?8:2,20);if(S.lit!==i){g.fillStyle='rgba(20,18,16,.55)';K.rr(g,x,y,240,230,20);g.fill()}K.txt(g,String(i+1),x+120,y+118,60,INK)}}});
-  function press(S,i){if(S.ph!=='play')return;S.lit=i;S.tm=.2;if(S.seq[S.i]===i){K.sfx('hit');S.i++;if(S.i>=S.seq.length){S.score=S.seq.length;S.seq.push(K.ri(0,3));S.ph='wait';setTimeout(function(){if(!S.over)eplay(S)},700)}}else{S.C.shake(8);S.end('Tu as retenu une suite de <b>'+S.score+'</b> couleurs.')}}
-
   /* ===== 7. INTERRUPTEURS : éteins toutes les lampes ===== */
   function lflip(S,i){var r=Math.floor(i/5),c=i%5;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<5&&cc>=0&&cc<5)S.L[rr*5+cc]^=1})}
   function lnew(S){S.L=[];for(var i=0;i<25;i++)S.L.push(0);var n=2+S.lv*2;for(var k=0;k<n;k++)lflip(S,K.ri(0,24));if(S.L.every(function(v){return !v}))lflip(S,12);S.mv=0}
@@ -157,29 +131,6 @@
     var ch=[r];while(ch.length<4){var f=r+K.pick([-10,-2,-1,1,2,10,K.ri(-6,6)]);if(f>=0&&ch.indexOf(f)<0)ch.push(f)}S.q=a+' '+op+' '+b;S.r=r;S.ch=K.shuffle(ch);S.flash=0}
   /* mjcalcul retiré (v-tri) */
   function cans(S,i){if(S.ch[i]===S.r){S.add(1);S.time+=2;S.ok=true;K.sfx('pickup')}else{S.time-=3;S.ok=false;K.sfx('hurt');S.C.shake(5)}S.flash=.25;cnew(S)}
-
-  /* ===== 13. TIR AUX PIGEONS ===== */
-  PP.mini({id:'mjpigeon',intro:'15 volées de 2 disques. Tu as 3 cartouches par volée. Clique sur les disques en vol !',keys:'Clic ou toucher pour tirer',
-    init:function(S){S.v=0;S.d=[];S.ammo=3;S.wait=1;S.flash=0;S.hits=0},
-    hud:function(S){return '<span>Volée <b>'+Math.min(15,S.v)+' / 15</b></span><span>Disques <b>'+S.hits+'</b></span><span>Cartouches <b>'+'▮'.repeat(S.ammo)+'</b></span>'},
-    step:function(S,C,dt){if(S.flash>0)S.flash-=dt;if(!S.d.length){S.wait-=dt;if(S.wait<=0){if(S.v>=15){S.end('<b>'+S.hits+'</b> disques sur 30 · score <b>'+S.score+'</b>');return}S.v++;S.ammo=3;for(var i=0;i<2;i++){var L=Math.random()<.5;S.d.push({x:L?-20:W+20,y:K.rnd(380,480),vx:(L?1:-1)*K.rnd(260,420)+(S.v*8)*(L?1:-1),vy:-K.rnd(330,420),a:0})}}}
-      S.d=S.d.filter(function(d){d.x+=d.vx*dt;d.y+=d.vy*dt;d.vy+=200*dt;d.a+=dt*10;return d.y<H+40&&d.x>-60&&d.x<W+60&&!d.dead});if(!S.d.length&&S.wait<=0)S.wait=1},
-    mouse:function(S,t,x,y){if(t!=='down'||S.ammo<=0||!S.d.length)return;S.ammo--;S.flash=.08;K.sfx('shoot');S.d.forEach(function(d){if(!d.dead&&K.dist(x,y,d.x,d.y)<34){d.dead=true;S.hits++;S.add(Math.round(10+Math.abs(d.vx)/40));K.burst(S,d.x,d.y,'#ff8a3d',20,260)}})},
-    draw:function(S,g){K.bg(g,'#7cc4f0');K.box(g,0,H-60,W,60,'#4f7a3a');
-      S.d.forEach(function(d){g.save();g.translate(d.x,d.y);g.scale(1,.45+.15*Math.sin(d.a));K.circ(g,0,0,22,'#ff8a3d',INK,3);g.restore()});if(S.flash>0){g.fillStyle='rgba(255,255,255,.25)';g.fillRect(0,0,W,H)}}});
-
-  /* ===== 14. REBOND : monte de plateforme en plateforme ===== */
-  PP.mini({id:'mjrebond',intro:'Ta balle rebondit toute seule. Dirige-la pour monter le plus haut possible. Ne tombe pas !',keys:'<kbd>←</kbd><kbd>→</kbd> ou la souris (les bords se rejoignent)',
-    init:function(S){S.p=[];for(var i=0;i<9;i++)S.p.push({x:i?K.rnd(0,W-110):W/2-55,y:H-30-i*65,w:110,m:0});S.b={x:W/2,y:H-80,vy:-640};S.cam=0;S.mx=null},
-    step:function(S,C,dt){var v=lr(C);if(v)S.mx=null;var b=S.b;if(S.mx!=null)b.x+=K.clamp(S.mx-b.x,-650*dt,650*dt);else b.x+=v*480*dt;if(b.x<0)b.x+=W;if(b.x>W)b.x-=W;
-      var oy=b.y;b.vy+=1300*dt;b.y+=b.vy*dt;if(b.vy>0)S.p.forEach(function(p){if(oy+14<=p.y&&b.y+14>=p.y&&b.x>p.x-6&&b.x<p.x+p.w+6){b.vy=p.s?-1000:-640;b.y=p.y-14;K.sfx(p.s?'boost':'ui')}});
-      S.p.forEach(function(p){if(p.m){p.x+=p.m*dt;if(p.x<0||p.x>W-p.w)p.m=-p.m}});
-      var top=H*.4;if(b.y<top){var d=top-b.y;b.y=top;S.cam+=d;S.p.forEach(function(p){p.y+=d})}
-      S.p=S.p.filter(function(p){return p.y<H+20});while(S.p.length<9){var hi=Math.min.apply(null,S.p.map(function(p){return p.y})),lv=S.cam/3000;S.p.push({x:K.rnd(0,W-110),y:hi-K.rnd(55,80+lv*20),w:Math.max(60,110-lv*10),m:Math.random()<Math.min(.5,lv*.2)?K.rnd(60,140):0,s:Math.random()<.08})}
-      S.score=Math.floor(S.cam/10);if(b.y>H+30){K.sfx('die');S.end('Hauteur <b>'+S.score+'</b> m')}},
-    mouse:function(S,t,x){if(t==='move')S.mx=x},
-    draw:function(S,g){K.bg(g,'#f1ece2');g.strokeStyle='rgba(20,18,16,.07)';g.lineWidth=1;for(var y=(S.cam%40);y<H;y+=40){g.beginPath();g.moveTo(0,y);g.lineTo(W,y);g.stroke()}
-      S.p.forEach(function(p){K.box(g,p.x,p.y,p.w,12,p.s?RED:p.m?BLU:GRN,INK,3,5)});K.circ(g,S.b.x,S.b.y,14,YEL,INK,3)}});
 
   /* ===== 15. CAILLASSE : vaisseau contre rochers ===== */
   function cmk(x,y,s){var a=Math.random()*6.283,v=K.rnd(40,110)*(4-s)/2;var pts=[];for(var i=0;i<10;i++)pts.push(K.rnd(.75,1.1));return {x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,s:s,r:s*16,pts:pts,a:0,va:K.rnd(-1,1)}}

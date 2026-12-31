@@ -2,7 +2,7 @@
 (function(){
   var S=[['solo','Solo','Bats ton record']],SALON=['online','Entre potes','Tout le salon joue, le meilleur gagne'],
     /* vrais duels entre joueurs (d.vs dans le jeu) */
-    VS={mjmorpion:1,mjwestern:1,mjpfc:1,mjothello:1,mjpoints:1,m3petanque:1,m3volley:1},DUEL=['online','Entre potes','Un contre un, le gagnant reste'];
+    VS={mjmorpion:1,mjpfc:1,mjothello:1,mjpoints:1,m3petanque:1,m3volley:1},DUEL=['online','Entre potes','Un contre un, le gagnant reste'];
   function g(id,n,sub,modes,pl,cat){var m=(modes||S).concat([VS[id]?DUEL:SALON]);return {id:id,n:n,sub:sub,pl:VS[id]?'1–2':'1–8',cat:'mini solo tel'+(cat?' '+cat:''),modes:m}}
   var IA=[['solo','Contre l\'ordi','Un adversaire coriace'],['facile','Ordi facile','Il fait des erreurs'],['duel','2 joueurs','Même écran, chacun son tour']];
   function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat=o.cat.replace('mini solo','mini solo 3d perso');return o}
@@ -11,14 +11,10 @@
     g('mjpanier','Panier','Adresse · attrape les fruits, pas les bombes'),
     g('mjcible','Cible','Précision · 30 secondes de tir à la souris'),
     g('mjfusion','Fusion','Réflexion · fais glisser et additionne jusqu\'à 2048'),
-    g('mjtaupe','Tape-taupe','Réflexes · 45 secondes, gare aux bombes'),
-    g('mjecho','Écho','Mémoire · retiens la suite de couleurs'),
     g('mjinter','Interrupteurs','Casse-tête · éteins toutes les lampes'),
     g('mjtaquin','Taquin','Casse-tête · remets 1 à 15 dans l\'ordre'),
     g('mjmorpion','Morpion','Duel · 3 manches gagnantes',IA,'1–2','pc'),
     g('mjpfc','Pierre feuille ciseaux','Duel · l\'ordi apprend tes habitudes'),
-    g('mjpigeon','Tir aux pigeons','Adresse · 15 volées, 3 cartouches'),
-    g('mjrebond','Rebond','Arcade · monte de plateforme en plateforme'),
     g('mjcaillasse','Caillasse','Arcade · ton vaisseau contre les rochers'),
     g('mjhaies','Saute-haies','Course · saute les haies, évite les oiseaux'),
     g('mjchrono','Pile 10 secondes','Feeling · arrête le chrono à l\'aveugle'),
@@ -30,24 +26,15 @@
     g('mjbuche','Bûche','Adresse · plante les couteaux dans la bûche'),
     g('mjsudoku','Sudoku','Réflexion · grilles générées à l\'infini',[['facile','Facile','Beaucoup de chiffres donnés'],['solo','Moyen','Le classique'],['dur','Difficile','Très peu d\'indices']]),
     g('mjmot','Mot mystère','Mots · 5 lettres, 6 essais'),
-    g('mjglouton','Glouton','Arcade · mange les petites bulles, fuis les grosses'),
-    g('mjlaser','Lasers','Esquive · les lasers balaient l\'arène'),
-    g('mjpasserelle','Passerelle','Adresse · fais pousser le pont pile à la bonne taille'),
-    g('mjcorde','Corde à sauter','Rythme · saute quand la corde passe'),
-    g('mjcrepes','Crêpes','Cuisine · retourne et sers au bon moment'),
     g('mjbouclier','Bouclier','Arcade · protège les villes des missiles'),
     g('mjtraversee','Traversée','Arcade · la route puis la rivière'),
-    g('mjwestern','Western','Duel · dégaine au signal',[['solo','Contre les bandits','De plus en plus rapides'],['duel','2 joueurs','A contre L, même clavier']],'1–2','pc'),
     g('mjinondation','Inondation','Casse-tête · remplis la grille d\'une couleur'),
-    g('mjballons','Ballons','Réflexes · éclate-les avant qu\'ils s\'envolent'),
     g('mjrythme','Rythme','Musique · 4 colonnes, D F J K'),
     g('mjalunissage','Alunissage','Pilotage · pose le module en douceur'),
     g('mjsquash','Squash','Réflexes · renvoie la balle contre le mur'),
     g('mjparking','Créneau','Adresse · gare la voiture sans rien toucher'),
     g('mjaiguillage','Aiguillage','Réflexion · chaque train dans sa gare'),
     g('mjburger','Burger','Adresse · attrape la commande dans l\'ordre'),
-    g('mjluge','Luge','Course · passe entre les drapeaux'),
-    g('mjmouches','Mouches','Réflexes · écrase les mouches, pas les abeilles'),
     g('mjtuiles','Touches noires','Rythme · tape la tuile noire la plus basse'),
     g('mjzigzag','Zigzag','Réflexes · reste sur le chemin'),
     g('mjorbite','Orbite','Arcade · change d\'orbite au bon moment'),
