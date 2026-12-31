@@ -1,0 +1,2 @@
+/* Pixel Pause — Inondation : le nombre de coups d'une bonne solution, pour chacun des 120 niveaux (0 = duel). Calculé par solution() d'inonde.js : à refaire si les niveaux changent (vider ce tableau, puis lire niveau(n).r.par). */
+window.PP_INONDE=[4,4,5,3,4,0,7,5,5,5,7,0,10,9,8,8,9,0,9,9,11,14,10,0,6,5,7,8,7,0,9,9,11,9,9,0,5,7,5,9,7,0,5,5,6,5,9,0,13,14,14,14,15,0,16,20,10,20,19,0,7,11,10,12,12,0,13,11,11,14,13,0,8,10,9,10,11,0,10,14,12,12,14,0,12,13,12,15,12,0,12,14,12,15,15,0,10,13,11,13,10,0,12,15,24,15,13,0,23,11,7,13,11,0,17,19,31,15,10,0];

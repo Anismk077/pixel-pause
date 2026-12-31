@@ -8,7 +8,7 @@
   function g3(id,n,sub,modes,pl,cat){var o=g(id,n,sub,modes,pl,cat);o.cat=o.cat.replace('mini solo','mini solo 3d perso');return o}
   window.MINI_LIST=[
     g('mjfusion','Fusion','Réflexion · fais glisser et additionne jusqu\'à 2048'),
-    g('mjinter','Interrupteurs','Casse-tête · éteins toutes les lampes'),
+    g('mjinter','Interrupteurs','Casse-tête · 120 niveaux, éteins toutes les ampoules',[['solo','Solo','120 niveaux, robot, mini-jeux'],['online','Entre potes','4 règles au choix, jusqu\'à 8']],'1–8','pc'),
     g('mjtaquin','Taquin','Casse-tête · remets 1 à 15 dans l\'ordre'),
     g('mjmorpion','Morpion','Duel · 3 manches gagnantes',IA,'1–2','pc'),
     g('mjequilibre','Équilibre','3D · funambule entre les toits'),
@@ -17,9 +17,9 @@
     g('mjmot','Mot mystère','Mots · 5 lettres, 6 essais'),
     g('mjbouclier','Bouclier','Arcade · protège les villes des missiles'),
     g('mjtraversee','Traversée','Arcade · la route puis la rivière'),
-    g('mjinondation','Inondation','Casse-tête · remplis la grille d\'une couleur'),
-    g('mjrythme','Rythme','Musique · 4 colonnes, D F J K'),
-    g('mjaiguillage','Aiguillage','Réflexion · chaque train dans sa gare'),
+    g('mjinondation','Inondation','Casse-tête · 120 niveaux, remplis la grille d\'une couleur',[['solo','Solo','120 niveaux, robot, mini-jeux'],['online','Entre potes','4 règles au choix, jusqu\'à 8']],'1–8','pc'),
+    g('mjrythme','Rythme','Musique · 120 niveaux, 22 airs connus',[['solo','Solo','120 niveaux, robot, mini-jeux'],['online','Entre potes','4 règles au choix, jusqu\'à 8']],'1–8','pc'),
+    g('mjaiguillage','Aiguillage','Réflexion · 120 niveaux, chaque train dans sa gare',[['solo','Solo','120 niveaux, robot, mini-jeux'],['online','Entre potes','4 règles au choix, jusqu\'à 8']],'1–8','pc'),
     g('mjsolitaire','Solitaire','Casse-tête · finis avec une seule bille'),
     g('mjothello','Othello','Duel · retourne les pions de l\'ordi'),
     g('mjpoints','Points et carrés','Duel · ferme les carrés avant l\'ordi'),

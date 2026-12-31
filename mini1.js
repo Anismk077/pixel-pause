@@ -20,17 +20,6 @@
     draw:function(S,g){K.bg(g,'#2b2622');var s=110,x0=W/2-2*s-15,y0=H/2-2*s-15;K.box(g,x0-10,y0-10,4*s+50,4*s+50,'#4a4038',null,0,14);
       S.g.forEach(function(v,i){var x=x0+(i%4)*(s+10),y=y0+Math.floor(i/4)*(s+10);K.box(g,x,y,s,s,v?TC[v]||'#141210':'#5b5048',v?INK:null,3,10);if(v)K.txt(g,String(v),x+s/2,y+s/2+2,v<100?52:v<1000?42:32,v>=1024||v===32||v===64||v===512||v===256?CR:INK)})}});
 
-  /* ===== 7. INTERRUPTEURS : éteins toutes les lampes ===== */
-  function lflip(S,i){var r=Math.floor(i/5),c=i%5;[[0,0],[1,0],[-1,0],[0,1],[0,-1]].forEach(function(d){var rr=r+d[0],cc=c+d[1];if(rr>=0&&rr<5&&cc>=0&&cc<5)S.L[rr*5+cc]^=1})}
-  function lnew(S){S.L=[];for(var i=0;i<25;i++)S.L.push(0);var n=2+S.lv*2;for(var k=0;k<n;k++)lflip(S,K.ri(0,24));if(S.L.every(function(v){return !v}))lflip(S,12);S.mv=0}
-  PP.mini({id:'mjinter',intro:'Chaque clic allume ou éteint une lampe et ses 4 voisines. Éteins toute la grille. Les niveaux deviennent plus durs. 3 minutes.',keys:'Clic ou toucher',
-    init:function(S){S.lv=1;lnew(S)},
-    hud:function(S){return '<span>Niveau <b>'+S.lv+'</b></span><span>Coups <b>'+S.mv+'</b></span><span>Temps <b>'+Math.max(0,180-S.t).toFixed(0)+'</b></span>'},
-    step:function(S){if(S.t>=180)S.end('Tu as réussi <b>'+S.score+'</b> grilles.')},
-    mouse:function(S,t,x,y){if(t!=='down')return;var c=Math.floor((x-W/2+225)/90),r=Math.floor((y-45)/90);if(c<0||c>4||r<0||r>4)return;lflip(S,r*5+c);S.mv++;K.sfx('ui');
-      if(S.L.every(function(v){return !v})){S.score++;S.C.win();S.lv++;K.sfx('win');S.C.pop('Bravo !');lnew(S)}},
-    draw:function(S,g){K.bg(g,'#1b1a2a');S.L.forEach(function(v,i){var x=W/2-225+(i%5)*90,y=45+Math.floor(i/5)*90;K.box(g,x+5,y+5,80,80,v?YEL:'#2e2c44',INK,3,12);if(v)K.circ(g,x+45,y+45,16,'#fff6c8')})}});
-
   /* ===== 8. TAQUIN : remets les nombres dans l'ordre ===== */
   function tnew(S){S.p=[];for(var i=1;i<16;i++)S.p.push(i);S.p.push(0);for(var k=0;k<300;k++){var z=S.p.indexOf(0),n=tnb(z);tswap(S,K.pick(n),z)}S.mv=0}
   function tnb(z){var r=Math.floor(z/4),c=z%4,o=[];if(r>0)o.push(z-4);if(r<3)o.push(z+4);if(c>0)o.push(z-1);if(c<3)o.push(z+1);return o}
