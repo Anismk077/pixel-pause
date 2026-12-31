@@ -15,7 +15,6 @@
   /* manettes pour les jeux arcade qui se jouaient au clavier */
   var VP={
     maze:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','SAUT'],['x','ShiftLeft','SPRINT'],['x','KeyM','CARTE']],
-    saut:[['l','ArrowLeft','◀'],['r','ArrowRight','▶'],['u','ArrowUp','▲'],['d','ArrowDown','▼'],['x','Space','SAUT'],['x','KeyF','FEU']],
     hoops:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','KeyJ','TIR'],['x','Space','SAUT'],['x','KeyR','PASSE'],['x','KeyF','CONTRE'],['x','KeyE','E']],
     /* v66 : casino — gros boutons sous le jeu quand le téléphone est en hauteur */
     bj:[['x','Digit2','+25'],['x','Digit4','+100'],['x','Space','OK'],['x','KeyH','CARTE'],['x','KeyS','RESTER'],['x','KeyD','×2']],

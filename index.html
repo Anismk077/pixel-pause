@@ -50,6 +50,7 @@
 <link rel="stylesheet" href="garde.css?v=1">
 <link rel="stylesheet" href="memory.css?v=1">
 <link rel="stylesheet" href="grilles.css?v=2">
+<link rel="stylesheet" href="saut.css?v=1">
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
 <link rel="stylesheet" href="lite.css?v=1.2m1">
 <link rel="stylesheet" href="propre.css?v=230">
@@ -312,6 +313,7 @@
 <script src="garde-en.js?v=1"></script>
 <script src="grilles-en.js?v=1"></script>
 <script src="terrain-en.js?v=1"></script>
+<script src="saut-en.js?v=1"></script>
 <script src="langue.js?v=253"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
@@ -320,7 +322,7 @@
 <script src="perf.js?v=220"></script>
 <script src="lots.js?v=1"></script>
 <script src="mini-list.js?v=280"></script>
-<script src="arcade-list.js?v=271"></script>
+<script src="arcade-list.js?v=272"></script>
 <script src="libres.js?v=241"></script>
 <script src="core.js?v=230"></script>
 <script src="sfx.js?v=7.0"></script>
@@ -330,18 +332,18 @@
 <script src="perso.js?v=220"></script>
 <script src="cloud.js?v=11.2"></script>
 <script src="stats.js?v=253"></script>
-<script src="scores.js?v=281"></script>
+<script src="scores.js?v=282"></script>
 <script src="classement.js?v=223"></script>
 <script src="duel.js?v=1.2"></script>
 <script src="pouvoirs.js?v=246"></script>
-<script src="room.js?v=271"></script>
+<script src="room.js?v=272"></script>
 <script src="account.js?v=10.4m2"></script>
 <script src="friends.js?v=2.0"></script>
 <script src="hub.js?v=213"></script>
 <script src="track.js?v=2.3"></script>
 <script src="admin.js?v=214"></script>
 <script src="soutien.js?v=3.1"></script>
-<script src="touch.js?v=281"></script>
+<script src="touch.js?v=282"></script>
 <script src="settings.js?v=221"></script>
 <script src="imposteur.js?v=7.2"></script>
 <script src="probable.js?v=7.0r1"></script>
@@ -380,7 +382,6 @@
 <script src="cisco-missions.js?v=1.0"></script>
 <script src="cisco-vm.js?v=230"></script>
 <script src="cisco.js?v=230"></script>
-<script src="saut.js?v=230"></script>
 <script src="volt.js?v=230"></script>
 <script src="arena.js?v=230"></script>
 <script src="casino.js?v=230"></script>
@@ -391,7 +392,7 @@
 <script src="mini.js?v=230"></script>
 <script src="skins.js?v=280"></script>
 <script src="fonds.js?v=280"></script>
-<script src="aventure.js?v=281"></script>
+<script src="aventure.js?v=282"></script>
 <script src="mini1.js?v=270"></script>
 <script src="mini2.js?v=230"></script>
 <script src="mini3.js?v=270"></script>
@@ -442,6 +443,9 @@
 <script src="hockey.js?v=1"></script>
 <script src="snake.js?v=270"></script>
 <script src="tanks.js?v=1"></script>
+<script src="saut-moteur.js?v=1"></script>
+<script src="saut-dessin.js?v=1"></script>
+<script src="saut.js?v=270"></script>
 <script src="basket3d.js?v=240"></script>
 <script src="shop.js?v=244"></script>
 <script>PP.arcadeRun()</script>
@@ -449,7 +453,7 @@
 <script src="regarde.js?v=1"></script>
 <script src="souris.js?v=280"></script>
 <script src="anim.js?v=211"></script>
-<script src="survol.js?v=261"></script>
+<script src="survol.js?v=262"></script>
 <script src="boot.js?v=250"></script>
 <script src="gamepad.js?v=280"></script>
 <script src="duo.js?v=1.0"></script>
