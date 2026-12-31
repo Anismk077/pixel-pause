@@ -2,7 +2,7 @@
 
 # PIXEL PAUSE.
 
-**114 jeux jouables dans le navigateur, seul, sur le même clavier ou entre potes en ligne.**
+**112 jeux jouables dans le navigateur, seul, sur le même clavier ou entre potes en ligne.**
 
 [![Site en ligne](https://img.shields.io/badge/site-pixelpause.fr-111111?style=for-the-badge)](https://pixelpause.fr)
 [![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)](#stack-technique)
@@ -41,7 +41,7 @@
 Pixel Pause est un site de jeux que j'ai conçu et développé seul, de l'idée à la mise en ligne.
 L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que ce soit, sur PC comme sur téléphone, et jouer avec ses amis grâce à un simple code de salon.
 
-- **114 jeux** (dont 54 mini-jeux, 27 en 3D avec ton perso) : FPS en 3D, course de karts, tower defense, jeux d'ambiance, échecs, casino…
+- **112 jeux** (dont 54 mini-jeux, 27 en 3D avec ton perso) : FPS en 3D, course de karts, tower defense, jeux d'ambiance, échecs, casino…
 - **Multijoueur en ligne** : salons à code, chat, invitations, votes pour le prochain jeu.
 - **Comptes en ligne** : inscription, personnage 3D personnalisable, amis, messages privés, classements.
 - **Aucun framework, aucune étape de build** : du HTML, du CSS et du JavaScript écrits à la main, servis tels quels par GitHub Pages.
@@ -79,9 +79,9 @@ L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que
 |---|---|
 | **Action et 3D** | Zone Morte, Fight Arena, Voltige, Survie, Avion 3D, Labyrinthe 3D, Coup de Bâton, Bitume, Néon Rush |
 | **Course et sport** | Pixel Kart, Foot 2v2, Sumo Arena, Tennis 3D, Basket 3D, Bowling 3D, Mini-golf 3D, Tir à l'arc 3D, Billard, Air Hockey |
-| **Entre potes** | Mot imposteur, Le plus probable, Dessine et devine, Réflexes, Course de frappe, Dernier Debout, Devine où, Quand et où |
+| **Entre potes** | Mot imposteur, Dessine et devine, Réflexes, Course de frappe, Dernier Debout, Devine où, Quand et où |
 | **Stratégie et réflexion** | DEFEND MONTREUIL, Guerre des Tours, Échecs, Quatre en ligne, Bataille navale, Démineur, Memory, Blocs, Potions, Débouche moi, Câbles |
-| **Arcade** | Paquet Snake, Serpents, Saute-Pixel, Casse-Briques Néon, Pong néon, Tanks, Envol, Tour Infinie, Marzoukeur |
+| **Arcade** | Paquet Snake, Serpents, Saute-Pixel, Casse-Briques Néon, Pong néon, Tanks, Tour Infinie, Marzoukeur |
 | **Casino (jetons fictifs)** | Blackjack, Poker Texas Hold'em, La Roue, Roulette russe |
 | **Mini-jeux 3D avec ton perso (30)** | Parachute, Pont de verre, Escalade, Boules de neige, Tirs au but, Marteau de foire, Trampoline, Curling, Plongeon… |
 | **Mini-jeux 2D (20)** | Invasion, Croque-points, Othello, Yams, Mots mêlés, Sudoku, Traversée… tous jouables en salon |
@@ -213,7 +213,7 @@ Le fichier `CNAME` relie le site au domaine **pixelpause.fr**, avec HTTPS activ�
 
 | Compétence | Dans ce projet |
 |---|---|
-| Concevoir et développer une solution applicative | Site complet, 114 jeux, architecture modulaire un fichier par jeu |
+| Concevoir et développer une solution applicative | Site complet, 112 jeux, architecture modulaire un fichier par jeu |
 | Gérer le patrimoine informatique | Versionnage Git, numéros de version des fichiers, gestion du cache |
 | Mettre à disposition un service informatique | Hébergement GitHub Pages, nom de domaine, DNS, HTTPS |
 | Travailler en mode projet | Évolutions par versions successives, audit des bugs, corrections suivies |

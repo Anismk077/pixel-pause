@@ -1,4 +1,4 @@
-/* Pixel Pause — base commune des jeux de soirée (Mot imposteur, Le plus probable, Dessine et devine).
+/* Pixel Pause — base commune des jeux de soirée (Mot imposteur, Dessine et devine).
    PP_FETE(o) s'occupe du menu, de la préparation (prénoms ou salon, réglages), des chronos, de l'envoi à chacun de SA vue, et de l'écran de fin.
    Le chef du salon (ou l'appareil, quand on joue sur un seul écran) garde la vraie partie G ; chaque joueur ne reçoit que ce qu'il a le droit de voir.
    Un jeu donne : o.lance(A,joueurs,reg) crée la partie, o.vue(G,id) = ce que voit un joueur, o.recoit(G,id,a) = une action, o.peint(E,A) = le HTML. */
