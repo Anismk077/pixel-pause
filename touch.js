@@ -17,10 +17,6 @@
     maze:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','SAUT'],['x','ShiftLeft','SPRINT'],['x','KeyM','CARTE']],
     hoops:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','KeyJ','TIR'],['x','Space','SAUT'],['x','KeyR','PASSE'],['x','KeyF','CONTRE'],['x','KeyE','E']],
     /* v66 : casino — gros boutons sous le jeu quand le téléphone est en hauteur */
-    bj:[['x','Digit2','+25'],['x','Digit4','+100'],['x','Space','OK'],['x','KeyH','CARTE'],['x','KeyS','RESTER'],['x','KeyD','×2']],
-    poker:[['x','KeyF','COUCHER'],['x','KeyC','SUIVRE'],['x','KeyR','RELANCE'],['x','KeyA','TAPIS'],['x','Space','SUITE']],
-    roue:[['x','Space','LANCER']],
-    rr:[['x','Digit2','+25'],['x','Digit4','+100'],['x','Space','OK<br>TIRER'],['x','KeyR','BARILLET'],['x','KeyP','PASSER']],
     /* v69 : Bitume — joystick pour marcher ou conduire, monter dans une voiture, frapper ou freiner */
     /* v89 : Avion, Tennis et Coup de Bâton */
     plane:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','TIR'],['x','ShiftLeft','TURBO']],
@@ -48,7 +44,6 @@
     escalade:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','Space','SAUT'],['x','KeyE','ACTION'],['x','KeyX','LÂCHER']],
     arch:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','Space','SAUT'],['x','ShiftLeft','SPRINT']]
   };
-  var CAS={bj:1,poker:1,roue:1,rr:1};
   var KEY={KeyW:'z',KeyA:'q',KeyS:'s',KeyD:'d',Space:' ',ArrowUp:'ArrowUp',ArrowDown:'ArrowDown',ArrowLeft:'ArrowLeft',ArrowRight:'ArrowRight'};
   function fire(type,code){try{document.dispatchEvent(new KeyboardEvent(type,{code:code,key:KEY[code]||code,bubbles:true}))}catch(e){}}
   /* jeux à la première personne : ils lisent une souris « capturée » que le téléphone n'a pas, on la leur simule (voir gamepad.js) */
@@ -65,7 +60,7 @@
   })();
   Object.keys(VP).forEach(function(id){
     var v=document.getElementById('v-'+id),st=v&&v.querySelector('.stage.wide');if(!st)return;
-    var p=document.createElement('div');p.className='pad vpad'+(CAS[id]?' cas':'');
+    var p=document.createElement('div');p.className='pad vpad';
     p.innerHTML=VP[id].map(function(b){return '<button type="button" data-code="'+b[1]+'" data-dir="'+b[0]+'"'+(b[0]==='x'?' class="fire"':'')+'>'+b[2]+'</button>'}).join('');
     var bar=st.nextElementSibling&&st.nextElementSibling.classList.contains('stage-bar')?st.nextElementSibling:st;bar.parentNode.insertBefore(p,bar.nextSibling);
     p.querySelectorAll('button').forEach(function(b){var on=false;
