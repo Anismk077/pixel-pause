@@ -427,6 +427,9 @@ Une bille, un point, et tu rejoues|One ball, one point, and you shoot again
 Une bille, un point, méfie-toi des plots|One ball, one point, watch out for the bumpers
 L'autre équipe est partie|The other team left
 pour # étoiles|for # stars
+L'arène|The arena
+Les vagues|Waves
+Une minute|One minute
 Adresse · # niveaux, #, #, défis, jusqu'à # en salon|Skill · # levels, #-ball, #-ball, challenges, up to # in a room
 Arcade · # niveaux, vole entre les cheminées|Arcade · # levels, fly between the chimneys
 Arène · # niveaux, grandis et piège les autres|Arena · # levels, grow and trap the others
@@ -470,6 +473,7 @@ for(k in E){met(k,E[k]);met(bas(k),bas(E[k]));met('# étoiles : '+bas(k),'# star
 for(k in T)if(/^(Gagne|Finis|Garde|Rate|Ne rate|Rentre toutes|Passe toutes|Abats|Arrive de|Réussis|Atteins|Reste en vie$)/.test(k)&&!/[:.]/.test(k))T['# étoiles : '+bas(k)]='# stars: '+bas(T[k]);
 for(k in R){var r=R[k];croise('Course contre '+k,'Race against '+r,B1);croise('Grande course contre '+k,'Big race against '+r,B1);croise('Duel contre '+k,'Duel with '+r,B2);croise('Grand duel contre '+k,'Big duel with '+r,B2);croise('Match contre '+k,'Match against '+r,B3);croise('Grand match contre '+k,'Big match against '+r,B3);croise('Le vaisseau de '+k,r+"'s ship",B4);croise('Le vaisseau géant de '+k,r+"'s giant ship",B4);T[k+' gagne !']=r+' wins!'}
 UN.forEach(function(u){u=u.split('|');[[u[0],u[2]],[u[1],u[3]]].forEach(function(v){T[v[0]]=v[1];['# X','# X !'].forEach(function(m){T[m.replace('X',v[0])]=m.replace('X',v[1]).replace(' !','!')});T['Record : # '+v[0]]='Best: # '+v[1];T['Il te manquait # '+v[0]]='You were # '+v[1]+' short';for(var g in G){T[v[0]+' à '+g]=v[1]+' in '+G[g];T[v[0]+' au '+g]=v[1]+' in '+G[g]}});T['# '+u[1]+' contre #']='# '+u[3]+' to #'});
+[['Vider la table','Clear the table'],['Le plus loin','The furthest'],['L\'arène','The arena'],['Deux minutes','Two minutes'],['Sans fin','Endless'],['Une seule maison','One last house']].forEach(function(n){[['facile','easy'],['moyen','medium'],['difficile','hard'],['expert','expert']].forEach(function(d){T[n[0]+', '+d[0]]=n[1]+', '+d[1]})});
 T['# / # cheminées']='# / # chimneys';
 for(k in G){T[k+' entre potes']=G[k]+' with friends';T['record à '+k]='best score in '+G[k];T['victoire à '+k]='win at '+G[k];T['niveau réussi à '+k]='level cleared in '+G[k];if(!D[k])T[k]=G[k]}
 for(k in T)if(!D.hasOwnProperty(k))D[k]=T[k]})();

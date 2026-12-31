@@ -26,21 +26,6 @@
 
   /* Bûche : refait dans buche.js */
 
-  /* ===== 26. SUDOKU ===== */
-  function sgen(holes){var b=new Array(81).fill(0);function ok(i,v){var r=Math.floor(i/9),c=i%9;for(var k=0;k<9;k++){if(b[r*9+k]===v||b[k*9+c]===v)return false}var br=r-r%3,bc=c-c%3;for(var a=0;a<3;a++)for(var d=0;d<3;d++)if(b[(br+a)*9+bc+d]===v)return false;return true}
-    function fill(i){if(i===81)return true;var vs=K.shuffle([1,2,3,4,5,6,7,8,9]);for(var j=0;j<9;j++){if(ok(i,vs[j])){b[i]=vs[j];if(fill(i+1))return true}}b[i]=0;return false}fill(0);var sol=b.slice(),idx=K.shuffle(Array.from({length:81},function(_,i){return i}));for(var h=0;h<holes;h++)b[idx[h]]=0;return {p:b,s:sol}}
-  PP.mini({id:'mjsudoku',low:true,intro:function(m){return 'Remplis la grille : chaque ligne, colonne et carré de 3×3 contient les chiffres 1 à 9 une seule fois. Le record est le temps le plus court (secondes).'},keys:'Clic sur une case puis <kbd>1</kbd>–<kbd>9</kbd> (ou le pavé à droite) · <kbd>0</kbd>/<kbd>Suppr</kbd> efface · flèches pour bouger',
-    recKey:function(S){return S.mode},
-    init:function(S){var g=sgen({facile:36,solo:46,dur:54}[S.mode]||46);S.p=g.p;S.sol=g.s;S.fix=g.p.map(function(v){return v>0});S.sel=40;S.err=0},
-    hud:function(S){return '<span>Temps <b>'+Math.floor(S.t)+' s</b></span><span>Erreurs <b>'+S.err+'</b></span>'},
-    key:function(S,k,down){if(!down)return;var m=/^(Digit|Numpad)([0-9])$/.exec(k);if(m)sset(S,+m[2]);if(k==='Backspace'||k==='Delete')sset(S,0);var d={ArrowLeft:-1,ArrowRight:1,ArrowUp:-9,ArrowDown:9}[k];if(d){var n=S.sel+d;if(n>=0&&n<81)S.sel=n}},
-    mouse:function(S,t,x,y){if(t!=='down')return;var c=Math.floor((x-200)/54),r=Math.floor((y-27)/54);if(c>=0&&c<9&&r>=0&&r<9){S.sel=r*9+c;return}if(x>720&&x<900&&y>100&&y<430){var i=Math.floor((y-100)/110)*3+Math.floor((x-720)/60)+1;if(i>=1&&i<=9)sset(S,i)}if(x>720&&x<900&&y>440&&y<500)sset(S,0)},
-    draw:function(S,g){K.bg(g,'#2b2622');K.box(g,200,27,486,486,CR,null);var sr=Math.floor(S.sel/9),sc=S.sel%9,sv=S.p[S.sel];
-      for(var i=0;i<81;i++){var r=Math.floor(i/9),c=i%9,x=200+c*54,y=27+r*54;if(r===sr||c===sc)K.box(g,x,y,54,54,'#e6dccb');if(sv&&S.p[i]===sv)K.box(g,x,y,54,54,'#f3e3a0');if(i===S.sel)K.box(g,x,y,54,54,YEL);if(S.p[i])K.txt(g,String(S.p[i]),x+27,y+29,32,S.fix[i]?INK:S.p[i]===S.sol[i]?'#2d5aa0':RED)}
-      for(var k=0;k<=9;k++){var lw=k%3?1:4;K.line(g,200+k*54,27,200+k*54,513,INK,lw);K.line(g,200,27+k*54,686,27+k*54,INK,lw)}
-      for(var n=1;n<=9;n++){var bx=720+((n-1)%3)*60,by=100+Math.floor((n-1)/3)*110;K.box(g,bx,by,54,100,CR,INK,2,8);K.txt(g,String(n),bx+27,by+52,36,INK)}K.box(g,720,440,174,54,'#4a4540',CR,2,8);K.mono(g,'EFFACER',807,467,16,CR)}});
-  function sset(S,v){if(S.fix[S.sel])return;S.p[S.sel]=v;if(v&&v!==S.sol[S.sel]){S.err++;K.sfx('hurt')}else K.sfx('ui');for(var i=0;i<81;i++)if(S.p[i]!==S.sol[i])return;S.score=Math.round(S.t);S.win('Grille terminée en <b>'+Math.floor(S.t/60)+' min '+Math.round(S.t%60)+' s</b> avec '+S.err+' erreur(s).')}
-
   /* ===== 27. PENDU ===== */
   function pnew(S){S.w=K.pick(WL);S.g={};S.miss=0}
   /* mjpendu retiré (v-tri) */
