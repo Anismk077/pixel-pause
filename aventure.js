@@ -14,9 +14,9 @@
   var T={
     mjfusion:[2600,240,'pts',{n:1}],mjinter:[4,180,'grilles',{n:1}],
     mjtaquin:[170,170,'s',{low:1,n:1}],
-    mjequilibre:[1000,60,'pts'],mjbuche:[42,60,'pts'],mjsudoku:[600,600,'s',{low:1,n:1}],
-    mjmot:[2,200,'mots',{n:1}],mjbouclier:[750,70,'pts'],
-    mjtraversee:[300,60,'pts'],mjinondation:[2,100,'grilles',{n:1}],mjrythme:[900,60,'pts'],
+    mjequilibre:[1000,60,'pts'],mjsudoku:[600,600,'s',{low:1,n:1}],
+    mjmot:[2,200,'mots',{n:1}],
+    mjinondation:[2,100,'grilles',{n:1}],mjrythme:[900,60,'pts'],
     mjaiguillage:[16,60,'trains'],
     mjsolitaire:[25,200,'billes',{n:1,max:31}],mjothello:[33,200,'pions',{n:1,end:1,min:20,max:64}],mjpoints:[1,120,'',{win:1,n:1}],mjyams:[190,240,'pts',{n:1,max:340}],mjmotsmeles:[150,180,'pts',{n:1,max:300}],
     mjcomptebon:[240,240,'pts',{n:1,max:490}],mjinvasion:[850,70,'pts'],mjcroque:[1700,80,'pts'],
@@ -27,8 +27,8 @@
     mjpompiers:[280,120,'pts'],mjserveur:[170,120,'€'],mjbille:[480,120,'pts',{max:1300}],mjbarbouille:[28,75,'%',{max:62}],mjgrenouille:[260,60,'pts'],mjsurf:[800,60,'pts'],m3nuages:[420,60,'pts'],m3ricochets:[240,60,'pts',{n:1}],
     m3chamboule:[900,90,'pts',{max:1900}],m3boxe:[2400,75,'pts'],m3trampoline:[1700,75,'pts'],m3dalles:[230,90,'pts',{n:1}],
     /* grands jeux : g = nom du record donné à C.best (le score n'est connu qu'à la fin), m = modes joués par difficulté */
-    stack:[26,60,'étages',{g:'h',m:['solo']}],bricks:[3200,120,'pts',{g:'pts',m:['solo']}],flap:[24,60,'cheminées',{g:'pts',m:['solo','solo','hard','hard']}],wire:[11,60,'panneaux',{g:'pts',m:['solo'],n:1}],marz:[260,90,'kg',{g:'kg',m:['solo']}],
-    bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}],snakeio:[260,120,'points',{g:'m',m:['solo','solo','big','big']}],pool:[34,240,'coups',{g:'coups',low:1,n:1,m:['solo']}],mines:[70,120,'s',{g:'*',low:1,n:1,m:['easy','easy','mid','mid']}],
+    stack:[26,60,'étages',{g:'h',m:['solo']}],bricks:[3200,120,'pts',{g:'pts',m:['solo']}],wire:[11,60,'panneaux',{g:'pts',m:['solo'],n:1}],marz:[260,90,'kg',{g:'kg',m:['solo']}],
+    bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}],mines:[70,120,'s',{g:'*',low:1,n:1,m:['easy','easy','mid','mid']}],
     pong:[1,90,'',{g:'*',win:1,m:['facile','solo','dur','dur']}]};
   /* grands jeux qui ont déjà leurs propres niveaux : même écran d'accueil, avec leurs modes */
   var SOLO=['maze','bj','poker','roue','rr','navale','plane','baton','tennis'];
