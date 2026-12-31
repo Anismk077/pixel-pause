@@ -15,7 +15,8 @@ const b64=f=>fs.readFileSync(f).toString('base64'),anton=b64(M+'/@fontsource/ant
     await p.addScriptTag({path:M+'/opentype.js/dist/opentype.min.js'});
     /* après opentype, qui laisse traîner un « PP » global */
     await p.evaluate(()=>{window.PP={$:s=>document.querySelector(s),esc:s=>s,key:k=>k,store:()=>0,text:()=>'',t:s=>s,toast(){},games:{}}});
-    await p.addScriptTag({path:site+'/perso.js'});
+    for(const f of ['garderobe.js','sculpte.js','perso-corps.js','perso-visage.js','perso-atours.js','perso.js'])await p.addScriptTag({path:site+'/'+f});
+    await p.evaluate(b=>{const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);PPCorps.charge(u.buffer)},require('zlib').gunzipSync(fs.readFileSync(site+'/perso-pieces-m.bin')).toString('base64'));
     await p.addScriptTag({path:ici+'/studio.js'});
     for(const f of fs.readdirSync(ici).filter(f=>/^scenes-.*\.js$/.test(f)).sort())await p.addScriptTag({path:ici+'/'+f});
     await p.evaluate(f=>studioInit(f),anton);
