@@ -52,6 +52,7 @@
 <link rel="stylesheet" href="grilles.css?v=3">
 <link rel="stylesheet" href="mots.css?v=1">
 <link rel="stylesheet" href="saut.css?v=1">
+<link rel="stylesheet" href="baton.css?v=1">
 <link rel="stylesheet" href="plateaux.css?v=1">
 <link rel="stylesheet" href="soirees.css?v=320">
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
@@ -314,7 +315,7 @@
 'mots-en.js?v=1',
 'champ-en.js?v=1',
 'logique-en.js?v=1',
-'saut-en.js?v=1',
+'saut-en.js?v=1','baton-en.js?v=1',
 'plateaux-en.js?v=1',
 'echecs-en.js?v=1',
 'hextris-en.js?v=1',
@@ -330,7 +331,7 @@
 <script src="perf.js?v=220"></script>
 <script src="lots.js?v=1"></script>
 <script src="mini-list.js?v=330"></script>
-<script src="arcade-list.js?v=331"></script>
+<script src="arcade-list.js?v=333"></script>
 <script src="libres.js?v=242"></script>
 <script src="core.js?v=330"></script>
 <script src="sfx.js?v=7.0"></script>
@@ -340,11 +341,11 @@
 <script src="perso.js?v=220"></script>
 <script src="cloud.js?v=12"></script>
 <script src="stats.js?v=253"></script>
-<script src="scores.js?v=330"></script>
+<script src="scores.js?v=333"></script>
 <script src="classement.js?v=330"></script>
 <script src="duel.js?v=1.2"></script>
-<script src="pouvoirs.js?v=320"></script>
-<script src="room.js?v=330"></script>
+<script src="pouvoirs.js?v=333"></script>
+<script src="room.js?v=333"></script>
 <script src="account.js?v=331"></script>
 <script src="friends.js?v=331"></script>
 <script src="connexion.js?v=1"></script>
@@ -352,7 +353,7 @@
 <script src="track.js?v=2.3"></script>
 <script src="admin.js?v=330"></script>
 <script src="soutien.js?v=3.2"></script>
-<script src="touch.js?v=283"></script>
+<script src="touch.js?v=284"></script>
 <script src="settings.js?v=330"></script>
 <script src="soirees.js?v=320"></script>
 <script src="imposteur-mots.js?v=1"></script>
@@ -396,11 +397,10 @@
 <script src="bitume.js?v=230"></script>
 <script src="avion.js?v=230"></script>
 <script src="tennis.js?v=240"></script>
-<script src="baton.js?v=230"></script>
 <script src="mini.js?v=230"></script>
 <script src="skins.js?v=280"></script>
 <script src="fonds.js?v=330"></script>
-<script src="aventure.js?v=308"></script>
+<script src="aventure.js?v=309"></script>
 <script src="mini2.js?v=302"></script>
 <script src="mini3.js?v=307"></script>
 <script src="mini5.js?v=301"></script>
@@ -498,6 +498,11 @@
 <script src="saut-moteur.js?v=1"></script>
 <script src="saut-dessin.js?v=1"></script>
 <script src="saut.js?v=270"></script>
+<script src="baton-moteur.js?v=1"></script>
+<script src="baton-persos.js?v=1"></script>
+<script src="baton-decors.js?v=1"></script>
+<script src="baton-dessin.js?v=1"></script>
+<script src="baton.js?v=300"></script>
 <script src="basket3d.js?v=240"></script>
 <script src="shop.js?v=244"></script>
 <script>PP.arcadeRun()</script>
@@ -505,7 +510,7 @@
 <script src="regarde.js?v=1"></script>
 <script src="souris.js?v=330"></script>
 <script src="anim.js?v=331"></script>
-<script src="survol.js?v=333"></script>
+<script src="survol.js?v=334"></script>
 <script src="barre.js?v=1"></script>
 <script src="accueil.js?v=2"></script>
 <script src="boot.js?v=330"></script>

@@ -7,7 +7,7 @@
   'use strict';
   var $=PP.$,esc=PP.esc,net=PP.net,sfx=PP.sfx,box=$('room-box'),T=function(s){return PP.t?PP.t(s):s},C=PP.cloud;
   var ONLINE=[
-    {id:'baton',name:'Coup de Bâton',desc:'Bagarre en équipe sur le même chemin',min:1,max:4},
+    {id:'baton',name:'Coup de Bâton',desc:'Aventure en équipe, survie ou duel, jusqu\'à 4',min:1,max:4},
     {id:'shuggers',name:'Space Huggers',desc:'Coop à 4 : rasez les bases ensemble',min:1,max:4},
     {id:'fps',name:'Zone Morte',desc:'Zombies en équipe, on se relève entre potes',min:1,max:8},
     {id:'arena',name:'Fight Arena',desc:'FFA, Battle Royale ou Gun Game entre potes',min:1,max:12},

@@ -26,7 +26,7 @@ PP.pouv=(function(){
     mjbouclier:{t:[['god','Maisons indestructibles','']],a:[]},
     pool:{t:[['god','Coups illimités','Dans les niveaux et les mini-jeux en solo']],a:[]},
     saut:{t:[['god','Étoile permanente','Invincible, et tu cours plus vite'],['vies','Vies infinies','Même en tombant dans un trou']],a:[['monde','Monde suivant'],['feu','Pouvoir du feu']]},
-    baton:{t:[['god','Invincible',''],['jauge','Tourniquet à volonté','La jauge reste pleine'],['one','Un coup suffit','Même contre les chefs']],a:[]},
+    baton:{t:[['god','Invincible',''],['jauge','Tourniquet à volonté','La jauge reste pleine'],['one','Un coup suffit','Même contre les boss']],a:[['suite','Bagarre suivante'],['arme','Maillet géant'],['vies','3 vies de plus']]},
     bitume:{t:[['god','Invincible','Toi et ta voiture'],['police','La police te laisse tranquille','Sauf en mode Chaos']],a:[['argent','+10 000 $'],['voiture','Faire apparaître une voiture de sport']]},
     plane:{t:[['god','Invincible','Balles et relief'],['boost','Boost infini','']],a:[]},
     escalade:{t:[['god','Endurance infinie','Tes mains ne lâchent jamais'],['corde','Corde sans limite','Elle te rattrape à chaque chute']],a:[]},
