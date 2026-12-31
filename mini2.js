@@ -31,20 +31,7 @@
   /* mjpendu retiré (v-tri) */
   function pguess(S,l){if(S.wait>0||S.g[l])return;S.g[l]=1;if(S.w.indexOf(l)<0){S.miss++;K.sfx('hurt');if(S.miss>=7){S.wait=99;setTimeout(function(){S.end('Le mot était <b>'+S.w+'</b>. Mots trouvés : <b>'+S.score+'</b>')},1200)}}else{K.sfx('hit');if(S.w.split('').every(function(c){return S.g[c]})){S.add(1);S.C.win();K.sfx('win');S.C.pop('Trouvé !');S.wait=1.2}}}
 
-  /* ===== 28. MOT MYSTÈRE (5 lettres) ===== */
-  function mnew(S){S.w=K.pick(W5);S.rows=[];S.cur='';S.st={}}
-  PP.mini({id:'mjmot',intro:'Trouve le mot de 5 lettres en 6 essais. Vert : bonne lettre bien placée. Jaune : bonne lettre mal placée. Le score compte les mots trouvés d\'affilée.',keys:'Tape au clavier · <kbd>Entrée</kbd> valider · <kbd>⌫</kbd> effacer',
-    init:function(S){mnew(S);S.wait=0;S.msg=''},
-    hud:function(S){return '<span>Mots trouvés <b>'+S.score+'</b></span><span>Essai <b>'+Math.min(6,S.rows.length+1)+' / 6</b></span>'+(S.msg?'<span>'+S.msg+'</span>':'')},
-    step:function(S,C,dt){if(S.wait>0){S.wait-=dt;if(S.wait<=0){mnew(S);S.msg=''}}},
-    key:function(S,k,down,C,e){if(!down||S.wait>0)return;var l=letter(e);if(l&&S.cur.length<5)S.cur+=l;if(k==='Backspace')S.cur=S.cur.slice(0,-1);if(k==='Enter'||k==='NumpadEnter')msub(S)},
-    mouse:function(S,t,x,y){if(t!=='down'||S.wait>0)return;var l=kbHit(x,y,380);if(l&&S.cur.length<5)S.cur+=l;if(y>484&&y<540&&x>W/2+KX&&x<W/2+KX+120){msub(S)}if(y>484&&x>W/2-KX-120&&x<W/2-KX)S.cur=S.cur.slice(0,-1)},
-    draw:function(S,g){K.bg(g,'#2b2622');for(var r=0;r<6;r++){var row=S.rows[r],word=row?row.w:r===S.rows.length?S.cur:'';for(var i=0;i<5;i++){var x=W/2-145+i*58,y=12+r*58,c=row?row.c[i]:null;K.box(g,x,y,52,52,c==='ok'?GRN:c==='mid'?YEL:c==='no'?'#4a4540':'#3a332c',CR,2,6);if(word[i])K.txt(g,word[i],x+26,y+28,30,c==='no'?CR:c?INK:CR)}}
-      kbDraw(g,380,S.st);K.box(g,W/2-KX-120,484,120,44,'#4a4540',CR,2,6);K.mono(g,'EFFACER',W/2-KX-60,506,14,CR);K.box(g,W/2+KX,484,120,44,RED,CR,2,6);K.mono(g,'VALIDER',W/2+KX+60,506,14,CR)}});
-  function msub(S){if(S.cur.length<5){S.msg='5 lettres !';return}var w=S.w,c=[],rest={};for(var i=0;i<5;i++){if(S.cur[i]===w[i])c[i]='ok';else rest[w[i]]=(rest[w[i]]||0)+1}
-    for(i=0;i<5;i++){if(c[i])continue;var l=S.cur[i];if(rest[l]){c[i]='mid';rest[l]--}else c[i]='no'}for(i=0;i<5;i++){var L=S.cur[i],o=S.st[L];if(c[i]==='ok'||(c[i]==='mid'&&o!=='ok')||!o)S.st[L]=c[i]}
-    S.rows.push({w:S.cur,c:c});var won=S.cur===w;S.cur='';S.msg='';if(won){S.add(1);S.C.win();K.sfx('win');S.C.pop('Bravo !');S.wait=1.4}else if(S.rows.length>=6){K.sfx('lose');S.wait=99;setTimeout(function(){S.end('Le mot était <b>'+w+'</b>. Mots trouvés : <b>'+S.score+'</b>')},800)}else K.sfx('ui')}
-
+  /* Mot mystère : refait dans mot.js */
   /* ===== 29. ANAGRAMMES ===== */
   function anew(S){var w;do{w=K.pick(W5.concat(WL.filter(function(x){return x.length<=8})))}while(w===S.w);S.w=w;var m;do{m=K.shuffle(w.split('')).join('')}while(m===w);S.mix=m;S.cur=''}
   /* mjanagramme retiré (v-tri) */
