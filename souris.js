@@ -7,8 +7,8 @@
   var net=PP.net;if(!net)return;
   /* pas ici : les jeux où montrer sa souris donnerait la réponse ou le jeu caché (pierre feuille ciseaux, poker, bataille navale),
      et Dans le mille, qui a déjà la sienne */
-  var LISTE={};('c4 memory mines reflex debouche potion pool '+
-    'mjmorpion mjothello mjpoints mjtaquin mjsudoku mjmot mjbouclier '+
+  var LISTE={};('c4 memory reflex debouche potion pool '+
+    'mjmorpion mjothello mjpoints mjmot mjbouclier '+
     'mjsolitaire mjyams mjmotsmeles mjcomptebon mjserveur mjpompiers').split(' ').forEach(function(i){LISTE[i]=1});
   var COL=['#e2361b','#2f7fe0','#1f9d5a','#c98a00','#8a4bd8','#d6458c','#0d8f98','#5b6270'];
   var R={},couche=null,jeu=null,raf=0,av=0,dernier=0,mis=null;
@@ -29,7 +29,7 @@
     dernier=t;mis=1;net.relay({t:'sr',g:v,x:Math.round(x*1000),y:Math.round(y*1000),c:clic?1:0,d:e.pointerType==='touch'?1:0});
   }
   /* Réflexes, Potions et Memory : mon pseudo suit aussi ma souris, et une souris qui ne bouge pas reste visible chez les autres */
-  var MOI={c4:1,reflex:1,potion:1,debouche:1,memory:1},moi=null,ici=null;
+  var MOI={c4:1,mjmorpion:1,mjothello:1,mjpoints:1,mjsolitaire:1,reflex:1,potion:1,debouche:1,memory:1},moi=null,ici=null;
   function maSouris(){var v=id();
     if(!v||!MOI[v]||!ici||ici.pointerType==='touch'||!enJeu(v)||!joue(v,net.me.id)||!pose(v)){if(moi){moi.remove();moi=null}return}
     var r=toile(v).getBoundingClientRect(),x=(ici.clientX-r.left)/r.width,y=(ici.clientY-r.top)/r.height;

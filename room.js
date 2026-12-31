@@ -45,7 +45,7 @@
     {id:'pool',name:'Billard',desc:'Nettoie la table en moins de coups',min:2},
     {id:'saut',name:'Saute-Pixel',desc:'Course ou lave qui monte, jusqu\'à 8',min:2,max:8},
     {id:'memory',name:'Memory',desc:'La course, chacun son tour, ou tous ensemble',min:2,max:8},
-    {id:'mines',name:'Démineur',desc:'Le plus rapide à déminer gagne',min:2},
+    {id:'mines',name:'Démineur',desc:'La course, ou tous sur la même grille, jusqu\'à 8',min:2,max:8},
     {id:'bricks',name:'Casse-Briques Néon',desc:'Le meilleur score gagne',min:2},
     {id:'stack',name:'Tour Infinie',desc:'Le plus haut gagne',min:2},
     {id:'flap',name:'Envol',desc:'Le plus de cheminées gagne',min:2},
