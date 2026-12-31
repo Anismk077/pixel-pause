@@ -62,30 +62,6 @@
     draw:function(S,g){K.bg(g,'#f1ece2');K.box(g,0,0,240,H,'#e9e2d3',INK,3);K.txt(g,'COMMANDE',120,34,30,INK);S.ord.slice().reverse().forEach(function(k,i){var idx=S.ord.length-1-i,y=80+i*46;K.box(g,30,y,180,36,ING[k][1],INK,2,10);K.mono(g,ING[k][0],120,y+18,15,k===1?CR:INK);if(idx<S.st)K.line(g,24,y+18,216,y+18,INK,3);if(idx===S.st)K.box(g,22,y-4,196,44,null,RED,3,12)});
       S.f.forEach(function(f){K.box(g,f.x-50,f.y-14,100,28,ING[f.k][1],INK,3,12)});K.box(g,S.px-75,470,150,12,'#fff',INK,3,6);for(var i=0;i<S.st;i++)K.box(g,S.px-55,456-i*14,110,14,ING[S.ord[i]][1],INK,2,6)}});
 
-  /* ===== 55. LUGE ===== */
-  PP.mini({id:'mjluge',intro:'Descends la piste en luge et passe entre les paires de drapeaux. Un drapeau raté coûte une vie, un sapin aussi. 3 vies. Ça accélère !',keys:'Souris ou <kbd>←</kbd> <kbd>→</kbd>',
-    init:function(S){S.x=W/2;S.o=[];S.d=0;S.next=200;S.life=3;S.mx=null;S.inv=0},
-    hud:function(S){return '<span>Portes <b>'+S.score+'</b></span><span>Vies <b>'+'♥'.repeat(Math.max(0,S.life))+'</b></span>'},
-    step:function(S,C,dt){var v=lr(C);if(v){S.mx=null;S.x+=v*430*dt}else if(S.mx!=null)S.x+=K.clamp(S.mx-S.x,-430*dt,430*dt);S.x=K.clamp(S.x,30,W-30);var spd=220+S.t*5;S.d+=spd*dt;S.inv-=dt;
-      while(S.next<S.d+700){var gx=K.rnd(200,W-200),gw=Math.max(110,220-S.t*1.5);S.o.push({t:'g',x:gx,w:gw,y:S.next});for(var i=0;i<2;i++){var tx=K.rnd(40,W-40);if(Math.abs(tx-gx)>gw/2+40)S.o.push({t:'t',x:tx,y:S.next+K.rnd(60,140)})}S.next+=K.rnd(220,300)}
-      S.o.forEach(function(o){var sy=H-(o.y-S.d)-60;if(sy>400&&!o.done){if(o.t==='g'){o.done=true;if(Math.abs(S.x-o.x)<o.w/2){S.add(1);K.sfx('tick')}else hurt(S,'Porte ratée !')}else if(Math.abs(S.x-o.x)<28&&sy<440&&S.inv<=0){o.done=true;hurt(S,'Sapin !')}}});S.o=S.o.filter(function(o){return o.y>S.d-200});
-      function hurt(S,m){S.life--;S.inv=1;K.sfx('hurt');S.C.shake(6);S.C.pop(m,'#e2361b');if(S.life<=0)S.end('Portes passées : <b>'+S.score+'</b>')}},
-    mouse:function(S,t,x){if(t==='move'||t==='down')S.mx=x},
-    draw:function(S,g){K.bg(g,'#f4f8fb');for(var i=0;i<20;i++){g.fillStyle='rgba(150,180,210,.25)';g.fillRect((i*211)%W,((i*137)+S.d)%H,40,2)}
-      S.o.forEach(function(o){var y=H-(o.y-S.d)-60;if(o.t==='g'){[o.x-o.w/2,o.x+o.w/2].forEach(function(x,i){K.line(g,x,y,x,y-40,INK,3);g.beginPath();g.moveTo(x,y-40);g.lineTo(x+(i?-22:22),y-32);g.lineTo(x,y-24);g.fillStyle=o.done&&Math.abs(S.x-o.x)>=o.w/2?GRY:(i?BLU:RED);g.fill()})}else{g.beginPath();g.moveTo(o.x,y-50);g.lineTo(o.x+24,y);g.lineTo(o.x-24,y);g.fillStyle='#2f5a3a';g.fill();K.box(g,o.x-4,y,8,10,'#6a4a2a')}});
-      if(S.inv<=0||Math.floor(S.t*10)%2){K.box(g,S.x-16,410,32,40,RED,INK,3,8);K.circ(g,S.x,416,10,'#d9a47a',INK,2)}}});
-
-  /* ===== 56. MOUCHES ===== */
-  PP.mini({id:'mjmouches',intro:'45 secondes pour écraser un maximum de mouches. La mouche dorée vaut 5 points. Ne touche pas les abeilles !',keys:'Clic ou toucher',
-    init:function(S){S.f=[];for(var i=0;i<6;i++)S.f.push(mfly())},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,45-S.t).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){if(S.t>=45){S.end();return}var sp=1+S.t/40;S.f.forEach(function(f){f.ch-=dt;if(f.ch<=0){f.ch=K.rnd(.2,.8);f.a+=K.rnd(-2,2)}f.x+=Math.cos(f.a)*f.v*sp*dt;f.y+=Math.sin(f.a)*f.v*sp*dt;if(f.x<20||f.x>W-20)f.a=Math.PI-f.a;if(f.y<20||f.y>H-20)f.a=-f.a;f.x=K.clamp(f.x,20,W-20);f.y=K.clamp(f.y,20,H-20)});while(S.f.length<6+Math.floor(S.t/10))S.f.push(mfly())},
-    mouse:function(S,t,x,y){if(t!=='down')return;S.sw=[x,y,.15];S.f.forEach(function(f){if(!f.dead&&K.dist(x,y,f.x,f.y)<34){f.dead=true;if(f.b){S.score=Math.max(0,S.score-5);K.sfx('hurt');S.C.pop('Aïe, une abeille ! −5','#e2361b')}else{S.add(f.g?5:1);K.sfx(f.g?'pickup':'hit')}K.burst(S,f.x,f.y,f.b?YEL:INK,8)}});S.f=S.f.filter(function(f){return !f.dead})},
-    draw:function(S,g,C,dt){K.bg(g,'#f1ece2');K.box(g,330,170,300,200,'#fff',INK,3,100);K.circ(g,480,270,60,'#e2361b');
-      S.f.forEach(function(f){var c=f.g?YEL:f.b?'#f3c623':INK,w=Math.sin(S.t*60)*6;g.globalAlpha=.5;g.beginPath();g.ellipse(f.x-6,f.y-8,8,4+w*.3,-.5,0,6.283);g.ellipse(f.x+6,f.y-8,8,4-w*.3,.5,0,6.283);g.fillStyle='#bfe8ff';g.fill();g.globalAlpha=1;K.circ(g,f.x,f.y,f.b?11:9,c,INK,2);if(f.b){K.line(g,f.x-6,f.y-8,f.x-6,f.y+8,INK,3);K.line(g,f.x+2,f.y-10,f.x+2,f.y+10,INK,3)}});
-      if(S.sw&&S.sw[2]>0){S.sw[2]-=dt||0;K.box(g,S.sw[0]-34,S.sw[1]-34,68,68,'rgba(226,54,27,.25)',RED,3,8)}}});
-  function mfly(){var r=Math.random();return {x:K.rnd(40,W-40),y:K.rnd(40,H-40),a:K.rnd(6.283),v:K.rnd(140,240),ch:0,g:r<.08,b:r>.85}}
-
   /* ===== 57. TOUCHES NOIRES ===== */
   PP.mini({id:'mjtuiles',intro:'Les tuiles défilent : tape toujours la tuile noire la plus basse. Une tuile oubliée ou une mauvaise colonne et c\'est fini. Ça accélère !',keys:'<kbd>D</kbd> <kbd>F</kbd> <kbd>J</kbd> <kbd>K</kbd> ou clic sur la colonne',
     init:function(S){S.rows=[];for(var i=0;i<6;i++)S.rows.push({c:K.ri(0,3),y:-i*135,hit:false});S.off=0},

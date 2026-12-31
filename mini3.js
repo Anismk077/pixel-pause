@@ -6,76 +6,6 @@
   function ud(C){return (C.keys.ArrowDown||C.keys.KeyS?1:0)-(C.keys.ArrowUp||C.keys.KeyW||C.keys.KeyZ?1:0)}
   function act(k){return k==='Space'||k==='Enter'||k==='ArrowUp'||k==='KeyW'||k==='KeyZ'}
 
-  /* ===== 31. GLOUTON : mange plus petit que toi ===== */
-  var GC=[RED,YEL,GRN,BLU,PUR,ORA];
-  PP.mini({id:'mjglouton',intro:'Tu es la bulle blanche. Mange les bulles plus petites que toi, fuis les plus grosses. Le monde est plus grand que l\'écran.',keys:'Souris (ta bulle suit le pointeur) ou flèches',
-    init:function(S){S.p={x:1000,y:1000,r:18};S.b=[];for(var i=0;i<70;i++)S.b.push(gb(S));S.mx=null},
-    step:function(S,C,dt){var p=S.p,sp=260*Math.pow(18/p.r,.35),vx=lr(C),vy=ud(C);if(vx||vy){S.mx=null;var l=Math.hypot(vx,vy);p.x+=vx/l*sp*dt;p.y+=vy/l*sp*dt}else if(S.mx){var dx=S.mx[0]-W/2,dy=S.mx[1]-H/2,d=Math.hypot(dx,dy);if(d>8){var k=Math.min(1,d/150);p.x+=dx/d*sp*k*dt;p.y+=dy/d*sp*k*dt}}
-      p.x=K.clamp(p.x,0,2000);p.y=K.clamp(p.y,0,2000);
-      S.b.forEach(function(b){b.x+=b.vx*dt;b.y+=b.vy*dt;if(b.x<0||b.x>2000)b.vx=-b.vx;if(b.y<0||b.y>2000)b.vy=-b.vy;if(b.r>p.r*1.1&&K.dist(b.x,b.y,p.x,p.y)<500){var dx=p.x-b.x,dy=p.y-b.y,d=Math.hypot(dx,dy)||1;b.vx+=dx/d*60*dt;b.vy+=dy/d*60*dt;var v=Math.hypot(b.vx,b.vy),mv=120*Math.pow(18/b.r,.3);if(v>mv){b.vx*=mv/v;b.vy*=mv/v}}
-        var d=K.dist(b.x,b.y,p.x,p.y);if(d<p.r&&b.r<p.r*.92){p.r=Math.sqrt(p.r*p.r+b.r*b.r*.6);S.add(Math.round(b.r));b.dead=true;K.sfx('eat')}else if(d<b.r&&p.r<b.r*.92){K.sfx('die');S.end('Mangé ! Taille <b>'+Math.round(p.r)+'</b> · score <b>'+S.score+'</b>')}});
-      S.b=S.b.filter(function(b){return !b.dead});while(S.b.length<70)S.b.push(gb(S))},
-    mouse:function(S,t,x,y){if(t==='move'||t==='down')S.mx=[x,y]},
-    draw:function(S,g){var p=S.p,z=Math.max(.45,Math.min(1,30/p.r+.3));K.bg(g,'#f1ece2');g.save();g.translate(W/2,H/2);g.scale(z,z);g.translate(-p.x,-p.y);g.strokeStyle='rgba(20,18,16,.08)';g.lineWidth=1;for(var i=0;i<=2000;i+=80){K.line(g,i,0,i,2000,'rgba(20,18,16,.08)',1);K.line(g,0,i,2000,i,'rgba(20,18,16,.08)',1)}
-      K.box(g,0,0,2000,2000,null,INK,6);S.b.forEach(function(b){K.circ(g,b.x,b.y,b.r,b.c,b.r>p.r*.92?RED:INK,b.r>p.r*.92?4:2)});K.circ(g,p.x,p.y,p.r,'#fff',INK,4);g.restore()}});
-  function gb(S){var r=Math.random()<.85?K.rnd(5,S.p.r*.9):K.rnd(S.p.r*1.1,S.p.r*2.2),x,y;do{x=K.rnd(2000);y=K.rnd(2000)}while(K.dist(x,y,S.p.x,S.p.y)<400);return {x:x,y:y,r:r,c:K.pick(GC),vx:K.rnd(-40,40),vy:K.rnd(-40,40)}}
-
-  /* ===== 32. LASERS ===== */
-  PP.mini({id:'mjlaser',intro:'Des lasers balaient l\'arène. Esquive-les et ramasse les étoiles. Un laser rouge clignote avant de s\'allumer.',keys:'Flèches / ZQSD ou la souris',
-    init:function(S){S.x=W/2;S.y=H/2;S.L=[];S.sp=1;S.star=gst();S.mx=null},
-    step:function(S,C,dt){var vx=lr(C),vy=ud(C);if(vx||vy){S.mx=null;S.x+=vx*320*dt;S.y+=vy*320*dt}else if(S.mx){S.x+=K.clamp(S.mx[0]-S.x,-360*dt,360*dt);S.y+=K.clamp(S.mx[1]-S.y,-360*dt,360*dt)}S.x=K.clamp(S.x,12,W-12);S.y=K.clamp(S.y,12,H-12);
-      S.sp-=dt;if(S.sp<=0){S.sp=Math.max(.5,2-S.t/40);var t=K.pick(['h','v','r']);S.L.push({t:t,p:t==='h'?K.rnd(30,H-30):K.rnd(30,W-30),a:K.rnd(6),va:K.pick([-1,1])*K.rnd(.4,.9),warn:1,life:t==='r'?4:1.2,cx:K.rnd(200,W-200),cy:K.rnd(150,H-150)})}
-      S.L=S.L.filter(function(l){if(l.warn>0){l.warn-=dt;return true}l.life-=dt;if(l.t==='r')l.a+=l.va*dt;var d;if(l.t==='h')d=Math.abs(S.y-l.p);else if(l.t==='v')d=Math.abs(S.x-l.p);else d=Math.abs((S.x-l.cx)*Math.sin(l.a)-(S.y-l.cy)*Math.cos(l.a));
-        if(d<12){K.sfx('die');K.burst(S,S.x,S.y,RED,30);S.end('Tenu <b>'+S.t.toFixed(1)+' s</b> · étoiles <b>'+S.stars+'</b> · score <b>'+S.score+'</b>')}return l.life>0});
-      if(K.dist(S.x,S.y,S.star[0],S.star[1])<24){S.stars=(S.stars||0)+1;S.add(50);K.sfx('pickup');S.star=gst()}S.score=Math.floor(S.t*10)+(S.stars||0)*50},
-    mouse:function(S,t,x,y){if(t==='move'||t==='down')S.mx=[x,y]},
-    draw:function(S,g){K.bg(g,'#0e0d12');S.L.forEach(function(l){var c=l.warn>0?(Math.floor(l.warn*10)%2?'rgba(226,54,27,.5)':'rgba(226,54,27,.15)'):RED,w=l.warn>0?2:10;
-      if(l.t==='h')K.line(g,0,l.p,W,l.p,c,w);else if(l.t==='v')K.line(g,l.p,0,l.p,H,c,w);else{var dx=Math.cos(l.a)*1200,dy=Math.sin(l.a)*1200;K.line(g,l.cx-dx,l.cy-dy,l.cx+dx,l.cy+dy,c,w);K.circ(g,l.cx,l.cy,10,'#3a3630',CR,2)}if(l.warn<=0&&w>2){g.globalAlpha=.3;if(l.t==='h')K.line(g,0,l.p,W,l.p,'#fff',3);else if(l.t==='v')K.line(g,l.p,0,l.p,H,'#fff',3);g.globalAlpha=1}});
-      star(g,S.star[0],S.star[1],14,YEL);K.circ(g,S.x,S.y,11,CR,BLU,3)}});
-  function gst(){return [K.rnd(60,W-60),K.rnd(60,H-60)]}
-  function star(g,x,y,r,c){g.beginPath();for(var i=0;i<10;i++){var a=i*Math.PI/5-Math.PI/2,rr=i%2?r*.45:r;g.lineTo(x+Math.cos(a)*rr,y+Math.sin(a)*rr)}g.closePath();g.fillStyle=c;g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke()}
-
-  /* ===== 33. PASSERELLE ===== */
-  function pnext(S){var last=S.pil[S.pil.length-1];S.pil.push({x:last.x+last.w+K.rnd(60,300),w:K.rnd(30,100)})}
-  PP.mini({id:'mjpasserelle',intro:'Maintiens pour faire pousser le pont, relâche pour le poser. Il doit tomber pile sur le pilier suivant. Le centre rouge donne un bonus.',keys:'Maintiens <kbd>Espace</kbd> ou le clic',
-    init:function(S){S.pil=[{x:80,w:90}];pnext(S);pnext(S);S.st='wait';S.len=0;S.ang=0;S.cam=0;S.hx=150;S.hold=false},
-    step:function(S,C,dt){var hold=C.keys.Space||S.hold,a=S.pil[0],b=S.pil[1];
-      if(S.st==='wait'&&hold)S.st='grow';if(S.st==='grow'){S.len+=420*dt;if(!hold)S.st='fall'}
-      if(S.st==='fall'){S.ang+=5*dt;if(S.ang>=Math.PI/2){S.ang=Math.PI/2;var tip=a.x+a.w+S.len;S.ok=tip>=b.x&&tip<=b.x+b.w;if(S.ok&&Math.abs(tip-(b.x+b.w/2))<7){S.add(2);S.C.pop('Parfait ! +2','#e2361b');K.sfx('pickup')}S.st='walk';S.tx=S.ok?b.x+b.w-20:tip+10;K.sfx('ui')}}
-      if(S.st==='walk'){S.hx+=300*dt;if(S.hx>=S.tx){S.hx=S.tx;if(S.ok){S.add(1);S.st='scroll'}else{S.st='drop';S.vy=0}}}
-      if(S.st==='drop'){S.vy+=1500*dt;S.hy=(S.hy||0)+S.vy*dt;if(S.hy>300){K.sfx('die');S.end('<b>'+S.score+'</b> points')}}
-      if(S.st==='scroll'){var tgt=b.x-80+ (90-b.w);S.cam+=(b.x-80-S.cam)*Math.min(1,dt*6);if(Math.abs(b.x-80-S.cam)<2){S.cam=b.x-80;S.pil.shift();pnext(S);S.len=0;S.ang=0;S.st='wait'}}},
-    mouse:function(S,t){if(t==='down')S.hold=true;if(t==='up')S.hold=false},
-    draw:function(S,g){K.bg(g,'#f3c99a');K.circ(g,800,120,60,'#ffe2b0');g.save();g.translate(-S.cam,0);S.pil.forEach(function(p,i){K.box(g,p.x,360,p.w,H-360,INK);if(i)K.box(g,p.x+p.w/2-5,360,10,6,RED)});
-      var a=S.pil[0];if(S.len>0){g.save();g.translate(a.x+a.w,360);g.rotate(-Math.PI/2+S.ang);K.line(g,0,0,S.len,0,'#5b3b22',6);g.restore()}
-      var hy=360-(S.hy||0)*-1;g.save();g.translate(S.hx,360+(S.hy||0));K.box(g,-12,-34,24,30,RED,INK,3,6);K.box(g,-13,-40,26,8,INK);K.line(g,-6,-4,-6,0,INK,4);K.line(g,6,-4,6,0,INK,4);g.restore();g.restore()}});
-
-  /* ===== 34. CORDE À SAUTER ===== */
-  PP.mini({id:'mjcorde',intro:'La corde tourne de plus en plus vite. Saute au bon moment quand elle passe sous tes pieds !',keys:'<kbd>Espace</kbd> ou clic',
-    init:function(S){S.a=Math.PI;S.v=3;S.y=0;S.vy=0;S.passed=false},
-    step:function(S,C,dt){S.v=3+S.score*.08+Math.sin(S.t*.5)*.3;S.a+=S.v*dt;S.vy-=1800*dt;S.y=Math.max(0,S.y+S.vy*dt);if(S.y===0)S.vy=0;
-      var ph=((S.a%6.283)+6.283)%6.283;if(ph>4.4&&ph<5.0&&!S.passed){if(S.y<18){K.sfx('crash');C.shake(8);S.end('<b>'+S.score+'</b> sauts')}else{S.passed=true;S.add(1);K.sfx('tick')}}if(ph<4.4||ph>5.0)S.passed=ph>5.0&&S.passed},
-    key:function(S,k,down){if(down&&act(k)&&S.y===0)S.vy=560},
-    mouse:function(S,t){if(t==='down'&&S.y===0)S.vy=560},
-    draw:function(S,g){K.bg(g,'#a9d6ef');K.box(g,0,420,W,120,'#6c9a4a');var ph=S.a,ry=300-Math.sin(ph)*130,front=Math.cos(ph)>0;
-      function rope(){g.beginPath();g.moveTo(220,300);g.quadraticCurveTo(W/2,ry+(ry-300)*.9,740,300);g.strokeStyle=RED;g.lineWidth=5;g.stroke()}if(!front)rope();
-      [[200,1],[760,-1]].forEach(function(p){K.box(g,p[0]-14,300,28,80,p[1]>0?BLU:PUR,INK,3,6);K.circ(g,p[0],285,14,'#d9a47a',INK,3);K.line(g,p[0],380,p[0]-8,420,INK,5);K.line(g,p[0],380,p[0]+8,420,INK,5)});
-      var y=420-S.y;K.box(g,W/2-14,y-90,28,55,YEL,INK,3,6);K.circ(g,W/2,y-104,15,'#d9a47a',INK,3);K.line(g,W/2-6,y-35,W/2-10,y,INK,5);K.line(g,W/2+6,y-35,W/2+10,y,INK,5);if(front)rope()}});
-
-  /* ===== 35. CRÊPES ===== */
-  PP.mini({id:'mjcrepes',intro:'3 poêles. Retourne chaque crêpe quand elle est dorée (barre verte), puis sers-la quand l\'autre face est dorée aussi. Brûlée = raté ! 3 ratés et c\'est fini.',keys:'Clic sur une poêle, ou <kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd>',
-    init:function(S){S.p=[0,1,2].map(function(){return {s:0,c:0,sp:K.rnd(.18,.3)}});S.miss=0},
-    hud:function(S){return '<span>Crêpes servies <b>'+S.score+'</b></span><span>Ratées <b>'+S.miss+' / 3</b></span>'},
-    step:function(S,C,dt){S.p.forEach(function(p){if(p.s===0){p.w=(p.w||0)+dt;if(p.w>K.rnd(.4,1.4)){p.s=1;p.c=0;p.w=0;p.sp=K.rnd(.18,.3)+S.score*.006}}else if(p.s<3){p.c+=p.sp*dt;if(p.c>1){p.s=4;p.burn=1;S.miss++;K.sfx('hurt');if(S.miss>=3)S.end('<b>'+S.score+'</b> crêpes servies.')}}else if(p.s===4){p.burn-=dt;if(p.burn<=0)p.s=0}else if(p.s===5){p.fl-=dt;if(p.fl<=0){p.s=2;p.c=0}}})},
-    key:function(S,k,down){var m=/^(Digit|Numpad)([1-3])$/.exec(k);if(down&&m)cp(S,+m[2]-1)},
-    mouse:function(S,t,x){if(t==='down')cp(S,K.clamp(Math.floor(x/320),0,2))},
-    draw:function(S,g){K.bg(g,'#3a2a1e');S.p.forEach(function(p,i){var x=160+i*320,y=300;K.box(g,x-130,y+40,260,40,'#4a4540',INK,3,8);K.circ(g,x,y,110,'#2b2622',INK,4);K.box(g,x+100,y-8,120,16,'#2b2622',INK,3,6);
-      if(p.s===1||p.s===2||p.s===4){var c=p.s===4?'#3a2010':p.c<.6?'#f3e0a0':p.c<.85?'#d9a040':'#8a4a1a';K.circ(g,x,y,86,c,INK,2);if(p.s===2){K.circ(g,x-20,y-10,8,'rgba(0,0,0,.12)');K.circ(g,x+25,y+15,10,'rgba(0,0,0,.12)')}}
-      if(p.s===5){var h=Math.sin((1-p.fl/.4)*Math.PI)*120;g.save();g.translate(x,y-h);g.scale(1,Math.cos((1-p.fl/.4)*Math.PI*2)*.9+.1);K.circ(g,0,0,86,'#d9a040',INK,2);g.restore()}
-      if(p.s===1||p.s===2){K.box(g,x-80,120,160,16,'#2b2622',CR,2);K.box(g,x-80+160*.6,120,160*.25,16,GRN);K.box(g,x-80+160*Math.min(1,p.c)-3,114,6,28,YEL,INK,2);K.mono(g,p.s===1?'retourner':'servir',x,100,14,CR)}K.mono(g,String(i+1),x,470,20,CR)})}});
-  function cp(S,i){var p=S.p[i];if(p.s!==1&&p.s!==2)return;var good=p.c>=.6&&p.c<=.85;if(!good){p.s=4;p.burn=.8;S.miss++;K.sfx('hurt');if(S.miss>=3)S.end('<b>'+S.score+'</b> crêpes servies.');return}
-    if(p.s===1){p.s=5;p.fl=.4;K.sfx('ui')}else{p.s=0;p.w=0;S.add(1);K.sfx('pickup');K.burst(S,160+i*320,300,YEL,14)}}
-
   /* ===== 37. BOUCLIER : protège les villes ===== */
   PP.mini({id:'mjbouclier',intro:'Des missiles tombent sur tes 6 villes. Clique pour faire exploser un bouclier sur leur chemin. Tes tirs sont limités par vague.',keys:'Clic ou toucher pour tirer',
     init:function(S){S.city=[0,1,2,3,4,5].map(function(i){return {x:100+i*150+(i>2?60:0),alive:true}});S.m=[];S.ex=[];S.sh=[];S.wave=0;S.left=0;S.ammo=0;S.wt=1},
@@ -109,31 +39,6 @@
   function tmove(S,d){S.r=K.clamp(S.r+d[0],0,10);S.c=K.clamp(Math.round(S.c)+d[1],0,14);if(d[0]>0)S.add(10);K.sfx('ui');if(S.r===10){S.lv++;S.add(100);K.sfx('win');S.C.pop('Traversée '+S.lv+' !');tlv(S)}}
   function tdie(S,m){S.life--;K.sfx('crash');S.C.shake(8);S.C.pop(m,'#e2361b');if(S.life<=0){S.end('Traversées <b>'+S.lv+'</b> · score <b>'+S.score+'</b>');return}S.r=0;S.c=7}
 
-  /* ===== 39. WESTERN : duel au soleil ===== */
-  function wres(S,w,txt){S.ph='res';S.tt=0;S.winner=w;S.loser=1-w;S.pts[w]++;S.res=txt;K.sfx(w===S.duel.me?'pickup':'hurt')}
-  function wround(S){S.rn=(S.rn||0)+1;S.ms=[null,null];S.gr=null;S.shot=false;S.ph='wait';S.go=K.rnd(1.5,4);S.tt=0;S.res='';S.ai=S.mode==='duel'?0:Math.max(.2,.55-S.lvl*.04)}
-  PP.mini({id:'mjwestern',
-    /* chacun mesure son temps sur son appareil à partir du signal : une connexion lente n'avantage personne */
-    vs:{n:2,regle:'Dégaine au signal « FEU ! ». Trop tôt = manche perdue. Le premier à 5 manches gagne.',get:function(S){return {ph:S.ph,pts:S.pts,res:S.res,w:S.winner,l:S.loser,rn:S.rn}},set:function(S,o){if(o.rn!==S.rn)S.shot=false;if(o.ph!==S.ph||o.rn!==S.rn){S.tt=0;if(o.ph==='fire')K.sfx('go');if(o.ph==='res')K.sfx(o.w===S.duel.me?'shoot':'hurt')}S.ph=o.ph;S.pts=o.pts;S.res=o.res;S.winner=o.w;S.loser=o.l;S.rn=o.rn},
-      act:function(S,i,a){if(S.ph==='res'||!a||S.ms[i]!=null)return;if(a.e){if(S.ph==='wait'||S.ph==='fire')wres(S,1-i,K.vsName(S,i)+' : trop tôt !');return}if(S.ph!=='fire')return;S.ms[i]=Math.max(60,Math.round(+a.ms)||999);if(S.gr==null)S.gr=.6},
-      input:function(S,e){if(!(e.m==='down'||e.down&&/^(Space|Enter|KeyA|KeyQ|KeyL)$/.test(e.k||''))||S.shot||S.ph==='res')return null;S.shot=true;K.sfx('shoot');return S.ph==='fire'?{ms:S.tt*1000}:{e:1}},
-      step:function(S,C,dt){S.tt+=dt;if(S.ph==='wait'&&S.tt>=S.go){S.ph='fire';S.tt=0;K.sfx('go')}
-        else if(S.ph==='fire'){if(S.gr!=null){S.gr-=dt;if(S.gr<=0||S.ms[0]!=null&&S.ms[1]!=null){var a=S.ms[0]==null?1e9:S.ms[0],b=S.ms[1]==null?1e9:S.ms[1],w=a<=b?0:1;wres(S,w,K.vsName(S,w)+' en '+Math.min(a,b)+' ms')}}else if(S.tt>6)wround(S)}
-        else if(S.ph==='res'&&S.tt>1.8){if(Math.max(S.pts[0],S.pts[1])>=5)S.vsEnd(S.pts[0]>S.pts[1]?0:1,'<b>'+Math.max.apply(null,S.pts)+' – '+Math.min.apply(null,S.pts)+'</b>');else wround(S)}},
-      anim:function(S,C,dt){S.tt+=dt},
-      hud:function(S){return '<span>'+PP.esc(K.vsName(S,0))+' <b>'+S.pts[0]+'</b> – <b>'+S.pts[1]+'</b> '+PP.esc(K.vsName(S,1))+'</span><span>Premier à <b>5</b></span>'}},intro:function(m){return m==='duel'?'Deux cow-boys, un même clavier. Dégaine au signal « FEU ! ». Trop tôt = manche perdue. 5 manches gagnantes.':'Dégaine au signal « FEU ! », plus vite que le bandit. Chaque bandit est plus rapide. Trop tôt = perdu.'},keys:function(m){return m==='duel'?'Joueur 1 <kbd>A</kbd> (ou <kbd>Q</kbd>) · Joueur 2 <kbd>L</kbd>':'<kbd>Espace</kbd> ou clic pour tirer'},
-    init:function(S){S.lvl=0;S.pts=[0,0];wround(S)},
-    hud:function(S){return S.mode==='duel'?'<span>J1 <b>'+S.pts[0]+'</b> – <b>'+S.pts[1]+'</b> J2</span>':'<span>Bandits battus <b>'+S.score+'</b></span>'},
-    step:function(S,C,dt){S.tt+=dt;if(S.ph==='wait'&&S.tt>=S.go){S.ph='fire';S.tt=0;K.sfx('go')}else if(S.ph==='fire'&&S.mode!=='duel'&&S.tt>=S.ai){wshot(S,1)}else if(S.ph==='res'&&S.tt>1.6){if(S.mode==='duel'&&Math.max(S.pts[0],S.pts[1])>=5){S.end('<b>Joueur '+(S.pts[0]>S.pts[1]?1:2)+'</b> gagne '+Math.max.apply(null,S.pts)+' – '+Math.min.apply(null,S.pts)+' !',true)}else if(S.mode!=='duel'&&S.lost)S.end('Le bandit '+(S.lvl+1)+' a été plus rapide. Bandits battus : <b>'+S.score+'</b>');else wround(S)}},
-    key:function(S,k,down){if(!down)return;if(S.mode==='duel'){if(k==='KeyA'||k==='KeyQ')wshot(S,0);if(k==='KeyL')wshot(S,1)}else if(k==='Space'||k==='Enter')wshot(S,0)},
-    mouse:function(S,t,x){if(t==='down')wshot(S,S.mode==='duel'?(x<W/2?0:1):0)},
-    draw:function(S,g){K.bg(g,S.ph==='fire'?'#f3c99a':'#e9a86a');K.circ(g,W/2,140,60,'#fff2c0');K.box(g,0,380,W,160,'#c89a5a');
-      [[200,0],[760,1]].forEach(function(p){var dead=S.ph==='res'&&S.loser===p[1],x=p[0],dir=p[1]?-1:1;g.save();g.translate(x,380);if(dead)g.rotate(dir*-1.2);K.box(g,-16,-100,32,60,p[1]?INK:'#6a3a1a',CR,2,6);K.circ(g,0,-115,15,'#d9a47a',INK,3);K.box(g,-26,-128,52,6,INK);K.box(g,-14,-145,28,18,INK);K.line(g,-8,-40,-10,0,INK,6);K.line(g,8,-40,10,0,INK,6);
-        if(S.ph==='res'&&S.winner===p[1])K.line(g,dir*10,-80,dir*44,-84,'#4a4540',6);g.restore()});
-      if(S.duel)[200,760].forEach(function(x,i){K.mono(g,K.vsName(S,i)+(S.duel.me===i?' (toi)':''),x,425,16,INK)});if(S.ph==='wait')K.txt(g,'Attends…',W/2,300,60,INK);if(S.ph==='fire')K.txt(g,'FEU !',W/2,300,110,RED);if(S.ph==='res')K.txt(g,S.res,W/2,300,44,INK)}});
-  function wshot(S,who){if(S.ph==='wait'){S.ph='res';S.tt=0;S.loser=who;S.winner=1-who;S.res=(S.mode==='duel'?'Joueur '+(who+1):who?'Le bandit':'Toi')+' : trop tôt !';if(S.mode==='duel')S.pts[1-who]++;else if(who===0)S.lost=true;else{S.add(1);S.lvl++}K.sfx('hurt');return}
-    if(S.ph!=='fire')return;var ms=Math.round(S.tt*1000);S.ph='res';S.tt=0;S.winner=who;S.loser=1-who;K.sfx('shoot');if(S.mode==='duel'){S.pts[who]++;S.res='Joueur '+(who+1)+' en '+ms+' ms'}else if(who===0){S.add(1);S.lvl++;S.res='Touché en '+ms+' ms';S.C.win&&0}else{S.lost=true;S.res='Le bandit tire en '+ms+' ms'}}
-
   /* ===== 40. INONDATION : une seule couleur ===== */
   var FC=[RED,YEL,GRN,BLU,PUR,ORA];
   function fnew(S){S.n=12;S.g=[];for(var i=0;i<144;i++)S.g.push(K.ri(0,5));S.mv=0;S.max=22;fgrow(S)}
@@ -146,15 +51,6 @@
     draw:function(S,g){K.bg(g,'#2b2622');S.g.forEach(function(v,i){K.box(g,200+(i%12)*40,30+Math.floor(i/12)*40,40,40,FC[v])});K.box(g,200,30,480,480,null,CR,3);FC.forEach(function(c,i){K.box(g,730,46+i*76,150,64,c,CR,3,10);K.mono(g,String(i+1),750,78+i*76,16,INK)})}});
   function fpick(S,c){if(c===S.g[0])return;Object.keys(S.own).forEach(function(i){S.g[i]=c});S.mv++;K.sfx('ui');var n=fgrow(S);if(n===144){S.add(1);S.C.win();K.sfx('win');S.C.pop('Grille remplie !');fnew(S)}else if(S.mv>=S.max)S.end('Plus de coups ! Grilles réussies : <b>'+S.score+'</b>')}
 
-
-  /* ===== 42. BALLONS ===== */
-  PP.mini({id:'mjballons',intro:'45 secondes. Éclate les ballons avant qu\'ils s\'envolent. Les dorés valent plus, les noirs coûtent des points.',keys:'Clic ou toucher',
-    init:function(S){S.b=[];S.sp=0},
-    hud:function(S){return '<span>Score <b>'+S.score+'</b></span><span>Temps <b>'+Math.max(0,45-S.t).toFixed(0)+'</b></span>'},
-    step:function(S,C,dt){if(S.t>=45){S.end();return}S.sp-=dt;if(S.sp<=0){S.sp=K.rnd(.2,.5);var k=Math.random();S.b.push({x:K.rnd(60,W-60),y:H+40,v:K.rnd(90,170)+S.t*2,r:K.rnd(24,36),k:k<.1?'or':k<.25?'noir':'n',c:K.pick([RED,BLU,GRN,PUR,ORA]),ph:K.rnd(6)})}
-      S.b=S.b.filter(function(b){b.y-=b.v*dt;b.x+=Math.sin(S.t*2+b.ph)*30*dt;return b.y>-60&&!b.dead})},
-    mouse:function(S,t,x,y){if(t!=='down')return;for(var i=S.b.length-1;i>=0;i--){var b=S.b[i];if(K.dist(x,y,b.x,b.y)<b.r+4){b.dead=true;if(b.k==='noir'){S.score=Math.max(0,S.score-15);K.sfx('hurt');S.C.shake(6)}else{S.add(b.k==='or'?25:5);K.sfx('hit')}K.burst(S,b.x,b.y,b.k==='or'?YEL:b.k==='noir'?INK:b.c,14);return}}},
-    draw:function(S,g){K.bg(g,'#a9d6ef');S.b.forEach(function(b){K.line(g,b.x,b.y+b.r,b.x+Math.sin(S.t*3+b.ph)*6,b.y+b.r+50,'rgba(20,18,16,.5)',1.5);g.beginPath();g.ellipse(b.x,b.y,b.r*.85,b.r,0,0,6.283);g.fillStyle=b.k==='or'?YEL:b.k==='noir'?INK:b.c;g.fill();g.strokeStyle=INK;g.lineWidth=2;g.stroke();K.circ(g,b.x-b.r*.3,b.y-b.r*.4,b.r*.18,'rgba(255,255,255,.5)')})}});
 
   /* ===== 43. RYTHME : 4 colonnes ===== */
   var RK=['KeyD','KeyF','KeyJ','KeyK'],RC=[RED,YEL,GRN,BLU];
