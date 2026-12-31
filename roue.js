@@ -3,7 +3,7 @@
    R (règles) : fl (2 flèches), dbl (cases « tout doubler »), trou (cases vides), dore (cases dorées), petit (24 cases), max (cases par joueur), min, sec, N tours, but, col (collection), duel, frein (on arrête la roue soi-même) */
 (function(){
   'use strict';
-  var K=PP_TABLES,Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,cl=U.cl,ev=K.ev,PM=12,TAU=Math.PI*2,HAUT=-Math.PI/2,A;
+  var K=PP_TABLES,Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,circ=U.circ,cl=U.cl,ev=K.ev,PM=12,TAU=Math.PI*2,HAUT=-Math.PI/2,A;
   var KI=[{k:'1',m:1,n:24,c:'#f1ece2',t:'#1b1815'},{k:'2',m:2,n:15,c:'#2f7fe0',t:'#fff'},{k:'5',m:5,n:7,c:'#1f9d5a',t:'#fff'},{k:'10',m:10,n:4,c:'#7a3fb0',t:'#fff'},{k:'20',m:20,n:2,c:'#f3c623',t:'#1b1815'},{k:'★',m:0,n:1,c:'#d3301b',t:'#fff'},{k:'PP',m:40,n:1,c:'#141210',t:'#f3c623'},{k:'x2',m:0,n:4,c:'#e8731a',t:'#fff'},{k:'—',m:0,n:5,c:'#4a443c',t:'#fff'}];
   var OR=[20,30,40,60,100],PET=[10,7,4,2,1,0,0,0,0];
   var DIF=X.dif([{t:'Des robots prudents, et la case où la roue va s\'arrêter est montrée dans « Arrête la roue »',R:{},f:.2,w:1.7,aide:1},{t:'Les règles normales',R:{},f:.5,w:2.1},{t:'10 secondes pour miser',R:{sec:10},f:.75,w:2.7},{t:'6 secondes pour miser, 50 jetons au moins',R:{sec:6,min:50},f:1,w:3.4}]);

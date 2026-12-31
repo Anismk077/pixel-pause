@@ -4,7 +4,7 @@
    o = ouverte, f = drapeau, x = mine trouvée ou sautée, et = étoile à atteindre, a = moment d'ouverture (pour l'animation), own = qui a ouvert (grille partagée). */
 (function(){
   'use strict';
-  var X=PP_LOGIQUE,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,cl=U.cl,net=PP.net,ID='mines',PM=12;
+  var X=PP_LOGIQUE,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,circ=U.circ,cl=U.cl,net=PP.net,ID='mines',PM=12;
   var NC=['','#2465b8','#1b7f4c','#cf2f16','#6a3bb0','#a35a00','#0b7a84','#1b1815','#6b6257'];
   var DIF=T.dif([{t:'Une petite grille de 12 × 8, 12 mines',g:{w:12,h:8,m:12},s:1.5},{t:'16 × 10 cases, 26 mines',g:{w:16,h:10,m:26},s:1.05},{t:'18 × 12 cases, 45 mines',g:{w:18,h:12,m:45},s:.8},{t:'20 × 13 cases, 58 mines',g:{w:20,h:13,m:58},s:.58}]);
   var WO=[{n:'La pelouse',c:'#2c8f56',s:'foret',t:'Un chiffre dit combien de mines touchent la case',r:{}},
@@ -91,9 +91,9 @@
   function mine(g,x,y,c,col){g.fillStyle=col||'#1b1815';for(var k=0;k<4;k++){g.save();g.translate(x,y);g.rotate(k*Math.PI/4);g.fillRect(-c*.34,-c*.045,c*.68,c*.09);g.restore()}circ(g,x,y,c*.23,col||'#1b1815');circ(g,x-c*.07,y-c*.08,c*.05,'rgba(255,255,255,.8)')}
   function fanion(g,x,y,c,col,k){g.save();g.translate(x,y);g.scale(k,k);g.fillStyle='#fff';g.fillRect(-c*.13,-c*.3,c*.08,c*.6);g.fillRect(-c*.24,c*.24,c*.3,c*.08);g.fillStyle=col;g.beginPath();g.moveTo(-c*.05,-c*.32);g.lineTo(c*.28,-c*.15);g.lineTo(-c*.05,c*.02);g.fill();g.restore()}
   function dessine(g,s,z,p,o){var K=cadre(s,z,o.petit),c=K.cs,i,M=p.c,F0=Q.nuance(M,.34),F1=Q.nuance(M,.44),FH=Q.nuance(M,.66),FB=Q.nuance(M,-.25),nuit=s.r.nuit&&!s.fini,e=o.petit?0:Math.max(1,c*.03);
-    box(g,K.x-6,K.y-6,K.a*c+12,K.b*c+12,10,'#1b1815');
+    if(o.petit)box(g,K.x-6,K.y-6,K.a*c+12,K.b*c+12,10,'#1b1815');else PP_MATIERE.cadre(g,K.x-12,K.y-12,K.a*c+24,K.b*c+24,14,'#1b1815');
     for(i=0;i<s.N;i++){var P=pos(s,K,i),x=P[0],y=P[1],mx=x+c/2,my=y+c/2,da=(i%s.w+((i/s.w)|0))%2;
-      if(s.ro[i]){if(!o.petit){g.fillStyle='#2a2521';g.fillRect(x,y,c,c);g.fillStyle='#6b6257';g.beginPath();g.moveTo(x+c*.12,y+c*.82);g.lineTo(x+c*.24,y+c*.34);g.lineTo(x+c*.55,y+c*.16);g.lineTo(x+c*.86,y+c*.42);g.lineTo(x+c*.9,y+c*.82);g.fill();g.fillStyle='#857a6c';g.beginPath();g.moveTo(x+c*.24,y+c*.34);g.lineTo(x+c*.55,y+c*.16);g.lineTo(x+c*.6,y+c*.45);g.lineTo(x+c*.34,y+c*.55);g.fill()}continue}
+      if(s.ro[i]){if(!o.petit){PP_MATIERE.pierre(g,x,y,c);}continue}
       var ouv=s.o[i]&&s.t>=s.a[i],k=cl((s.t-s.a[i])/.16),d=nuit?Math.hypot(i%s.w-s.fo[0],((i/s.w)|0)-s.fo[1]):0;
       if(ouv){g.fillStyle=da?'#efe6d2':'#e6dcc5';g.fillRect(x,y,c,c);if(p.partage&&s.own&&s.own[i]!=null){g.globalAlpha=.26;g.fillStyle=p.own[s.own[i]]||'#888';g.fillRect(x,y,c,c);g.globalAlpha=1}
         if(s.et[i])Q.etoile(g,mx,my,c*.4,'rgba(243,190,20,.55)');

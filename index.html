@@ -30,13 +30,13 @@
 <link rel="stylesheet" href="fps-ui.css?v=34.8.1">
 <link rel="stylesheet" href="settings.css?v=220">
 <link rel="stylesheet" href="social.css?v=210">
-<link rel="stylesheet" href="hub.css?v=210">
+<link rel="stylesheet" href="hub.css?v=211">
 <link rel="stylesheet" href="touch.css?v=1.7">
 <link rel="stylesheet" href="party.css?v=88.0t1">
 <link rel="stylesheet" href="survie.css?v=93.0">
 <link rel="stylesheet" href="grid.css?v=213">
 <link rel="stylesheet" href="classement.css?v=220">
-<link rel="stylesheet" href="soutien.css?v=211">
+<link rel="stylesheet" href="soutien.css?v=212">
 <link rel="stylesheet" href="shop.css?v=213">
 <link rel="stylesheet" href="libres.css?v=212">
 <link rel="stylesheet" href="potes.css?v=270">
@@ -52,12 +52,14 @@
 <link rel="stylesheet" href="grilles.css?v=3">
 <link rel="stylesheet" href="mots.css?v=1">
 <link rel="stylesheet" href="saut.css?v=1">
+<link rel="stylesheet" href="baton.css?v=1">
 <link rel="stylesheet" href="plateaux.css?v=1">
 <link rel="stylesheet" href="soirees.css?v=320">
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
 <link rel="stylesheet" href="lite.css?v=1.2m1">
 <link rel="stylesheet" href="propre.css?v=230">
-<link rel="stylesheet" href="accueil.css?v=1">
+<link rel="stylesheet" href="connexion.css?v=1">
+<link rel="stylesheet" href="accueil.css?v=2">
 <link rel="stylesheet" href="pages.css?v=1">
 </head>
 <body>
@@ -71,13 +73,13 @@
 
 <!-- ================= MENU ================= -->
 <section class="view on" id="v-menu">
-  <div class="mast">
+  <div class="mast has-perso">
+    <h1 class="mast-title">Pixel<br>Pause<span>.</span></h1>
+    <div class="mast-perso"><canvas id="mp-cv" aria-label="Ton perso"></canvas><button type="button" class="mini ghost mp-edit" data-go="perso">Modifier mon perso</button></div>
     <div class="mast-side">
-      <h1 class="mast-t">À quoi on joue ?</h1>
       <p>Des jeux gratuits dans ton navigateur, sans rien installer. Seul, sur le même clavier, ou entre potes avec un code.</p>
       <div class="mast-cta"><button type="button" class="ink" data-go="room">Créer un salon</button><button type="button" class="line" data-go="join">J’ai un code</button></div>
     </div>
-    <div class="une" id="une"></div>
   </div>
   <div class="genres" id="genres" role="group" aria-label="Genres de jeux"></div>
   <div class="rayons" id="rayons"></div>
@@ -313,12 +315,13 @@
 'mots-en.js?v=1',
 'champ-en.js?v=1',
 'logique-en.js?v=1',
-'saut-en.js?v=1',
+'saut-en.js?v=1','baton-en.js?v=1',
 'plateaux-en.js?v=1',
 'echecs-en.js?v=1',
 'hextris-en.js?v=1',
 'soirees-en.js?v=320',
-'navale-en.js?v=1'
+'navale-en.js?v=1',
+'connexion-en.js?v=1'
 ].forEach(function(f){document.write('<script src="'+f+'"><\/script>')})</script>
 <script src="langue.js?v=330"></script>
 <script defer src="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.js"></script>
@@ -328,7 +331,7 @@
 <script src="perf.js?v=220"></script>
 <script src="lots.js?v=1"></script>
 <script src="mini-list.js?v=330"></script>
-<script src="arcade-list.js?v=331"></script>
+<script src="arcade-list.js?v=335"></script>
 <script src="libres.js?v=242"></script>
 <script src="core.js?v=330"></script>
 <script src="sfx.js?v=7.0"></script>
@@ -340,25 +343,26 @@
 <script src="perso-visage.js?v=1"></script>
 <script src="perso-atours.js?v=1"></script>
 <script src="perso.js?v=330"></script>
-<script src="cloud.js?v=11.2"></script>
+<script src="cloud.js?v=12"></script>
 <script src="stats.js?v=253"></script>
-<script src="scores.js?v=330"></script>
+<script src="scores.js?v=333"></script>
 <script src="classement.js?v=330"></script>
 <script src="duel.js?v=1.2"></script>
-<script src="pouvoirs.js?v=320"></script>
-<script src="room.js?v=330"></script>
-<script src="account.js?v=320"></script>
-<script src="friends.js?v=330"></script>
-<script src="hub.js?v=330"></script>
+<script src="pouvoirs.js?v=333"></script>
+<script src="room.js?v=333"></script>
+<script src="account.js?v=331"></script>
+<script src="friends.js?v=331"></script>
+<script src="connexion.js?v=1"></script>
+<script src="hub.js?v=331"></script>
 <script src="track.js?v=2.3"></script>
 <script src="admin.js?v=330"></script>
-<script src="soutien.js?v=3.1"></script>
-<script src="touch.js?v=283"></script>
+<script src="soutien.js?v=3.2"></script>
+<script src="touch.js?v=284"></script>
 <script src="settings.js?v=330"></script>
 <script src="soirees.js?v=320"></script>
 <script src="imposteur-mots.js?v=1"></script>
 <script src="imposteur.js?v=8.2"></script>
-<script src="fps.js?v=230"></script>
+<script src="fps.js?v=330"></script>
 <script src="party.js?v=230"></script>
 <script src="sumo.js?v=8.5"></script>
 <script src="foot-skins.js?v=240"></script>
@@ -393,15 +397,14 @@
 <script src="cisco-vm.js?v=230"></script>
 <script src="cisco.js?v=230"></script>
 <script src="volt.js?v=230"></script>
-<script src="arena.js?v=230"></script>
+<script src="arena.js?v=330"></script>
 <script src="bitume.js?v=230"></script>
 <script src="avion.js?v=230"></script>
 <script src="tennis.js?v=240"></script>
-<script src="baton.js?v=230"></script>
 <script src="mini.js?v=230"></script>
 <script src="skins.js?v=280"></script>
 <script src="fonds.js?v=330"></script>
-<script src="aventure.js?v=308"></script>
+<script src="aventure.js?v=309"></script>
 <script src="mini2.js?v=302"></script>
 <script src="mini3.js?v=307"></script>
 <script src="mini5.js?v=301"></script>
@@ -440,75 +443,83 @@
 <script src="garde-jeux.js?v=1"></script>
 <script src="garde.js?v=251"></script>
 <script src="beaux2d.js?v=1"></script>
+<script src="arcade-dessin.js?v=1"></script>
+<script src="terrain-dessin.js?v=1"></script>
+<script src="plateaux-dessin.js?v=1"></script>
 <script src="grilles.js?v=2"></script>
-<script src="c4-jeux.js?v=1"></script>
+<script src="c4-jeux.js?v=2"></script>
 <script src="c4-niveaux.js?v=1"></script>
-<script src="c4.js?v=1"></script>
-<script src="plateaux.js?v=3"></script>
+<script src="c4.js?v=2"></script>
+<script src="plateaux.js?v=4"></script>
 <script src="plateaux-niveaux.js?v=1"></script>
-<script src="morpion.js?v=1"></script>
-<script src="othello.js?v=1"></script>
-<script src="points.js?v=1"></script>
-<script src="solitaire.js?v=1"></script>
+<script src="morpion.js?v=2"></script>
+<script src="othello.js?v=2"></script>
+<script src="points.js?v=2"></script>
+<script src="solitaire.js?v=2"></script>
 <script src="echecs-moteur.js?v=1"></script>
 <script src="echecs-niveaux.js?v=1"></script>
-<script src="echecs.js?v=1"></script>
+<script src="echecs.js?v=2"></script>
 <script src="navale-niveaux.js?v=1"></script>
 <script src="navale-dessin.js?v=1"></script>
 <script src="navale.js?v=330"></script>
-<script src="blocs-jeux.js?v=1"></script>
-<script src="blocs.js?v=260"></script>
-<script src="terrain.js?v=2"></script>
+<script src="blocs-jeux.js?v=2"></script>
+<script src="blocs.js?v=261"></script>
+<script src="terrain.js?v=3"></script>
 <script src="briques.js?v=1"></script>
-<script src="hextris.js?v=1"></script>
-<script src="hockey.js?v=1"></script>
-<script src="snake.js?v=270"></script>
-<script src="tanks.js?v=1"></script>
+<script src="hextris.js?v=2"></script>
+<script src="hockey.js?v=2"></script>
+<script src="snake.js?v=271"></script>
+<script src="tanks.js?v=2"></script>
 <script src="action.js?v=320"></script>
-<script src="serpents.js?v=1"></script>
-<script src="traversee.js?v=1"></script>
-<script src="buche.js?v=1"></script>
-<script src="bouclier.js?v=1"></script>
-<script src="billard.js?v=1"></script>
-<script src="malin.js?v=330"></script>
-<script src="trains.js?v=1"></script>
-<script src="cables.js?v=1"></script>
+<script src="serpents.js?v=2"></script>
+<script src="traversee.js?v=2"></script>
+<script src="buche.js?v=2"></script>
+<script src="bouclier.js?v=2"></script>
+<script src="billard.js?v=2"></script>
+<script src="malin.js?v=331"></script>
+<script src="trains.js?v=2"></script>
+<script src="cables.js?v=2"></script>
 <script src="rythme-musique.js?v=1"></script>
-<script src="rythme.js?v=1"></script>
-<script src="tables.js?v=1"></script>
-<script src="blackjack.js?v=1"></script>
-<script src="poker.js?v=1"></script>
-<script src="roue.js?v=1"></script>
-<script src="roulette.js?v=1"></script>
+<script src="rythme.js?v=2"></script>
+<script src="tables.js?v=2"></script>
+<script src="blackjack.js?v=2"></script>
+<script src="poker.js?v=2"></script>
+<script src="roue.js?v=2"></script>
+<script src="roulette.js?v=2"></script>
 <script src="mots-listes.js?v=1"></script>
-<script src="table.js?v=330"></script>
-<script src="mot.js?v=1"></script>
-<script src="meles.js?v=1"></script>
+<script src="table.js?v=331"></script>
+<script src="mot.js?v=2"></script>
+<script src="meles.js?v=2"></script>
 <script src="compte.js?v=1"></script>
-<script src="logique.js?v=1"></script>
-<script src="demineur.js?v=1"></script>
-<script src="sudoku.js?v=1"></script>
-<script src="fusion.js?v=1"></script>
-<script src="taquin.js?v=1"></script>
-<script src="champ.js?v=1"></script>
-<script src="casse.js?v=1"></script>
-<script src="pong.js?v=1"></script>
-<script src="invasion.js?v=1"></script>
+<script src="logique.js?v=2"></script>
+<script src="demineur.js?v=2"></script>
+<script src="sudoku.js?v=2"></script>
+<script src="fusion.js?v=2"></script>
+<script src="taquin.js?v=2"></script>
+<script src="champ.js?v=2"></script>
+<script src="casse.js?v=2"></script>
+<script src="pong.js?v=2"></script>
+<script src="invasion.js?v=2"></script>
 <script src="croque-dessin.js?v=1"></script>
 <script src="croque.js?v=2"></script>
 <script src="saut-moteur.js?v=1"></script>
 <script src="saut-dessin.js?v=1"></script>
 <script src="saut.js?v=270"></script>
+<script src="baton-moteur.js?v=1"></script>
+<script src="baton-persos.js?v=1"></script>
+<script src="baton-decors.js?v=1"></script>
+<script src="baton-dessin.js?v=1"></script>
+<script src="baton.js?v=300"></script>
 <script src="basket3d.js?v=240"></script>
 <script src="shop.js?v=244"></script>
 <script>PP.arcadeRun()</script>
 <script src="potes.js?v=262"></script>
 <script src="regarde.js?v=1"></script>
 <script src="souris.js?v=330"></script>
-<script src="anim.js?v=330"></script>
-<script src="survol.js?v=332"></script>
+<script src="anim.js?v=331"></script>
+<script src="survol.js?v=336"></script>
 <script src="barre.js?v=1"></script>
-<script src="accueil.js?v=1"></script>
+<script src="accueil.js?v=2"></script>
 <script src="boot.js?v=330"></script>
 <script src="gamepad.js?v=281"></script>
 <script src="duo.js?v=1.0"></script>

@@ -3,7 +3,7 @@
    b[carré] = 0, le joueur, ou 9 (trou) ; v[carré] = points (1, 3 pour une étoile, -2 pour un piège). Fermer un carré fait rejouer. */
 (function(){
   'use strict';
-  var Q=PP_GRILLES,U=PP_REFLEX.u,box=U.box,circ=U.circ,cl=U.cl,eo=U.eo,COL=['#e2361b','#2f7fe0','#1f9d5a','#e0a800'],NOM=['Rouge','Bleu','Vert','Jaune'];
+  var Q=PP_GRILLES,U=PP_REFLEX.u,box=PP_MATIERE.box,circ=U.circ,cl=U.cl,eo=U.eo,COL=['#e2361b','#2f7fe0','#1f9d5a','#e0a800'],NOM=['Rouge','Bleu','Vert','Jaune'];
   function hasard(a){return function(){a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return ((t^t>>>14)>>>0)/4294967296}}
   function cotes(P,b){var x=b%P.co,y=Math.floor(b/P.co),H=P.co*(P.li+1);return [b,b+P.co,H+y*(P.co+1)+x,H+y*(P.co+1)+x+1]}
   function voisins(P,e){var H=P.co*(P.li+1),x,y,l=[];if(e<H){x=e%P.co;y=Math.floor(e/P.co);if(y>0)l.push((y-1)*P.co+x);if(y<P.li)l.push(y*P.co+x)}else{e-=H;x=e%(P.co+1);y=Math.floor(e/(P.co+1));if(x>0)l.push(y*P.co+x-1);if(x<P.co)l.push(y*P.co+x)}return l}
@@ -52,7 +52,7 @@
   function bouts(P,L,e){var H=P.co*(P.li+1),x,y;if(e<H){x=e%P.co;y=Math.floor(e/P.co);return [L.x+x*L.cs,L.y+y*L.cs,L.x+(x+1)*L.cs,L.y+y*L.cs]}e-=H;x=e%(P.co+1);y=Math.floor(e/(P.co+1));return [L.x+x*L.cs,L.y+y*L.cs,L.x+x*L.cs,L.y+(y+1)*L.cs]}
   function trait(g,a,k,c,w){g.strokeStyle=c;g.lineWidth=w;g.lineCap='round';g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(a[0]+(a[2]-a[0])*k,a[1]+(a[3]-a[1])*k);g.stroke()}
   function crane(g,x,y,r){g.fillStyle='#141210';circ(g,x,y-r*.15,r*.72,'#141210');box(g,x-r*.42,y+r*.3,r*.84,r*.5,r*.12,'#141210');circ(g,x-r*.28,y-r*.12,r*.19,'#f1ece2');circ(g,x+r*.28,y-r*.12,r*.19,'#f1ece2')}
-  function dessine(g,P,L,o){var cs=L.cs,ev=o.ev,i,x,y,m=cs*.34,w=Math.max(6,cs*.1);box(g,L.x-m,L.y-m+6,L.w+2*m,L.h+2*m,18,'rgba(0,0,0,.2)');box(g,L.x-m,L.y-m,L.w+2*m,L.h+2*m,18,'#f1ece2');
+  function dessine(g,P,L,o){var cs=L.cs,ev=o.ev,i,x,y,m=cs*.34,w=Math.max(6,cs*.1);PP_MATIERE.papier(g,L.x-m,L.y-m,L.w+2*m,L.h+2*m,16);
     for(i=0;i<P.b.length;i++){x=L.x+i%P.co*cs;y=L.y+Math.floor(i/P.co)*cs;var v=P.b[i],X=x+cs/2,Y=y+cs/2;if(v===9){box(g,x+cs*.13,y+cs*.13,cs*.74,cs*.74,cs*.1,'#ddd5c6');continue}
       var n=ev?ev.l.indexOf(i):-1,k=n<0?1:cl(o.k*1.7-.6-n*.12);if(v&&k>0){var z=cs*.5*U.bo(k),sa=o.fin&&o.fin.w===v&&o.tf>=0?Math.sin(cl(o.tf*2.2-(i%P.co+Math.floor(i/P.co))*.1)*Math.PI)*cs*.1:0;box(g,X-z,Y-z-sa,z*2,z*2,cs*.06,COL[v-1]);if(k>.7&&P.v[i]===1){g.save();g.globalAlpha=.9;g.translate(X,Y-sa);g.beginPath();g.restore();signe(g,v,X,Y-sa,cs*.3);g.globalAlpha=1}}
       if(P.v[i]>1)Q.etoile(g,X,Y,cs*.26,v?'#fff':'#e0a800');else if(P.v[i]<0)crane(g,X,Y,cs*.26)}

@@ -19,7 +19,7 @@
   function saveProfiles(l){try{localStorage.setItem('pp-profiles',JSON.stringify(l))}catch(e){}}
   function h(s){var x=0;for(var i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return String(x)}
   function switchTo(n){try{localStorage.setItem('pp-profile',n)}catch(e){}location.hash='account';location.reload()}
-  function sig(CL){return [CL.state,CL.user&&CL.user.uid,CL.name,CL.verified,(CL.friends||[]).map(function(f){return f.uid+f.status}).join(',')].join('|')}
+  function sig(CL){return [CL.state,CL.user&&CL.user.uid,CL.name,CL.verified,(CL.friends||[]).map(function(f){return f.uid+f.status}).join(','),CL.user&&CL.mail(),CL.user&&CL.googleMail(),CL.user&&CL.hasPw(),CL.attente&&(CL.attente()||{}).email].join('|')}
   var cloudSig='',stg=null;
 
   function friendsHtml(CL){
@@ -29,32 +29,61 @@
       (fr.length?'<div class="acc-frl">'+fr.slice(0,8).map(function(f){var on=CL.online(f);return '<button type="button" class="acc-fi" data-go="friends" title="'+esc((f.prof&&f.prof.name)||f.name)+'">'+PP.perso.img(f.prof&&f.prof.av,44,'perso-pic')+'<i class="'+(on?'on':'')+'"></i><span>'+esc((f.prof&&f.prof.name)||f.name)+'</span></button>'}).join('')+'</div>'
         :'<p class="muted">Pas encore d\'amis. Ajoute tes potes avec leur pseudo.</p><button type="button" class="ghost" data-go="friends">Ajouter un ami</button>')+'</div>';
   }
-  /* ---------- Mot de passe : changer (avec l'ancien), mail si oublié, ou en ajouter un (compte Google) ---------- */
-  var PWOK=function(v){return v.length>=8&&/[a-zA-Z]/.test(v)&&/\d/.test(v)};
-  function pwBox(CL){var has=CL.hasPw?CL.hasPw():CL.user.providerData.some(function(p){return p.providerId==='password'});
-    return '<div class="acc-box2 acc-pw"><div class="acc-h"><b>Mot de passe</b></div>'+
-      (has?'<p class="muted">Change ton mot de passe ici. Tu ne connais plus l\'ancien ? Reçois un lien par mail pour en choisir un nouveau.</p>'
-        :'<p class="muted">Tu te connectes avec Google. Ajoute un mot de passe pour pouvoir aussi te connecter avec ton mail '+esc(CL.user.email||'')+'.</p>')+
-      '<form class="acc-pwf" id="acc-pwf" hidden autocomplete="on">'+
-        '<input type="email" name="u" value="'+esc(CL.user.email||'')+'" autocomplete="username" hidden>'+
-        (has?'<label class="lbl">Mot de passe actuel<input type="password" name="o" autocomplete="current-password" required></label>':'')+
-        '<label class="lbl">Nouveau mot de passe<input type="password" name="n" autocomplete="new-password" placeholder="8 caractères, une lettre et un chiffre" required></label>'+
-        '<label class="lbl">Retape le nouveau<input type="password" name="c" autocomplete="new-password" required></label>'+
-        '<p class="err" id="acc-pwe"></p><div class="row"><button type="submit" class="primary">'+(has?'Changer mon mot de passe':'Ajouter ce mot de passe')+'</button><button type="button" class="ghost" id="acc-pwx">Annuler</button></div></form>'+
-      '<div class="row" id="acc-pwb"><button type="button" class="ghost" id="cl-pw">'+(has?'Changer de mot de passe':'Ajouter un mot de passe')+'</button>'+
-        (has?'<button type="button" class="ghost" id="cl-pwm">Mot de passe oublié : recevoir un mail</button>':'')+'</div></div>'}
-  function pwWire(CL){var f=$('acc-pwf'),b=$('acc-pwb');if(!f)return;var e=$('acc-pwe');
-    $('cl-pw').onclick=function(){f.hidden=false;b.hidden=true;var i=f.querySelector('input[type=password]');if(i)i.focus()};
-    $('acc-pwx').onclick=function(){f.reset();f.hidden=true;b.hidden=false;e.textContent=''};
-    var m=$('cl-pwm');if(m)m.onclick=function(){CL.reset(CL.user.email).then(function(){PP.toast('Mail envoyé à '+CL.user.email+' : clique sur le lien pour choisir un nouveau mot de passe','ok')}).catch(function(x){PP.toast(CL.msg(x),'warn')})};
-    f.onsubmit=function(ev){ev.preventDefault();e.textContent='';var o=f.o?f.o.value:'',n=f.n.value,c=f.c.value;
+  /* ---------- Compte : pseudo, identifiant, mail, Google, mot de passe. Une ligne par réglage, le formulaire s'ouvre dessous ---------- */
+  var MAILRE=/^[^@\s]+@[^@\s]+\.[^@\s]+$/,aOuvrir='',uidR='';
+  /* on ne redessine pas la page pendant qu'un formulaire est ouvert, sauf si le compte a changé */
+  function enCours(CL){return !!(box.querySelector('.cp-f')&&CL.user&&CL.user.uid===uidR&&CL.name)}
+  function chMdp(l,n,ac,ph){return '<label class="lbl">'+l+'<span class="auth-pw"><input type="password" name="'+n+'" autocomplete="'+ac+'"'+(ph?' placeholder="'+ph+'"':'')+' required><button type="button" class="auth-eye">Voir</button></span></label>'}
+  function mailHtml(CL){
+    var a=CL.attente(),m=a?a.email:!CL.verified&&CL.mail();
+    if(m)return '<div class="cl-warn"><b>Confirme ton adresse mail</b><p>On t\'a envoyé un lien à <span class="cp-m">'+esc(m)+'</span>. Regarde aussi dans les spams.'+(CL.verified?'':' Les amis et les messages s\'ouvrent dès que c\'est fait.')+'</p><div class="row"><button type="button" class="primary" id="cl-chk">J\'ai cliqué sur le lien</button><button type="button" class="ghost" id="cl-rev">Renvoyer le mail</button>'+(a?'<button type="button" class="linkbtn" id="cl-oub">Annuler</button>':'')+'</div></div>';
+    if(!CL.verified)return '<div class="cp-inv"><div><b>Ajoute une adresse mail</b><p>Pour retrouver ton mot de passe si tu l\'oublies, et débloquer les amis et les messages.</p></div><button type="button" class="primary" data-cp="mail">Ajouter</button></div>';
+    return ''}
+  function ligne(k,l,v,b,plus){return '<li data-k="'+k+'"><div class="cp-l"><span class="cp-t">'+l+'</span><span class="cp-v">'+v+'</span>'+(plus||'')+(b?'<button type="button" class="ghost mini" data-cp="'+k+'">'+b+'</button>':'')+'</div><div class="cp-z"></div></li>'}
+  function compteHtml(CL){
+    var id=CL.ident(),m=CL.mail(),g=CL.googleMail(),pw=CL.hasPw();uidR=CL.user.uid;
+    return '<div class="acc-box2 cp"><div class="acc-h"><b>Mon compte</b><span class="muted" id="acc-sync">'+(CL.state==='error'?'Problème : '+esc(CL.err||''):'Tout est sauvegardé')+'</span></div><ul class="cp-ul">'+
+      ligne('pseudo','Pseudo',esc(CL.name),'Changer')+
+      (id?ligne('ident','Identifiant',esc(id)+'<small>Pour te connecter. Il ne change pas.</small>',''):'')+
+      ligne('mail','Adresse mail',m?esc(m)+(CL.verified?'<small class="cl-ok">Confirmée</small>':'<small>À confirmer</small>'):'<i>Aucune</i>',m?(pw?'Changer':''):'Ajouter')+
+      ligne('google','Google',g?(g==='Google'?'Relié':esc(g)):'<i>Pas relié</i>',g?(pw?'Délier':''):'Relier')+
+      ligne('mdp','Mot de passe',pw?'••••••••':'<i>Aucun</i>',pw?'Changer':'Ajouter')+
+      (m?ligne('app','Nouvel appareil','Protégé<small>Après le mot de passe, un lien envoyé par mail confirme l\'appareil.</small>',''):'')+
+      '</ul><div class="row"><button type="button" class="ghost" id="cl-out">Se déconnecter</button></div></div>'}
+  function formHtml(CL,k){var m=CL.mail()||CL.ident(),u='<input type="text" name="u" value="'+esc(m)+'" autocomplete="username" hidden>',pw=CL.hasPw();
+    if(k==='pseudo')return ['<label class="lbl">Nouveau pseudo<input name="n" maxlength="14" autocomplete="nickname" value="'+esc(CL.name)+'"></label><p class="cp-a" data-libre>2 à 14 caractères. Tes amis le verront changer.</p>','Changer mon pseudo'];
+    if(k==='mail')return [u+'<label class="lbl">'+(CL.mail()?'Nouvelle adresse':'Adresse mail')+'<input name="m" type="email" autocomplete="email" placeholder="toi@exemple.fr" value="'+esc(!CL.mail()&&CL.googleMail().indexOf('@')>0?CL.googleMail():'')+'"></label>'+(pw?chMdp('Ton mot de passe','o','current-password'):'')+'<p class="cp-a">Une fois le lien cliqué, tu te connectes avec cette adresse et le même mot de passe.</p>','Recevoir le lien'];
+    if(k==='mdp')return [u+(pw?chMdp('Mot de passe actuel','o','current-password'):'')+chMdp('Nouveau mot de passe','n','new-password','8 caractères, une lettre et un chiffre')+(pw&&CL.mail()?'<button type="button" class="linkbtn" data-oubli>Mot de passe oublié ? Recevoir un lien par mail</button>':''),pw?'Changer mon mot de passe':'Ajouter ce mot de passe'];
+    if(k==='google')return ['<p>Délier <span class="cp-m">'+esc(CL.googleMail())+'</span> ? Tu te connecteras avec ton mot de passe.</p>','Délier']}
+  function ferme(){box.querySelectorAll('.cp-z').forEach(function(z){z.innerHTML=''});box.querySelectorAll('.cp [data-cp]').forEach(function(b){b.hidden=false})}
+  function relier(CL,b){b.disabled=true;CL.linkGoogle().then(function(){PP.toast('Compte Google relié','ok');render();if(!CL.verified&&!CL.attente())ouvre('mail')}).catch(function(e){b.disabled=false;PP.toast(CL.msg(e),'warn')})}
+  function ouvre(k){
+    var CL=PP.cloud,li=box.querySelector('.cp li[data-k="'+k+'"]');if(!li||!CL||!CL.user)return;
+    var b=li.querySelector('[data-cp]');if(k==='google'&&!CL.googleMail())return relier(CL,b);
+    ferme();var h=formHtml(CL,k),z=li.querySelector('.cp-z');if(b)b.hidden=true;
+    z.innerHTML='<form class="cp-f" novalidate>'+h[0]+'<p class="err" role="alert"></p><div class="row"><button type="submit" class="primary">'+h[1]+'</button><button type="button" class="ghost" data-x>Annuler</button></div></form>';
+    var f=z.firstChild,e=f.querySelector('.err'),go=f.querySelector('[type=submit]');
+    f.querySelectorAll('.auth-eye').forEach(function(y){y.onclick=function(){var i=y.parentNode.querySelector('input'),s=i.type==='password';i.type=s?'text':'password';y.textContent=s?'Cacher':'Voir'}});
+    f.querySelector('[data-x]').onclick=function(){ferme();if(sig(CL)!==cloudSig)render()};
+    var oub=f.querySelector('[data-oubli]');if(oub)oub.onclick=function(){oub.disabled=true;CL.reset(CL.mail()).then(function(){PP.toast('Mail envoyé : clique sur le lien pour choisir un nouveau mot de passe','ok');ferme()}).catch(function(x){oub.disabled=false;e.textContent=CL.msg(x)})};
+    if(k==='pseudo'&&PP.auth.libre)PP.auth.libre(f.n,f.querySelector('[data-libre]'),CL.name);
+    var i1=f.querySelector('input:not([hidden])');if(i1){i1.focus({preventScroll:true});if(k==='pseudo')i1.select()}
+    li.scrollIntoView({block:'nearest'});
+    f.onsubmit=function(ev){ev.preventDefault();e.textContent='';var p,ok,o=f.o?f.o.value:'';
       if(f.o&&!o)return e.textContent='Entre ton mot de passe actuel.';
-      if(!PWOK(n))return e.textContent='Le nouveau mot de passe doit faire au moins 8 caractères, avec une lettre et un chiffre.';
-      if(n!==c)return e.textContent='Les deux nouveaux mots de passe ne sont pas pareils.';
-      if(f.o&&o===n)return e.textContent='Choisis un mot de passe différent de l\'ancien.';
-      var btn=f.querySelector('[type=submit]');btn.disabled=true;
-      (f.o?CL.changePw(o,n):CL.addPw(n)).then(function(){PP.toast(f.o?'Mot de passe changé':'Mot de passe ajouté : tu peux aussi te connecter avec ton mail','ok');render()})
-        .catch(function(x){btn.disabled=false;var c2=x&&x.code;e.textContent=(c2==='auth/invalid-credential'||c2==='auth/wrong-password'||c2==='auth/invalid-login-credentials')?'Mot de passe actuel incorrect.':CL.msg(x)})}}
+      if(k==='pseudo'){if(CL.cleanName(f.n.value).length<2)return e.textContent='Choisis un pseudo d\'au moins 2 lettres.';p=function(){return CL.rename(f.n.value)};ok='Pseudo changé'}
+      if(k==='mail'){if(!MAILRE.test(f.m.value.trim()))return e.textContent='Adresse mail invalide.';p=function(){return CL.setMail(f.m.value,o)};ok='Mail envoyé : clique sur le lien reçu'}
+      if(k==='mdp'){var n=f.n.value;if(!CL.goodPass(n))return e.textContent='Le nouveau mot de passe doit faire au moins 8 caractères, avec une lettre et un chiffre.';if(f.o&&o===n)return e.textContent='Choisis un mot de passe différent de l\'ancien.';p=function(){return f.o?CL.changePw(o,n):CL.addPw(n)};ok=f.o?'Mot de passe changé':'Mot de passe ajouté'}
+      if(k==='google'){p=function(){return CL.unlinkGoogle()};ok='Compte Google délié'}
+      go.disabled=true;p().then(function(){PP.toast(ok,'ok');render()}).catch(function(x){go.disabled=false;e.textContent=CL.msg(x)})}}
+  function compteWire(CL){
+    box.querySelectorAll('[data-cp]').forEach(function(b){b.onclick=function(){ouvre(b.dataset.cp)}});
+    var on=function(id,f){var b=$(id);if(b)b.onclick=f};
+    on('cl-rev',function(){CL.resendVerify().then(function(){PP.toast('Mail renvoyé','ok')}).catch(function(e){PP.toast(CL.msg(e),'warn')})});
+    on('cl-chk',function(){var b=this;b.disabled=true;CL.checkVerified().then(function(){b.disabled=false;if(CL.attente()||!CL.verified){if(CL.user)PP.toast('Pas encore confirmée : clique sur le lien dans le mail.','warn')}else PP.toast('Adresse mail confirmée','ok')}).catch(function(e){b.disabled=false;PP.toast(CL.msg(e),'warn')})});
+    on('cl-oub',function(){CL.oublieMail();render()})}
+  /* un bouton data-compte="mail" ailleurs sur le site ouvre la page Compte sur la bonne ligne */
+  document.addEventListener('click',function(e){var b=e.target.closest('[data-compte]');if(!b)return;aOuvrir=b.dataset.compte;if(PP.cur()==='account'){var k=aOuvrir;aOuvrir='';ouvre(k)}else PP.go('account')});
   /* v2 : total des ennemis abattus dans tous les jeux (Zone Morte + Survie). Les parties de Zone Morte jouées avant
      ce compteur sont reprises depuis l'historique des parties */
   function killsTotal(){var k=PP.store('st-surv-kills')+PP.store('st-fps-kills');
@@ -68,23 +97,21 @@
     var x='<div class="acc-hero">';
     /* carte du perso */
     x+='<div class="acc-card"><div class="acc-stage"><canvas id="acc-cv"></canvas></div><div class="acc-id"><span class="lbl">'+(online?'Compte en ligne':cur?'Profil local':'Pas connecté')+'</span><div class="acc-name">'+esc(name)+'</div>'+
-      (online?'<p class="muted acc-mail">'+esc(CL.user.email||'')+(CL.verified?' <span class="cl-ok">✓ confirmé</span>':'')+'</p><button type="button" class="ghost mini" id="cl-ren">Changer de pseudo</button>':'')+
+      ''+
       '<div class="row"><button type="button" class="primary" data-go="perso">Personnaliser mon perso</button></div></div></div>';
     /* colonne de droite */
     x+='<div class="acc-side">';
-    if(online&&!CL.verified)x+='<div class="cl-warn"><b>Confirme ton adresse mail.</b> On t\'a envoyé un lien à '+esc(CL.user.email)+'. Tant que ce n\'est pas fait, les amis, les messages et les notes sont bloqués.<div class="row"><button type="button" class="primary" id="cl-chk">J\'ai cliqué sur le lien</button><button type="button" class="ghost" id="cl-rev">Renvoyer le mail</button></div></div>';
+    if(online)x+=mailHtml(CL);
     /* v-hors-ligne : sans réseau, on joue sur son compte (profil relié de cet appareil) et tout s'ajoutera au compte en ligne */
     if(!online&&CL&&CL.offline){var lk=list.filter(function(p){return p.uid});
       x+='<div class="acc-cta"><b class="cl-big">Hors ligne</b><p>Pas de réseau. Joue sur ton compte : tes parties, victoires, zgegcoins et temps de jeu seront ajoutés à ton compte en ligne à la prochaine connexion.</p>'+
         (lk.length?'<div class="row">'+lk.map(function(p){return '<button type="button" class="'+(p.n===cur?'ghost':'primary')+' big" data-sw="'+esc(p.n)+'">'+(p.n===cur?'✓ Tu joues en '+esc(p.n):'Jouer en '+esc(p.n))+'</button>'}).join('')+'</div>'
           :'<p>Crée en bas de la page un profil avec <b>le même pseudo que ton compte</b> : dès que tu te connecteras avec du réseau, il sera relié à ton compte et tes parties s\'y ajouteront.</p>')+'</div>';}
-    if(!online&&CL&&CL.state!=='off'&&!CL.offline)x+='<div class="acc-cta"><b class="cl-big">'+(loading?'Connexion…':cur?'Sauvegarde « '+esc(cur)+' » en ligne':'Crée ton compte')+'</b><p>'+(cur?'Ton profil est gardé seulement sur cet appareil. Crée ton compte en ligne avec le même pseudo : tes records, ta survie et ton perso sont gardés, et tu peux avoir des amis.':'Garde tes records, ta survie et ton perso sur tous tes appareils, ajoute tes potes et parle-leur.')+'</p>'+
+    if(!online&&CL&&CL.state!=='off'&&!CL.offline)x+='<div class="acc-cta"><b class="cl-big">'+(loading?'Connexion…':cur?'Sauvegarde « '+esc(cur)+' » en ligne':'Crée ton compte')+'</b><p>'+(cur?'Ton profil est gardé seulement sur cet appareil. Crée ton compte en ligne avec le même pseudo : tes records, ta survie et ton perso sont gardés, et tu peux avoir des amis.':'Un identifiant, un mot de passe, et c\'est bon. Tes records, ta survie et ton perso te suivent sur tous tes appareils.')+'</p>'+
       (loading?'':'<div class="row"><button type="button" class="primary big" data-auth="signup">Créer mon compte</button><button type="button" class="ghost big" data-auth="login">Se connecter</button></div>')+'</div>';
     x+='<div class="acc-stats">'+[[tot.p,'parties'],[tot.w,'victoires'],[tot.g,'jeux essayés'],[killsTotal(),'zombies et créatures abattus']].map(function(s,i){return '<div class="acc-st" style="--d:'+(i*60)+'ms"><b data-count="'+s[0]+'">0</b><span>'+s[1]+'</span></div>'}).join('')+'</div>';
     x+=friendsHtml(CL);
-    if(online)x+='<div class="acc-box2"><div class="acc-h"><b>Sauvegarde</b><span class="muted" id="acc-sync">'+(CL.state==='error'?'Problème : '+esc(CL.err||''):CL.lastSync?'Sauvegardé à '+new Date(CL.lastSync).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'Sauvegarde automatique')+'</span></div><p class="muted">Tout est sauvegardé en ligne automatiquement, dès que ça change.</p><div class="row">'+
-      '<button type="button" class="ghost" id="cl-out">Se déconnecter</button></div></div>';
-    if(online)x+=pwBox(CL);
+    if(online)x+=compteHtml(CL);
     x+='<div class="acc-box2 acc-sout"><div class="acc-h"><b>Soutenir Pixel Pause</b></div><p class="muted">Fais un don pour aider le site, ou propose un jeu, une idée, un bug à corriger.</p><div class="row"><button type="button" class="primary" data-go="soutien">Soutenir / proposer un jeu →</button></div></div>';
     x+='</div></div>';
     /* stats par jeu */
@@ -105,10 +132,7 @@
     var on=function(id,f){var b=$(id);if(b)b.onclick=f};
     if(CL){
       on('cl-out',function(){CL.logout()});
-      on('cl-ren',function(){var n=prompt('Ton nouveau pseudo (2 à 14 caractères) :',CL.name||'');if(n===null)return;CL.rename(n).then(function(v){PP.toast('Ton pseudo est maintenant '+v,'ok');render()}).catch(function(e){PP.toast(CL.msg?CL.msg(e):(e&&e.message)||'Impossible','warn')})});
-      if(online)pwWire(CL);
-      on('cl-rev',function(){CL.resendVerify().then(function(){PP.toast('Mail renvoyé','ok')}).catch(function(e){PP.toast(CL.msg(e),'warn')})});
-      on('cl-chk',function(){CL.checkVerified().then(function(ok){PP.toast(ok?'Adresse confirmée, merci !':'Pas encore confirmée : clique sur le lien dans le mail.',ok?'ok':'warn');render()})});
+      if(online)compteWire(CL);
     }
     on('acc-create',function(){
       var n=$('acc-new').value.trim().replace(/[^\wÀ-ÿ .-]/g,'').slice(0,14),pin=$('acc-pin').value.trim();
@@ -142,7 +166,7 @@
   /* nom affiché dans l'onglet Compte */
   function navName(){var s=document.querySelector('#nav-acc .nl')||$('nav-acc');if(!s)return;var CL=PP.cloud;s.textContent=(CL&&CL.name)||PP.profile()||'compte'}
   navName();document.addEventListener('pp-navready',navName);
-  if(PP.cloud&&PP.cloud.on)PP.cloud.on(function(CL){navName();if(PP.cur()!=='account')return;if(sig(CL)!==cloudSig){render();return}var s=$('acc-sync');if(s&&CL.lastSync)s.textContent=CL.state==='error'?'Problème : '+(CL.err||''):'Sauvegardé à '+new Date(CL.lastSync).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})});
+  if(PP.cloud&&PP.cloud.on)PP.cloud.on(function(CL){navName();if(PP.cur()!=='account')return;if(sig(CL)!==cloudSig&&!enCours(CL)){render();return}var s=$('acc-sync');if(s&&CL.lastSync)s.textContent=CL.state==='error'?'Problème : '+(CL.err||''):'Tout est sauvegardé · '+new Date(CL.lastSync).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})});
   document.addEventListener('pp-perso',function(e){if(stg&&PP.cur()==='account')stg.set(e.detail)});
-  PP.games.account={open:render,close:function(){if(stg){stg.dispose();stg=null}}};
+  PP.games.account={open:function(){render();if(aOuvrir){var k=aOuvrir;aOuvrir='';ouvre(k)}},close:function(){if(stg){stg.dispose();stg=null}}};
 })();

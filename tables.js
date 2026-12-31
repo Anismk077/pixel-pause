@@ -13,7 +13,7 @@
    Jetons virtuels seulement, aucun argent réel : les zgegcoins achetés sur la page Soutenir ne se misent pas. */
 window.PP_TABLES=(function(){
   'use strict';
-  var Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,ring=U.ring,cl=U.cl,eo=U.eo,net=PP.net,HB=X.HB,TAU=Math.PI*2;
+  var Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,circ=U.circ,ring=U.ring,cl=U.cl,eo=U.eo,net=PP.net,HB=X.HB,TAU=Math.PI*2;
 
   /* ---------- la réserve : jetons gratuits, ou zgegcoins gagnés sur le site ---------- */
   function ZG(){return PP.text('cs-cur')==='zg'}
@@ -64,7 +64,7 @@ window.PP_TABLES=(function(){
   function pile(g,x,y,v,r,al){if(!v)return;var n=v>=500?4:v>=100?3:v>=50?2:1,i,c=jetonC(v);for(i=0;i<n;i++)jeton(g,x,y-i*r*.26,r,c);var t=court(v);g.font='400 '+Math.round(r*1.35)+'px Anton, Impact, sans-serif';var w=g.measureText(t).width;if(al==='bas'){box(g,x-w/2-8,y+r+5,w+16,r*1.5,6,'rgba(20,18,16,.72)');big(g,t,x,y+r+5+r*.74,Math.round(r*1.2),'#fff')}else big(g,t,x+r+8+w/2,y-n*r*.1,Math.round(r*1.35),'#fff')}
 
   /* ---------- la salle : tapis, bandeau, boutons ---------- */
-  function tapis(g,W,H,c,t){g.fillStyle=c;g.fillRect(0,0,W,H);g.save();g.globalAlpha=.055;for(var i=0;i<12;i++){var y=((i*137+(t||0)*9)%(H+160))-80;enseigne(g,i%4,(i*211+70)%W,y,44+i%3*16,'#fff')}g.restore()}
+  function tapis(g,W,H,c,t){PP_MATIERE.fond(g,W,H,c);g.save();g.globalAlpha=.055;for(var i=0;i<12;i++){var y=((i*137+(t||0)*9)%(H+160))-80;enseigne(g,i%4,(i*211+70)%W,y,44+i%3*16,'#fff')}g.restore()}
   function bouton(p,g,x,y,w,h,t,fn,o){o=o||{};var off=!!o.off,hov=!off&&p.mx>=x&&p.mx<=x+w&&p.my>=y&&p.my<=y+h&&!Q.tactile(),c=o.c||'#1b1815',kb=o.k&&!Q.tactile()&&!o.sub?KN[o.k[0]]:'';
     if(!off)box(g,x,y+4,w,h,11,'rgba(0,0,0,.35)');box(g,x,y+(hov?-1:0),w,h,11,off?'rgba(20,18,16,.45)':hov?Q.nuance(c,.16):c);if(o.sel){U.rr(g,x+1.5,y+1.5,w-3,h-3,10);g.strokeStyle=CO.Y;g.lineWidth=3;g.stroke()}
     var sb=o.sub||'',tc=off?'rgba(255,255,255,.55)':o.tc||'#fff';if(sb){lab(g,t,x+w/2,y+h/2-10,o.z||21,tc,'center',w-16);lab(g,sb,x+w/2,y+h/2+15,15,tc,'center',w-14)}else lab(g,t,x+w/2-(kb==='Espace'?24:0),y+h/2+1,o.z||22,tc,'center',w-(kb==='Espace'?76:kb?50:16));

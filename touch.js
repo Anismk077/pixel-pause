@@ -21,7 +21,6 @@
     /* v89 : Avion, Tennis et Coup de Bâton */
     plane:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','TIR'],['x','ShiftLeft','TURBO']],
     tennis:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','FRAPPE'],['x','KeyE','E<br>PARLER']],
-    baton:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','COUP'],['x','KeyK','SAUT'],['x','KeyL','ESQUIVE'],['x','KeyI','TOUR']],
     bitume:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','KeyE','VOITURE'],['x','Space','COUP<br>FREIN']],
     /* Tir à l'arc 3D : marcher, sauter, sprint, boutique (on vise et on tire en glissant le doigt sur le jeu) */
     /* Mini-golf 3D : marcher, jouer, tirer (maintenir), boutique ; on vise en glissant le doigt */

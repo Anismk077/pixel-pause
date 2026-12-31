@@ -3,7 +3,7 @@
    R (règles) : cible 21 ou 24, jok (jokers), n2 (deux mains), vu (croupier à découvert), sec, haut (sans les petites cartes), min, suite, N mains, but, serie, duel, fixe */
 (function(){
   'use strict';
-  var K=PP_TABLES,Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,cl=U.cl,ev=K.ev,PM=12,A;
+  var K=PP_TABLES,Q=PP_GRILLES,X=PP_TERRAIN,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,cl=U.cl,ev=K.ev,PM=12,A;
   var DIF=X.dif([{t:'Un conseil s\'affiche à chaque coup',R:{aide:1},f:.35},{t:'Les règles normales, sans aide',R:{},f:.6},{t:'10 secondes pour décider, et le croupier tire sur 17 avec un as',R:{sec:10,s17:1},f:.85},{t:'7 secondes, le croupier tire sur 17 avec un as, et le blackjack paie moins',R:{sec:7,s17:1,p65:1},f:1}]);
   var WO=[{n:'Le petit salon',c:'#1f6b47',s:'foret',t:'Approche-toi de 21 sans dépasser',r:{}},
     {n:'La ville',c:'#9a5a12',s:'ville',t:'Nouveau : des jokers, qui valent ce qu\'il te faut',r:{jok:3}},

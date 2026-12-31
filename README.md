@@ -101,7 +101,7 @@ L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que
 - Tous les jeux jouables entre potes en salon : duels, coop ou concours (Zone Morte en coopération, Kart, Quatre en ligne…).
 
 **Communauté**
-- Comptes : e-mail + mot de passe ou Google, vérification de l'adresse e-mail, contrôle des nouveaux appareils.
+- Comptes : identifiant + mot de passe, ou Google. Adresse e-mail facultative (mot de passe oublié, amis, contrôle des nouveaux appareils), pseudo modifiable.
 - Personnage 3D à personnaliser, réutilisé dans plusieurs jeux.
 - Amis, demandes, présence en ligne, messages privés, invitations dans un salon.
 - Classements en ligne et notes des jeux partagées entre tous les joueurs.

@@ -4,7 +4,7 @@
    Une ligne validée = {w, c: [couleurs par grille], t: âge, j: joueur}. Couleurs : o = bien placée, m = mal placée, n = absente. */
 (function(){
   'use strict';
-  var T=PP_TERRAIN,B=PP_TABLE,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,M=PP_MOTS,big=U.big,lab=U.lab,box=U.box,cl=U.cl,eo=U.eo,net=PP.net,PM=12,ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
+  var T=PP_TERRAIN,B=PP_TABLE,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,M=PP_MOTS,big=U.big,lab=U.lab,box=PP_MATIERE.box,cl=U.cl,eo=U.eo,net=PP.net,PM=12,ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('');
   var OK='#1f9d5a',MI='#e0a800',NO='#5a534a',LI='#2b2622';
   var DIF=T.dif([{t:'Des mots de 5 lettres, 6 essais'},{t:'Des mots de 6 lettres, 6 essais'},{t:'Des mots de 6 lettres, 5 essais'},{t:'Des mots de 7 lettres, 5 essais'}]),
     BASE=[{L:5,E:6},{L:6,E:6},{L:6,E:5},{L:7,E:5}],ROBS=[22,15,10,7];

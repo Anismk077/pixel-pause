@@ -41,7 +41,7 @@
   function achats(){try{var l=JSON.parse(PP.text('achats'));return Array.isArray(l)?l:[]}catch(e){return []}}
   function garde(l){PP.text('achats',JSON.stringify(l.slice(0,10)))}
   function etat(o){var a=((PP.site&&PP.site.ach)||site.ach||{})[o.r];return !a?'wait':a.no?'no':'ok'}
-  function fiche(o){return {t:o.t,type:'achat',msg:'Soutien de '+o.e+' € · référence '+o.r,name:C.name,mail:C.user.email||'',ref:o.r,eur:o.e}}
+  function fiche(o){return {t:o.t,type:'achat',msg:'Soutien de '+o.e+' € · référence '+o.r,name:C.name,mail:C.mail(),ref:o.r,eur:o.e}}
   /* la demande est écrite sur la fiche du joueur ; tant qu'elle n'est pas partie (o.s absent) on la renvoie, sans doublon (arrayUnion) */
   function envoie(o){if(!db()||!compte())return Promise.reject();var m=fiche(o);
     return db().collection('players').doc(C.user.uid).set({msgT:o.t,msgs:C.FV.arrayUnion(m)},{merge:true}).then(function(){var l=achats();l.forEach(function(x){if(x.r===o.r)x.s=m});garde(l);if(site.hook)discord({t:o.t,type:'achat',msg:m.msg,name:m.name,uid:1,mail:''}).catch(function(){});don()})}
@@ -111,7 +111,7 @@
     var last=+(localStorage.getItem('pp-sout-t')||0);if(Date.now()-last<60000)return e.textContent='Attends une minute avant d\'envoyer un autre message.';
     var online=!!(C&&C.user&&C.name);
     var name=online?C.name:String((f.n&&f.n.value)||'').trim().slice(0,20);
-    var mail=online?(C.user.email||''):String((f.e&&f.e.value)||'').trim().slice(0,80);
+    var mail=online?(C.mail()):String((f.e&&f.e.value)||'').trim().slice(0,80);
     if(!online&&mail&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mail))return e.textContent='Ce mail n\'a pas l\'air valide (ou laisse la case vide).';
     var pid=PP.track&&PP.track.pid?PP.track.pid():'';
     var doc={t:Date.now(),type:ty,msg:msg,name:name,uid:online?C.user.uid:null,pid:pid,mail:mail,ua:navigator.userAgent.slice(0,120),read:false};

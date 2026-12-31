@@ -4,7 +4,7 @@
    bouge (les prises changent de place), noir (les prises s'éteignent), ordre (câbles numérotés), choc (prises électrisées), mix (une règle au hasard à chaque panneau), bonus / malus (secondes) */
 (function(){
   'use strict';
-  var M=PP_MALIN,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=U.box,circ=U.circ,cl=U.cl,A;
+  var M=PP_MALIN,T=PP_TERRAIN,Q=PP_GRILLES,U=PP_REFLEX.u,CO=PP_REFLEX.c,big=U.big,lab=U.lab,box=PP_MATIERE.box,circ=U.circ,cl=U.cl,A;
   var COL=['#e2361b','#2f7fe0','#f3c623','#2fae63','#9a5bd6','#f08a1c','#f08bb0','#38b8cc'],MOTS=['ROUGE','BLEU','JAUNE','VERT','VIOLET','ORANGE','ROSE','CYAN'],GR='#8d857a';
   var DIF=T.dif([{t:'3 ou 4 câbles, tu as le temps'},{t:'4 à 6 câbles par panneau'},{t:'5 à 7 câbles, il faut aller vite'},{t:'6 à 8 câbles, sans une seconde à perdre'}]);
   var WO=[{n:'La maison',c:'#b8690c',s:'ville',t:'Branche chaque câble dans la prise de sa couleur',r:{}},
