@@ -50,6 +50,7 @@
 <link rel="stylesheet" href="garde.css?v=1">
 <link rel="stylesheet" href="memory.css?v=1">
 <link rel="stylesheet" href="grilles.css?v=1">
+<link rel="stylesheet" href="saut.css?v=1">
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
 <link rel="stylesheet" href="lite.css?v=1.2m1">
 <link rel="stylesheet" href="propre.css?v=230">
@@ -400,7 +401,6 @@
 <script src="cisco-missions.js?v=1.0"></script>
 <script src="cisco-vm.js?v=230"></script>
 <script src="cisco.js?v=230"></script>
-<script src="saut.js?v=230"></script>
 <script src="volt.js?v=230"></script>
 <script src="arena.js?v=230"></script>
 <script src="casino.js?v=230"></script>
@@ -457,6 +457,9 @@
 <script src="c4.js?v=1"></script>
 <script src="blocs-jeux.js?v=1"></script>
 <script src="blocs.js?v=260"></script>
+<script src="saut-moteur.js?v=1"></script>
+<script src="saut-dessin.js?v=1"></script>
+<script src="saut.js?v=270"></script>
 <script src="basket3d.js?v=240"></script>
 <script src="shop.js?v=244"></script>
 <script>PP.arcadeRun()</script>
