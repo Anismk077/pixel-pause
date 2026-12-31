@@ -14,11 +14,9 @@
   var T={
     mjinter:[4,180,'grilles',{n:1}],
     mjequilibre:[1000,60,'pts'],mjbuche:[42,60,'pts'],
-    mjmot:[2,200,'mots',{n:1}],mjbouclier:[750,70,'pts'],
+    mjbouclier:[750,70,'pts'],
     mjtraversee:[300,60,'pts'],mjinondation:[2,100,'grilles',{n:1}],mjrythme:[900,60,'pts'],
     mjaiguillage:[16,60,'trains'],
-    mjyams:[190,240,'pts',{n:1,max:340}],mjmotsmeles:[150,180,'pts',{n:1,max:300}],
-    mjcomptebon:[240,240,'pts',{n:1,max:490}],
     m3pieces:[26,60,'pièces'],m3soleil:[32,40,'s',{low:1}],m3sprint:[14,20,'s',{low:1}],m3prisonniers:[330,34,'pts'],m3sol:[300,30,'pts'],m3marteau:[150,45,'pts',{n:1}],
     m3flechettes:[190,60,'pts',{n:1,max:450}],m3curling:[18,120,'pts',{n:1,max:44}],m3plongeon:[120,60,'pts'],m3slalom:[260,60,'pts'],m3poules:[16,60,'poules'],m3tondeuse:[68,75,'%',{max:99}],m3livreur:[6,80,'pizzas'],
     m3tour:[22,60,'plateformes'],m3patinoire:[16,60,'étoiles'],m3pinata:[55,30,'bonbons'],m3cambriole:[2,80,'diamants'],m3parachute:[150,110,'pts'],
