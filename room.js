@@ -29,7 +29,7 @@
     {id:'c4',name:'Quatre en ligne',desc:'4 règles au choix, de 2 à 4 joueurs',min:2,max:4},
     {id:'potion',name:'Potions',desc:'Chacun sa table et le plus rapide gagne, ou tous ensemble sur les niveaux',min:2,max:8},
     {id:'garde',name:'DEFEND MONTREUIL',desc:'Entraide contre les slimes, ou 1 contre 1',min:1,max:2},
-    {id:'navale',name:'Bataille navale',desc:'De 2 à 4 flottes, grille au choix',min:2,max:4},
+    {id:'navale',name:'Bataille navale',desc:'De 2 à 4 flottes, 4 règles au choix',min:2,max:4},
     {id:'blocs',name:'Blocs',desc:'Combat ou course, jusqu\'à 8',min:2,max:8},
     {id:'briques',name:'Tour de Briques',desc:'La plus haute tour gagne, jusqu\'à 8',min:2,max:8},
     {id:'pong',name:'Pong néon',desc:'1 contre 1 ou en équipes, 4 règles au choix',min:2,max:4},
