@@ -1,4 +1,4 @@
-/* Pixel Pause — jeux de soirée en anglais (Mot imposteur, Le plus probable, Dessine et devine). Chargé avant langue.js.
+/* Pixel Pause — jeux de soirée en anglais (Mot imposteur, Dessine et devine). Chargé avant langue.js.
    IMP_EN : les affaires de l'enquête (imposteur-mots.js), dans le même ordre : elles ne passent pas par le dictionnaire du site. */
 (function(){var D=window.PP_EN_JEUX=window.PP_EN_JEUX||{},T={
 "Choisis comment jouer":"Choose how to play","Chacun son téléphone":"Everyone on their phone","Mot imposteur en salon":"Impostor Word in a room","Le plus probable en salon":"Most Likely in a room","Dessine et devine en salon":"Draw and Guess in a room",

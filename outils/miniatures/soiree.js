@@ -1,9 +1,9 @@
-/* Miniatures et vidéos de Mot imposteur, Le plus probable et Dessine et devine : la scène animée de leur menu, en grand.
+/* Miniatures et vidéos de Mot imposteur et Dessine et devine : la scène animée de leur menu, en grand.
    python3 -m http.server 8123 à la racine du site, puis : node outils/miniatures/soiree.js http://localhost:8123 /tmp/soiree */
 const {chromium}=require('playwright'),fs=require('fs'),{execFileSync}=require('child_process'),path=require('path');
 (async()=>{const [url,out]=process.argv.slice(2),racine=path.join(__dirname,'../..');
   /* g : le hasard de départ, t : la seconde de l'image fixe, z : largeur de la page (plus petit = plus gros) */
-  const F={imp:{g:9,t:3.2,z:640},prob:{g:5,t:3,z:640},draw:{g:3,t:4.4,z:640}};
+  const F={imp:{g:9,t:3.2,z:640},draw:{g:3,t:4.4,z:640}};
   const b=await chromium.launch();
   for(const id of Object.keys(F)){const o=F[id],d=path.join(out,id);fs.mkdirSync(d,{recursive:true});
     const p=await (await b.newContext({locale:'fr-FR',viewport:{width:o.z,height:Math.round(o.z*9/16)},deviceScaleFactor:1})).newPage();

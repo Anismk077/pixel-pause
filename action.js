@@ -1,4 +1,4 @@
-/* Pixel Pause — ce que Envol, Serpents, Traversée, Bûche, Bouclier et Billard ont en commun (31/12/2026), par-dessus terrain.js :
+/* Pixel Pause — ce que Serpents, Traversée, Bûche, Bouclier et Billard ont en commun (31/12/2026), par-dessus terrain.js :
    les records par difficulté, la fin d'une partie rapide, les têtes des persos et les autres joueurs d'un salon qu'on voit en transparence.
 
    PP_ACTION.scores(o) : o = {id, nom, dif, u: {clé: [un, plusieurs, petit = mieux]}}

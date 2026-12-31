@@ -21,7 +21,6 @@ PP.pouv=(function(){
     run:{t:[['god','Invincible','Tu casses les obstacles au lieu de tomber'],['ecl','Éclair toujours prêt','']],a:[]},
     snake:{t:[['god','Traverse tout','Murs, rochers et serpents']],a:[['grand','Grandir de 5']]},
     snakeio:{t:[['god','Invincible','Tu traverses les autres et le bord te retient'],['vite','Accélérer sans maigrir','']],a:[['grand','+200 de taille']]},
-    flap:{t:[['god','Traverse les cheminées','']],a:[['pts','+10 cheminées']]},
     mjtraversee:{t:[['god','Vies infinies','Voitures, trains et lave ne te font rien']],a:[]},
     mjbuche:{t:[['god','Aucun raté','Un couteau mal lancé te revient']],a:[]},
     mjbouclier:{t:[['god','Maisons indestructibles','']],a:[]},
