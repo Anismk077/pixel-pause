@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2027-01-01 11:11", "quoi": "Nouveaux personnages : tout le monde passe en blocs, avec un visage en pixels. Coiffures, habits, chaussures et accessoires sont tous refaits, et les jeux 3D sont plus légers.", "qui": "Anis", "avec": "Claude", "capture": "persos-blocs.jpg", "commit": ""},
     {"date": "2027-01-01 10:52", "quoi": "Les jeux 3D ne finissent plus sur un écran blanc : les jeux quittés sont mis en veille, les persos sont plus légers à afficher, et si la 3D se bloque, un message te dit quoi faire.", "qui": "Anis", "avec": "Claude", "capture": "ecran-blanc-3d.jpg", "commit": ""},
     {"date": "2027-01-01 04:43", "quoi": "Les 52 jeux 3D ont de nouvelles images et vidéos sur l'accueil, avec le nouveau perso et les nouveaux décors.", "qui": "Anis", "avec": "Claude", "capture": "accueil-jeux-3d.jpg", "commit": ""},
     {"date": "2027-01-01 03:37", "quoi": "Zone Morte refaite : six cartes toutes neuves et bien éclairées, des mains de perso et des armes redessinées.", "qui": "Anis", "avec": "Claude", "capture": "zone-morte.jpg", "commit": ""},

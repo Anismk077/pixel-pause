@@ -1,5 +1,5 @@
 /* Pixel Pause — la pâte à modeler : transforme des formes simples (boules, boudins, blocs) fondues entre elles en une seule surface lisse.
-   Sert à sculpter le perso (perso-corps.js) : tête, cheveux, vêtements, chaussures. Une forme = une liste d'étapes :
+   Sert à sculpter les décors, les zombies et les mains des jeux. Une forme = une liste d'étapes :
      PPS.u(f,k)  ajoute f en la fondant sur une largeur k    PPS.moins(f,k)  creuse f    PPS.et(f,k)  ne garde que ce qui est dans f
    f(x,y,z) = distance à la surface (négative dedans). PPS.maille(étapes, boîte, pas) → {p, n, i} (points, directions, triangles). */
 window.PPS=(function(){
