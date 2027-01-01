@@ -130,7 +130,7 @@
      Tout le salon joue la même épreuve en même temps, chacun sur son appareil ; à la fin, classement et victoire au meilleur.
      m = mode de jeu utilisé, low = le plus petit score gagne. Le score est lu dans l'écran de fin du jeu. */
   var RACE={bowl:{m:'solo',u:' pts'},
-    stack:{m:'solo',u:' étages'},maze:{m:'mid',low:1,u:' s'},marz:{m:'solo',u:' kg'},
+    stack:{m:'solo',u:' étages'},marz:{m:'solo',u:' kg'},
     term:{m:'chrono',u:' commandes'},cisco:{m:'missions',low:1,u:' s',cb:1}};
   PP.arcRace=RACE;
   function raceIntro(C){var h=net.isHost;
