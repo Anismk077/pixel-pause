@@ -255,7 +255,8 @@ PP.perso=(function(){
       'else if(p.y>.6){vec2 c=vec2(ax-.087,p.y-.735);c.x*=1.+c.y*1.2;float d=max(boite(c,vec2(.05,.055),.012),dot(vec2(abs(c.x),-c.y),vec2(.35,.94))-.06);trait(d,p.x+p.y,px,sp);if(d<0.&&d>-.03&&jean)trait(c.y-.03+abs(c.x)*.25,p.x,px,sp*.8);if(jean)trait(p.y-.822+ax*.22,p.x,px,sp);if(p.y>.76)trait(p.x,p.y,px,sp*.6);}'+
       'if(p.y>.835){trait(p.y-.838,p.x+p.z,px,sp);}'+
       /* jean : usé sur les cuisses, les genoux et l'ourlet */'if(jean){float u=smoothstep(-.02,-.075,p.z)*smoothstep(.36,.5,p.y)*(1.-smoothstep(.6,.74,p.y))+smoothstep(-.02,-.07,p.z)*(1.-smoothstep(.03,.09,abs(p.y-.42)))*.7;ppK*=1.+u*.34*(.75+.5*vn(p.xy*55.));ppK*=1.+.3*smoothstep(.05,.0,abs(p.z))*0.;}}}';
-  function habille(sh){
+  /* le dessin des tissus est très lourd à préparer pour la carte graphique (écran figé ou blanc) : réservé à la qualité Haute */
+  function habille(sh){if(((PP.settings||{}).q)!=='haute')return liseré(sh);
     sh.vertexShader='attribute vec4 rep;varying vec4 vR;varying vec3 vRn;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvR=rep;vRn=normal;');
     sh.fragmentShader=TISSU+'\n'+sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\ntissu();{vec3 c=diffuseColor.rgb;float l=dot(c,vec3(.3,.55,.15));c*=ppK;vec3 fil=l>.42?c*.55:mix(c*2.4+.05,vec3(.86,.62,.28),(floor(vR.w/20.)>1.5&&mod(vR.w,20.)>3.5&&mod(vR.w,20.)<4.5)?.75:.1);diffuseColor.rgb=mix(c,fil,ppS*.6);}')
       .replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=clamp(roughnessFactor+ppR,.04,1.);')
@@ -265,8 +266,8 @@ PP.perso=(function(){
       sh.vertexShader='attribute vec3 mat;varying vec3 vMat;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvMat=mat;');
       sh.fragmentShader='varying vec3 vMat;\n'+sh.fragmentShader.replace('#include <metalnessmap_fragment>','float metalnessFactor=metalness*vMat.y;').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\ntotalEmissiveRadiance+=diffuseColor.rgb*vMat.z;');habille(sh);
       sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness*vMat.x;')};
-    m.customProgramCacheKey=function(){return 'pp-corps2'};return m}
-  function matPeau(T,map,r){var m=new T.MeshStandardMaterial({map:map,vertexColors:true,roughness:r});m.onBeforeCompile=habille;m.customProgramCacheKey=function(){return 'pp-peau2'};return m}
+    m.customProgramCacheKey=function(){return ((PP.settings||{}).q==='haute')?'pp-corps2':'pp-corps3'};return m}
+  function matPeau(T,map,r){var m=new T.MeshStandardMaterial({map:map,vertexColors:true,roughness:r});m.onBeforeCompile=habille;m.customProgramCacheKey=function(){return ((PP.settings||{}).q==='haute')?'pp-peau2':'pp-peau3'};return m}
   /* reçoit des pièces, rend une géométrie */
   function Lot(){this.l=[];this.nv=0;this.ni=0}
   Lot.prototype.piece=function(m,col,r,me,gl){this.l.push({m:m,c:col,r:r==null?.8:r,k:me||0,g:gl||0});this.nv+=m.p.length/3;this.ni+=m.i.length};
@@ -398,9 +399,10 @@ PP.perso=(function(){
   var blobTex=null;
   function blob(T){if(blobTex)return blobTex;var c=document.createElement('canvas');c.width=c.height=128;var x=c.getContext('2d'),gr=x.createRadialGradient(64,64,4,64,64,62);gr.addColorStop(0,'rgba(20,18,16,.42)');gr.addColorStop(1,'rgba(20,18,16,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);blobTex=new T.CanvasTexture(c);return blobTex}
   /* reflets : une petite pièce lumineuse photographiée une fois par moteur de rendu */
-  function reflets(T,R,scene){if(R._ppRef===undefined){R._ppRef=null;try{var sc=new T.Scene(),ge=new T.SphereGeometry(10,32,16),p=ge.attributes.position,c=[],i;for(i=0;i<p.count;i++){var y=p.getY(i)/10,k=y>0?.2+.22*y:.2+.1*y;c.push(k*1.02,k,k*.95)}ge.setAttribute('color',new T.Float32BufferAttribute(c,3));sc.add(new T.Mesh(ge,new T.MeshBasicMaterial({vertexColors:true,side:1})));
+  function faitReflets(R){var T=window.THREE,sc=new T.Scene(),ge=new T.SphereGeometry(10,32,16),p=ge.attributes.position,c=[],i;for(i=0;i<p.count;i++){var y=p.getY(i)/10,k=y>0?.2+.22*y:.2+.1*y;c.push(k*1.02,k,k*.95)}ge.setAttribute('color',new T.Float32BufferAttribute(c,3));sc.add(new T.Mesh(ge,new T.MeshBasicMaterial({vertexColors:true,side:1})));
       [[5,5,-6,4,3,7],[-7,3,-3,2,5,3.5],[0,9,0,5,5,3],[6,2,6,2,5,4],[-5,1,7,3,3,2]].forEach(function(b){var o=new T.Mesh(new T.PlaneGeometry(b[3],b[4]),new T.MeshBasicMaterial({color:new T.Color(b[5],b[5]*.97,b[5]*.92),side:2}));o.position.set(b[0],b[1],b[2]);o.lookAt(0,0,0);sc.add(o)});
-      var pm=new T.PMREMGenerator(R);R._ppRef=pm.fromScene(sc,.03).texture;pm.dispose()}catch(e){}}if(R._ppRef)scene.environment=R._ppRef;return !!R._ppRef}
+      var pm=new T.PMREMGenerator(R),t=pm.fromScene(sc,.03).texture;pm.dispose();return t}
+  function reflets(T,R,scene){try{return !!PP_REFLETS(R,'perso',faitReflets,scene)}catch(e){return false}}
   /* lumières : avec o.R, reflets et ombres portées en plus ; la caméra regarde le perso depuis +z */
   function lights(T,scene,R,ombre){var ok=R&&reflets(T,R,scene);
     scene.add(new T.HemisphereLight(0xffffff,0x9a8a74,ok?.42:1.35));var d=new T.DirectionalLight(0xfff0d8,ok?1.55:1.7);d.position.set(2.2,4.2,3.6);scene.add(d);var b=new T.DirectionalLight(0xc8dcff,ok?1.2:.8);b.position.set(-3,2.5,-2.5);scene.add(b);var f=new T.DirectionalLight(0xffffff,.35);f.position.set(0,1,5);scene.add(f);

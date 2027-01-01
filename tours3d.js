@@ -25,11 +25,12 @@
 
   /* ---------- lumières et reflets ---------- */
   var ENV=null;
-  function env(R){if(R.__twenv)return R.__twenv;var s=new T.Scene(),g=new T.SphereGeometry(10,24,16),c=[],p=g.attributes.position,a=new T.Color(0xffffff),b=new T.Color(0x9fc4ea),d=new T.Color(0x6d6650),q=new T.Color();
+  function env(R,sc){return PP_REFLETS(R,'tours',faitEnv,sc)}
+  function faitEnv(R){var s=new T.Scene(),g=new T.SphereGeometry(10,24,16),c=[],p=g.attributes.position,a=new T.Color(0xffffff),b=new T.Color(0x9fc4ea),d=new T.Color(0x6d6650),q=new T.Color();
     for(var i=0;i<p.count;i++){var y=p.getY(i)/10;q.copy(b);if(y>0)q.lerp(a,Math.pow(y,.7));else q.lerp(d,Math.min(1,-y*3));c.push(q.r,q.g,q.b)}g.setAttribute('color',new T.Float32BufferAttribute(c,3));s.add(new T.Mesh(g,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide})));
     var l=new T.Mesh(new T.PlaneGeometry(6,4),new T.MeshBasicMaterial({color:new T.Color(5,4.6,4)}));l.position.set(-5,7,4);l.lookAt(0,0,0);s.add(l);
-    var G=new T.PMREMGenerator(R),rt=G.fromScene(s,.03);G.dispose();R.__twenv=rt.texture;return rt.texture}
-  function lights(R,sc,o){o=o||{};R.toneMapping=T.NoToneMapping;sc.environment=env(R);
+    var G=new T.PMREMGenerator(R),rt=G.fromScene(s,.03);G.dispose();return rt.texture}
+  function lights(R,sc,o){o=o||{};R.toneMapping=T.NoToneMapping;env(R,sc);
     var h=new T.HemisphereLight(o.sky||0xdcebff,o.gnd||0x8a7a58,.85);sc.add(h);var s=new T.DirectionalLight(o.sun||0xfff0d2,2.2);s.position.set(-7,15,8);s.castShadow=true;s.shadow.mapSize.set(P.LITE?1024:2048,P.LITE?1024:2048);var c=s.shadow.camera;c.left=-15;c.right=15;c.top=10;c.bottom=-10;c.near=1;c.far=40;s.shadow.bias=-.0006;s.shadow.normalBias=.03;s.shadow.radius=3;sc.add(s);sc.add(s.target);return {h:h,s:s}}
 
   /* ==================== DÉCORS : 5 arènes ==================== */
