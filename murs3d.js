@@ -1,8 +1,8 @@
 /* Pixel Pause — murs3d.js : façades, vitrines, caisses, conteneurs, tôle, brique… Les matières des jeux de ville (Voltige, Fight Arena).
-   Tout est dessiné une seule fois puis gardé. PP.M3.mat(nom, couleur) donne une matière prête, avec ses reflets (verre lisse, mur mat). */
+   Tout est dessiné une seule fois puis gardé. PP.murs.mat(nom, couleur) donne une matière prête, avec ses reflets (verre lisse, mur mat). */
 (function(){
   'use strict';var T=window.THREE;if(!T||!PP.D3)return;
-  var M={},LEG=!!window.PP_LEGER,D3=PP.D3,Q=LEG?256:512,TC={},MC={};PP.M3=M;
+  var M={},LEG=!!window.PP_LEGER,D3=PP.D3,Q=LEG?256:512,TC={},MC={};PP.murs=M;
   function cl(c){return typeof c==='string'?c:'#'+('00000'+(c>>>0).toString(16)).slice(-6)}
   function fonce(c,k){var q=new T.Color(c);if(k<0)q.lerp(new T.Color('#1a1626'),-k);else q.lerp(new T.Color('#ffffff'),k);return '#'+q.getHexString()}
   function toile(w,h,f){var c=document.createElement('canvas');c.width=w;c.height=h;var g=c.getContext('2d');f(g,w,h);return c}

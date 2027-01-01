@@ -8,7 +8,7 @@
   /* v95 : les armes de Zone Morte (mêmes modèles, mêmes dégâts) */
   var K=PP.fpsKit,WK=['pistol','smg','shotgun','rifle','sniper','rocket'],WEAP=WK.map(function(k){var g=K.GUNS[k];return {k:k,n:g.n,cd:k==='rocket'?1:Math.max(.06,g.rate),mag:k==='rocket'?4:g.mag,rl:Math.min(2,g.rel),dmg:g.dmg,sp:g.spread*.8,pel:g.pel,auto:g.auto,kick:Math.min(1.2,.2+g.kick*7),climb:g.kick*.35,rk:!!g.rk}}),RKT=WEAP[5];
   var G=26,JV=8.6,WALK=7.6,SPR=11.8,ACC=70,AIR=22,FRIC=11,R=.36;
-  var LEG=!!window.PP_LEGER,D3=PP.D3,M3=PP.M3;function lam(c,o){return LEG?new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})):new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.82},o||{}))}
+  var LEG=!!window.PP_LEGER,D3=PP.D3,M3=PP.murs;function lam(c,o){return LEG?new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})):new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.82},o||{}))}
   /* v51 : figures et combo. Chaque figure (mur, balancement, glissade, tremplin…) monte le multiplicateur, qui retombe au bout de 5 s. */
   function trick(C,n,pts){if(n!==V.trickN||!V.combo)V.combo=Math.min(5,(V.combo||0)+1);V.comboT=5;V.score+=pts;V.trickN=n}
   /* point d'accroche du grappin : là où on vise, sinon le premier bâtiment trouvé un peu plus haut (aide à la visée) */

@@ -7,7 +7,7 @@
    En salon, tout le monde est dans la même vallée et on se voit grimper (messages es-p / es-race / es-fin). */
 (function(){
   'use strict';var setTimeout=PP.apres,setInterval=PP.chaque; /* s'arrêtent pendant la pause d'un salon */
-  var K=PP.MJ,M3=PP.M3,T=window.THREE;if(!K||!M3||!T)return;
+  var K=PP.MJ,M3=PP.M3,D3=PP.D3,T=D3&&D3.T3;if(!K||!M3||!T)return;
   var net=PP.net,ID='escalade',DESK=matchMedia('(hover:hover) and (pointer:fine)').matches,A={cur:null};
   var RED=0xe2361b,YEL=0xf3c623,BLU=0x3fa9ff,GRN=0x3fe09a,ORA=0xff8a3d,WOOD=0x8a5a3a,CREAM=0xf1ece2;
   var EYE=1.62,GRAV=18,REACH=2,LIM=135;
@@ -43,16 +43,16 @@
     {lv:'Difficile',step:[.6,.8],lines:4,fill:.18,crimp:.26,first:150,again:15,race:50},{lv:'Expert',step:[.64,.82],lines:4,fill:.13,crimp:.36,first:300,again:25,race:80}];
   /* les cartes : la vallée d'origine + de vraies montagnes (forme, roche, neige, altitude réelle) */
   var MAPS=[
-    {k:'vallee',n:'Vallée du camp',d:'4 montagnes pour apprendre',sky:0x9fcbe8,fog:0xb8d6ea,ground:0x6f9a52,trees:1,mt:[
+    {k:'vallee',n:'Vallée du camp',d:'4 montagnes pour apprendre',sky:0x9fcbe8,fog:0xb8d6ea,ground:0x84c65c,trees:1,mt:[
       {id:0,n:'Le Caillou',df:0,H:16,W:14,D:9,ang:-.95,dist:46,rock:0xa39a8a,rock2:0x7b7468,hold:YEL,led:[]},
       {id:1,n:'Falaise Rouge',df:1,H:30,W:18,D:11,ang:-.32,dist:64,rock:0xc0673f,rock2:0x8c3f28,hold:BLU,led:[15],strata:true},
       {id:2,n:'Pic Glacé',df:2,H:46,W:20,D:12,ang:.32,dist:78,rock:0x8d939b,rock2:0x5b6169,hold:ORA,led:[16,32],snow:true},
       {id:3,n:'Tour du Géant',df:3,H:66,W:16,D:12,ang:.95,dist:94,rock:0x58524f,rock2:0x34302e,hold:GRN,led:[18,36,52]}]},
-    {k:'alpes',n:'Les Alpes',d:'France · Suisse : Mont Blanc, Cervin, Aiguille du Midi',sky:0xa8d4f0,fog:0xc4dcee,ground:0x79a55a,trees:1,flowers:1,mt:[
+    {k:'alpes',n:'Les Alpes',d:'France · Suisse : Mont Blanc, Cervin, Aiguille du Midi',sky:0xa8d4f0,fog:0xc4dcee,ground:0x8cce62,trees:1,flowers:1,mt:[
       {id:'midi',n:'Aiguille du Midi',alt:'3 842 m',df:0,H:22,W:12,D:9,ang:.9,dist:58,rock:0xb5afa4,rock2:0x857f76,hold:YEL,shape:'spire',snow:true},
       {id:'montblanc',n:'Mont Blanc',alt:'4 808 m',df:1,H:40,W:22,D:14,ang:-.55,dist:82,rock:0x9aa0a8,rock2:0x6b7078,hold:BLU,shape:'dome',snow:true},
       {id:'cervin',n:'Cervin',alt:'4 478 m',df:2,H:58,W:16,D:12,ang:.15,dist:96,rock:0x7a7068,rock2:0x4f4842,hold:ORA,shape:'pyr',snow:true}]},
-    {k:'yosemite',n:'Yosemite',d:'États-Unis : El Capitan, Half Dome',sky:0x8fc4ea,fog:0xb4d4ea,ground:0x7a9a50,trees:1.4,mt:[
+    {k:'yosemite',n:'Yosemite',d:'États-Unis : El Capitan, Half Dome',sky:0x8fc4ea,fog:0xb4d4ea,ground:0x8fc05a,trees:1.4,mt:[
       {id:'glacier',n:'Glacier Point',alt:'2 199 m',df:0,H:18,W:16,D:10,ang:1.15,dist:52,rock:0xd2cbbd,rock2:0xa39c8e,hold:YEL},
       {id:'halfdome',n:'Half Dome',alt:'2 694 m',df:2,H:52,W:24,D:10,ang:.45,dist:86,rock:0xcdc6b6,rock2:0x948d7f,hold:BLU,shape:'half'},
       {id:'elcap',n:'El Capitan',alt:'2 307 m',df:3,H:86,W:30,D:16,ang:-.4,dist:104,rock:0xdcd6ca,rock2:0xa8a296,hold:GRN,shape:'mono',strata:true}]},
@@ -69,7 +69,7 @@
   function toL(m,wx,wz){var dx=wx-m.px,dz=wz-m.pz;return [dx*m.cs-dz*m.sn,dx*m.sn+dz*m.cs]}
   /* relief de la paroi (z local) : bosses de rocher, rentré sur les bords et en haut pour rejoindre le bloc */
   function disp(m,x,y){var e=Math.min(1,(m.W/2-Math.abs(x))/1.1),t=Math.min(1,(m.H-y)/1.3),k=Math.max(0,Math.min(e,t));k=k*k*(3-2*k);return -.28+(.28+fbm(x*.33+(m.seed%97)*17.3,y*.33,(m.seed%13)*3.1)*.55)*k}
-  var LIPZ=1.15;
+  var LIPZ=1.15,DET=window.PP_LEGER?1.4:2.6,PB=window.PP_LEGER?2.6:1.5;
   /* prises : des « voies » garanties (chaînes de prises à portée l'une de l'autre) + des prises en plus partout */
   function genHolds(m){var r=rng(4242+m.seed*977),hs=[];
     function add(x,y,k,mant){var z=mant&&mant.ledge!=null?LIPZ:mant?.2:disp(m,x,y)+.07,h={m:m,x:x,y:y,z:z,k:k,mant:mant||null,id:hs.length};h.w=toW(m,x,y,z);hs.push(h);return h}
@@ -99,39 +99,44 @@
 
   /* ---------- construction du monde ---------- */
   function vcolGeo(geo,fn){var p=geo.attributes.position,c=new Float32Array(p.count*3),col=new T.Color();for(var i=0;i<p.count;i++){fn(p.getX(i),p.getY(i),p.getZ(i),col,i);c[i*3]=col.r;c[i*3+1]=col.g;c[i*3+2]=col.b}geo.setAttribute('color',new T.BufferAttribute(c,3));return geo}
-  function rockMat(){return new T.MeshStandardMaterial({vertexColors:true,flatShading:true,roughness:.95})}
+  function rockMat(){return D3.matRoche()}
+  /* vrai rocher sculpté, teinté comme la montagne */
+  var nRo=0,MR={};function rocher(s,col){var m=MR[col];if(!m){m=MR[col]=new T.MeshStandardMaterial({vertexColors:true,color:new T.Color(col).lerp(new T.Color(0xffffff),.45),roughness:.95});m.dispose=function(){}}var o=new T.Mesh(D3.formePlante('rocher',nRo++%4,1),m);o.scale.setScalar(s*1.25);o.castShadow=o.receiveShadow=true;return o}
+  /* prise d'escalade : galet moulé, creusé sur le dessus pour les doigts */
+  function formePrise(){var g=new T.IcosahedronGeometry(.13,window.PP_LEGER?1:2),p=g.attributes.position;for(var i=0;i<p.count;i++){var x=p.getX(i)/.13,y=p.getY(i)/.13,z=p.getZ(i)/.13,k=1+.14*Math.sin(x*3.1+1)*Math.sin(y*2.7)*Math.cos(z*2.3);k-=.3*Math.exp(-((x*x)*1.1+Math.pow(y-.85,2)*5+Math.pow(z-.25,2)*3));p.setXYZ(i,x*k*.13,y*k*.13,z*k*.13)}g.deleteAttribute('uv');
+    /* normales lissées d'après la position */var m={},q=[];for(i=0;i<p.count;i++)q.push(p.getX(i).toFixed(4)+p.getY(i).toFixed(4)+p.getZ(i).toFixed(4));g.computeVertexNormals();var N=g.attributes.normal;q.forEach(function(a,i){var e=m[a]||(m[a]=[0,0,0]);e[0]+=N.getX(i);e[1]+=N.getY(i);e[2]+=N.getZ(i)});q.forEach(function(a,i){var e=m[a],l=Math.hypot(e[0],e[1],e[2])||1;N.setXYZ(i,e[0]/l,e[1]/l,e[2]/l)});return g}
   function rockCol(m,x,y,z,col){var a=new T.Color(m.rock),b=new T.Color(m.rock2),n=fbm(x*.21+9,y*.21,z*.21);col.copy(b).lerp(a,Math.min(1,Math.max(0,n*1.5-.2)));
     if(m.strata){var s=Math.sin(y*1.7+fbm(x*.1,y*.1,z*.1)*4);if(s>.55)col.lerp(new T.Color(0xe0a070),.35);else if(s<-.7)col.multiplyScalar(.82)}
     if(m.snow&&y>m.H*.55+fbm(x*.2,y*.05,z*.2)*m.H*.25)col.lerp(new T.Color(0xf4f7fb),.85);
     col.multiplyScalar(.9+hash(Math.round(x*3),Math.round(y*3),Math.round(z*3))*.15)}
   function mountain(S,m){var g=new T.Group();g.position.set(m.px,0,m.pz);g.rotation.y=m.ry;S.scene.add(g);m.g=g;
     /* paroi d'escalade */
-    var fg=new T.PlaneGeometry(m.W,m.H,Math.ceil(m.W*1.6),Math.ceil(m.H*1.6));fg.translate(0,m.H/2,0);var p=fg.attributes.position;
+    var fg=new T.PlaneGeometry(m.W,m.H,Math.ceil(m.W*DET),Math.ceil(m.H*DET));fg.translate(0,m.H/2,0);var p=fg.attributes.position;
     for(var i=0;i<p.count;i++)p.setZ(i,disp(m,p.getX(i),p.getY(i)));fg.computeVertexNormals();vcolGeo(fg,function(x,y,z,col){rockCol(m,x,y,z,col);if(Math.abs(x)<m.W/2-1&&y<m.H-1)col.lerp(new T.Color(0xd8d2c4),.06)});
     var face=new T.Mesh(fg,rockMat());face.receiveShadow=true;face.castShadow=true;g.add(face);
     /* bloc de la montagne derrière, cabossé */
-    var bx=new T.BoxGeometry(m.W,m.H,m.D,Math.ceil(m.W/2.4),Math.ceil(m.H/2.4),Math.ceil(m.D/2.4));bx.translate(0,m.H/2,-.2-m.D/2);p=bx.attributes.position;
+    var bx=new T.BoxGeometry(m.W,m.H,m.D,Math.ceil(m.W/PB),Math.ceil(m.H/PB),Math.ceil(m.D/PB));bx.translate(0,m.H/2,-.2-m.D/2);p=bx.attributes.position;
     for(i=0;i<p.count;i++){var x=p.getX(i),y=p.getY(i),z=p.getZ(i);if(y<.01)continue;var a=1.3,dx=(fbm(x*.12+1,y*.12,z*.12)-.5)*2*a,dy=(fbm(x*.12+5,y*.12,z*.12)-.5)*2*a,dz=(fbm(x*.12+9,y*.12,z*.12)-.5)*2*a;
       if(z>-.7)dz=Math.min(0,dz)-.05;if(y>m.H-.05){dy=Math.max(-.2,Math.min(.05,dy*.15))}if(Math.abs(x)>=m.W/2-.01)dx=Math.sign(x)*Math.abs(dx);p.setXYZ(i,x+dx,y+dy,z+dz)}
     bx.computeVertexNormals();vcolGeo(bx,function(x,y,z,col){rockCol(m,x,y,z,col);if(y>m.H-.3&&m.snow)col.setHex(0xf4f7fb);else if(y>m.H-.3)col.lerp(new T.Color(0x7a8a5a),.35)});
     var body=new T.Mesh(bx,rockMat());body.castShadow=true;body.receiveShadow=true;g.add(body);
     /* rochers autour (pas devant la paroi) */
-    var r=rng(77+m.seed);for(i=0;i<14;i++){var s=1+r()*2.6,side=i%2?1:-1,ro=new T.Mesh(new T.DodecahedronGeometry(s,0),new T.MeshStandardMaterial({color:i%3?m.rock2:m.rock,flatShading:true,roughness:.95}));
-      ro.position.set(side*(m.W/2+s*.6+r()*2),s*.5,-r()*(m.D+3)-.5);ro.rotation.set(r()*3,r()*3,r()*3);ro.castShadow=true;g.add(ro)}
-    for(i=0;i<5;i++){s=.8+r()*1.6;ro=new T.Mesh(new T.DodecahedronGeometry(s,0),new T.MeshStandardMaterial({color:m.snow?0xf4f7fb:m.rock,flatShading:true,roughness:.95}));ro.position.set((r()-.5)*(m.W-3),m.H+s*.3,-m.D*.55-r()*m.D*.4);ro.castShadow=true;g.add(ro)}
+    var r=rng(77+m.seed);for(i=0;i<14;i++){var s=1+r()*2.6,side=i%2?1:-1,ro=rocher(s,i%3?m.rock2:m.rock);
+      ro.position.set(side*(m.W/2+s*.6+r()*2),-.15*s,-r()*(m.D+3)-.5);ro.rotation.set(r()*.01,r()*6,r()*.01);ro.castShadow=true;g.add(ro)}
+    for(i=0;i<5;i++){s=.8+r()*1.6;ro=rocher(s,m.snow?0xffffff:m.rock);ro.rotation.y=i*1.7;ro.position.set((r()-.5)*(m.W-3),m.H-.12*s,-m.D*.55-r()*m.D*.4);ro.castShadow=true;g.add(ro)}
     /* paliers (repos + point de passage) */
     m.ledges=m.led.map(function(L){var w=m.W-2,lg=new T.Mesh(new T.BoxGeometry(w,.36,LIPZ+.5),new T.MeshStandardMaterial({color:0x8a6a48,roughness:.9}));lg.position.set(0,L-.18,(LIPZ-.5)/2);lg.castShadow=true;lg.receiveShadow=true;g.add(lg);
       var ed=new T.Mesh(new T.BoxGeometry(w,.06,.08),M3.mat(S,CREAM));ed.position.set(0,L+.01,LIPZ-.02);g.add(ed);
       for(var x=-w/2+.3;x<w/2;x+=2.2){var pst=M3.cyl(S,g,.04,.04,.9,0x3a3630,x,L+.45,LIPZ-.12,{noShadow:true})}var rp=new T.Mesh(new T.BoxGeometry(w-.4,.03,.03),M3.mat(S,RED));rp.position.set(0,L+.85,LIPZ-.12);g.add(rp);
       var lb=M3.label('Palier · '+L+' m','#141210');lb.position.set(-w/2+1.6,L+1.3,LIPZ-.2);lb.scale.set(2.2,.55,1);g.add(lb);return {L:L,x0:-w/2,x1:w/2}});
     /* prises */
-    var geo=new T.DodecahedronGeometry(.13,0),list=m.holds.filter(function(h){return h.k!=='gold'&&!(h.mant&&h.mant.ledge!=null)}),im=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.55,flatShading:true}),list.length),M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),c=new T.Color(),hc=new T.Color(m.hold);
-    list.forEach(function(h,j){var s=(h.k==='crimp'?.62:h.k==='lip'?1.2:1+hash(h.x,h.y,1)*.35)*.78;e.set(hash(h.x,2,h.y)*3,hash(3,h.x,h.y)*3,0);q.setFromEuler(e);M.compose(V(h.x,h.y,h.z),q,V(s*1.2,s*(h.k==='crimp'?.55:1),s*.8));im.setMatrixAt(j,M);c.copy(hc);if(h.k==='crimp')c.multiplyScalar(.7);else if(h.k==='lip')c.setHex(CREAM);else c.offsetHSL((hash(h.x,h.y,4)-.5)*.06,0,(hash(h.y,h.x,5)-.5)*.12);im.setColorAt(j,c)});
-    im.castShadow=true;g.add(im);
+    var geo=formePrise(),list=m.holds.filter(function(h){return h.k!=='gold'&&!(h.mant&&h.mant.ledge!=null)}),im=new T.InstancedMesh(geo,new T.MeshStandardMaterial({roughness:.5}),list.length),M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Euler(),c=new T.Color(),hc=new T.Color(m.hold);
+    list.forEach(function(h,j){var s=(h.k==='crimp'?.62:h.k==='lip'?1.2:1+hash(h.x,h.y,1)*.35)*.78;e.set(hash(h.x,2,h.y)*.5-.1,hash(3,h.x,h.y)*.9-.45,hash(h.y,5,h.x)*1.1-.55);q.setFromEuler(e);M.compose(V(h.x,h.y,h.z),q,V(s*1.2,s*(h.k==='crimp'?.55:1),s*.8));im.setMatrixAt(j,M);c.copy(hc);if(h.k==='crimp')c.multiplyScalar(.7);else if(h.k==='lip')c.setHex(CREAM);else c.offsetHSL((hash(h.x,h.y,4)-.5)*.06,0,(hash(h.y,h.x,5)-.5)*.12);im.setColorAt(j,c)});
+    im.castShadow=!window.PP_LEGER;im.computeBoundingSphere();g.add(im);
     var gm=new T.MeshStandardMaterial({color:0xf3c623,emissive:0x8a6400,roughness:.3,metalness:.6});m.gold=[];m.holds.forEach(function(h){if(h.k!=='gold')return;var o=new T.Mesh(new T.OctahedronGeometry(.17,0),gm);o.position.set(h.x,h.y,h.z+.03);g.add(o);h.mesh=o;m.gold.push(h)});
     /* sommet : drapeau, cairn, panneau */
     var fx=0,fz=-m.D*.45;M3.cyl(S,g,.05,.05,3.2,0x3a3630,fx,m.H+1.6,fz);var fl=M3.box(S,g,1.3,.75,.04,m.hold,fx+.68,m.H+2.75,fz);m.flag=fl;
-    for(i=0;i<6;i++)M3.sph(S,g,.35-i*.04,0x9a9284,(i%2-.5)*.15,m.H+.25+i*.28,fz+.9,{seg:6});
+    for(i=0;i<6;i++)M3.sph(S,g,.35-i*.04,0xb5ac9c,(i%2-.5)*.12,m.H+.2+i*.3,fz+.9,{seg:20}).scale.set(1.25,.5,1);
     var tl=M3.label(m.n+(m.alt?' · '+m.alt:' · '+m.H+' m'),'#141210');tl.position.set(0,m.H+4,fz);tl.scale.set(4,1,1);g.add(tl);m.top=toW(m,fx,m.H,fz);
     /* pied de la paroi : ligne de départ et panneau */
     var sl=new T.Mesh(new T.BoxGeometry(m.W-1,.03,.25),new T.MeshBasicMaterial({color:0xffffff}));sl.position.set(0,.02,2.2);g.add(sl);
@@ -142,34 +147,33 @@
   /* silhouette de la vraie montagne derrière la paroi (pyramide du Cervin, dôme du Mont Blanc, aiguilles, Half Dome…) */
   function shapeGeo(geo,m,snowFrom,amp){var p=geo.attributes.position;for(var i=0;i<p.count;i++){var x=p.getX(i),y=p.getY(i),z=p.getZ(i),a=amp*(fbm(x*.08+3,y*.08,z*.08)-.5)*2;p.setXYZ(i,x+a,y+a*.4,z+a)}geo.computeVertexNormals();
     var bb=new T.Box3().setFromBufferAttribute(p);return vcolGeo(geo,function(x,y,z,col){rockCol(m,x,y,z,col);var hy=(y-bb.min.y)/Math.max(1,bb.max.y-bb.min.y);if(snowFrom!=null&&hy>snowFrom+(fbm(x*.15,y*.05,z*.15)-.5)*.25)col.setHex(0xf2f6fa)})}
+  /* sommet découpé, avec ses arêtes */
+  function mont(R,h,k){var g=D3.relief(3+k%3).clone();g.scale(R,h*1.08,R);return g}
   function peak(S,m,g){var sh=m.shape,mesh,geo,mt=rockMat();
     /* épaules de la montagne de chaque côté de la paroi : on ne voit plus un simple bloc */
-    var r=rng(31+m.seed);[-1,1].forEach(function(sd){var rr=m.H*(.38+r()*.12)+3,hh=m.H*(.62+r()*.15),cg=new T.ConeGeometry(rr,hh,7,6);cg.translate(0,hh/2,0);shapeGeo(cg,m,m.snow||MAP.snowy?.55:null,rr*.12);var c=new T.Mesh(cg,mt);var lx=sd*(m.W/2+rr*.92),lz=-m.D*.35-r()*m.D*.3;c.position.set(lx,-1,lz);c.rotation.y=r()*3;c.castShadow=c.receiveShadow=true;g.add(c);var w=toW(m,lx,0,lz);S.circ.push([w.x,w.z,rr*.8])});
-    var bk=m.H*.55+4,bg=new T.ConeGeometry(bk,m.H*.8,8,6);bg.translate(0,m.H*.4,0);shapeGeo(bg,m,m.snow||MAP.snowy?.6:null,bk*.1);var bm=new T.Mesh(bg,mt);bm.position.set(0,-1,-m.D-bk*.6);bm.castShadow=true;g.add(bm);
+    var r=rng(31+m.seed);[-1,1].forEach(function(sd){var rr=m.H*(.38+r()*.12)+3,hh=m.H*(.62+r()*.15),cg=mont(rr*1.12,hh,m.i+(sd>0?1:0));shapeGeo(cg,m,m.snow||MAP.snowy?.55:null,rr*.05);var c=new T.Mesh(cg,mt);var lx=sd*(m.W/2+rr*.92),lz=-m.D*.35-r()*m.D*.3;c.position.set(lx,-1,lz);c.rotation.y=r()*3;c.castShadow=c.receiveShadow=true;g.add(c);var w=toW(m,lx,0,lz);S.circ.push([w.x,w.z,rr*.8])});
+    var bk=m.H*.55+4,bg=mont(bk*1.15,m.H*.85,m.i+2);shapeGeo(bg,m,m.snow||MAP.snowy?.6:null,bk*.05);var bm=new T.Mesh(bg,mt);bm.position.set(0,-1,-m.D-bk*.6);bm.castShadow=true;g.add(bm);
     if(!sh)return;
-    if(sh==='pyr'){var R0=Math.max(m.W,m.D)*1.1,h=m.H*1.05;geo=new T.ConeGeometry(R0,h,4,10,true);geo.rotateY(Math.PI/4);geo.translate(0,h/2,0);shapeGeo(geo,m,m.snow?.45:null,2.4);mesh=new T.Mesh(geo,mt);mesh.position.set(R0*.12,m.H-4,-m.D-R0*.55);mesh.rotation.z=.05}
-    else if(sh==='dome'){geo=new T.SphereGeometry(m.W*.62,22,12,0,Math.PI*2,0,Math.PI/2);shapeGeo(geo,m,m.snow?.1:null,1.4);mesh=new T.Mesh(geo,mt);mesh.scale.set(.95,.75,1);mesh.position.set(0,m.H-3,-m.D-m.W*.35)}
-    else if(sh==='spire'){var h2=m.H*.9;geo=new T.ConeGeometry(m.W*.42,h2,6,10,true);geo.translate(0,h2/2,0);shapeGeo(geo,m,m.snow?.55:null,1.2);mesh=new T.Mesh(geo,mt);mesh.position.set(-m.W*.12,m.H-2,-m.D*.75);
-      var g2=new T.ConeGeometry(m.W*.25,h2*.55,6,8,true);g2.translate(0,h2*.275,0);shapeGeo(g2,m,m.snow?.5:null,.8);var s2=new T.Mesh(g2,mt);s2.position.set(m.W*.38,m.H-2,-m.D*.5);s2.castShadow=true;g.add(s2)}
-    else if(sh==='half'){geo=new T.SphereGeometry(m.W*.62,26,14,0,Math.PI,0,Math.PI/2);geo.rotateY(Math.PI);shapeGeo(geo,m,null,1);mesh=new T.Mesh(geo,mt);mesh.scale.set(1.05,(m.H+4)/(m.W*.62),1.5);mesh.position.set(0,0,-.3)}
-    else if(sh==='mono'){geo=new T.SphereGeometry(m.W*.6,22,10,0,Math.PI*2,0,Math.PI/2);shapeGeo(geo,m,null,1.4);mesh=new T.Mesh(geo,mt);mesh.scale.set(1,.28,.8);mesh.position.set(0,m.H-2.5,-m.D*.5-m.W*.35)}
+    if(sh==='pyr'){var R0=Math.max(m.W,m.D)*1.1,h=m.H*1.05;geo=new T.CylinderGeometry(.2,R0,h,48,24,true);(function(P){for(var i=0;i<P.count;i++){var x=P.getX(i),z=P.getZ(i),l=Math.hypot(x,z)||1,k=.74*l/Math.max(Math.abs(x),Math.abs(z),.001);P.setX(i,x*k);P.setZ(i,z*k)}})(geo.attributes.position);geo.translate(0,h/2,0);shapeGeo(geo,m,m.snow?.45:null,2.4);mesh=new T.Mesh(geo,mt);mesh.position.set(R0*.12,m.H-4,-m.D-R0*.55);mesh.rotation.z=.05}
+    else if(sh==='dome'){geo=new T.SphereGeometry(m.W*.62,44,24,0,Math.PI*2,0,Math.PI/2);shapeGeo(geo,m,m.snow?.1:null,1.4);mesh=new T.Mesh(geo,mt);mesh.scale.set(.95,.75,1);mesh.position.set(0,m.H-3,-m.D-m.W*.35)}
+    else if(sh==='spire'){var h2=m.H*.9;geo=mont(m.W*.5,h2,1);shapeGeo(geo,m,m.snow?.55:null,1.2);mesh=new T.Mesh(geo,mt);mesh.position.set(-m.W*.12,m.H-2,-m.D*.75);
+      var g2=mont(m.W*.32,h2*.55,2);shapeGeo(g2,m,m.snow?.5:null,.8);var s2=new T.Mesh(g2,mt);s2.position.set(m.W*.38,m.H-2,-m.D*.5);s2.castShadow=true;g.add(s2)}
+    else if(sh==='half'){geo=new T.SphereGeometry(m.W*.62,48,28,0,Math.PI,0,Math.PI/2);geo.rotateY(Math.PI);shapeGeo(geo,m,null,1);mesh=new T.Mesh(geo,mt);mesh.scale.set(1.05,(m.H+4)/(m.W*.62),1.5);mesh.position.set(0,0,-.3)}
+    else if(sh==='mono'){geo=new T.SphereGeometry(m.W*.6,44,22,0,Math.PI*2,0,Math.PI/2);shapeGeo(geo,m,null,1.4);mesh=new T.Mesh(geo,mt);mesh.scale.set(1,.28,.8);mesh.position.set(0,m.H-2.5,-m.D*.5-m.W*.35)}
     if(mesh){mesh.castShadow=true;mesh.receiveShadow=true;g.add(mesh)}
     if(m.alt){var al=M3.label('Altitude réelle : '+m.alt,'#e2361b');al.position.set(-m.W/2-1.6,3.6,2.6);al.scale.set(3.6,.9,1);g.add(al)}}
-  /* ciel en dégradé, nuages, lac, drapeaux de prière */
-  function scenery(S){var sc=S.scene,top=new T.Color(MAP.sky).multiplyScalar(.75),bot=new T.Color(MAP.fog);
-    var sg=new T.SphereGeometry(420,24,12);vcolGeo(sg,function(x,y,z,col){var t=Math.max(0,Math.min(1,y/260));col.copy(bot).lerp(top,Math.pow(t,.7))});var sky=new T.Mesh(sg,new T.MeshBasicMaterial({vertexColors:true,side:T.BackSide,fog:false,depthWrite:false}));sky.renderOrder=-1;sc.add(sky);sc.background=bot.clone();
-    var r=rng(55+MAP.i),cm=new T.MeshStandardMaterial({color:0xffffff,roughness:1,flatShading:true,transparent:true,opacity:.95});S.clouds=[];
-    for(var i=0;i<14;i++){var cg=new T.Group(),n=3+Math.floor(r()*4);for(var j=0;j<n;j++){var b=new T.Mesh(new T.IcosahedronGeometry(4+r()*5,1),cm);b.position.set(j*5-n*2.5,r()*2,r()*4);b.scale.y=.6;cg.add(b)}var a=r()*Math.PI*2,d=60+r()*160;cg.position.set(Math.cos(a)*d,70+r()*60,Math.sin(a)*d);sc.add(cg);S.clouds.push(cg)}
-    if(!MAP.snowy){var lk=new T.Mesh(new T.CircleGeometry(16,40),new T.MeshStandardMaterial({color:0x3f8fc8,roughness:.15,metalness:.2}));lk.rotation.x=-Math.PI/2;lk.position.set(-62,.04,42);lk.receiveShadow=true;sc.add(lk);S.lake=lk;
-      var sh=new T.Mesh(new T.RingGeometry(16,18.5,40),M3.mat(S,0xcdbb92,.95));sh.rotation.x=-Math.PI/2;sh.position.set(-62,.03,42);sc.add(sh);S.circ.push([-62,42,16])}
+  /* lac, drapeaux de prière, fleurs */
+  var BOSQ;
+  function scenery(S){var sc=S.scene,r=rng(55+MAP.i),i;S.clouds=[];sc.background=new T.Color(MAP.fog);BOSQ=D3.bosquet(70);
+    if(!MAP.snowy){var lk=PP.K3.water({scene:sc},{c:0x38a8dc,l:0xdaf4ff,far:0xa8def2,fade:150});lk.geometry=new T.CircleGeometry(16,48);lk.position.set(-62,.04,42);lk.receiveShadow=true;sc.add(lk);S.lake=lk;
+      var sh=new T.Mesh(new T.RingGeometry(15.8,18.5,48),D3.matSol(0xe8d49c,'sable'));sh.rotation.x=-Math.PI/2;sh.position.set(-62,.03,42);sc.add(sh);S.circ.push([-62,42,16])}
     if(MAP.flags){var cols=[0x2f6bff,0xffffff,0xe2361b,0x3fbf6a,0xf3c623];[[-15,-15,15,-15],[-15,-15,-17,12],[15,-15,17,12]].forEach(function(L){M3.cyl(S,null,.08,.08,6,WOOD,L[0],3,L[1]);M3.cyl(S,null,.08,.08,6,WOOD,L[2],3,L[3]);
       for(var k=0;k<20;k++){var t=k/19,f=new T.Mesh(new T.PlaneGeometry(.6,.45),new T.MeshStandardMaterial({color:cols[k%5],side:T.DoubleSide,roughness:.9}));f.position.set(L[0]+(L[2]-L[0])*t,5.7-Math.sin(t*Math.PI)*1.4,L[1]+(L[3]-L[1])*t);f.rotation.y=Math.atan2(L[2]-L[0],L[3]-L[1])+Math.PI/2;sc.add(f)}})}
-    if(MAP.flowers){var fl=new T.InstancedMesh(new T.ConeGeometry(.12,.3,5),new T.MeshStandardMaterial({color:0xffffff}),260),M=new T.Matrix4(),c=new T.Color(),fc=[0xf3c623,0xe2361b,0xffffff,0xa46bff,0x3fa9ff],n=0;
-      for(i=0;i<1200&&n<260;i++){var x=(r()*2-1)*LIM,z=(r()*2-1)*LIM;if(Math.hypot(x,z)<20||Math.hypot(x,z)>LIM)continue;M.makeTranslation(x,.15,z);fl.setMatrixAt(n,M);fl.setColorAt(n,c.setHex(fc[n%5]));n++}fl.count=n;sc.add(fl)}}
+    if(MAP.flowers)for(var n=0,i=0;i<700&&n<(window.PP_LEGER?50:130);i++){var x=(r()*2-1)*LIM,z=(r()*2-1)*LIM;if(Math.hypot(x,z)<20||Math.hypot(x,z)>LIM)continue;if(i%2)BOSQ.fleurs(x,z,3,0);else BOSQ.touffe(x,z,1+r());n++}}
   function camp(S){var sc=S.scene;
-    var pl=new T.Mesh(new T.CircleGeometry(17,48),M3.mat(S,0xb9a07a,.95));pl.rotation.x=-Math.PI/2;pl.position.y=.02;pl.receiveShadow=true;sc.add(pl);
+    var pl=new T.Mesh(new T.CircleGeometry(17,48),D3.matSol(0xd9bf90,'sable'));pl.rotation.x=-Math.PI/2;pl.position.y=.02;pl.receiveShadow=true;sc.add(pl);
     /* feu de camp */
-    for(var i=0;i<9;i++){var a=i/9*Math.PI*2,st=new T.Mesh(new T.DodecahedronGeometry(.22,0),new T.MeshStandardMaterial({color:0x8a8378,flatShading:true}));st.position.set(Math.cos(a)*.75,.12,Math.sin(a)*.75);sc.add(st)}
+    for(var i=0;i<9;i++){var a=i/9*Math.PI*2,st=rocher(.24,0x8a8378);st.rotation.y=a;st.position.set(Math.cos(a)*.75,0,Math.sin(a)*.75);sc.add(st)}
     [0,1.2,2.2].forEach(function(r){var l=M3.cyl(S,null,.09,.09,1.2,0x5a3a22,0,.15,0);l.rotation.set(Math.PI/2,r,0)});
     S.flames=[];[[0,.5,0,.32,.9,0xff7a1a],[.12,.45,.08,.2,.7,0xffb020],[-.1,.42,-.06,.18,.6,0xffd060]].forEach(function(f){var c=new T.Mesh(new T.ConeGeometry(f[3],f[4],7),new T.MeshBasicMaterial({color:f[5],transparent:true,opacity:.92}));c.position.set(f[0],f[1]+.05,f[2]);sc.add(c);S.flames.push(c)});
     S.fire=new T.PointLight(0xffa040,2.2,16,1.6);S.fire.position.set(0,1.2,0);sc.add(S.fire);S.box.push([-1,-1,1,1,.6]);
@@ -189,30 +193,27 @@
     /* lanternes autour de la place */
     for(i=0;i<10;i++){a=i/10*Math.PI*2+.3;var lx=Math.cos(a)*16,lz=Math.sin(a)*16;if(lz<-6&&Math.abs(lx)<12)continue;M3.cyl(S,null,.06,.08,2.6,0x2a2a2a,lx,1.3,lz);var lp=M3.sph(S,null,.2,0xfff0b0,lx,2.7,lz,{noShadow:true});lp.material=new T.MeshBasicMaterial({color:0xfff0b0})}
     /* chemins + panneaux vers chaque montagne */
-    MT.forEach(function(m){var a0=V(m.nx,0,m.nz).multiplyScalar(-15),a1=toW(m,0,0,4),len=a0.distanceTo(a1),mid=a0.clone().add(a1).multiplyScalar(.5);var pa=new T.Mesh(new T.BoxGeometry(3,.04,len),M3.mat(S,0xb9a07a,.95));pa.position.set(mid.x,.03,mid.z);pa.rotation.y=m.ry;pa.receiveShadow=true;sc.add(pa);
+    MT.forEach(function(m){var a0=V(m.nx,0,m.nz).multiplyScalar(-15),a1=toW(m,0,0,4),len=a0.distanceTo(a1),mid=a0.clone().add(a1).multiplyScalar(.5);var pa=new T.Mesh(new T.BoxGeometry(3,.04,len),D3.matSol(0xd9bf90,'sable'));pa.position.set(mid.x,.03,mid.z);pa.rotation.y=m.ry;pa.receiveShadow=true;sc.add(pa);
       var sp=V(m.nx,0,m.nz).multiplyScalar(-17).addScaledVector(m.Tg,2.2),pg=M3.group(S,null,sp.x,0,sp.z);M3.cyl(S,pg,.07,.07,2.6,WOOD,0,1.3,0);var ar=M3.box(S,pg,2.2,.5,.1,m.hold,0,2.2,0);pg.rotation.y=m.ry;
       var l=M3.label(m.n+' →','#141210');l.position.set(sp.x,3.1,sp.z);l.scale.set(3.2,.8,1);sc.add(l);var l2=M3.label(m.lv+' · '+m.H+' m','#e2361b');l2.position.set(sp.x,2.65,sp.z);l2.scale.set(2.6,.65,1);sc.add(l2)})}
   function nature(S){var r=rng(99),tr=[],ok=function(x,z){if(Math.hypot(x,z)<21||Math.hypot(x+62,z-42)<20)return false;for(var i=0;i<MT.length;i++){var m=MT[i],l=toL(m,x,z);if(l[0]>-m.W/2-6&&l[0]<m.W/2+6&&l[1]>-m.D-6&&l[1]<9)return false;
         var a=V(m.nx,0,m.nz).multiplyScalar(-15),b=toW(m,0,0,4),ab=b.clone().sub(a),t=Math.max(0,Math.min(1,V(x,0,z).sub(a).dot(ab)/ab.lengthSq())),p=a.clone().addScaledVector(ab,t);if(Math.hypot(p.x-x,p.z-z)<4)return false}return true};
     var nT=Math.round(260*(MAP.trees||0));for(var i=0;i<900&&tr.length<nT;i++){var x=(r()*2-1)*LIM,z=(r()*2-1)*LIM;if(Math.hypot(x,z)>LIM||!ok(x,z))continue;tr.push([x,z,.8+r()*.9,r()])}
-    var n=tr.length,trunk=new T.InstancedMesh(new T.CylinderGeometry(.16,.24,1.6,6),M3.mat(S,0x6a4a2a),n),c1=new T.InstancedMesh(new T.ConeGeometry(1.5,2.6,7),new T.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9}),n),c2=new T.InstancedMesh(new T.ConeGeometry(1.1,2.1,7),new T.MeshStandardMaterial({color:0xffffff,flatShading:true,roughness:.9}),n),M=new T.Matrix4(),q=new T.Quaternion(),col=new T.Color();
-    tr.forEach(function(t,j){var s=t[2];M.compose(V(t[0],.8*s,t[1]),q,V(s,s,s));trunk.setMatrixAt(j,M);M.compose(V(t[0],2.4*s,t[1]),q,V(s,s,s));c1.setMatrixAt(j,M);M.compose(V(t[0],3.6*s,t[1]),q,V(s,s,s));c2.setMatrixAt(j,M);col.setHSL(.3+t[3]*.06,MAP.snowy?.15:.45,MAP.snowy?.75:.22+t[3]*.1);c1.setColorAt(j,col);c2.setColorAt(j,col.offsetHSL(0,0,.05));S.circ.push([t[0],t[1],.45*s])});
-    [trunk,c1,c2].forEach(function(m){m.castShadow=true;S.scene.add(m)});
-    var rk=new T.InstancedMesh(new T.DodecahedronGeometry(.5,0),new T.MeshStandardMaterial({color:0x8a8378,flatShading:true}),60),bu=new T.InstancedMesh(new T.IcosahedronGeometry(.55,0),new T.MeshStandardMaterial({color:0x4f8a3a,flatShading:true}),90),k=0,kb=0;
-    for(i=0;i<600&&(k<60||kb<90);i++){x=(r()*2-1)*LIM;z=(r()*2-1)*LIM;if(Math.hypot(x,z)>LIM||!ok(x,z))continue;var s=.5+r()*1.2;q.setFromEuler(new T.Euler(r()*3,r()*3,0));M.compose(V(x,s*.2,z),q,V(s,s*.7,s));if(k<60&&r()<.45)rk.setMatrixAt(k++,M);else if(kb<90){M.compose(V(x,.25,z),q,V(s,s*.6,s));bu.setMatrixAt(kb++,M)}}
-    rk.count=k;bu.count=kb;rk.castShadow=bu.castShadow=true;S.scene.add(rk);S.scene.add(bu);
+    tr.forEach(function(t){BOSQ.arbre(t[0],t[1],t[2]*.95,MAP.snowy?3:t[3]<.7?1:0);S.circ.push([t[0],t[1],.45*t[2]])});
+    for(var k=0,kb=0,i=0;i<600&&(k<60||kb<70);i++){x=(r()*2-1)*LIM;z=(r()*2-1)*LIM;if(Math.hypot(x,z)>LIM||!ok(x,z))continue;var s=.5+r()*1.2;if(k<60&&r()<.45){k++;BOSQ.roc(x,z,s*.6)}else if(kb<70&&!MAP.snowy){kb++;BOSQ.buis(x,z,s)}}
+    BOSQ.pose(S.scene);
     /* chaîne de montagnes au loin */
-    for(i=0;i<30;i++){var a=i/30*Math.PI*2+r()*.1,d=200+r()*70,h=50+r()*90,rad=35+r()*35,mm=new T.Mesh(new T.ConeGeometry(rad,h,6+Math.floor(r()*3)),new T.MeshStandardMaterial({color:new T.Color().setHSL(.6,.12,.42+r()*.12),flatShading:true,roughness:1,fog:true}));mm.position.set(Math.cos(a)*d,h/2-3,Math.sin(a)*d);mm.rotation.y=r()*3;S.scene.add(mm);
-      var cap=new T.Mesh(new T.ConeGeometry(rad*.34,h*.34,mm.geometry.parameters.radialSegments),new T.MeshStandardMaterial({color:0xf4f7fb,flatShading:true,roughness:1}));cap.position.set(mm.position.x,h-3-h*.17+.4,mm.position.z);cap.rotation.y=mm.rotation.y;S.scene.add(cap)}
+    for(i=0;i<22;i++){var a=i/22*Math.PI*2+r()*.1,d=215+r()*75,h=62+r()*78,rad=62+r()*40,mm=new T.Mesh(D3.relief(3+i%3),new T.MeshStandardMaterial({vertexColors:true,color:new T.Color().setHSL(.62,.16,.52+r()*.1),roughness:1}));mm.position.set(Math.cos(a)*d,-4,Math.sin(a)*d);mm.scale.set(rad,h,rad);mm.rotation.y=r()*6;S.scene.add(mm)}
     /* barrière de la vallée */
     for(i=0;i<120;i++){a=i/120*Math.PI*2;M3.box(S,null,.14,1,.14,WOOD,Math.cos(a)*(LIM+2),.5,Math.sin(a)*(LIM+2),{noShadow:true})}}
   function npcs(S){S.npc=[];[[-12,5.2,0,'Marchand'],[10.2,6.4,-.4,'Arbitre'],[-2.4,2.6,2.4,''],[2.5,2.2,-2.2,''],[-4,11,.5,'']].forEach(function(n,i){var p=M3.perso(S,{x:n[0],z:n[1],random:true});p.yaw=n[2];p.g.rotation.y=n[2];if(n[3]){var l=M3.label(n[3],'#141210');l.position.set(0,2.4,0);l.scale.set(1.8,.45,1);p.g.add(l)}S.npc.push(p);S.circ.push([n[0],n[1],.5])})}
 
   /* ---------- tes mains en première personne ---------- */
-  function glove(S,col){var o=new T.Group(),inr=new T.Group();o.add(inr);var gm=new T.MeshStandardMaterial({color:col,roughness:.7});
-    var palm=new T.Mesh(new T.BoxGeometry(.085,.09,.035),gm);inr.add(palm);for(var i=0;i<4;i++){var f=new T.Mesh(new T.BoxGeometry(.018,.07,.022),gm);f.position.set(-.03+i*.02,.075,.008);f.rotation.x=.5;inr.add(f)}
-    var th=new T.Mesh(new T.BoxGeometry(.02,.055,.022),gm);th.position.set(.05,.02,.01);th.rotation.z=-.7;inr.add(th);
-    var arm=new T.Mesh(new T.CylinderGeometry(.022,.03,1,8),new T.MeshStandardMaterial({color:RED,roughness:.8}));S.scene.add(o);S.scene.add(arm);var cuff=new T.Mesh(new T.CylinderGeometry(.046,.046,.05,10),M3.mat(S,CREAM));o.add(cuff);cuff.position.y=-.06;
+  function glove(S,col){var o=new T.Group(),inr=new T.Group();o.add(inr);inr.scale.setScalar(1.22);var gm=new T.MeshStandardMaterial({color:col,roughness:.7});
+    function bout(r,l,x,y,z,rx,rz){var m=new T.Mesh(new T.CapsuleGeometry(r,l,6,14),gm);m.position.set(x,y,z);m.rotation.set(rx||0,0,rz||0);inr.add(m);return m}
+    var palm=new T.Mesh(new T.SphereGeometry(.05,24,18),gm);palm.scale.set(.95,1.05,.5);inr.add(palm);for(var i=0;i<4;i++){var l=[.026,.032,.03,.022][i];bout(.0118,l,-.033+i*.0222,.052,.001,.25,(1.5-i)*.05);bout(.0108,l*.8,-.034+i*.0226,.085+l*.25,.021,1.05,(1.5-i)*.05)}
+    bout(.0135,.03,.047,.012,.012,.3,-.75);
+    var mch=new T.MeshStandardMaterial({color:(PP.perso&&PP.perso.get&&PP.perso.get().topCol)||RED,roughness:.85}),arm=new T.Mesh(new T.CylinderGeometry(.03,.031,1,22),mch);S.scene.add(o);S.scene.add(arm);var cuff=new T.Mesh(new T.CylinderGeometry(.037,.041,.05,22),new T.MeshStandardMaterial({color:new T.Color(mch.color).multiplyScalar(.72),roughness:.9}));o.add(cuff);cuff.position.y=-.06;
     return {o:o,inr:inr,arm:arm,gm:gm}}
   var GCOL=[0xd9a47a,0x3a3630,0x2f6bff,0xf3c623];
 
@@ -240,7 +241,7 @@
 
   /* ---------- état d'une partie ---------- */
   function build(S,C){M3.world(S,{sky:MAP.sky,ground:MAP.ground,near:110,far:360,size:700,shadow:26,lx:30,lz:20});S.scene.fog.color.setHex(MAP.fog);
-    C.cam.far=450;C.cam.near=.05;C.cam.updateProjectionMatrix();S.box=[];S.circ=[];scenery(S);camp(S);MT.forEach(function(m){mountain(S,m)});nature(S);npcs(S);
+    C.cam.far=450;if(C.R)C.R.toneMapping=T.NoToneMapping;C.cam.near=.05;C.cam.updateProjectionMatrix();S.box=[];S.circ=[];scenery(S);camp(S);MT.forEach(function(m){mountain(S,m)});nature(S);npcs(S);
     S.ring=new T.Mesh(new T.TorusGeometry(.19,.022,8,28),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.9,depthTest:false}));S.ring.renderOrder=8;S.ring.visible=false;S.scene.add(S.ring);
     var gl=gear();S.gl=[glove(S,GCOL[gl.g]),glove(S,GCOL[gl.g])];S.rope=new T.Line(new T.BufferGeometry().setFromPoints([V(),V()]),new T.LineBasicMaterial({color:RED}));S.rope.visible=false;S.scene.add(S.rope);
     S.amb=[];MT.slice(0,3).forEach(function(m,i){S.amb.push(mkBot(S,m,null,1,(i-1)*3,true))});
@@ -339,8 +340,8 @@
   /* ---------- rendu des mains, prise visée, caméra ---------- */
   function view(S,C,dt){var cam=C.cam;cam.rotation.order='YXZ';var bob=S.st==='walk'?Math.sin(S.bob)*.035:0;cam.position.set(S.pos.x,S.pos.y+bob,S.pos.z);cam.rotation.set(S.pitch,S.yaw,0);
     var R=V(1,0,0).applyQuaternion(cam.quaternion),U=V(0,1,0).applyQuaternion(cam.quaternion),F=V(0,0,-1).applyQuaternion(cam.quaternion),qy=new T.Quaternion().setFromAxisAngle(V(0,1,0),Math.PI);
-    S.gl.forEach(function(G,i){var sg=i?1:-1,h=S.hands[i],sh=cam.position.clone().addScaledVector(R,sg*.34).addScaledVector(U,-.36).addScaledVector(F,-.2),hp;
-      if(h){hp=h.w.clone().addScaledVector(h.m.N,.07);G.o.position.copy(hp);G.o.lookAt(hp.clone().sub(h.m.N));G.o.rotateZ(sg*.25)}
+    S.gl.forEach(function(G,i){var sg=i?1:-1,h=S.hands[i],sh=cam.position.clone().addScaledVector(R,sg*.44).addScaledVector(U,-.58).addScaledVector(F,-.12),hp;
+      if(h){hp=h.w.clone().addScaledVector(h.m.N,.12);hp.y+=.035;G.o.position.copy(hp);G.o.lookAt(hp.clone().sub(h.m.N));G.o.rotateZ(sg*.25)}
       else{var lift=S.st==='air'?.12:S.st==='climb'?.05:-.09,reachH=S.hov&&S.hov.ok&&S.nextHand===i&&S.st!=='walk';hp=cam.position.clone().addScaledVector(R,sg*.3).addScaledVector(U,-.36+lift+Math.sin(S.bob+i*Math.PI)*.025).addScaledVector(F,.62);
         if(reachH)hp.lerp(S.hov.h.w,.12);G.o.position.copy(hp);G.o.quaternion.copy(cam.quaternion).multiply(qy);G.o.rotateZ(-sg*.2);G.o.rotateX(-.3)}
       var w=G.o.position.clone().add(V(0,-.07,0).applyQuaternion(G.o.quaternion)),d=w.clone().sub(sh),L=d.length();G.arm.position.copy(sh).addScaledVector(d,.5);G.arm.scale.set(1,L,1);G.arm.quaternion.setFromUnitVectors(V(0,1,0),d.normalize())});
@@ -429,7 +430,7 @@
       playerStep(S,C,dt);if(S.st!=='mantle'&&S.st!=='rappel')hover(S);else S.hov=null;
       S.amb.forEach(function(b){if(!S.race||S.race.m!==b.m.i)botStep(S,b,dt,true);b.p.g.visible=!S.race||S.race.m!==b.m.i});raceTick(S,C,dt);ghostsStep(S,dt);netOut(S,dt);
       S.npc.forEach(function(p,i){if(Math.random()<dt*.08)p.st.wave=1.6;M3.anim(p,dt,{})});
-      (S.clouds||[]).forEach(function(c,i){c.position.x+=dt*(1+i%3)*.6;if(c.position.x>230)c.position.x=-230});
+      if(S.lake)S.lake.material.uniforms.t.value=S.t;
       S.flames.forEach(function(f,i){var s=1+Math.sin(S.t*(9+i*3))*.12+Math.sin(S.t*23+i)*.06;f.scale.set(1/s,s,1/s)});S.fire.intensity=2+Math.sin(S.t*17)*.3+Math.sin(S.t*7)*.2;
       MT.forEach(function(m){if(m.flag)m.flag.rotation.y=Math.sin(S.t*3+m.i)*.25;m.gold.forEach(function(h){if(h.mesh&&h.mesh.visible)h.mesh.rotation.y+=dt*2})});
       M3.follow(S,S.pos.x,S.pos.z);if(S.sun){S.sun.position.y=S.pos.y+14;S.sun.target.position.y=Math.max(0,S.pos.y-3)}

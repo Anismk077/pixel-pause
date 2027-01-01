@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2027-01-01 03:02", "quoi": "Mini-golf, Tir à l'arc, Basket et Escalade ont été refaits : vraies montagnes, forêts, lacs, roche et nouvelles mains pour grimper.", "qui": "Anis", "avec": "Claude", "capture": "sports3d.jpg", "commit": ""},
     {"date": "2027-01-01 02:51", "quoi": "Voltige et Fight Arena ont fait peau neuve : une ville claire avec de vraies façades, des boutiques, des parcs et la mer, et trois arènes entièrement redessinées.", "qui": "Anis", "avec": "Claude", "capture": "jeux-3d-voltige.jpg", "commit": ""},
     {"date": "2027-01-01 02:36", "quoi": "Pixel Kart refait : les neuf circuits ont de vrais immeubles, villages, palmiers, volcan et bonbons géants, et ton perso est bien visible au volant", "qui": "Anis", "avec": "Claude", "capture": "jeux-3d-kart.jpg", "commit": ""},
     {"date": "2027-01-01 02:26", "quoi": "Sumo et Foot 2v2 refaits : vrais persos, trois arènes de sumo (lac, banquise, volcan), un stade plein de supporters", "qui": "Anis", "avec": "Claude", "capture": "jeux-3d-lot3.jpg", "commit": ""},

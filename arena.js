@@ -9,7 +9,7 @@
   var sfx=PP.sfx,ag=PP.ag,esc=PP.esc,A=null,BOX=[],NAV=null;
   var GRAV=22,JV=7.6,WALK=6,SPRINT=8.8,CROUCH=3.2,R=.36,EYE=1.62,EYEC=1.12,FOV=78,LIM=31;
   function rng(s){s=s>>>0||1;return function(){s=(s*1664525+1013904223)>>>0;return s/4294967296}}
-  var LEG=!!window.PP_LEGER,D3=PP.D3,M3=PP.M3;
+  var LEG=!!window.PP_LEGER,D3=PP.D3,M3=PP.murs;
   function lam(c,o){return LEG?new THREE.MeshLambertMaterial(Object.assign({color:c},o||{})):new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.8},o||{}))}
   function now(){return performance.now()}
   function clamp(v,a,b){return v<a?a:v>b?b:v}
