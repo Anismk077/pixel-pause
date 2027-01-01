@@ -8,6 +8,11 @@
   'use strict';
   var LANG=window.PP_LANG||'fr';
   var EN={
+    "Ton nom ici :":"Your name here:",
+    "Fais un score et tu es premier.":"Set a score and you are first.",
+    "Tu n'as pas encore de record ici.":"You have no record here yet.",
+    "Changer":"Change",
+    "pour apparaître ici.":"to appear here.",
     /* accueil, barre du haut, classement et amis (31/12/2026) */
     "À quoi on joue ?":"What shall we play?",
     "Créer un salon":"Create a room",

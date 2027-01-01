@@ -699,35 +699,11 @@ body.fs-mode::after{content:"";position:fixed;inset:0;background:#000;z-index:99
 .kt-ui{position:absolute;inset:0;pointer-events:none;z-index:4}.kt-mini{position:absolute;right:10px;top:10px;width:17%;max-width:170px;aspect-ratio:1}.kt-items{position:absolute;left:10px;top:10px;display:flex;flex-direction:column;gap:6px}.kt-it{background:rgba(20,18,16,.8);color:#f1ece2;font:700 12px var(--mono);padding:7px 10px;border:2px solid #f3c623;border-radius:var(--r)}.kt-it b{color:#f3c623}.kt-it.p2{margin-top:auto}.kt-maps{margin-top:8px}#kt-pad{grid-template-columns:repeat(6,1fr)}#kt-pad button.on{background:#e2361b;color:#fff}
 
 /* classements sous chaque jeu */
-.lb{max-width:var(--pw,960px);box-sizing:border-box;margin:22px auto 6px;border:1px solid var(--line);background:#fbf8f1;padding:14px 16px;border-radius:var(--r)}.lb-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.lb h3{margin:0;font:400 24px var(--display);letter-spacing:.02em}.lb-tabs{display:flex;gap:4px;flex-wrap:wrap}.lb-tabs button{font:700 11px var(--mono);padding:5px 9px;border:1px solid var(--line);background:transparent;cursor:pointer;border-radius:var(--r)}.lb-tabs button.on{background:#141210;color:#f1ece2}.lb-list{list-style:none;margin:10px 0 0;padding:0}.lb-list li{display:flex;align-items:center;gap:10px;padding:6px 4px;border-bottom:1px solid var(--line);font:500 14px var(--mono)}.lb-list li b{margin-left:auto;font-weight:700}.lb-r{width:22px;text-align:center;font:400 18px var(--display)}.lb-pic{width:30px;height:30px;border-radius:50%;background:#e8e0d0;object-fit:cover}.lb-list li.top1 .lb-r{color:#d4a32a}.lb-list li.top2 .lb-r{color:#8a8f96}.lb-list li.top3 .lb-r{color:#b0703a}.lb-list li.me{background:#e2361b;color:#fff}.lb-wait{opacity:.7;justify-content:center}.lb-me{margin:10px 0 0;font:500 12px var(--mono);opacity:.85}
 
 /* v23 : podium des classements */
-.lb-podium{display:grid;grid-template-columns:1fr 1fr 1fr;align-items:end;gap:8px;margin:14px 0 4px}
-.lb-step{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
-.lb-step.empty{visibility:hidden}
-.lb-ppic,.lb-nopic{width:56px;height:56px;border-radius:50%;background:#e8e0d0;border:1px solid var(--line);object-fit:cover;display:block}
-.lb-step.p1 .lb-ppic,.lb-step.p1 .lb-nopic{width:72px;height:72px;border-color:#d4a32a}
-.lb-pn{font:700 13px var(--mono);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.lb-step b{font:700 12px var(--mono);opacity:.85}
-.lb-block{width:100%;border:1px solid var(--line);border-bottom:0;display:flex;align-items:flex-start;justify-content:center;padding-top:6px;color:#141210;font:400 30px var(--display);margin-top:4px;border-radius:var(--r)}
-.lb-step.p1 .lb-block{height:86px;background:#f3c623}
-.lb-step.p2 .lb-block{height:62px;background:#cfd3d8}
-.lb-step.p3 .lb-block{height:44px;background:#d89a62}
-.lb-step.me .lb-pn{color:#e2361b}
-.lb-podium+.lb-list{border-top:1px solid var(--line);margin-top:0}
-.lb-list:empty{display:none}
-.lb-list .lb-nopic{width:30px;height:30px;border-width:2px;flex:none}
 /* joueurs sans compte dans les classements */
 .lb-inv{font:600 10px var(--mono);font-style:normal;border:1px solid currentColor;padding:1px 5px;opacity:.7;flex:none;border-radius:var(--r)}
-.lb-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.lb-list li b{white-space:nowrap}
 .lb-del{font:700 12px var(--mono);border:1px solid var(--line);background:#fff;color:#141210;padding:2px 7px;cursor:pointer;flex:none;border-radius:var(--r)}
-.lb-sel{font:700 12px var(--mono);padding:6px 8px;border:1px solid var(--line);background:#fff;max-width:100%;border-radius:var(--r)}
-.lb-name{display:flex;gap:8px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line)}
-.lb-name label{flex:1;min-width:180px;font:500 12px var(--mono)}
-.lb-name input{display:block;width:100%;box-sizing:border-box;margin-top:5px;font:600 16px var(--mono);padding:8px 10px;border:1px solid var(--line);background:#fff;color:#141210;border-radius:var(--r)}
-.lb-name button{font:700 13px var(--mono);padding:10px 14px;border:1px solid var(--line);background:#141210;color:#f1ece2;cursor:pointer;border-radius:var(--r)}
-@keyframes lbUp{from{transform:translateY(14px);opacity:0}to{transform:none;opacity:1}}
-.lb-step{animation:lbUp .45s ease-out both}.lb-step.p1{animation-delay:.15s}.lb-step.p3{animation-delay:.08s}
 #kt-cv{cursor:grab;touch-action:none}#kt-cv.drag{cursor:grabbing}
 /* v23 : écran de chargement de la Survie */
 #sv-ov.sv-loading button,#sv-ov.sv-loading #sv-savelist,#sv-ov.sv-loading .sv-saves{display:none!important}#sv-ov.sv-loading h2::after,#sv-ov.sv-loading #sv-title::after{content:'';display:inline-block;width:.8em;height:.8em;margin-left:.4em;border:3px solid currentColor;border-right-color:transparent;border-radius:50%;animation:svSpin .8s linear infinite;vertical-align:middle}@keyframes svSpin{to{transform:rotate(360deg)}}
