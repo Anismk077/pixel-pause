@@ -10,7 +10,7 @@
   var B={
     fps:[['fps-zombie','Zombies tués',0,'']],surv:[['sv-best','Jours survécus',0,' j']],run:[['rn-best','Score',0,' pts']],snake:[['sn-best','Classique',0,' paquets'],['ag-snake-et','Étoiles',0,' ★'],['ag-snake-pts-mid','Classique, moyen',0,' paquets'],['ag-snake-pts-hard','Classique, difficile',0,' paquets'],['ag-snake-pts-exp','Classique, expert',0,' paquets']],
     geo:[['geo-best','Score',0,' pts']],time:[['tg-best','Score',0,' pts']],
-    kart:[['kt-best-ville','Ville',1,'time'],['kt-best-desert','Désert',1,'time'],['kt-best-neige','Neige',1,'time'],['kt-best-plage','Plage',1,'time'],['kt-best-foret','Forêt',1,'time'],['kt-best-volcan','Volcan',1,'time']],
+    kart:[['ag-kart-et','Étoiles',0,' ★']],
     stack:[['ag-stack-h','Hauteur',0,'']],reflex:[['ag-reflex-ms','Le signal',1,' ms'],['ag-reflex-surv','Survie',0,' manches'],['ag-reflex-et','Étoiles',0,' ★']],bricks:[['ag-bricks-pts','Classique, facile',0,' pts'],['ag-bricks-et','Étoiles',0,' ★'],['ag-bricks-pts-mid','Classique, moyen',0,' pts'],['ag-bricks-pts-hard','Classique, difficile',0,' pts'],['ag-bricks-pts-exp','Classique, expert',0,' pts'],['ag-bricks-minute','Une minute, facile',0,' briques'],['ag-bricks-minute-mid','Une minute, moyen',0,' briques'],['ag-bricks-minute-hard','Une minute, difficile',0,' briques'],['ag-bricks-minute-exp','Une minute, expert',0,' briques']],bowl:[['ag-bowl-pts','Score',0,' pts']],
     golf:[['ag-golf-coups9','Coups',1,' coups']],arch:[['ag-arch-pts','Score',0,' pts']],typing:[['ag-typing-wpm','Vitesse',0,' mots/min'],['ag-typing-et','Étoiles',0,' ★']],
     memory:[['ag-memory-coups','Moyen',1,' coups'],['ag-memory-coups-facile','Facile',1,' coups'],['ag-memory-coups-dur','Difficile',1,' coups'],['ag-memory-coups-extreme','Expert',1,' coups'],['ag-memory-et','Étoiles',0,' ★']],mines:[['ag-mines-et','Étoiles',0,' ★'],['ag-mines-easy','Facile',1,' s'],['ag-mines-mid','Moyen',1,' s'],['ag-mines-hard','Difficile',1,' s'],['ag-mines-exp','Expert',1,' s']],
@@ -57,7 +57,8 @@
     escalade:[['ag-escalade-m0','Le Caillou',1,'dec'],['ag-escalade-m1','Falaise Rouge',1,'dec'],['ag-escalade-m2','Pic Glacé',1,'dec'],['ag-escalade-m3','Tour du Géant',1,'dec'],['ag-escalade-mmidi','Aiguille du Midi',1,'dec'],['ag-escalade-mmontblanc','Mont Blanc',1,'dec'],['ag-escalade-mcervin','Cervin',1,'dec'],['ag-escalade-mglacier','Glacier Point',1,'dec'],['ag-escalade-mhalfdome','Half Dome',1,'dec'],['ag-escalade-melcap','El Capitan',1,'dec'],['ag-escalade-misland','Island Peak',1,'dec'],['ag-escalade-mamadablam','Ama Dablam',1,'dec'],['ag-escalade-meverest','Everest',1,'dec']],
     volt:[['ag-volt-course','Course',1,'dec'],['ag-volt-temps','Cibles',1,'dec'],['ag-volt-pts','Zombies',0,' pts'],['ag-volt-vague','Survie',0,' vagues']]};
   /* v23 : chaque jeu a aussi un classement « Victoires » (nombre de parties gagnées) */
-  Object.keys(B).forEach(function(g){B[g].push(['st-'+g+'-win','Victoires',0,'win'])});
+  /* Pixel Kart : un seul classement (les étoiles), visible sans rien choisir, à la demande d'Anis */
+  Object.keys(B).forEach(function(g){if(g!=='kart')B[g].push(['st-'+g+'-win','Victoires',0,'win'])});
   var IDX={};Object.keys(B).forEach(function(g){B[g].forEach(function(b){IDX[b[0]]={g:g,k:b[0],n:b[1],low:!!b[2],f:b[3],id:b[0].replace(/[^a-z0-9]/gi,'_')}})});
   var tab={},cache={};
   function fmt(b,v){if(b.f==='time')return PP.fmtTime(v);if(b.f==='dec')return (+v).toFixed(1)+' s';if(b.f==='niv')return 'niveau '+v;if(b.f==='win')return Math.round(v)+' victoire'+(v>1?'s':'');return Math.round(v).toLocaleString('fr-FR')+b.f}

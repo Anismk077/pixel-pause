@@ -16,7 +16,7 @@
     {id:'surv',name:'Survie',desc:'La même île pour tout le salon',min:1},
     {id:'sumo',name:'Sumo Arena',desc:'Pousse les autres dans le vide',min:2,max:4},
     {id:'foot',name:'Foot 2v2',desc:'Équipes mélangées, bots si besoin',min:2,max:4},
-    {id:'kart',name:'Pixel Kart',desc:'Course de 3 tours',min:2,max:8},
+    {id:'kart',name:'Pixel Kart',desc:'Course, élimination, ballons ou pièces, jusqu\'à 8',min:2,max:8},
     {id:'run',name:'Néon Rush',desc:'Celui qui va le plus loin',min:2},
     {id:'time',name:'Quand et où',desc:'Année et lieu, le meilleur score gagne',min:2},
     {id:'geo',name:'Devine où',desc:'Le plus proche gagne la manche',min:2},

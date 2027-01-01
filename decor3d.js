@@ -123,7 +123,7 @@
   D.formePlante=function(g,k,loin){k=k||0;var n={arbre:15,sapin:2,rocher:4,buisson:5,fleurs:5,touffe:3,nuage:3}[g]||1;k=k%n;return forme(g+k+(loin?'l'+(+loin):''),function(){GROS=loin===3?4.4:loin===2?2.7:loin?1.75:1;var r;try{r=geo(PL[g](k))}finally{GROS=1}r.dispose=function(){};return r})};
   /* liste : [x, z, taille, y] ; un seul dessin par variante. o.teinte : indice de feuillage (0 à 4) */
   D.plante=function(par,g,liste,o){o=o||{};var nv=o.nv||{arbre:3,sapin:2,rocher:4,buisson:2,fleurs:5,touffe:3,nuage:3}[g]||1,L=[],i,r=D.des(liste.length+g.length),M=new T.Matrix4(),Q=new T.Quaternion(),Y=new T.Vector3(0,1,0),out=[];
-    liste.forEach(function(e,i){var k=(o.teinte!=null?o.teinte*3+i%3:i%nv);(L[k]=L[k]||[]).push(e)});
+    liste.forEach(function(e,i){var k=(o.vars?o.vars[i%o.vars.length]:o.teinte!=null?o.teinte*3+i%3:i%nv);(L[k]=L[k]||[]).push(e)});
     L.forEach(function(l,k){if(!l)return;var kk=g==='arbre'&&o.teinte!=null?k:k,m=new T.InstancedMesh(D.formePlante(g,kk,o.loin),matPl(g!=='rocher'&&g!=='nuage'),l.length);l.forEach(function(e,i){var s=(e[2]||1)*(.9+r()*.2);M.compose(new T.Vector3(e[0],e[3]||0,e[1]),Q.setFromAxisAngle(Y,r()*6.28),new T.Vector3(s,s*(.92+r()*.16),s));m.setMatrixAt(i,M);if(o.couleur!=null)CO.set(o.couleur);else CO.setScalar(1);m.setColorAt(i,CO.multiplyScalar(.88+r()*.2))});
       m.castShadow=g!=='touffe'&&g!=='fleurs';m.receiveShadow=true;m.computeBoundingSphere();par.add(m);out.push(m)});return out};
   /* bouquets semés autour d'une zone libre : dehors(x,z) dit où on a le droit de planter */
