@@ -17,14 +17,39 @@ header nav #nav-lb.on .zg-chip{background:var(--gold);color:#141210}
   header nav #nav-lb .zg-chip{position:absolute;top:1px;right:2px;font-size:8px;padding:2px 3px}
 }
 
-/* la page : les meilleurs joueurs à gauche, le top 3 de six jeux à droite */
-.cl-wrap{padding:10px 0 40px}.cl-wrap .cl-title{margin:18px 0 20px}
-.cl-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px}
-.cl-board,.cl-j{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden}
-.cl-board>header{all:unset;display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;padding:20px 22px 0}.cl-board small{font:400 15px/1.3 var(--font);color:var(--mute)}
-.cl-board h3{margin:0;font:400 28px/1.1 var(--display);text-transform:uppercase}
-.cl-res{min-height:380px;display:flex;flex-direction:column;padding:0 22px 16px}
+/* la page : la liste des jeux à gauche, le tableau du jeu choisi à droite */
 .zg-coin{width:30px;height:30px;fill:var(--gold2);stroke:#141210;stroke-width:2;stroke-linejoin:round;flex:none}
+.cl-wrap{padding:10px 0 40px}
+.cl-head{display:flex;justify-content:space-between;align-items:flex-end;gap:16px 24px;flex-wrap:wrap;margin-bottom:22px}
+.cl-head .cl-title{margin:18px 0 8px}
+.cl-week{margin:0;color:var(--mute);font:400 15px/1.4 var(--font)}
+.cl-modes{display:flex;padding:4px;gap:4px;background:var(--bg2);border-radius:var(--r2)}
+.cl-wrap .cl-modes button{border:0;background:transparent;font:600 15px/1 var(--font);padding:11px 16px;border-radius:var(--r);color:var(--text)}
+.cl-wrap .cl-modes button.on{background:var(--text);color:#fff}
+.cl-2{display:grid;grid-template-columns:300px minmax(0,1fr);gap:22px;align-items:start}
+.cl-side{position:sticky;top:78px}
+.cl-side #cl-q{width:100%;box-sizing:border-box;font:400 16px var(--font);padding:11px 13px;margin-bottom:10px}
+.cl-list{position:relative;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 160px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.cl-wrap .cl-it{display:flex;align-items:center;gap:12px;flex:none;border:0;background:transparent;text-align:left;padding:7px 8px;border-radius:var(--r);content-visibility:auto;contain-intrinsic-size:auto 54px}
+.cl-wrap .cl-it:hover{background:var(--bg2)}
+.cl-it img{width:64px;height:40px;object-fit:cover;border-radius:4px;background:var(--bg2);flex:none}
+.cl-it span{min-width:0}.cl-it b{display:block;font:600 15px/1.25 var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cl-it small{font:400 13px/1.3 var(--font);color:var(--mute)}
+.cl-wrap .cl-it.on{background:var(--text);color:#fff}.cl-it.on small{color:#cfc7b8}
+.cl-none{color:var(--mute);margin:12px 8px}
+.cl-board{background:var(--panel);border:1px solid var(--line);border-radius:var(--r2);overflow:hidden;scroll-margin-top:72px}
+.cl-board>header{all:unset;display:flex;align-items:center;gap:18px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.cl-board>header img{width:128px;height:80px;object-fit:cover;border-radius:var(--r);background:var(--bg2);flex:none}
+.cl-board>header div{min-width:0;flex:1}
+.cl-board h3{margin:0;font:400 34px/1.05 var(--display);text-transform:uppercase}
+.cl-board>header p{margin:5px 0 0;color:var(--mute);font-size:15px}
+.cl-board>header button{font-size:16px;padding:13px 24px;flex:none}
+.cl-tabs{display:flex;flex-wrap:wrap;gap:6px;padding:14px 22px 0}
+.cl-wrap .cl-tabs button{font:600 14px/1 var(--font);padding:9px 13px;border:1px solid var(--line);background:transparent;border-radius:99px}
+.cl-wrap .cl-tabs button.on{background:var(--text);border-color:var(--text);color:#fff}
+.cl-tabs select{font:600 15px var(--font);padding:9px 12px}
+.cl-res{min-height:380px;display:flex;flex-direction:column;padding:0 22px 20px}
+/* podium : 2e, 1er, 3e */
 .cl-pod{list-style:none;margin:26px auto 0;padding:0;width:min(560px,100%);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
 .cl-pod li{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
 .cl-pod .cl-pic{width:72px;height:72px}.cl-pod .p1 .cl-pic{width:96px;height:96px}
@@ -44,26 +69,44 @@ header nav #nav-lb.on .zg-chip{background:var(--gold);color:#141210}
 .cl-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .cl-moi{margin:16px 0 0;color:var(--mute);font-size:15px}.cl-moi b{color:var(--text)}
 .cl-vide{margin:auto;padding:56px 10px;text-align:center;max-width:40ch}.cl-vide b{font:400 30px/1.1 var(--display);text-transform:uppercase}.cl-vide p{margin:8px 0 0;color:var(--mute)}
+/* en attendant les scores : la forme du podium */
 .cl-att{margin:auto auto 0;width:min(560px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-items:end}
 .cl-att i{height:80px;background:var(--bg2);border-radius:var(--r) var(--r) 0 0}.cl-att i:nth-child(2){height:112px}.cl-att i:nth-child(3){height:58px}
-.cl-top li:last-child{border-bottom:0}
-.cl-wrap [data-joueur]{cursor:pointer}.cl-pod li:hover .cl-n,.cl-wrap li[data-joueur]:not(.me):hover .cl-n{color:var(--acc)}
-.cl-jeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:1fr;gap:16px}
-.cl-wrap .cl-jt,.cl-wrap .cl-jt:hover{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;padding:12px;cursor:pointer}
-.cl-jt img{width:84px;height:48px;object-fit:cover;border-radius:var(--r);flex:none}.cl-jt span{min-width:0}
-.cl-jt b{display:block;font:600 16px/1.25 var(--font);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cl-jt small{font:400 14px/1.3 var(--font);color:var(--mute)}
-.cl-wrap .cl-jt:hover b{color:var(--acc)}.cl-wrap .cl-jt:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
-.cl-j ol{list-style:none;margin:0;padding:0 12px 8px;min-height:117px;box-sizing:border-box}
-.cl-j li{display:flex;align-items:center;gap:10px;height:36px;border-top:1px solid var(--line);font:500 15px var(--font)}
-.cl-j li b{margin-left:auto;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}.cl-j li.me .cl-n{color:var(--acc);font-weight:600}
-.cl-j .cl-r{font-size:17px;width:16px}.cl-j .cl-0{color:var(--mute)}
-.cl-how{margin-top:20px;padding:14px 20px;background:#f0c64a;border-radius:var(--r2);font:400 15px/1.5 var(--font)}
-.cl-how summary{display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:600;list-style:none}.cl-how summary::-webkit-details-marker{display:none}
-.cl-how summary b{font:400 26px/1 var(--display)}.cl-how summary span{margin-left:auto;text-decoration:underline;text-underline-offset:4px}
-.cl-how ul{margin:10px 0 0;padding-left:18px;line-height:1.7}.cl-how .cl-cap{list-style:none;margin-left:-18px}
-@media (max-width:1000px){.cl-2{grid-template-columns:minmax(0,1fr)}}
-@media (max-width:820px){.cl-wrap .cl-title{margin:8px 0 14px}.cl-board>header{padding:16px 14px 0}.cl-res{padding:0 14px 10px;min-height:330px}.cl-pod .cl-pic{width:60px;height:60px}.cl-pod .p1 .cl-pic{width:78px;height:78px}}
-@media (max-width:600px){.cl-jeux{grid-template-columns:minmax(0,1fr);grid-auto-rows:auto;gap:12px}.cl-j ol{min-height:0}}
+.cl-note{font:400 14px/1.5 var(--font);color:var(--mute);margin:14px 2px 0}.cl-note:empty{display:none}
+.cl-wallet{display:flex;align-items:center;gap:14px 28px;flex-wrap:wrap;margin-top:26px;padding:18px 22px;background:#f0c64a;border-radius:var(--r2)}
+.cl-bal{display:flex;align-items:center;gap:10px}.cl-bal b{font:400 38px/1 var(--display)}.cl-bal span{font:600 15px var(--font)}
+.cl-how{font:400 15px/1.5 var(--font)}.cl-how summary{cursor:pointer;font-weight:600}.cl-how[open]{flex-basis:100%;order:3}
+.cl-how ul{margin:8px 0 0;padding-left:18px;line-height:1.7}.cl-how .cl-cap{list-style:none;margin-left:-18px}
+.cl-links{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+@media (max-width:820px){
+  .cl-head .cl-title{margin-top:8px}
+  .cl-modes{width:100%}.cl-wrap .cl-modes button{flex:1;padding:12px 6px}
+  .cl-2{grid-template-columns:minmax(0,1fr);gap:14px}.cl-side{position:static;min-width:0}
+  .cl-list{flex-direction:row;gap:8px;max-height:none;overflow:auto hidden;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none}
+  .cl-wrap .cl-it{flex-direction:column;align-items:stretch;gap:6px;width:116px;padding:6px;contain-intrinsic-size:116px 112px}.cl-it img{width:104px;height:65px}.cl-it b{font-size:14px}.cl-it small{font-size:12px;white-space:nowrap}
+  .cl-board>header{padding:14px;gap:12px}.cl-board>header img{display:none}.cl-board h3{font-size:28px}
+  .cl-tabs{padding:12px 14px 0}.cl-res{padding:0 14px 16px;min-height:330px}
+  .cl-pod .cl-pic{width:60px;height:60px}.cl-pod .p1 .cl-pic{width:78px;height:78px}
+  .cl-links{margin:0;width:100%}.cl-links button{flex:1 1 150px}
+}
+/* le classement sous chaque jeu (scores.js) : mêmes marches et mêmes lignes que la page */
+.lb{max-width:var(--pw,960px);box-sizing:border-box;margin:30px auto 6px;border:1px solid var(--line);border-radius:var(--r2);background:var(--panel);overflow:hidden;color:var(--text);text-align:left}
+.lb>header{all:unset;display:flex;align-items:baseline;justify-content:space-between;gap:14px;padding:18px 22px;border-bottom:1px solid var(--line)}
+.lb h3{margin:0;font:400 28px/1.05 var(--display);text-transform:uppercase;letter-spacing:0}.lb>header span{color:var(--mute);font:400 15px/1.3 var(--font)}
+.lb-corps{display:grid;grid-template-columns:minmax(0,1fr);padding:0 22px;min-height:262px;align-items:end}
+.lb-corps .cl-pod{margin-top:22px;width:min(480px,100%)}.lb-corps .cl-pod li,.lb-corps .cl-top li{background:none}
+.lb-corps .cl-top li.me{background:var(--text)}
+.lb-corps .cl-top{border-top:0;align-self:center}.lb-corps .cl-top li:last-child{border-bottom:0}
+.lb-corps.att .cl-m{color:transparent}
+@media (min-width:860px){.lb-corps:has(.cl-top),.lb-corps:has(.lb-vide){grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}}
+.lb-vide{align-self:center;padding:20px 0}.lb-vide b{font:400 28px/1.1 var(--display);text-transform:uppercase}.lb-vide p{margin:6px 0 0;color:var(--mute);font:400 16px/1.4 var(--font)}
+.lb>footer{all:unset;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 24px;padding:14px 22px;border-top:1px solid var(--line);font:400 15px/1.4 var(--font);color:var(--mute)}
+.lb>footer p{margin:0;font:inherit;color:inherit}.lb>footer b{color:var(--text);font-weight:600}
+.lb-qui summary{cursor:pointer;list-style:none}.lb-qui summary::-webkit-details-marker{display:none}.lb-qui u{color:var(--text);text-underline-offset:3px;margin-left:4px}.lb-qui[open]{flex-basis:100%}
+.lb-name{display:flex;gap:8px;margin:10px 0 2px}.lb-name input{flex:1;min-width:0;max-width:280px;font:400 16px var(--font);padding:10px 12px}.lb-name button{font:600 15px var(--font);padding:10px 16px}
+@media (max-width:859px){.lb-corps .cl-top{border-top:1px solid var(--line2);padding-bottom:10px}.lb-vide{text-align:center}}
+@media (max-width:600px){.lb>header{padding:14px 16px}.lb-corps{padding:0 16px}.lb>footer{padding:12px 16px}}
+
 /* choix de la monnaie au casino */
 .cs-cur{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:0 0 12px;font:600 12px var(--mono)}
 .cs-cur button{font:700 12px var(--mono);padding:6px 10px;border:2px solid currentColor;background:transparent;color:inherit;cursor:pointer;border-radius:var(--r)}
