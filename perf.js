@@ -9,7 +9,9 @@
   window.PP_LEGER=/PixelPauseApp/.test(navigator.userAgent)||/[?&]lite=1/.test(location.search)||(navigator.maxTouchPoints>0&&!!window.matchMedia&&matchMedia('(pointer:coarse)').matches);
   if(!window.THREE||!THREE.WebGLRenderer)return;
   var MOB=window.PP_LEGER;
-  function q(){return (window.PP&&PP.settings&&PP.settings.q)||'auto'}
+  /* après un arrêt de la carte graphique, on passe tout seul en qualité basse jusqu'à la fermeture de l'onglet */
+  var SEC=0;try{SEC=+sessionStorage.getItem('pp-secours')||0}catch(e){}
+  function q(){return SEC?'basse':(window.PP&&PP.settings&&PP.settings.q)||'auto'}
   /* v-tri : rendu net en plein écran. Quand la toile est affichée bien plus grande que sa taille de rendu
      (un 960×540 étiré en plein écran, par exemple), la résolution monte pour suivre l'écran
      (plafond : 1920 px de large en Auto, 2560 en Haute). Revenu en petit, on reprend la résolution du jeu. */
@@ -27,7 +29,7 @@
      2. La première image d'un décor attendait tous ses programmes, page figée. On les fait préparer à côté, et on dessine dès qu'ils sont prêts.
      3. Le navigateur n'accepte que 16 affichages 3D à la fois et coupe les plus vieux sans prévenir (jeu noir, perso disparu).
         On met nous-mêmes en veille les jeux quittés depuis longtemps ; ils se rallument quand on y retourne. */
-  var TOUS=[],VIVANTS=MOB?3:6,ATTENTE=2500;
+  var TOUS=[],VIVANTS=MOB?1:3,ATTENTE=6000;
   function garde(r){var l=r.info&&r.info.programs;if(!l||l.length===r.__nbp)return;l.forEach(function(p){if(!p.__garde){p.__garde=1;p.usedTimes++}});r.__nbp=l.length}
   function pretes(r){var l=r.info.programs;for(var i=0;i<l.length;i++)if(l[i].isReady&&!l[i].isReady())return false;return true}
   /* vrai = le décor n'est pas encore prêt, on saute cette image */
@@ -40,15 +42,31 @@
     if(!v.att)return false;
     if(now-v.t<ATTENTE&&!pretes(r))return true;
     v.att=false;return false}
+  /* Reflets : une petite image fabriquée sur la carte graphique. Elle est perdue à chaque mise en veille : on sait la refaire, et la rendre à chaque décor. */
+  window.PP_REFLETS=function(r,cle,fait,scene){var l=r.__refl||(r.__refl={}),e=l[cle];if(!e)e=l[cle]={fait:fait,tex:fait(r),sc:[]};
+    if(scene&&e.tex){scene.environment=e.tex;if(!e.sc.some(function(w){return w.deref()===scene})){e.sc=e.sc.filter(function(w){return w.deref()});e.sc.push(window.WeakRef?new WeakRef(scene):{deref:function(){return scene}})}}return e.tex};
+  function refaitReflets(r){for(var k in r.__refl||{})(function(e){var old=e.tex;try{e.tex=e.fait(r)}catch(x){return}e.sc.forEach(function(w){var s=w.deref();if(s&&s.environment===old)s.environment=e.tex})})(r.__refl[k])}
+  /* ---------- Jamais d'écran blanc ----------
+     Pendant la préparation : fond sombre et « Chargement… ». Si la carte graphique s'arrête, ou si la 3D est bloquée : un message clair et un bouton. */
+  var EN=window.PP_LANG&&window.PP_LANG!=='fr',FOND="#17222e url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='60'%3E%3Ctext x='160' y='36' fill='%23e8eef4' font-family='sans-serif' font-size='18' text-anchor='middle'%3E"+(EN?'Loading':'Chargement')+"%E2%80%A6%3C/text%3E%3C/svg%3E\") center/auto no-repeat";
+  function attend(r,oui){var c=r.domElement;if(oui===!!r.__att)return;r.__att=oui;if(!c.closest||!c.closest('.view'))return;if(oui){r.__bg=c.style.background;c.style.background=FOND}else c.style.background=r.__bg||''}
+  function panneau(pere,titre,texte){if(!pere)return;var d=pere.querySelector(':scope>.pp-panne');if(d)return d;d=document.createElement('div');d.className='pp-panne';d.setAttribute('role','alert');
+    d.style.cssText='position:absolute;inset:0;z-index:60;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;text-align:center;background:#17222e;color:#fff;font:16px/1.45 system-ui,sans-serif;min-height:240px';
+    var h=document.createElement('strong'),p=document.createElement('span'),b=document.createElement('button');h.style.fontSize='22px';h.textContent=titre;p.style.maxWidth='460px';p.textContent=texte;b.className='btn';b.textContent=EN?'Reload the game':'Relancer le jeu';b.onclick=function(){location.reload()};d.append(h,p,b);
+    if(getComputedStyle(pere).position==='static')pere.style.position='relative';pere.appendChild(d);return d}
+  function secours(){SEC++;try{sessionStorage.setItem('pp-secours',SEC)}catch(e){}}
+  function coupe(r){var st=r.__pp;if(st.perdu)return;attend(r,true);secours();clearTimeout(st.pan);
+    st.pan=setTimeout(function(){if(!r.getContext().isContextLost())return;var c=r.domElement;if(c.closest&&c.closest('.view.on'))r.__pan=panneau(c.parentElement,EN?'The 3D picture stopped':'L’image 3D s’est arrêtée',EN?'Your graphics card needed a break. The game will restart in a lighter mode.':'La carte graphique a décroché. Le jeu va repartir en mode plus léger.');else st.mort=1},2500)}
   function veille(){
     var l=TOUS.filter(function(r){var v=!r.__pp.perdu&&r.domElement.closest&&r.domElement.closest('.view');return v&&v.id!=='v-menu'}),n=l.length;
     l.sort(function(a,b){return a.__pp.last-b.__pp.last}).forEach(function(r){
-      if(n<=VIVANTS||r._ppRef||r.__twenv||r.domElement.closest('.view.on'))return;
+      if(n<=VIVANTS||r.domElement.closest('.view.on'))return;
       try{var x=r.getContext().getExtension('WEBGL_lose_context');if(!x)return;r.__pp.perdu=x;x.loseContext();n--}catch(e){}})}
-  document.addEventListener('pp-go',function(){if(!veille.t)veille.t=setTimeout(function(){veille.t=0;veille()},1500)});
+  document.addEventListener('pp-go',function(e){TOUS.forEach(function(r){if(r.__pp.perdu&&r.domElement.closest&&r.domElement.closest('.view.on'))r.__pp.reveil()});if(!veille.t)veille.t=setTimeout(function(){veille.t=0;veille()},1500)});
   function wrap(r){
     var orig=r.render,st={n:0,t0:performance.now(),last:0,scale:1,set:null,base:1,low:0,warm:1,bien:0,vu:new WeakMap(),perdu:null,ombre:0};r.__pp=st;TOUS.push(r);
-    r.domElement.addEventListener('webglcontextrestored',function(){st.perdu=null;st.dem=0;st.vu=new WeakMap();st.warm=1;r.__nbp=-1});
+    r.domElement.addEventListener('webglcontextrestored',function(){st.perdu=null;st.dem=0;st.vu=new WeakMap();st.warm=1;r.__nbp=-1;clearTimeout(st.pan);if(r.__pan){r.__pan.remove();r.__pan=null}if(r.shadowMap)r.shadowMap.needsUpdate=true;refaitReflets(r);if(st.sc)revient(st.sc,st.cam);else attend(r,false)});
+    r.domElement.addEventListener('webglcontextlost',function(){coupe(r)});
     /* pas d'attente de vérification à chaque nouveau programme de dessin : c'était un à-coup à chaque nouvel objet */
     if(r.debug)r.debug.checkShaderErrors=false;
     function dessine(scene,cam){
@@ -58,10 +76,16 @@
       if(om){scene.__om=(scene.__om||0)+1;if(scene.__om>4&&scene.__om%(st.ombre?4:2)){sm.autoUpdate=false}}
       try{return orig.call(r,scene,cam)}finally{if(om)sm.autoUpdate=true;L.apres(scene);garde(r)}
     }
+    /* un jeu en pause sur son écran d'accueil ne dessine qu'une fois : si cette image a été sautée, on la redemande */
+    function revient(scene,cam){clearTimeout(st.enc);st.enc=setTimeout(function(){st.enc=0;if(!st.perdu)try{r.render(scene,cam)}catch(e){}},150)}
+    st.reveil=function(){if(st.perdu&&!st.dem){st.dem=1;attend(r,true);try{st.perdu.restoreContext()}catch(e){}}};
     r.render=function(scene,cam){
-      if(st.perdu){if(!st.dem){st.dem=1;var x=st.perdu;setTimeout(function(){try{x.restoreContext()}catch(e){}},0)}return}
+      if(st.mort&&r.domElement.closest('.view.on')&&!r.__pan){st.mort=0;coupe(r)}
+      if(st.perdu){attend(r,true);if(!st.dem){st.dem=1;var x=st.perdu;setTimeout(function(){try{x.restoreContext()}catch(e){}},0)}return}
       if(r.__ppSkip)return dessine(scene,cam);
-      if(prepare(r,st,scene,cam)){st.warm=1;return}
+      if(prepare(r,st,scene,cam)){st.warm=1;attend(r,true);revient(scene,cam);return}
+      if(st.enc){clearTimeout(st.enc);st.enc=0}if(scene&&scene.isScene&&cam&&!r.getRenderTarget()){st.sc=scene;st.cam=cam}
+      if(r.__att&&scene&&scene.isScene&&!r.getContext().isContextLost())attend(r,false);
       var now=performance.now();
       if(now-(st.fitT||0)>400){st.fitT=now;try{fitRes(r,st)}catch(e){}}
       /* plusieurs rendus dans la même image (écran partagé, arme en main) ne comptent qu'une fois */
@@ -96,7 +120,15 @@
   }
   /* three.js crée la méthode render dans le constructeur : on enveloppe donc chaque nouveau rendu */
   var Base=THREE.WebGLRenderer;
-  function PPRenderer(o){return wrap(new Base(Object.assign({powerPreference:'high-performance'},o)))}
+  function PPRenderer(o){var r;
+    try{r=new Base(Object.assign({powerPreference:'high-performance'},o))}catch(e){
+      /* refusé : on libère les autres jeux, et on redemande plus simplement */
+      var V=VIVANTS;VIVANTS=0;try{veille()}catch(x){}VIVANTS=V;
+      try{r=new Base(Object.assign({},o,{antialias:false,powerPreference:'default'}))}catch(x){
+        setTimeout(function(){var v=document.querySelector('.view.on');if(!v||v.id==='v-menu')return;var c=o&&o.canvas&&o.canvas.closest&&o.canvas.closest('.view.on')?o.canvas.parentElement:v;
+          panneau(c,EN?'3D is turned off in this browser':'La 3D est bloquée dans ce navigateur',EN?'Close the other tabs and reload. If it still fails, turn on hardware acceleration in the browser settings, then restart it.':'Ferme les autres onglets puis relance. Si ça ne suffit pas, active « l’accélération matérielle » dans les réglages du navigateur et redémarre-le.')},60);
+        throw x}}
+    return wrap(r)}
   PPRenderer.prototype=Base.prototype;
   try{THREE.WebGLRenderer=PPRenderer}catch(e){}
 })();
