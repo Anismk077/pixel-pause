@@ -128,6 +128,18 @@
   /* bouquets semés autour d'une zone libre : dehors(x,z) dit où on a le droit de planter */
   D.seme=function(n,R0,R1,g,ok){var r=D.des(g||3),l=[],i=0;while(l.length<n&&i++<n*8){var a=r()*PI*2,q=Math.sqrt(R0*R0+r()*(R1*R1-R0*R0)),x=Math.cos(a)*q,z=Math.sin(a)*q;if(!ok||ok(x,z))l.push([x,z,.75+r()*.6])}return l};
 
+  /* roche : strates, fissures et grain dans la matière, quelle que soit la pente (les couleurs viennent de la forme) */
+  var MRO=null;D.matRoche=function(){if(MRO)return MRO;var m=new T.MeshStandardMaterial({vertexColors:true,roughness:.96});m.dispose=function(){};
+    m.onBeforeCompile=function(sh){sh.uniforms.ppT={value:tuile('lisse')};sh.vertexShader='varying vec3 ppW,ppN;\n'+sh.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nppW=(modelMatrix*vec4(transformed,1.)).xyz;ppN=mat3(modelMatrix)*normal;');
+      sh.fragmentShader='uniform sampler2D ppT;varying vec3 ppW,ppN;float ppr(vec3 p){return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453);}float ppv(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(ppr(i),ppr(i+vec3(1,0,0)),f.x),mix(ppr(i+vec3(0,1,0)),ppr(i+vec3(1,1,0)),f.x),f.y),mix(mix(ppr(i+vec3(0,0,1)),ppr(i+vec3(1,0,1)),f.x),mix(ppr(i+vec3(0,1,1)),ppr(i+vec3(1,1,1)),f.x),f.y),f.z);}\n'+
+        sh.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n{vec3 n=abs(normalize(ppN));n/=n.x+n.y+n.z;vec3 p=ppW;float g=texture2D(ppT,p.zy*.35).r*n.x+texture2D(ppT,p.xz*.35).r*n.y+texture2D(ppT,p.xy*.35).r*n.z;float w=ppv(p*vec3(.5,1.1,.5)),q=ppv(p*vec3(1.1,2.6,1.1)+w*3.);float c=abs(ppv(p*vec3(.7,.45,.7)+q*.55+9.)-.5);float s=.5+.5*sin(p.y*3.2+w*7.);diffuseColor.rgb*=g*g*1.42*mix(.84,1.1,q)*mix(.94,1.04,s)*mix(.62,1.,smoothstep(.0,.035,c));}')};
+    m.customProgramCacheKey=function(){return 'roche'};return MRO=m};
+  /* bosquet : on y ajoute arbres, buissons, rochers et fleurs un par un, puis pose() les dessine par secteur (ce qui est dans le dos n'est pas dessiné) */
+  D.bosquet=function(pres){var B={L:{}};pres=pres||90;function a(g,x,z,s,y){var d=Math.hypot(x,z),l=LEG||d>pres?2:1,q=g+'|'+l+'|'+Math.floor((Math.atan2(z,x)/PI+1)*(l===1?2:3.99));(B.L[q]||(B.L[q]=[])).push([x,z,s,y||0])}
+    B.arbre=function(x,z,s,k){a(k===1?'sapin':k===2?'palmier':k===3?'sapinneige':'arbre',x,z,s*(k===1||k===3?1.4:1.18))};B.buis=function(x,z,s,y){a('buisson',x,z,s,y)};B.roc=function(x,z,s){a('rocher',x,z,s*1.35)};
+    B.fleurs=function(x,z,n,r){for(var i=0;i<Math.max(1,n/4);i++){var t=Math.random()*6.283,d=n<5?0:Math.sqrt(Math.random())*r;a('fleurs',x+Math.cos(t)*d,z+Math.sin(t)*d,1+Math.random()*.4)}};B.touffe=function(x,z,s){a('touffe',x,z,s)};
+    B.pose=function(sc){Object.keys(B.L).forEach(function(k){var q=k.split('|');D.plante(sc,q[0],B.L[k],{loin:+q[1],nv:LEG?1:{arbre:2,fleurs:4,rocher:3}[q[0]]||2})});B.L={}};return B};
+
   /* rocher qui roule, rayon r */
   var MC;D.caillou=function(sc,x,y,z,r){if(!MC){MC=new T.MeshStandardMaterial({vertexColors:true,roughness:1,color:0xd8b48c});MC.dispose=function(){}}
     var g=forme('caillou',function(){var n=D.des(9),a=[u(boule(0,0,0,1,1,1))],i;for(i=0;i<16;i++){var t=n()*6.3,h=n()*2-1,q=Math.sqrt(1-h*h);a.push(et(S.plan(Math.cos(t)*q,h,Math.sin(t)*q,.8+n()*.12),.05))}var b=rvb('#6a5a4c'),c=rvb('#a89480'),o=geo([taille(a,[-1.1,-1.1,-1.1,1.1,1.1,1.1],.1,function(x,y,z){return mel(b,c,.5+bruit(x*3,y*3,z*3)*.6)})]);o.dispose=function(){};return o});
