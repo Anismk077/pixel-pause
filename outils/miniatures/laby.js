@@ -1,0 +1,17 @@
+/* Labyrinthe 3D : vraies images du jeu (miniature) et petite vidéo au survol, sans menu ni affichage.
+   node outils/miniatures/laby.js http://localhost:8123 /tmp/laby   (le site doit tourner à cette adresse ; il faut Playwright et ffmpeg) */
+const {chromium}=require('playwright'),fs=require('fs'),path=require('path'),{execFileSync}=require('child_process');
+(async()=>{const U=process.argv[2]||'http://localhost:8123',S=process.argv[3]||'/tmp/laby',R=path.join(__dirname,'../..');fs.mkdirSync(S,{recursive:true});
+  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']}),p=await b.newPage({viewport:{width:900,height:500}});
+  const l=['three.min','sculpte','perso-blocs','perso','decor3d','zombie3d','laby-moteur','laby-monde'].map(f=>'<script src="'+f+'.js"></script>').join('');
+  await p.route('**/_laby.html',r=>r.fulfill({contentType:'text/html',body:'<body><script>window.PP={on(){},lobby:{},avatar:{},games:{},store:{get(k,d){return d},set(){}}}</script>'+l}));await p.goto(U+'/_laby.html');
+  await p.evaluate(()=>{window.X=PP_LABY;window.R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(896,504);window.D=PP_LABY_M(R);
+    /* le plus long couloir, et le monstre au bout */
+    window.scene=(th,g,nuit,t,dm)=>{const S=window.S=X.neuf({th,N:9,f:'carre',b:.1,sal:5,cle:2,pc:14,tr:{},mon:[[t,1]],nuit,vies:3},g);S.h=1;D.pose(S);let m=[0];Object.keys(S.D).forEach(k=>{const c=k.split(',').map(Number),x=X.cw(c[0]),z=X.cw(c[1]);X.D4.forEach(d=>{let l=0;while(l<26&&!X.plein(S,x+d[0]*l,z+d[1]*l))l+=.5;if(l>m[0])m=[l,x,z,d]})});S.m0=m;S.j.x=m[1];S.j.z=m[2];S.j.yaw=Math.atan2(-m[3][0],-m[3][1])+.1;S.j.pit=-.03;const o=S.mon[0];o.x=m[1]+m[3][0]*dm;o.z=m[2]+m[3][1]*dm;o.yaw=S.j.yaw+Math.PI-.1;o.et='chasse';o.v=3;S.pieces.forEach(q=>{if(Math.hypot(q.x-o.x,q.z-o.z)<2||Math.hypot(q.x-S.j.x,q.z-S.j.z)<3)q.pris=true})};
+    window.avance=(dt,vj,vm)=>{const d=S.m0[3],o=S.mon[0];S.h+=dt;S.j.x+=d[0]*vj*dt;S.j.z+=d[1]*vj*dt;S.j.vx=vj;o.x-=d[0]*vm*dt;o.z-=d[1]*vm*dt;S.pieces.forEach(c=>{if(c.pk>0)c.pk-=dt;if(!c.pris&&Math.hypot(c.x-S.j.x,c.z-S.j.z)<.9){c.pris=true;c.pk=.45}});D.image(S,dt);return R.domElement.toDataURL('image/jpeg',.93)}});
+  const ecrit=(f,u)=>fs.writeFileSync(f,Buffer.from(u.split(',')[1],'base64'));
+  /* vidéo : 3 décors, puis le monstre du manoir qui attrape */
+  let n=0;for(const q of [[1,14,0,'rodeur',13,14],[6,14,0,'rodeur',15,11],[7,14,1,'rodeur',8.5,23]]){await p.evaluate(q=>{scene(q[0],q[1],q[2],q[3],q[4]);avance(.05,0,0)},q);for(let i=0;i<q[5];i++){if(q[0]===7&&i===15)await p.evaluate(()=>D.cri({t:'rodeur'},.7));ecrit(path.join(S,'i'+String(n++).padStart(3,'0')+'.jpg'),await p.evaluate(a=>avance(1/15,a?4.3:0,a?3.4:0),q[0]!==7||i<15))}}
+  execFileSync('ffmpeg',['-v','error','-y','-r','15','-i',path.join(S,'i%03d.jpg'),'-vf','scale=448:252:flags=lanczos','-an','-c:v','libx264','-preset','veryslow','-profile:v','main','-crf','29','-maxrate','420k','-bufsize','700k','-pix_fmt','yuv420p','-movflags','+faststart',path.join(R,'mini/v/maze.mp4')]);
+  await p.evaluate(()=>{scene(7,14,1,'rodeur',4.2);for(let i=0;i<8;i++)avance(.06,0,0)});ecrit(path.join(S,'thumb.jpg'),await p.evaluate(()=>avance(.03,0,0)));
+  execFileSync('ffmpeg',['-v','error','-y','-i',path.join(S,'thumb.jpg'),'-vf','scale=640:360:flags=lanczos,eq=brightness=.045:gamma=1.22','-q:v','4',path.join(R,'thumb-maze.jpg')]);await b.close()})();

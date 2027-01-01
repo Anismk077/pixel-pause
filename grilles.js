@@ -8,6 +8,7 @@
      cartes         : la partie rapide, [{k, n, d, ico}] ; recs(C) → {k: 'petite ligne en gras'} ; cols : cartes par rangée
      minis, titre   : les mini-jeux, [{k, n, d}] ; rec(C,k) → 'petite ligne'
      film(quoi, x)  : une partie jouée par un robot, {pas(dt) → vrai si finie, peint(g)} ; quoi = 'menu', 'mini' (x = k) ou 'niveau' (x = n)
+     plus()         : facultatif, html d'un réglage en plus sous la difficulté (boutons data-gr="x:valeur") ; plusClic(C, valeur, panneau) : il a changé
      jouer(C,n), rapide(C,k), mini(C,k), aide(C) : lancer ; regle : html de « Comment jouer »
      salon          : {titre, modes: {k: [nom, phrase, svg]}, opts: [{k, l, v: [[valeur, nom]]}], reg: {réglages de départ}, lance(C, reg)} */
 window.PP_GRILLES=(function(){
@@ -69,7 +70,7 @@ window.PP_GRILLES=(function(){
     function carte(c,x){return '<button type="button" class="av-c rx-m" data-gr="r:'+c.k+'"><span class="av-i">'+c.ico+'</span><span class="av-n">'+c.n+'</span><span class="av-d">'+c.d+'</span><span class="av-x" data-x="'+c.k+'">'+(x||'')+'</span></button>'}
     function menu(C){ouvre(C);reprise();A.panneau='menu';var p=etoiles(),n=Math.min(NB-1,p.length),L=o.niveau(n),w=Math.floor(n/o.pm),R0=o.recs(C),h;
       h='<div class="av-hero rx-hero"><div class="rx-demo"><canvas width="960" height="540" aria-hidden="true"></canvas></div><div class="av-gt"><small>Parcours · monde '+(w+1)+' · '+o.mondes[w].n+'</small><b>Niveau '+(n+1)+'</b><i>'+esc(L.n)+' : '+L.but.charAt(0).toLowerCase()+esc(L.but.slice(1))+'</i>'+PP.parcours.bande({mondes:o.mondes,pm:o.pm,etoiles:p})+'<div class="av-pg"><em>'+p.length+' / '+NB+' niveaux · '+total()+' ★</em></div><div class="av-hb"><button type="button" class="av-big" data-gr="n:'+n+'">'+JOU+'<span>'+(p.length?'Continuer':'Commencer')+'</span></button><button type="button" class="av-line" data-gr="niveaux">Voir le parcours</button></div></div></div>'+
-        '<section class="av-sec rx-sec"><h3>Partie rapide</h3><div class="rx-dif" role="radiogroup" aria-label="Difficulté"><i class="rx-pil" aria-hidden="true"></i>'+o.dif.map(function(D,i){return '<button type="button" role="radio" aria-checked="'+(i===diff)+'" data-gr="d:'+i+'">'+D.n+'</button>'}).join('')+'</div><p class="rx-dt" aria-live="polite"><span>'+o.dif[diff].t+'</span></p>'+
+        '<section class="av-sec rx-sec"><h3>Partie rapide</h3><div class="rx-dif" role="radiogroup" aria-label="Difficulté"><i class="rx-pil" aria-hidden="true"></i>'+o.dif.map(function(D,i){return '<button type="button" role="radio" aria-checked="'+(i===diff)+'" data-gr="d:'+i+'">'+D.n+'</button>'}).join('')+'</div><p class="rx-dt" aria-live="polite"><span>'+o.dif[diff].t+'</span></p>'+(o.plus?'<div class="gr-plus">'+o.plus()+'</div>':'')+
         '<div class="av-g rx-rap gr-c'+o.cols+'">'+o.cartes.map(function(c){return carte(c,R0[c.k])}).join('')+'</div></section>'+
         '<section class="av-sec rx-sec"><h3>'+o.titre+'</h3><div class="rx-g gr-g">'+o.minis.map(function(m,i){return '<button type="button" class="rx-j" data-gr="j:'+m.k+'" data-g="'+m.k+'" style="--i:'+i+'"><span class="gr-v"><canvas width="480" height="270" aria-hidden="true"></canvas></span><b>'+m.n+'</b><small>'+m.d+'</small><em data-m="'+m.k+'">'+o.rec(C,m.k)+'</em></button>'}).join('')+'</div></section>';
       regle('<section class="av-sec av-how rx-sec"><h3>Comment jouer</h3><div>'+o.regle+'</div></section>');
@@ -89,7 +90,7 @@ window.PP_GRILLES=(function(){
 
     function chemin(C,sel){ouvre(C);stop();A.panneau='niveaux';PP.parcours.ouvre(pan(C),{id:ID,mondes:o.mondes,pm:o.pm,etoiles:etoiles(),ico:ICO.bot,vif:true,sel:sel,niveau:o.niveau,jouer:function(n){o.jouer(C,n)},retour:function(){menu(C)},
         apercu:function(c,n,t){var a=c._a;if(!a){a=c._a={f:o.film('niveau',n),t:0};for(var i=0;i<20;i++)a.f.pas(1/30)}var dt=Math.max(0,Math.min(.05,t-a.t));a.t=t;if(a.f.pas(dt))a.f=o.film('niveau',n);var x=toile(c);x.setTransform(.5,0,0,.5,0,0);a.f.peint(x)}});window.scrollTo(0,0)}
-    function agit(C,a){var p=a.split(':');PP.sfx.play('ui');if(a==='menu')menu(C);else if(a==='regl')attente(C);else if(a==='niveaux')chemin(C);else if(a==='encore'&&relance)relance();else if(p[0]==='n')o.jouer(C,+p[1]);else if(p[0]==='d')change(C,+p[1]);else if(p[0]==='r')o.rapide(C,p[1]);else if(p[0]==='j')o.mini(C,p[1])}
+    function agit(C,a){var p=a.split(':');PP.sfx.play('ui');if(a==='menu')menu(C);else if(a==='regl')attente(C);else if(a==='niveaux')chemin(C);else if(a==='encore'&&relance)relance();else if(p[0]==='n')o.jouer(C,+p[1]);else if(p[0]==='d')change(C,+p[1]);else if(p[0]==='x')o.plusClic(C,p[1],pan(C));else if(p[0]==='r')o.rapide(C,p[1]);else if(p[0]==='j')o.mini(C,p[1])}
     document.addEventListener('click',function(e){if(PP.cur()!==ID||!CC)return;var b=e.target.closest('[data-gr]');if(!b||b.disabled||b.closest('.av.rx'))return;e.preventDefault();var p=b.dataset.gr.split(':');
       if(p[0]==='rg'){if(!net.isHost)return;PP.sfx.play('ui');REG[p[1]]=/^\d+$/.test(p[2])?+p[2]:p[2];attente(CC);envoieReg();return}agit(CC,b.dataset.gr)});
 

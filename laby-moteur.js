@@ -87,7 +87,7 @@ window.PP_LABY=(function(){
   X.attrape=attrape;
   function renvoie(S){var j=S.j;j.x=cw(S.s0[0]);j.z=cw(S.s0[1]);j.sur=[j.x,j.z];j.y=j.vx=j.vz=j.vy=0;j.yaw=S.yaw0;j.pit=0;j.inv=3;j.st=1;loinDe(S);S.ev('retour')}
   /* les monstres repartent loin du joueur */
-  function loinDe(S){if(S.dist)return;var D=dist(S,cel(S.j.x),cel(S.j.z)),l=Object.keys(D).filter(function(k){return D[k]>=Math.min(8,S.mx*.5)});if(S.K.spawn)S.mon=S.mon.filter(function(m){return !m.venu});S.mon.forEach(function(m){if(!l.length)return;var c=l[S.r()*l.length|0].split(',').map(Number);m.x=cw(c[0]);m.z=cw(c[1]);m.c=c;m.to=c.slice();m.prev=null;m.et='erre';m.perdu=0})}
+  function loinDe(S){if(S.dist||S.net)return;var D=dist(S,cel(S.j.x),cel(S.j.z)),l=Object.keys(D).filter(function(k){return D[k]>=Math.min(8,S.mx*.5)});if(S.K.spawn)S.mon=S.mon.filter(function(m){return !m.venu});S.mon.forEach(function(m){if(!l.length)return;var c=l[S.r()*l.length|0].split(',').map(Number);m.x=cw(c[0]);m.z=cw(c[1]);m.c=c;m.to=c.slice();m.prev=null;m.et='erre';m.perdu=0})}
   X.loinDe=loinDe;
 
   X.pas=function(S,dt){var j=S.j,K=S.K,i;S.h=(S.h||0)+dt;
@@ -159,8 +159,8 @@ window.PP_LABY=(function(){
 
   /* ---------- le robot : il joue le vrai jeu (menu, images, essais) ---------- */
   X.robot=function(S,dt){var j=S.j,c=j.c,a=cel(j.x),b=cel(j.z),k=k2(a,b),R=S.rb||(S.rb={});if(S.fini||j.gel>0)return;
-    var ng=S.grilles.filter(function(g){return g.o}).length,but=null,ct=S.reste+'/'+ng;
-    if(R.k!==k||R.ct!==ct){R.k=k;R.ct=ct;var D=dist(S,a,b),bd=1e9;S.cles.forEach(function(q){var d=D[q.c];if(!q.pris&&d!=null&&d<bd){bd=d;but=q.c}});if(!but&&!S.reste&&D[S.ex]!=null)but=S.ex;if(!but){S.grilles.forEach(function(g){var d=D[g.l.c];if(!g.o&&d!=null&&d<bd){bd=d;but=g.l.c;R.lev=g.l}})}
+    var ng=S.grilles.filter(function(g){return g.o}).length,but=null,ct=S.reste+'/'+ng+(R.tout?'/'+S.got:'');
+    if(R.k!==k||R.ct!==ct){R.k=k;R.ct=ct;var D=dist(S,a,b),bd=1e9;/* les robots de la course se trompent de chemin */if(R.det&&R.det.length){if(D[R.det[0]]===0||D[R.det[0]]==null){R.det.shift();R.k=null}if(R.det.length)but=R.det[0]}if(!but)S.cles.forEach(function(q){var d=D[q.c];if(!q.pris&&d!=null&&d<bd){bd=d;but=q.c}});if(R.tout&&!but)S.pieces.forEach(function(q){var d=D[q.c];if(!q.pris&&d!=null&&d<bd){bd=d;but=q.c}});if(!but&&!S.reste&&D[S.ex]!=null)but=S.ex;if(!but){S.grilles.forEach(function(g){var d=D[g.l.c];if(!g.o&&d!=null&&d<bd){bd=d;but=g.l.c;R.lev=g.l}})}
       if(!but){/* rien d'accessible : un téléporteur */S.teles.forEach(function(t){var d=D[t.c];if(d!=null&&d<bd&&d>0){bd=d;but=t.c}})}R.but=but;R.ch=but?chemin(S,[a,b],but):[[a,b]]}
     but=R.but;if(!but)return;var n=R.ch[1],x,z;if(n){x=cw(n[0]);z=cw(n[1])}else if(but===S.ex){x=S.exp[0];z=S.exp[1]}else if(R.lev&&!S.cles.some(function(q){return !q.pris&&q.c===but})&&R.lev.c===but){x=R.lev.x;z=R.lev.z}else{x=cw(but[0]);z=cw(but[1])}
     /* ne pas couper les coins */

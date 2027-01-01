@@ -55,7 +55,7 @@
     {id:'mjtraversee',name:'Traversée',desc:'La même route pour tous, 4 règles au choix',min:2,max:8},
     {id:'mjbuche',name:'Bûche',desc:'La même bûche pour tous, 4 règles au choix',min:2,max:8},
     {id:'mjbouclier',name:'Bouclier',desc:'Chacun son ciel, 4 règles au choix',min:2,max:8},
-    {id:'maze',name:'Labyrinthe 3D',desc:'Le premier sorti gagne',min:2},
+    {id:'maze',name:'Labyrinthe 3D',desc:'Course, survie horreur ou un pote en monstre, jusqu\'à 8',min:2,max:8},
     {id:'wire',name:'Câbles',desc:'Le plus de panneaux réparés gagne, jusqu\'à 8',min:2,max:8},
     {id:'mjaiguillage',name:'Aiguillage',desc:'Le plus de trains livrés gagne, jusqu\'à 8',min:2,max:8},
     {id:'mjrythme',name:'Rythme',desc:'Le même air pour tous, le plus de points gagne',min:2,max:8},

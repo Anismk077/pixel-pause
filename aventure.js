@@ -23,7 +23,7 @@
     stack:[26,60,'étages',{g:'h',m:['solo']}],marz:[260,90,'kg',{g:'kg',m:['solo']}],
     bowl:[120,120,'pts',{g:'pts',m:['solo'],n:1,max:300}]};
   /* grands jeux qui ont déjà leurs propres niveaux : même écran d'accueil, avec leurs modes */
-  var SOLO=['maze','plane','tennis'];
+  var SOLO=['plane','tennis'];
   var DIF=[{n:'Facile',c:'#3fe09a',a:.12,b:.5,s0:.82,s1:.94,z:3},{n:'Moyen',c:'#3fa9ff',a:.3,b:.78,s0:.95,s1:1.06,z:5},{n:'Difficile',c:'#f3c623',a:.5,b:1.05,s0:1.05,s1:1.18,z:8},{n:'Expert',c:'#e2361b',a:.75,b:1.4,s0:1.16,s1:1.32,z:12}];
   var WO=[{n:'Échauffement',d:'Atteins l\'objectif, tranquille',c:'#7fbf5c',i:'★'},{n:'Turbo',d:'Tout va plus vite',c:'#ff8a3d',i:'»'},{n:'Contre la montre',d:'Le temps est limité',c:'#3fa9ff',i:'⏱'},{n:'Marathon',d:'Des objectifs plus hauts',c:'#a46bff',i:'∞'},{n:'Duel final',d:'Atteins l\'objectif avant le robot',c:'#e2361b',i:'VS'}];
   var WOG=['Pour se mettre en jambes','Tout va plus vite','Il faut être régulier','Des objectifs plus hauts','Réservé aux champions'],WOL=['On apprend','On accélère','On se concentre','On enchaîne','Le dernier effort'];

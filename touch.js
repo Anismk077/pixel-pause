@@ -14,7 +14,7 @@
 
   /* manettes pour les jeux arcade qui se jouaient au clavier */
   var VP={
-    maze:[['u','ArrowUp','▲'],['l','ArrowLeft','◀'],['d','ArrowDown','▼'],['r','ArrowRight','▶'],['x','Space','SAUT'],['x','ShiftLeft','SPRINT'],['x','KeyM','CARTE']],
+    maze:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','Space','SAUT'],['x','KeyF','LAMPE'],['x','KeyM','CARTE']],
     hoops:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','KeyJ','TIR'],['x','Space','SAUT'],['x','KeyR','PASSE'],['x','KeyF','CONTRE'],['x','KeyE','E']],
     /* v66 : casino — gros boutons sous le jeu quand le téléphone est en hauteur */
     /* v69 : Bitume — joystick pour marcher ou conduire, monter dans une voiture, frapper ou freiner */
@@ -80,7 +80,7 @@
   function makeJoy(pad){
     var dirs={};['u','d','l','r'].forEach(function(d){dirs[d]=pad.querySelector('.pd-'+d)});
     var j=document.createElement('div');j.className='pd-joy';j.innerHTML='<i></i>';pad.insertBefore(j,pad.firstChild);pad.classList.add('has-joy');
-    var cv0=pad.closest('.view'),court=cv0&&/^v-(arena|volt|escalade|arch)$/.test(cv0.id),vite=false;
+    var cv0=pad.closest('.view'),court=cv0&&/^v-(arena|volt|escalade|arch|maze)$/.test(cv0.id),vite=false;
     function sprint(on){if(!court||vite===on)return;vite=on;fire(on?'keydown':'keyup','ShiftLeft')}
     var knob=j.firstChild,id=null,cx=0,cy=0,R=1,state={};
     function set(d,on){var b=dirs[d];if(!b||!!state[d]===on)return;state[d]=on;try{b.dispatchEvent(new PointerEvent(on?'pointerdown':'pointerup',{bubbles:true,cancelable:true}))}catch(e){}b.classList.toggle('on',on)}
