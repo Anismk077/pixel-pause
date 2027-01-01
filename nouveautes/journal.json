@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2027-01-01 13:17", "quoi": "Labyrinthe 3D : de vraies vidéos de jeu dans le menu et au survol des mini-jeux, toutes les textures refaites et 28 nouveaux objets dans les décors.", "qui": "Anis", "avec": "Claude", "capture": "2027-01-01-labyrinthe-textures.jpg", "commit": ""},
     {"date": "2027-01-01 12:58", "quoi": "La page Classement est remise comme avant. Le classement sous chaque jeu est redessiné dans le même style, avec un podium et un seul tableau par jeu.", "qui": "Anis", "avec": "Claude", "capture": "2027-01-01-classement-sous-les-jeux.jpg", "commit": ""},
     {"date": "2027-01-01 12:51", "quoi": "Classement beaucoup plus simple : les 10 meilleurs joueurs et le top 3 de six jeux sur une seule page, sans onglet. Sous chaque jeu, un seul classement au lieu de plusieurs.", "qui": "Anis", "avec": "Claude", "capture": "2027-01-01-classement-simple.jpg", "commit": ""},
     {"date": "2027-01-01 12:35", "quoi": "Labyrinthe 3D tout refait : 10 mondes et 120 niveaux d'aventure, Nuit d'horreur avec monstres et screamers, course contre les robots, mini-jeux, et 4 modes entre potes.", "qui": "Anis", "avec": "Claude", "capture": "2027-01-01-labyrinthe.jpg", "commit": ""},
