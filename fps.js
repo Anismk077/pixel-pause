@@ -1363,6 +1363,9 @@
     shotgun:'bead',autoshot:'ghost',sniper:'sniper',hunter:'scope',dmr:'scope',launcher:'leaf',rocket:'leaf',ray:'energy',laser:'energy',tesla:'energy'};
   var OPTN={iron:'Guidon',reflex:'Point rouge',reflexg:'Point vert',holo:'Holographique',acog:'Lunette x3',scope:'Lunette x4',sniper:'Lunette x8',bead:'Guidon perle',ghost:'Anneau fantôme',leaf:'Hausse à lamelles',energy:'Viseur à énergie'};
   var RETT={};
+  /* flamme au bout du canon : une étoile à pointes, au lieu d'un carré plein */
+  var FLAM=null;function flamme(){if(FLAM)return FLAM;var c=document.createElement('canvas');c.width=c.height=128;var g=c.getContext('2d'),i;function et(R,r,n,col){g.fillStyle=col;g.beginPath();for(i=0;i<n*2;i++){var a=i/n*Math.PI,l=i%2?r:R*(i%4?.68:1);g.lineTo(64+Math.cos(a)*l,64+Math.sin(a)*l)}g.fill()}
+    et(62,20,8,'rgba(255,255,255,.55)');et(46,17,8,'rgba(255,255,255,.95)');FLAM=new THREE.CanvasTexture(c);FLAM.colorSpace=THREE.SRGBColorSpace;return FLAM}
   function retTex(k){if(RETT[k])return RETT[k];var c=document.createElement('canvas');c.width=c.height=256;var g=c.getContext('2d'),m=128;g.lineCap='round';
     function dot(r,col){g.fillStyle=col;g.beginPath();g.arc(m,m,r,0,7);g.fill()}
     if(k==='reflex'||k==='reflexg'){var col=k==='reflex'?'#ff3b1f':'#5dff4a';g.shadowColor=col;g.shadowBlur=14;dot(36,col);g.shadowBlur=0;dot(15,'#fff2e8')}
@@ -1459,8 +1462,8 @@
     var hg=GD.hg||[GD.grip[0]-.03,GD.grip[1]-.03,GD.grip[2]-.004],lh=new THREE.Mesh(main3(GD.hg?'g':'p',pc,tc),hm);lh.position.set(hg[0],hg[1],hg[2]);gg.add(lh);
     gg.userData.lh=lh;gg.userData.lh0=lh.position.clone();
     var bb=new THREE.Box3().setFromObject(gun),mz=bb.min.z-.02;
-    var fl=new THREE.Mesh(new THREE.PlaneGeometry(.22,.22),new THREE.MeshBasicMaterial({color:UPGL[upLv(P.gun)]||0xffd27a,transparent:true,opacity:0,depthWrite:false}));
-    fl.position.set(0,.03,mz);gg.add(fl);muzzle=fl;var fl2=new THREE.Mesh(new THREE.PlaneGeometry(.12,.34),fl.material);fl2.position.copy(fl.position);fl2.rotation.y=Math.PI/2;gg.add(fl2);var core=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xfff6d0,transparent:true,opacity:0}));core.position.copy(fl.position);gg.add(core);gg.userData.core=core;
+    var fl=new THREE.Mesh(new THREE.PlaneGeometry(.46,.46),new THREE.MeshBasicMaterial({color:UPGL[upLv(P.gun)]||0xffd27a,map:flamme(),transparent:true,opacity:0,depthWrite:false}));
+    fl.position.set(0,.03,mz);gg.add(fl);muzzle=fl;var fl2=new THREE.Mesh(new THREE.PlaneGeometry(.4,.26),fl.material);fl2.position.copy(fl.position);fl2.rotation.y=Math.PI/2;gg.add(fl2);var core=new THREE.Mesh(new THREE.SphereGeometry(.05,8,6),new THREE.MeshBasicMaterial({color:0xfff6d0,transparent:true,opacity:0}));core.position.copy(fl.position);gg.add(core);gg.userData.core=core;
     gg.userData.ads=addOptic(gun,P.gun,GD);
     gg.scale.setScalar(VS);viewGun=gg;vscene.add(gg);
   }
