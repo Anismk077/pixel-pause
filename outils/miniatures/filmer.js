@@ -14,13 +14,13 @@ const srv=http.createServer((q,r)=>{let f=path.join(site,decodeURIComponent(q.ur
   if(f.endsWith('mini.js'))d=Buffer.concat([d,Buffer.from('\n;if(window.__mini)__mini();')]);
   r.writeHead(200,{'content-type':ty[path.extname(f)]||'application/octet-stream'});r.end(d)})});
 const b64=f=>fs.readFileSync(M+f).toString('base64');
-const css=`@font-face{font-family:Anton;src:url(data:font/woff;base64,${b64('/@fontsource/anton/files/anton-latin-400-normal.woff')})}@font-face{font-family:"IBM Plex Mono";font-weight:600;src:url(data:font/woff;base64,${b64('/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff')})}
+const css=`html{scrollbar-gutter:auto!important;overflow:hidden!important}@font-face{font-family:Anton;src:url(data:font/woff;base64,${b64('/@fontsource/anton/files/anton-latin-400-normal.woff')})}@font-face{font-family:"IBM Plex Mono";font-weight:600;src:url(data:font/woff;base64,${b64('/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff')})}
 .ag-who,.ag-lockhint,.toast,.pp-toast,.fs-btn,.st-bar,.stage-bar,#roombar,#cookie,.pp-fsbar{display:none!important}`;
 srv.listen(0,async()=>{
   const u='http://localhost:'+srv.address().port+'/',b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']});
   const robots=['robots.js','robots-grands.js'].map(f=>fs.readFileSync(path.join(__dirname,f),'utf8')).join('\n');let file=ids.slice();
   async function un(id){
-    const c=await b.newContext({viewport:{width:960,height:540}}),p=await c.newPage(),log=[];
+    const c=await b.newContext({viewport:{width:960,height:540},locale:'fr-FR'}),p=await c.newPage(),log=[];
     p.on('pageerror',e=>log.push('ERR '+e.message.slice(0,160)));p.on('console',m=>{if(/^(ERR|BOT|LOG|décor)/.test(m.text()))log.push(m.text().slice(0,200))});
     await p.route(/^https?:\/\/(?!localhost)/,r=>/edelweiss-game\.s3/.test(r.request().url())?s3(r):/three(\.js|\.min|@)/.test(r.request().url())?r.fulfill({path:M+'/three/build/three.min.js'}):r.abort());
     await p.addInitScript({path:path.join(__dirname,'film-page.js')});

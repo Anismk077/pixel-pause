@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2027-01-01 04:43", "quoi": "Les 52 jeux 3D ont de nouvelles images et vidéos sur l'accueil, avec le nouveau perso et les nouveaux décors.", "qui": "Anis", "avec": "Claude", "capture": "accueil-jeux-3d.jpg", "commit": ""},
     {"date": "2027-01-01 03:37", "quoi": "Zone Morte refaite : six cartes toutes neuves et bien éclairées, des mains de perso et des armes redessinées.", "qui": "Anis", "avec": "Claude", "capture": "zone-morte.jpg", "commit": ""},
     {"date": "2027-01-01 03:24", "quoi": "Dernier Debout refait : une île toute neuve avec vraies forêts, herbe et mer, et des zombies entièrement resculptés, aussi dans Zone Morte et Voltige.", "qui": "Anis", "avec": "Claude", "capture": "survie-zombies.jpg", "commit": ""},
     {"date": "2027-01-01 03:02", "quoi": "Mini-golf, Tir à l'arc, Basket et Escalade ont été refaits : vraies montagnes, forêts, lacs, roche et nouvelles mains pour grimper.", "qui": "Anis", "avec": "Claude", "capture": "sports3d.jpg", "commit": ""},

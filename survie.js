@@ -297,7 +297,9 @@
   function cactusGeo(l){CACT=CACT||{};if(CACT[l])return CACT[l];var U=PPS.u,B=PPS.boudin,cl=D3.rvb('#3f8a48'),cc=D3.rvb('#8fd070'),f=function(o){var c=PPS.champ(o);return [U(function(x,y,z){return c(x,y,z)+.02*Math.cos(Math.atan2(z,x)*11)})]};
     var g=D3.geo([D3.taille(f([U(B([0,-.1,0],[0,3.8,0],.34,.3)),U(B([0,1.9,0],[.85,2.05,0],.19,.2),.1),U(B([.85,2.05,0],[.9,3.1,.02],.2,.17),.1),U(B([0,1.4,0],[-.75,1.5,.05],.17,.18),.1),U(B([-.75,1.5,.05],[-.8,2.4,.05],.18,.15),.1)]),[-1.15,-.15,-.45,1.25,4.3,.45],l?.17:.1,function(x,y,z){return D3.mel(cl,cc,.45+.5*Math.cos(Math.atan2(z,x)*11))})]);g.dispose=function(){};return CACT[l]=g}
   /* k d'un arbre → forme, échelle */
-  function treeForm(k,va,l){return k===4?cactusGeo(l>1):k===3?D3.formePlante('palmier',0,l):k===5?D3.formePlante('sapinneige',0,l):k===0?D3.formePlante('sapin',va%2,l):k===1?D3.formePlante('arbre',[0,6][va%2],l):D3.formePlante('arbre',7,l)}
+  /* les sapins ont un tronc plus haut : on passe dessous sans avoir la tête dans les branches */
+  var HAUTS={};function haut(g,k,l){var c=g+k+'|'+l;if(HAUTS[c])return HAUTS[c];var q=D3.formePlante(g,k,l).clone(),y=q.attributes.position;for(var i=0;i<y.count;i++){var t=Math.max(0,Math.min(1,y.getY(i)/.5));y.setY(i,y.getY(i)+.85*t*t*(3-2*t))}q.computeBoundingSphere();q.dispose=function(){};return HAUTS[c]=q}
+  function treeForm(k,va,l){return k===4?cactusGeo(l>1):k===3?D3.formePlante('palmier',0,l):k===5?haut('sapinneige',0,l):k===0?haut('sapin',va%2,l):k===1?D3.formePlante('arbre',[0,6][va%2],l):D3.formePlante('arbre',7,l)}
   var TSC=[2.75,2.15,2.35,2.15,1,2.75],LODS=[];
   /* dessine une liste d'objets par secteurs : ce qui est dans le dos ou au loin ne coûte presque rien */
   function secteurs(list,forme,mat,poseM,teinte,TAI){var S={},tc=new THREE.Color(),m4=new THREE.Matrix4(),LEG=window.PP_LEGER;
@@ -1291,9 +1293,9 @@ SEED=seed;makeIslands();terrains=[];vlights=[];houseList=[];cullT=0;boats=[];hdo
     skyMat.uniforms.h.value.copy(tA);skyMat.uniforms.b.value.copy(tB);skyMat.uniforms.n.value=.56*Math.max(0,Math.min(1,k*1.6));scene.fog.color.copy(tB);scene.background.copy(tB);scene.fog.far=180+520*k;scene.fog.near=k>.3?80:20;
     var ang=(dayT-.25)*Math.PI*2;sv.set(Math.cos(ang),Math.sin(ang),.35).normalize();skyMat.uniforms.s.value.copy(sv);skyMat.uniforms.l.value.setRGB(1*k,(.72+.2*k)*k,(.4+.35*k)*k);
     var lightDir=k>0.02?sv:sv.clone().negate();
-    sun.position.set(P.x+lightDir.x*160,Math.max(20,lightDir.y*160),P.z+lightDir.z*160);sun.target.position.set(P.x,P.y,P.z);
+    sun.position.set(P.x+lightDir.x*160,Math.max(k>0.02?78:20,lightDir.y*160),P.z+lightDir.z*160);sun.target.position.set(P.x,P.y,P.z);
     sun.intensity=k>0.02?.3+2.4*k:.42;sun.color.setRGB(1,.82+.18*k-dusk*.15,.65+.35*k-dusk*.2);if(k<=0.02)sun.color.setHex(blood?0xff5a4a:0x8aa6ff);
-    amb.intensity=.4+.72*k;amb.color.setRGB(.5+.42*k,.64+.32*k,1);scene.environmentIntensity=.05+.45*k;if(P.under){amb.intensity=1.15;amb.color.setRGB(1,.82,.62)}
+    amb.intensity=.4+.9*Math.min(1,k*1.35);amb.color.setRGB(.5+.42*k,.64+.32*k,1);scene.environmentIntensity=.05+.45*k;if(P.under){amb.intensity=1.15;amb.color.setRGB(1,.82,.62)}
     stars.position.copy(cam.position);stars.material.opacity=Math.max(0,1-k*2.5)*(blood?.5:1);
     sunDisk.position.copy(cam.position).addScaledVector(sv,1350);sunDisk.lookAt(cam.position);sunDisk.visible=sv.y>-.05;
     moonDisk.position.copy(cam.position).addScaledVector(sv,-1350);moonDisk.lookAt(cam.position);moonDisk.visible=sv.y<.05;moonDisk.material.color.setHex(blood?0xff5040:0xdfe6f2);
