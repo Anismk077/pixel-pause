@@ -1,6 +1,7 @@
 {
   "info": "Journal des nouveautés de Pixel Pause, affiché dans Admin > Nouveautés. Le plus récent en haut, heure de Paris. Mode d'emploi : nouveautes/LISEZMOI.md",
   "entrees": [
+    {"date": "2027-01-01 13:39", "quoi": "Pixel Kart tout refait : un parcours de 120 niveaux où on gagne un nouveau terrain tous les 6 niveaux (20 terrains, de la plage à l'espace), nouveaux karts et persos, nouveaux objets, coupe, élimination, 4 mini-jeux, et un seul classement visible sous le jeu.", "qui": "Anis", "avec": "Claude", "capture": "2027-01-01-pixel-kart-refait.jpg", "commit": ""},
     {"date": "2027-01-01 13:17", "quoi": "Labyrinthe 3D : de vraies vidéos de jeu dans le menu et au survol des mini-jeux, toutes les textures refaites et 28 nouveaux objets dans les décors.", "qui": "Anis", "avec": "Claude", "capture": "2027-01-01-labyrinthe-textures.jpg", "commit": ""},
     {"date": "2027-01-01 12:58", "quoi": "La page Classement est remise comme avant. Le classement sous chaque jeu est redessiné dans le même style, avec un podium et un seul tableau par jeu.", "qui": "Anis", "avec": "Claude", "capture": "2027-01-01-classement-sous-les-jeux.jpg", "commit": ""},
     {"date": "2027-01-01 12:51", "quoi": "Classement beaucoup plus simple : les 10 meilleurs joueurs et le top 3 de six jeux sur une seule page, sans onglet. Sous chaque jeu, un seul classement au lieu de plusieurs.", "qui": "Anis", "avec": "Claude", "capture": "2027-01-01-classement-simple.jpg", "commit": ""},

@@ -58,7 +58,7 @@
   ROBOTS.sumo=ordi(null,{q:function(){return PP._sumo().players},avance:2,s:12,lancer:async function(){clic('#sumo-modes [data-n="4"]');clic('#sumo-start')},jeu:function(S){(S||[]).forEach(function(p){p.bot=true})}});
   ROBOTS.foot=ordi(null,{q:function(){return PP._foot().players},avance:4,s:14});
   ROBOTS.party=Object.assign(ordi("PP._pa().players",{}),{avance:5,s:14,q:function(){return PP._pa().players},jeu:function(S,R){R.yw=0;var p=S[0];if(p&&!p.bot&&R.pa){p.ai=p.ai||{};p.bot=true}},lancer:async function(R){R.pa=1;R.f('party','launch')('bridge')}});
-  ROBOTS.kart={q:function(){return PP._kart()},toujours:1,avance:7,s:14,lancer:async function(){clic('#kt-start')},jeu:function(S,R){if(!S.K.length)return;var c=R.f('kart','aiCtl')(Object.assign(Object.create(S.K[0]),{ai:S.K[0].ai||{lane:0}}));held(R,['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'],[].concat(c.L?'ArrowLeft':[],c.R?'ArrowRight':[],c.D?'ArrowDown':'ArrowUp'));if(c.X)R.key('Space',true);else R.key('Space',false);if(R.every(2.5))R.tap('KeyE')}};
+  /* Pixel Kart se filme tout seul : outils/miniatures/kart.js */
   ROBOTS.run={q:function(R){return R.f('rush','me')},toujours:1,avance:14,s:14,lancer:async function(R){R.f('rush','start(231)')},jeu:function(m,R){
     if(!m||m.dead||m.m===3)return;var A=R.f('rush','act').map(function(a){return a.it}),s=m.s,v=m.v,k=function(x){R.f('rush','key("'+x+'")');if(x==='D')R.rl=R.t+.3};if(R.rl&&R.t>R.rl){R.rl=0;R.f('rush','release()')}
     if(m.e>=1&&s>330)k('X');

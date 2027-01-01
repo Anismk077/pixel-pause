@@ -139,9 +139,6 @@ header nav .nl{line-height:1.25}header nav .nl::first-letter{text-transform:uppe
 .hud span{border:1px solid var(--line);border-radius:var(--r);font:600 13px var(--mono)}
 .stage-bar button{font:600 14px var(--font)}
 .potes-bar{margin-bottom:14px}
-.kt-car .kt-arr{border:1px solid var(--line)!important;box-shadow:none!important;border-radius:var(--r)!important}
-.kt-car [data-map]{border:2px solid var(--line)!important;box-shadow:none!important;border-radius:var(--r2)!important;overflow:hidden}
-.kt-car [data-map].on{border-color:var(--acc)!important}
 .ptv,.auth-box,.card-box{border:0;border-radius:var(--r2);box-shadow:0 20px 60px rgba(20,18,16,.35)}
 #imp-go{background:var(--text);color:#fff;border-color:var(--text)}#imp-go:hover{background:var(--acc);border-color:var(--acc)}
 @media (max-width:720px){.view.on>.stage:not(.fs-on):has(>.overlay:not([hidden])){min-height:400px}.stage>.overlay{z-index:7}}

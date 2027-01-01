@@ -14,6 +14,8 @@
 
   /* manettes pour les jeux arcade qui se jouaient au clavier */
   var VP={
+    /* l'accélération est automatique : on tourne, on dérape, on lance */
+    kart:[['l','KeyA','◀'],['r','KeyD','▶'],['x','Space','DÉRAPE'],['x','KeyE','OBJET'],['x','KeyS','FREIN']],
     maze:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','Space','SAUT'],['x','KeyF','LAMPE'],['x','KeyM','CARTE']],
     hoops:[['u','KeyW','▲'],['l','KeyA','◀'],['d','KeyS','▼'],['r','KeyD','▶'],['x','KeyJ','TIR'],['x','Space','SAUT'],['x','KeyR','PASSE'],['x','KeyF','CONTRE'],['x','KeyE','E']],
     /* v66 : casino — gros boutons sous le jeu quand le téléphone est en hauteur */
@@ -72,7 +74,7 @@
   var DIR={L:'l','1L':'l',R:'r','1R':'r',U:'u','1U':'u',F:'u',D:'d','1D':'d',B:'d'};
   function arrange(pad){
     if(pad.dataset.arr)return;pad.dataset.arr='1';var acts=document.createElement('span');acts.className='pd-acts';
-    [].slice.call(pad.querySelectorAll('button')).forEach(function(b){var k=b.dataset.k||b.dataset.d||'',d=b.dataset.dir||DIR[k];if(pad.id==='kt-pad'&&(k==='U'||k==='D'))d=null;if(d&&d!=='x')b.classList.add('pd-'+d);else acts.appendChild(b)});
+    [].slice.call(pad.querySelectorAll('button')).forEach(function(b){var k=b.dataset.k||b.dataset.d||'',d=b.dataset.dir||DIR[k];if(d&&d!=='x')b.classList.add('pd-'+d);else acts.appendChild(b)});
     if(acts.children.length)pad.appendChild(acts);
     if(pad.id!=='sn-pad'&&pad.querySelectorAll('.pd-l,.pd-r,.pd-u,.pd-d').length>=2)makeJoy(pad);
   }

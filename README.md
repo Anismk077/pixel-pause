@@ -67,7 +67,7 @@ L'objectif : pouvoir lancer une partie en deux secondes, sans installer quoi que
 | **Fight Arena** | FPS joueurs contre joueurs : bots à 4 niveaux, Free For All, Battle Royale, Gun Game | 1 à 12 |
 | **Voltige** | Shooter de mouvement dans une grande ville : course sur les murs, double saut, grappin | 1 à 8 |
 | **DEFEND MONTREUIL** | Tower defense à invocations : fusionne tes gardiens, tiens 80 vagues et des boss | 1 à 2 |
-| **Pixel Kart** | Course de karts 3D, 3 circuits, dérapage turbo, objets, écran partagé | 1 à 8 |
+| **Pixel Kart** | Course de karts 3D, 120 niveaux, 20 terrains à gagner, dérapages, objets, mini-jeux, écran partagé | 1 à 8 |
 | **Survie** | Île en 3D : artisanat, construction de base, cycle jour/nuit | 1 à 8 |
 | **Devine où** | Vue de rue à 360° : devine où tu es et pose ton point sur la carte | 1 à 12 |
 | **Dernier Debout** | 3 épreuves éliminatoires en 3D, 12 concurrents avec les bots | 1 à 8 |
