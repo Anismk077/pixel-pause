@@ -14,17 +14,6 @@
 #se-keys .ghost{margin-bottom:12px}
 @media (max-width:820px){.se-nav{display:none}.se-m{padding:18px 16px 8px}.se{gap:0}}
 
-/* ---------- Classement ---------- */
-.cl-gen .cl-2{grid-template-columns:minmax(0,1fr)}.cl-gen .cl-side{display:none}
-.cl-gen .cl-main{max-width:860px;width:100%;margin:0 auto}
-.cl-gen .cl-tabs{justify-content:center;max-width:none;margin:0;padding-top:20px}
-.cl-gen [data-joueur]{cursor:pointer}
-.cl-gen .cl-top li[data-joueur]:not(.me):hover{background:var(--bg2)}
-.cl-gen .cl-pod li:hover .cl-n{color:var(--acc)}
-.cl-gen .cl-top{margin-top:0}
-.cl-fav{color:var(--mute);font:400 14px var(--font);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.me .cl-fav{color:#cfc7b8}
-@media (max-width:820px){.cl-wrap .cl-modes button{font-size:14px;line-height:1.2}.cl-fav{display:none}}
-
 /* ---------- Amis ---------- */
 .fr-top{display:flex;align-items:center;gap:14px 18px;flex-wrap:wrap;margin-bottom:18px}
 .fr-top .perso-pic,.fr-side .perso-pic,.fr-head .perso-pic{border:0;border-radius:50%;background:var(--bg2)}
@@ -72,4 +61,4 @@
 @media (max-width:1240px) and (min-width:601px){.ad-g,.ad-g.nb{grid-template-columns:minmax(0,1fr) auto auto}.ad-g .ad-bt{grid-row:2;grid-column:1/-1}}
 #v-friends .fr-top .fr-mei b{color:var(--text);font-size:26px}
 #v-friends .fr-chat .ch-log{border:0!important;background:transparent!important}
-@media (max-width:820px){.se{grid-template-columns:minmax(0,1fr)}.cl-gen .cl-tabs{flex-wrap:nowrap}.cl-wrap.cl-gen .cl-tabs button{padding:11px 10px;font-size:13px}}
+@media (max-width:820px){.se{grid-template-columns:minmax(0,1fr)}}
