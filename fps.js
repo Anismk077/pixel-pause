@@ -1141,7 +1141,7 @@
     if(type==='stone'){var rk=new THREE.MeshLambertMaterial({color:0x7a7a74,flatShading:true});[[.24,.7,.04,.17],[-.24,.72,.04,.16],[0,.52,.2,.21],[0,.28,.19,.17],[.16,.14,-.19,.12],[-.13,.56,-.21,.13],[.2,.4,-.17,.1]].forEach(function(q){var r0=mesh(new THREE.DodecahedronGeometry(q[3]),rk,q[0],q[1],q[2],torso);r0.rotation.set(R()*3,R()*3,0)});g.userData.rk=rk}
     if(type==='shadow'){var fm=[peauZ];peauZ.transparent=true;g.userData.fade=fm;var wisp=new THREE.MeshBasicMaterial({color:0x2a2238,transparent:true,opacity:.45,depthWrite:false});for(var wi=0;wi<6;wi++)mesh(new THREE.SphereGeometry(.12+R()*.1,8,6),wisp,(R()-.5)*.5,R()*.8,(R()-.5)*.4,torso);fm.push(wisp);g.userData.wisp=wisp}
     if(type==='giant'){var belt=new THREE.MeshLambertMaterial({color:0x4a3020});mesh(new THREE.BoxGeometry(.62,.12,.48),belt,0,.08,0,torso);mesh(new THREE.BoxGeometry(.5,.36,.06),new THREE.MeshLambertMaterial({color:0x6a5a3a,map:tx.cloth}),0,-.1,-.24,torso)}
-    if(armM){var helm=mesh(new THREE.SphereGeometry(.215,16,10,0,Math.PI*2,0,Math.PI/2),armM,0,.13,.01,head);helm.scale.set(1,.9,1.05);mesh(new THREE.BoxGeometry(.4,.025,.1),armM,0,.13,-.2,head)}
+    if(armM){mesh(doux(.4,.17,.39),armM,0,.24,.01,head);mesh(doux(.4,.03,.12),armM,0,.165,-.21,head);[-1,1].forEach(function(s){mesh(doux(.05,.16,.2),armM,s*.195,.1,.05,head)})}
     if(type==='siren')jaw.scale.set(1.15,1,1.4);
     if(type==='stone'){var hp2=mesh(new THREE.DodecahedronGeometry(.14),g.userData.rk,.05,.24,.02,head);hp2.rotation.set(1,2,0)}
     if(type==='giant'){var rock=mesh(new THREE.DodecahedronGeometry(.2),new THREE.MeshLambertMaterial({color:0x7a7066,flatShading:true}),0,-.5,-.06,elbows[1]);rock.visible=false;g.userData.rock=rock}
@@ -1159,11 +1159,11 @@
     if(V.rs&&V.rs!==1){g.scale.multiplyScalar(V.rs);g.userData.szv=(g.userData.szv||1)*V.rs}
     var ac=V.ac||0x222222,am=new THREE.MeshLambertMaterial({color:ac}),gm=new THREE.MeshBasicMaterial({color:ac});function add(geo,mat,x,y,z,par){if(!par)return null;var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);return m}
     var a=V.acc;
-    if(a==='helmet'){add(new THREE.SphereGeometry(.215,14,8,0,Math.PI*2,0,Math.PI/2),am,0,.13,0,hd);add(new THREE.CylinderGeometry(.24,.24,.025,16),am,0,.13,-.02,hd)}
+    if(a==='helmet'){add(doux(.4,.17,.4),am,0,.235,0,hd);add(doux(.07,.05,.38),am,0,.335,0,hd);add(doux(.44,.03,.5),am,0,.15,-.03,hd)}
     else if(a==='horns'){[-1,1].forEach(function(s){var h=add(new THREE.ConeGeometry(.045,.22,6),am,s*.12,.3,0,hd);if(h)h.rotation.z=-s*.5})}
-    else if(a==='hood'){var hh=add(new THREE.ConeGeometry(.27,.5,10,1,true),new THREE.MeshLambertMaterial({color:ac,side:THREE.DoubleSide}),0,.22,.03,hd)}
+    else if(a==='hood'){add(doux(.4,.08,.37),am,0,.3,.01,hd);add(doux(.4,.44,.08),am,0,.1,.19,hd);[-1,1].forEach(function(s){add(doux(.05,.42,.3),am,s*.2,.1,.05,hd)})}
     else if(a==='mask'){add(new THREE.BoxGeometry(.2,.13,.04),am,0,.02,-.19,hd)}
-    else if(a==='band'){add(new THREE.CylinderGeometry(.2,.2,.05,14),am,0,.2,0,hd)}
+    else if(a==='band'){add(doux(.37,.05,.35),am,0,.2,0,hd)}
     else if(a==='ice'){for(var i=0;i<5;i++){var c=add(new THREE.ConeGeometry(.04,.18+R()*.12,4),gm,(R()-.5)*.4,.55+R()*.2,.05+R()*.12,to);if(c)c.rotation.set((R()-.5)*.8,0,(R()-.5)*.8)}}
     else if(a==='glow'){for(var j=0;j<4;j++)add(new THREE.SphereGeometry(.05+R()*.03,8,6),gm,(R()-.5)*.4,.2+R()*.5,-.2,to)}
     else if(a==='spikes'){for(var k=0;k<5;k++){var sp=add(new THREE.ConeGeometry(.04,.16,5),am,(R()-.5)*.3,.25+k*.1,.2,to);if(sp)sp.rotation.x=Math.PI/2}}
@@ -1251,19 +1251,23 @@
   function doux(w,h,d){var m=Math.min(w,h,d);if(LEG||m<.009)return new THREE.BoxGeometry(w,h,d);return D3.bloc(w*10,h*10,d*10,Math.max(.012,Math.min(.14,m*2.2))).scale(.1,.1,.1)}
   /* mains sculptées, à la peau et à la manche du perso */
   var MAINS={};
-  function main3(k,peau,man){var id=k+peau+man+(LEG?'l':'');if(MAINS[id])return MAINS[id];var Q=window.PPS,u=Q.u,bd=Q.boudin,me=Q.meche,a=D3.rvb(peau),ro=D3.mel(a,D3.rvb(0xe0604a),.22),cl=D3.mel(a,[1,1,1],.16),c=D3.rvb(man),cf=D3.mel(c,[0,0,0],.3),o=[],P,i,y;
-    function f(p,r){o.push(u(me(p.map(function(q,i){return [q[0],q[1],q[2],r*(1-i*.055)]})),.004))}
+  function main3(k,peau,man){var id=k+peau+man+(LEG?'l':'');if(MAINS[id])return MAINS[id];var a=D3.rvb(peau),c=D3.rvb(man),cf=D3.mel(c,[0,0,0],.3),o=[],P,i,y,K=a;
+    /* une barre à bords arrondis entre deux points (les mains sont en blocs, comme le perso) */
+    function bd(A,B,r){var v=new THREE.Vector3(B[0]-A[0],B[1]-A[1],B[2]-A[2]),l=v.length(),q=PPBlocs.bloc(0,r*2,r*2,l+r*1.5,0,0,0,{r:r*.32}),M=new THREE.Matrix4(),g=new THREE.BufferGeometry(),n=24,co=new Float32Array(72),h;
+      M.lookAt(new THREE.Vector3(),v,new THREE.Vector3(0,1,0));M.setPosition((A[0]+B[0])/2,(A[1]+B[1])/2,(A[2]+B[2])/2);for(h=0;h<n;h++)for(var e=0;e<3;e++)co[h*3+e]=K[e]*(.9+.1*q.a[h]);
+      g.setAttribute('position',new THREE.BufferAttribute(q.p,3));g.setAttribute('normal',new THREE.BufferAttribute(q.n,3));g.setAttribute('color',new THREE.BufferAttribute(co,3));g.setIndex(new THREE.BufferAttribute(q.i,1));g.applyMatrix4(M);o.push(g)}
+    function f(p,r){for(var i=1;i<p.length;i++)bd(p[i-1],p[i],r*(1-i*.02)*.92)}
     if(k==='d'){for(i=1;i<4;i++){y=.032-i*.024;f([[.03,y,.02],[.042,y,-.022],[.03,y-.001,-.056],[-.006,y-.002,-.062],[-.033,y-.001,-.044],[-.035,y,-.022]],.0128)}
       f([[.03,.03,.02],[.042,.036,-.02],[.038,.04,-.056],[.02,.038,-.082],[.004,.036,-.084]],.0122);f([[.03,.02,.055],[.004,.05,.05],[-.03,.054,.022],[-.04,.05,-.012]],.0158);
-      o.push(u(bd([.03,.016,.02],[.028,-.036,.028],.0235,.022),.014));o.push(u(bd([.02,.018,.055],[.024,-.026,.06],.024,.024),.016));P=[[.026,0,.07],[.045,-.034,.135],[.24,-.42,.86]]}
+      bd([.03,.016,.02],[.028,-.036,.028],.0235);bd([.02,.018,.055],[.024,-.026,.06],.024);P=[[.026,0,.07],[.045,-.034,.135],[.24,-.42,.86]]}
     else if(k==='g'){for(i=0;i<4;i++){y=-.036+i*.0235;f([[-.006,-.062,y],[.032,-.058,y],[.053,-.03,y-.001],[.05,.002,y-.002],[.038,.02,y-.002]],.0126)}f([[-.022,-.062,.03],[-.05,-.04,.014],[-.056,-.006,-.008],[-.05,.018,-.02]],.0152);
-      o.push(u(bd([.002,-.066,-.026],[.0,-.068,.034],.021,.024),.014));P=[[-.008,-.072,.045],[-.045,-.108,.1],[-.42,-.5,.76]]}
-    else{for(i=0;i<4;i++){y=.03-i*.024;f([[-.03,y,.018],[-.036,y,-.03],[-.012,y-.003,-.07],[.03,y-.005,-.078],[.064,y-.004,-.064]],.0128)}f([[-.026,.03,.045],[-.034,.062,.02],[-.032,.07,-.03]],.0152);o.push(u(bd([-.034,.018,.018],[-.034,-.036,.024],.022,.022),.014));P=[[-.034,-.008,.04],[-.06,-.04,.1],[-.42,-.45,.79]]}
+      bd([.002,-.066,-.026],[.0,-.068,.034],.021);P=[[-.008,-.072,.045],[-.045,-.108,.1],[-.42,-.5,.76]]}
+    else{for(i=0;i<4;i++){y=.03-i*.024;f([[-.03,y,.018],[-.036,y,-.03],[-.012,y-.003,-.07],[.03,y-.005,-.078],[.064,y-.004,-.064]],.0128)}f([[-.026,.03,.045],[-.034,.062,.02],[-.032,.07,-.03]],.0152);bd([-.034,.018,.018],[-.034,-.036,.024],.022);P=[[-.034,-.008,.04],[-.06,-.04,.1],[-.42,-.45,.79]]}
     var L=Math.hypot(P[2][0],P[2][1],P[2][2]),d=P[2].map(function(v){return v/L}),w=P[1],at=function(t){return [w[0]+d[0]*t,w[1]+d[1]*t,w[2]+d[2]*t]},x0=at(.07),x1=at(.5);
-    o.push(u(bd(P[0],w,.029,.0255),.018));o.push(u(bd(w,x0,.0255,.031),.01));
-    var b=[-.1,-.13,-.11,.11,.1,.17];for(i=0;i<3;i++){b[i]=Math.min(b[i],x0[i]-.04);b[i+3]=Math.max(b[i+3],x0[i]+.04)}
-    var g=D3.geo([D3.taille(o,b,.0062,function(x,y,z){var t=(z+.03)*-9;return D3.mel(D3.mel(a,ro,t),cl,(y+.02)*4)}),
-      D3.taille([u(bd(at(.045),x1,.043,.062)),u(function(x,y,z){var q=[x-w[0],y-w[1],z-w[2]],t=q[0]*d[0]+q[1]*d[1]+q[2]*d[2],r=Math.sqrt(Math.max(0,q[0]*q[0]+q[1]*q[1]+q[2]*q[2]-t*t));return (Math.hypot(r-.039,t-.032)-.0115)*.9},.008)],[Math.min(x0[0],x1[0])-.1,Math.min(x0[1],x1[1])-.1,x0[2]-.1,Math.max(x0[0],x1[0])+.1,Math.max(x0[1],x1[1])+.1,x1[2]+.08],.0115,function(x,y,z){var t=(x-w[0])*d[0]+(y-w[1])*d[1]+(z-w[2])*d[2],pl=Math.sin(t*62+x*30)*.5+.5;return t<.048?cf:D3.mel(c,cf,pl*.22)})]);g.userData.keep=1;g.dispose=function(){};return MAINS[id]=g}
+    bd(P[0],w,.029);bd(w,x0,.0255);
+    K=cf;bd(at(.035),at(.05),.049);K=c;bd(at(.07),x1,.044);
+    var nv=0,ni=0,g=new THREE.BufferGeometry();o.forEach(function(q){nv+=24;ni+=q.index.count});var I=new Uint16Array(ni),d0=0,i0=0;['position','normal','color'].forEach(function(N){var A=new Float32Array(nv*3);o.forEach(function(q,t){A.set(q.attributes[N].array,t*72)});g.setAttribute(N,new THREE.BufferAttribute(A,3))});
+    o.forEach(function(q){for(var t=0;t<q.index.count;t++)I[i0++]=q.index.array[t]+d0;d0+=24});g.setIndex(new THREE.BufferAttribute(I,1));g.userData.keep=1;g.dispose=function(){};return MAINS[id]=g}
   function buildGun(type,col){
     if(GUNS[type]&&GUNS[type].model){if(col==null||col===0x2b2b30||col===0x2a2724)col=GUNS[type].col;type=GUNS[type].model}
     /* chaque famille d'arme a sa couleur d'origine ; les couleurs achetées passent devant */
