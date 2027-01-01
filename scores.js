@@ -59,7 +59,7 @@
   /* v23 : chaque jeu a aussi un classement « Victoires » (nombre de parties gagnées) */
   Object.keys(B).forEach(function(g){B[g].push(['st-'+g+'-win','Victoires',0,'win'])});
   var IDX={};Object.keys(B).forEach(function(g){B[g].forEach(function(b){IDX[b[0]]={g:g,k:b[0],n:b[1],low:!!b[2],f:b[3],id:b[0].replace(/[^a-z0-9]/gi,'_')}})});
-  var tab={},cache={};
+  var cache={};
   function fmt(b,v){if(b.f==='time')return PP.fmtTime(v);if(b.f==='dec')return (+v).toFixed(1)+' s';if(b.f==='niv')return 'niveau '+v;if(b.f==='win')return Math.round(v)+' victoire'+(v>1?'s':'');return Math.round(v).toLocaleString('fr-FR')+b.f}
   function cloud(){var C=PP.cloud;return C&&C.db&&C.user?C:null}
   function submit(b,v){var C=cloud();if(!C){guest(b.id,v,b.low);return}if(!(v>0))return;var rec={};rec[b.id]=v;C.db.collection('profiles').doc(C.user.uid).set({name:C.name||PP.myName(),rec:rec},{merge:true}).then(function(){delete cache[b.id];if(PP.cur()===b.g)render(b.g)}).catch(function(){})}
@@ -115,35 +115,35 @@
     var fp=new firebase.firestore.FieldPath('rec',b.id);
     return Promise.all([C.db.collection('profiles').orderBy(fp,b.low?'asc':'desc').limit(10).get(),guests(b.id,b.low,10)]).then(function(R){var rows=[];R[0].forEach(function(d){var x=d.data();if(x.rec&&x.rec[b.id]>0)rows.push({uid:d.id,n:x.name||'?',av:x.av,v:x.rec[b.id]})});
       rows=mix(rows,R[1],b.low,10);cache[b.id]={t:Date.now(),rows:rows};return rows})}
-  function meHtml(b,mine){var h=mine>0?'Ton record : <b>'+fmt(b,mine)+'</b>':'Pas encore de record.';if(cloud())return h;
-    if(!isGuest())return h+' · <a href="#account" data-go="account">Connecte-toi</a> pour apparaître dans le classement.';
-    return h+'</p><form class="lb-name"><label>Ton pseudo dans le classement <input type="text" maxlength="14" autocomplete="off" value="'+esc(gname()).replace(/"/g,'&quot;')+'"></label><button type="submit">Changer</button></form><p class="lb-me">Sans compte, ton record reste lié à ce navigateur. <a href="#account" data-go="account">Crée un compte</a> pour le garder partout.'}
-  function render(g){var list=B[g];if(!list||!list.length)return;var view=document.getElementById('v-'+g);if(!view)return;var box=view.querySelector('.lb');
+  /* le bas du bloc : mon record, puis ce qu'il faut faire pour apparaître (ou changer de nom) quand on joue sans compte */
+  function meHtml(b,mine){var h='<p>'+(mine>0?'Ton record : <b>'+fmt(b,mine)+'</b>':'Tu n\'as pas encore de record ici.')+'</p>';if(cloud())return h;
+    if(!isGuest())return h+'<p><a href="#account" data-go="account">Connecte-toi</a> pour apparaître dans le classement.</p>';
+    return h+'<details class="lb-qui"><summary><span>Ton nom ici :</span> <b>'+esc(gname())+'</b> <u>Changer</u></summary><form class="lb-name"><input type="text" maxlength="14" autocomplete="off" aria-label="Ton pseudo dans le classement" value="'+esc(gname()).replace(/"/g,'&quot;')+'"><button type="submit">Valider</button></form></details>'}
+  /* un seul tableau par jeu : le principal (le premier de la liste). Les autres records (modes, difficultés) restent
+     enregistrés et visibles dans le menu du jeu, mais n'ont plus leur classement affiché. */
+  function principal(g){var l=B[g]||[],b=l.filter(function(x){return !/^Ancienne /.test(x[1])&&!/^st-/.test(x[0])})[0]||l[0];return b&&IDX[b[0]]}
+
+  /* sous le jeu : le podium et les places 4 à 8 (ou la mienne), dans le même style que la page Classement */
+  function render(g){var b=principal(g),view=document.getElementById('v-'+g);if(!b||!view)return;var box=view.querySelector('.lb');
     if(!box){box=document.createElement('section');box.className='lb';var back=view.querySelector('.back');view.insertBefore(box,back||null)}
     if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT')return; /* il est en train d'écrire son pseudo */
-    var cur=Math.min(tab[g]||0,list.length-1),b=IDX[list[cur][0]],mine=orig(b.k);
-    var tabs=list.length<2?'':list.length>6?'<select class="lb-sel" aria-label="Classement">'+list.map(function(x,i){return '<option value="'+i+'"'+(i===cur?' selected':'')+'>'+esc(x[1])+'</option>'}).join('')+'</select>':
-      '<div class="lb-tabs">'+list.map(function(x,i){return '<button type="button" data-lbt="'+i+'" class="'+(i===cur?'on':'')+'">'+esc(x[1])+'</button>'}).join('')+'</div>';
-    box.innerHTML='<div class="lb-head"><h3>Classement</h3>'+tabs+'</div>'+
-      '<ol class="lb-list"><li class="lb-wait">Chargement…</li></ol><p class="lb-me">'+meHtml(b,mine)+'</p>';
-    box.querySelectorAll('[data-lbt]').forEach(function(x){x.onclick=function(){tab[g]=+x.dataset.lbt;render(g)}});
-    var sel=box.querySelector('.lb-sel');if(sel)sel.onchange=function(){tab[g]=+sel.value;render(g)};
+    function marche(i,x){return '<li class="p'+(i+1)+(x?'':' libre')+(x&&x.uid===me?' me':'')+'" value="'+(i+1)+'">'+(x?pic(x,i?72:96)+'<span class="cl-n">'+esc(x.n)+'</span>'+tag(x)+'<b>'+fmt(b,x.v)+'</b>':'')+'<span class="cl-m">'+(i+1)+'</span></li>'}
+    function pic(r,n){try{if(r.av&&PP.perso&&PP.perso.img)return PP.perso.img(r.av,n,'cl-pic')}catch(e){}return '<span class="cl-pic cl-nopic" aria-hidden="true">'+esc(String(r.n||'?').charAt(0))+'</span>'}
+    function podium(rows){return '<ol class="cl-pod">'+[1,0,2].map(function(i){return marche(i,rows[i])}).join('')+'</ol>'}
+    function vide(t,p){return podium([])+'<div class="lb-vide"><b>'+t+'</b><p>'+p+'</p></div>'}
+    var me=myId(),co;
+    box.innerHTML='<header><h3>Classement</h3><span>'+esc(b.n)+'</span></header><div class="lb-corps att">'+podium([])+'</div><footer>'+meHtml(b,orig(b.k))+'</footer>';co=box.querySelector('.lb-corps');
     var fo=box.querySelector('.lb-name');if(fo){['keydown','keyup','keypress'].forEach(function(t){fo.addEventListener(t,function(e){e.stopPropagation()})});
       fo.onsubmit=function(e){e.preventDefault();var i=fo.querySelector('input');i.blur();rename(i.value).then(function(n){PP.toast('Tu es « '+n+' » dans les classements','ok');render(g)}).catch(function(m){PP.toast(typeof m==='string'?m:'Impossible de changer le pseudo, réessaie.','warn')})}}
-    var me=myId();load(b).then(function(rows){var ol=box.querySelector('.lb-list');if(!ol||tab[g]&&tab[g]!==cur)return;if(!rows.length){ol.innerHTML='<li class="lb-wait">Personne pour l\'instant : sois le premier !</li>';return}
-      function pic(r,s,c){try{if(r.av&&PP.perso&&PP.perso.img)return PP.perso.img(r.av,s,c)}catch(e){}return '<span class="'+c+' lb-nopic"></span>'}
-      /* podium : 2e à gauche, 1er au centre (plus haut), 3e à droite */
-      var pod=[1,0,2].map(function(i){var r=rows[i];if(!r)return '<div class="lb-step p'+(i+1)+' empty"></div>';
-        return '<div class="lb-step p'+(i+1)+(r.uid===me?' me':'')+'">'+pic(r,64,'lb-ppic')+'<span class="lb-pn">'+esc(r.n)+'</span>'+tag(r)+'<b>'+fmt(b,r.v)+'</b><div class="lb-block"><span>'+(i+1)+'</span></div></div>'}).join('');
-      var pd=box.querySelector('.lb-podium');if(!pd){pd=document.createElement('div');pd.className='lb-podium';ol.parentNode.insertBefore(pd,ol)}pd.innerHTML=pod;
-      var rest=rows.slice(3);
-      ol.innerHTML=rest.length?rest.map(function(r,j){var i=j+3;return '<li class="'+(r.uid===me?'me':'')+'"><span class="lb-r">'+(i+1)+'</span>'+pic(r,30,'lb-pic')+'<span class="lb-n">'+esc(r.n)+'</span>'+tag(r)+'<b>'+fmt(b,r.v)+'</b></li>'}).join(''):'';
-      box.querySelectorAll('[data-del]').forEach(function(x){x.onclick=function(){if(!x._ok){x._ok=1;x.textContent='Retirer ?';return}
+    load(b).then(function(rows){co.classList.remove('att');if(!rows.length){co.innerHTML=vide('La place est libre','Fais un score et tu es premier.');return}
+      var k=-1;rows.forEach(function(r,i){if(r.uid===me)k=i});var suite=rows.map(function(r,i){return i}).slice(3,8);if(k>7)suite[4]=k;
+      co.innerHTML=podium(rows)+(suite.length?'<ol class="cl-top">'+suite.map(function(i){var r=rows[i];return '<li class="'+(i===k?'me':'')+'" value="'+(i+1)+'"><span class="cl-r">'+(i+1)+'</span>'+pic(r,36)+'<span class="cl-n">'+esc(r.n)+'</span>'+tag(r)+'<b>'+fmt(b,r.v)+'</b></li>'}).join('')+'</ol>':'');
+      co.querySelectorAll('[data-del]').forEach(function(x){x.onclick=function(){if(!x._ok){x._ok=1;x.textContent='Retirer ?';return}
         col(b.id).doc(x.dataset.del).delete().then(function(){delete cache[b.id];PP.toast('Record retiré','ok');render(g)}).catch(function(){PP.toast('Refusé par la base','warn')})}})})
-      .catch(function(){var ol=box.querySelector('.lb-list');if(ol)ol.innerHTML='<li class="lb-wait">Classement indisponible pour l\'instant.</li>'})}
+      .catch(function(){co.classList.remove('att');co.innerHTML=vide('Classement indisponible','Réessaie dans un instant.')})}
   document.addEventListener('pp-go',function(e){var g=e.detail;if(B[g])setTimeout(function(){render(g)},60)});
   if(PP.cloud&&PP.cloud.whenReady)PP.cloud.whenReady(function(){var g=PP.cur&&PP.cur();if(B[g])render(g)});
   /* classements ajoutés après coup (mini-jeux, voir aventure.js) : ils ne comptent pas dans le podium de la semaine */
   function add(g,l){if(B[g])return;B[g]=l;l.forEach(function(b){IDX[b[0]]={g:g,k:b[0],n:b[1],low:!!b[2],f:b[3],id:b[0].replace(/[^a-z0-9]/gi,'_')}});if(PP.cur&&PP.cur()===g)render(g)}
-  PP.lb={render:render,boards:B,add:add,idx:IDX,fmt:fmt,load:load,guest:guest,guests:guests,mix:mix,myId:myId,isGuest:isGuest,guestName:gname,sent:sent};
+  PP.lb={render:render,principal:principal,boards:B,add:add,idx:IDX,fmt:fmt,load:load,guest:guest,guests:guests,mix:mix,myId:myId,isGuest:isGuest,guestName:gname,sent:sent};
 })();

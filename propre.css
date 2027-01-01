@@ -147,18 +147,7 @@ header nav .nl{line-height:1.25}header nav .nl::first-letter{text-transform:uppe
 @media (max-width:720px){.view.on>.stage:not(.fs-on):has(>.overlay:not([hidden])){min-height:400px}.stage>.overlay{z-index:7}}
 
 /* le classement sous chaque jeu : le podium à gauche, la suite à droite */
-.lb{margin:30px auto 6px;padding:20px 22px;border-radius:var(--r2);background:var(--panel)}
-.lb h3{font-size:26px;text-transform:uppercase}
-.lb-tabs button{font:600 14px/1 var(--font);padding:9px 13px;border-radius:99px}
-.lb-ppic,.lb-nopic,.lb-step.p1 .lb-nopic{border:0}
-.lb-pn{font:600 15px var(--font)}.lb-step b{font:600 14px var(--font);color:var(--mute);opacity:1}
-.lb-block{border:0;border-radius:var(--r) var(--r) 0 0;padding-top:10px}.lb-step.p1 .lb-block{background:#f0c64a}.lb-step.p2 .lb-block{background:#d3d4d3}.lb-step.p3 .lb-block{background:#dba878}
-.lb-podium{max-width:520px;margin:18px auto 0}.lb-step.p1 .lb-block{height:104px}.lb-step.p2 .lb-block{height:76px}.lb-step.p3 .lb-block{height:56px}.lb-block{box-sizing:border-box}
-.lb-list li{padding:9px 6px;font:500 16px var(--font)}.lb-list li.me{background:var(--text);border-radius:var(--r)}
-.lb-list li.lb-wait{border:0;padding:26px 6px;opacity:1;color:var(--mute)}
-.lb-me{font:400 15px/1.5 var(--font);color:var(--mute);opacity:1;margin-top:14px}.lb-me b{color:var(--text)}
-.lb-name label{font:400 14px var(--font)}.lb-name button{font:600 15px var(--font)}
-@media (min-width:900px){.lb:has(.lb-podium):has(.lb-list li:not(.lb-wait)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:32px}.lb:has(.lb-podium)>.lb-head,.lb>.lb-me,.lb>.lb-name{grid-column:1/-1}.lb:has(.lb-podium) .lb-list{border-top:0;margin-top:14px}.lb-podium{width:100%;align-self:end}}
+
 
 /* « Duel de zgeg » : pendant une partie il se range dans la barre du haut, pour ne rien cacher du jeu */
 .zd-btn{border:0;border-radius:var(--r)}.zd-pan{box-shadow:0 12px 40px rgba(20,18,16,.22)}
