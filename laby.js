@@ -118,7 +118,7 @@
   /* ---------- le dessin ---------- */
   function trois(C){if(D)return D;if(!C.R)PP.ag.three(C,0x0d0b10);D=PP_LABY_M(C.R);return D}
   /* au téléphone en plein écran, l'image prend toute la place ; ailleurs elle est en 16/9 */
-  function taille(C){var st=C.cv.parentNode,W=960,H=540;if(Q.tactile()&&window.PP_fs&&PP_fs.isOn(st)&&C.cv.clientHeight){var r=Math.max(.45,Math.min(2.4,C.cv.clientWidth/C.cv.clientHeight));if(r<1){W=540;H=Math.round(540/r)}else{H=540;W=Math.round(540*r)}}if(C.lw!==W||C.lh!==H){C.lw=W;C.lh=H;C.R.setSize(W,H,false);D.cam.aspect=W/H;D.cam.userData.v=H>W;D.cam.updateProjectionMatrix()}}
+  function taille(C){var st=C.cv.parentNode,W=LEG?960:1280,H=W*9/16;if(Q.tactile()&&window.PP_fs&&PP_fs.isOn(st)&&C.cv.clientHeight){var r=Math.max(.45,Math.min(2.4,C.cv.clientWidth/C.cv.clientHeight));if(r<1){W=540;H=Math.round(540/r)}else{H=540;W=Math.round(540*r)}}if(C.lw!==W||C.lh!==H){C.lw=W;C.lh=H;C.R.setSize(W,H,false);D.cam.aspect=W/H;D.cam.userData.v=H>W;D.cam.updateProjectionMatrix()}}
   function image(C,p,dt){trois(C);taille(C);if(COUR!==p.S){COUR=p.S;D.pose(p.S)}var l=p.S.amis.filter(function(a){return !a.out&&!a.fin&&a!==p.S.oeil}).map(function(a){return {id:a.id,av:a.av,x:a.x,y:a.y,z:a.z,yaw:a.yaw,v:a.v,t:a.mon?a.mon:'',cache:Math.hypot(a.x-(p.S.oeil||p.S.j).x,a.z-(p.S.oeil||p.S.j).z)<.62}});D.potes(l);D.image(p.S,dt)}
 
   /* ---------- une image de jeu ---------- */
@@ -126,7 +126,7 @@
     if(p.ph==='carte'){p.t+=dt;if(p.compte){var n=Math.ceil(p.ct-p.t);if(n!==p.cn&&n<=3&&n>0){p.cn=n;PP.sfx.play('tick')}}if(p.t>=p.ct){p.ph='jeu';PP.sfx.play('go')}return}
     if(p.robot)X.robot(S,dt);else if(p.live)commande(p,dt);
     if(p.ph==='finit'){p.ft-=dt;if(p.ft<=0&&!p.fait){p.fait=1;if(p.fin&&!(p.suite&&S.ok&&p.suite(p)))p.fin(p);else if(!p.fin&&!p.salon)return}}
-    X.pas(S,dt);if(p.apres)p.apres(p,dt);if(!p.live||S!==p.S)return;if(p.peur)peur(p,dt);
+    X.pas(S,dt);if(!p.robot&&S.blocs)S.blocs.forEach(function(b){var x=S.j.x-b[0],z=S.j.z-b[1],l=Math.hypot(x,z);if(l<b[2]+.3&&l>.01){S.j.x=b[0]+x/l*(b[2]+.3);S.j.z=b[1]+z/l*(b[2]+.3)}});if(p.apres)p.apres(p,dt);if(!p.live||S!==p.S)return;if(p.peur)peur(p,dt);
     /* plus un monstre est près, plus le cœur bat fort */
     var j=S.j,d=99,q=null;S.mon.forEach(function(m){var e=Math.hypot(m.x-j.x,m.z-j.z);if(m.et==='erre'&&!p.peur)e+=6;if(e<d){d=e;q=m}});p.danger=j.out||S.fini?0:Math.max(0,Math.min(1,(13-d)/11));if(q&&d<14&&(q.bruit-=dt)<=0&&j.gel<=0){q.bruit=2.4+Math.random()*3;So.grogne(q.t,Math.max(.15,1-d/15),pan(S,q))}
     if(p.reste&&p.ph==='jeu'&&X.temps(S)>=p.reste){S.fini=true;S.ok=!!p.finTemps;p.ph='finit';p.ft=.4;PP.sfx.play(p.finTemps?'go':'lose')}}
@@ -180,12 +180,19 @@
   function replace(S,i,n){var l=S.libres||(S.libres=Object.keys(S.D).filter(function(k){return !S.pics.some(function(p){return p.c[0]+','+p.c[1]===k})}).sort()),c=S.pieces[i],r=X.rng(S.graine+i*97+(c.nb=(c.nb||0)+1)*13);setTimeout(function(){if(!P||P.S!==S)return;for(var e=0;e<30;e++){var k=l[r()*l.length|0].split(',').map(Number),x=X.cw(k[0]),z=X.cw(k[1]);if(S.pieces.some(function(q){return q!==c&&q.x===x&&q.z===z}))continue;c.x=x;c.z=z;c.pris=false;c.pk=0;return}},520)}
 
   /* ---------- démonstrations ---------- */
-  /* en 3D sur ordinateur, avec un robot ; sur téléphone et pour les petites cartes, de vraies images du jeu qui bougent doucement */
-  var IM={};function img(k){var i=IM[k];if(!i){i=IM[k]=new Image();i.src='mini/l/'+k+'.jpg?v=1'}return i}
-  function photo(k,ph){var i=img(k),t=ph||0;return {pas:function(dt){t+=dt;return false},peint:function(g){g.fillStyle='#1b1815';g.fillRect(0,0,960,540);if(!i.complete||!i.naturalWidth)return;var z=1.1+.06*Math.sin(t*.35),w=960*z,h=540*z;g.drawImage(i,(960-w)/2+Math.sin(t*.27)*26,(540-h)/2+Math.cos(t*.31)*12,w,h)}}}
-  function film(q,x){if(q==='mini')return photo('m-'+x,x.length);var n=q==='niveau'?x:0,i;if(q==='menu'){i=film.i=(film.i||0)+1;var p0=A.etoiles().length;n=i===1?Math.min(NB-1,p0):[1,6,0,7,2,8,4,3,9,5][i%10]*PM+4+i%4}
-    var L=niveau(n),th=WO[L.w].th,st=photo('w'+th);if(LEG||Q.calme()||!CC)return st;var p=mkNiveau(L,{live:false});p.ph='jeu';p.robot=1;p.S.dieu=1;p.muet=1;if(L.peur)p.S.j.pile=1;var ac=0,vrai=0;
-    return {p:p,pas:function(dt){st.pas(dt);ac+=dt;pas(p,dt);p.S.j.pile=1;return p.S.fini||p.h>(q==='menu'?22:40)},peint:function(g){if(P||PP.cur()!==ID){st.peint(g);return}if(ac>=1/40||!vrai){var C=CC;try{image(C,p,Math.min(.06,ac||.02))}catch(e){st.peint(g);return}ac=0;if(C.R.__att||C.R.info.render.calls<3){st.peint(g);return}vrai=1;g.drawImage(C.cv,0,0,960,540)}}}}
+  /* de vrais moments de jeu, filmés (outils/miniatures/laby.js) : un film par monde en haut du menu et dans le parcours, et un par mini-jeu, qui part au passage de la souris.
+     L'image fixe sert en attendant le film, et si l'appareil demande moins d'animations. */
+  var IM={},VU='?v=2';function img(k){var i=IM[k];if(!i){i=IM[k]=new Image();i.src='mini/l/'+k+'.jpg'+VU}return i}
+  function couvre(g,i,w,h){if(!w)return 0;g.drawImage(i,0,0,w,h,0,0,960,540);return 1}
+  function bouge(k){var i=img(k),v=null,der=0,chien=0,o={fini:false,lance:function(){if(v)return;v=document.createElement('video');v.muted=v.playsInline=true;v.setAttribute('muted','');v.setAttribute('playsinline','');v.preload='auto';v.onended=function(){o.fini=true};v.onerror=function(){o.rate=true};v.src='mini/l/'+k+'.mp4'+VU;o.joue()},
+      joue:function(){if(!v||o.rate)return;var p=v.play();if(p)p.catch(function(){});clearInterval(chien);/* plus personne ne regarde : on arrête le film */chien=setInterval(function(){if(performance.now()-der>500){clearInterval(chien);chien=0;v.pause()}},400)},
+      vu:function(){der=performance.now();if(v&&v.paused&&!o.fini&&!chien)o.joue()},debut:function(){if(v){o.fini=false;try{v.currentTime=0}catch(e){}v.pause()}},
+      peint:function(g){if(v&&v.readyState>=2&&(v.currentTime>0||o.fini))return couvre(g,v,v.videoWidth,v.videoHeight);if(i.complete&&i.naturalWidth)return couvre(g,i,i.naturalWidth,i.naturalHeight);g.fillStyle='#1b1815';g.fillRect(0,0,960,540)}};return o}
+  function film(q,x){var fixe=Q.calme()||navigator.connection&&navigator.connection.saveData;
+    if(q==='mini'){var b=document.querySelector('#v-maze .rx-j[data-g="'+x+'"]'),f=bouge('m-'+x),sur=false;
+      return {pas:function(){if(fixe||!b)return false;var s=Q.tactile()||b.matches(':hover')||b.matches(':focus-visible');if(s){f.lance();if(!sur||f.fini){f.debut();f.joue()}f.vu()}else if(sur)f.debut();sur=s;return false},peint:f.peint}}
+    var n=q==='niveau'?Math.floor(x/PM):0;if(q==='menu'){var i=film.i=(film.i||0)+1,w0=Math.floor(Math.min(NB-1,A.etoiles().length)/PM);if(i===1&&window.PP_LABY_PRET)setTimeout(function(){PP_LABY_PRET(WO[w0].th)},1200);n=(w0+[0,1,6,7,3,2,8,5,9,4][(i-1)%10])%10}
+    var V=bouge('w'+WO[n].th),t=0;return {pas:function(dt){if(fixe)return false;t+=dt;V.lance();V.vu();if(V.fini&&q==='niveau'){V.debut();V.joue()}return q==='menu'&&(V.fini||V.rate&&t>6)},peint:V.peint}}
 
   /* ---------- salon ---------- */
   var SV='<svg viewBox="0 0 64 34" aria-hidden="true">',MOD={course:['Course','Le même labyrinthe pour tous, le premier sorti gagne',SV+'<path class="c" d="M0 0h64v5H0zM0 29h64v5H0zM22 5h5v14h-5zM40 15h5v14h-5z"/><circle class="b" cx="11" cy="17" r="5"/><circle class="a d" cx="33" cy="17" r="5"/><path class="e" fill="#1f9d5a" d="M54 9h10v16H54z"/></svg>'],
