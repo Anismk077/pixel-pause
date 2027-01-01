@@ -24,14 +24,14 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Anton&family=IBM+Plex+Mono:wght@400;600&family=Inter+Tight:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/maplibre-gl/4.7.1/maplibre-gl.min.css" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=336">
+<link rel="stylesheet" href="style.css?v=337">
 <link rel="stylesheet" href="mobile.css?v=9.5">
 <link rel="stylesheet" href="anim.css?v=211">
 <link rel="stylesheet" href="fps-ui.css?v=34.8.1">
 <link rel="stylesheet" href="settings.css?v=220">
 <link rel="stylesheet" href="social.css?v=210">
 <link rel="stylesheet" href="hub.css?v=211">
-<link rel="stylesheet" href="touch.css?v=1.7">
+<link rel="stylesheet" href="touch.css?v=1.8">
 <link rel="stylesheet" href="party.css?v=88.0t1">
 <link rel="stylesheet" href="survie.css?v=93.0">
 <link rel="stylesheet" href="grid.css?v=213">
@@ -59,7 +59,7 @@
 <link rel="stylesheet" href="soirees.css?v=320">
 <script>/* mode léger dans l'appli Android (ou avec ?lite=1) : moins d'animations, plus de fluidité */(function(){if(!/PixelPauseApp/.test(navigator.userAgent)&&!/[?&]lite=1/.test(location.search))return;document.documentElement.classList.add('pp-lite');var mm=window.matchMedia;window.matchMedia=function(q){if(/prefers-reduced-motion\s*:\s*reduce/.test(q))return {matches:true,media:q,onchange:null,addListener:function(){},removeListener:function(){},addEventListener:function(){},removeEventListener:function(){},dispatchEvent:function(){return false}};return mm.call(window,q)};/* vignettes chargées et décodées d'avance : plus de cartes vides en défilant vite */window.addEventListener('load',function(){setTimeout(function(){document.querySelectorAll('#tiles img').forEach(function(im){im.loading='eager';if(im.decode)im.decode().catch(function(){})})},300)})})()</script>
 <link rel="stylesheet" href="lite.css?v=1.2m1">
-<link rel="stylesheet" href="propre.css?v=336">
+<link rel="stylesheet" href="propre.css?v=337">
 <link rel="stylesheet" href="connexion.css?v=1">
 <link rel="stylesheet" href="accueil.css?v=2">
 <link rel="stylesheet" href="pages.css?v=3">
@@ -86,7 +86,7 @@
   <div class="genres" id="genres" role="group" aria-label="Genres de jeux"></div>
   <div class="rayons" id="rayons"></div>
   <div class="gr-tete" id="gr-tete" hidden></div>
-  <div class="glist gridv" id="tiles" hidden><button type="button" class="row-game" data-go="fps" data-cat="solo 3d"><span class="rg-n">01</span><span class="rg-name">Zone Morte</span><span class="rg-sub">FPS · zombies, portes et armureries</span><span class="rg-pl">1<small>joueur</small></span><img class="rg-img" src="thumb-fps.jpg?v=60" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="sumo" data-cat="pc tel 3d"><span class="rg-n">02</span><span class="rg-name">Sumo Arena</span><span class="rg-sub">3D · pousse-les dans le vide</span><span class="rg-pl">1–4<small>joueurs</small></span><img class="rg-img" src="thumb-sumo.jpg?v=60" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="foot" data-cat="pc tel 3d"><span class="rg-n">03</span><span class="rg-name">Foot 2v2</span><span class="rg-sub">3D · deux minutes, une balle</span><span class="rg-pl">1–4<small>joueurs</small></span><img class="rg-img" src="thumb-foot.jpg?v=60" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="kart" data-cat="pc tel solo 3d"><span class="rg-n">04</span><span class="rg-name">Pixel Kart</span><span class="rg-sub">Course 3D · 120 niveaux, 20 terrains à gagner</span><span class="rg-pl">1–8<small>joueurs</small></span><img class="rg-img" src="thumb-kart.jpg?v=60" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="imp" data-cat="tel pc solo"><span class="rg-n">05</span><span class="rg-name">Mot imposteur</span><span class="rg-sub">Party · qui n’a pas le bon mot ?</span><span class="rg-pl">1–12<small>joueurs</small></span><img class="rg-img" src="thumb-imp.jpg?v=23" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="geo" data-cat="tel solo 3d"><span class="rg-n">06</span><span class="rg-name">Devine où</span><span class="rg-sub">Vue de rue 360° · devine où tu es</span><span class="rg-pl">1–12<small>joueurs</small></span><img class="rg-img" src="thumb-geo.jpg?v=10" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="run" data-cat="solo tel"><span class="rg-n">07</span><span class="rg-name">Néon Rush</span><span class="rg-sub">Arcade · course sans fin</span><span class="rg-pl">1–8<small>joueurs</small></span><img class="rg-img" src="thumb-run.jpg?v=11" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="surv" data-cat="pc solo 3d"><span class="rg-n">08</span><span class="rg-name">Survie</span><span class="rg-sub">3D · île, artisanat, base, jour et nuit</span><span class="rg-pl">1–8<small>joueurs</small></span><img class="rg-img" src="thumb-surv.jpg?v=60" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="time" data-cat="pc tel solo"><span class="rg-n">09</span><span class="rg-name">Quand et où</span><span class="rg-sub">Photo historique · devine l'année et le lieu</span><span class="rg-pl">1–12<small>joueurs</small></span><img class="rg-img" src="thumb-time.jpg?v=10" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="party" data-cat="pc tel solo 3d"><span class="rg-n">10</span><span class="rg-name">Dernier Debout</span><span class="rg-sub">3D · 10 épreuves éliminatoires, 16 joueurs</span><span class="rg-pl">1–8<small>joueurs</small></span><img class="rg-img" src="thumb-party.jpg?v=60" alt="" loading="lazy" decoding="async"></button></div>
+  <div class="glist gridv" id="tiles" hidden><button type="button" class="row-game" data-go="fps" data-cat="solo 3d"><span class="rg-n">01</span><span class="rg-name">Zone Morte</span><span class="rg-sub">FPS · zombies, portes et armureries</span><span class="rg-pl">1<small>joueur</small></span><img class="rg-img" src="thumb-fps.jpg?v=60" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="sumo" data-cat="pc tel 3d"><span class="rg-n">02</span><span class="rg-name">Sumo Arena</span><span class="rg-sub">3D · pousse-les dans le vide</span><span class="rg-pl">1–4<small>joueurs</small></span><img class="rg-img" src="thumb-sumo.jpg?v=60" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="foot" data-cat="pc tel 3d"><span class="rg-n">03</span><span class="rg-name">Foot 2v2</span><span class="rg-sub">3D · deux minutes, une balle</span><span class="rg-pl">1–4<small>joueurs</small></span><img class="rg-img" src="thumb-foot.jpg?v=60" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="kart" data-cat="pc tel solo 3d"><span class="rg-n">04</span><span class="rg-name">Pixel Kart</span><span class="rg-sub">Course 3D · 120 niveaux, 20 terrains à gagner</span><span class="rg-pl">1–8<small>joueurs</small></span><img class="rg-img" src="thumb-kart.jpg?v=61" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="imp" data-cat="tel pc solo"><span class="rg-n">05</span><span class="rg-name">Mot imposteur</span><span class="rg-sub">Party · qui n’a pas le bon mot ?</span><span class="rg-pl">1–12<small>joueurs</small></span><img class="rg-img" src="thumb-imp.jpg?v=23" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="geo" data-cat="tel solo 3d"><span class="rg-n">06</span><span class="rg-name">Devine où</span><span class="rg-sub">Vue de rue 360° · devine où tu es</span><span class="rg-pl">1–12<small>joueurs</small></span><img class="rg-img" src="thumb-geo.jpg?v=10" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="run" data-cat="solo tel"><span class="rg-n">07</span><span class="rg-name">Néon Rush</span><span class="rg-sub">Arcade · course sans fin</span><span class="rg-pl">1–8<small>joueurs</small></span><img class="rg-img" src="thumb-run.jpg?v=11" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="surv" data-cat="pc solo 3d"><span class="rg-n">08</span><span class="rg-name">Survie</span><span class="rg-sub">3D · île, artisanat, base, jour et nuit</span><span class="rg-pl">1–8<small>joueurs</small></span><img class="rg-img" src="thumb-surv.jpg?v=60" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="time" data-cat="pc tel solo"><span class="rg-n">09</span><span class="rg-name">Quand et où</span><span class="rg-sub">Photo historique · devine l'année et le lieu</span><span class="rg-pl">1–12<small>joueurs</small></span><img class="rg-img" src="thumb-time.jpg?v=10" alt="" loading="lazy" decoding="async"></button><button type="button" class="row-game" data-go="party" data-cat="pc tel solo 3d"><span class="rg-n">10</span><span class="rg-name">Dernier Debout</span><span class="rg-sub">3D · 10 épreuves éliminatoires, 16 joueurs</span><span class="rg-pl">1–8<small>joueurs</small></span><img class="rg-img" src="thumb-party.jpg?v=60" alt="" loading="lazy" decoding="async"></button></div>
 </section>
 
 <!-- ================= SALON ================= -->
@@ -318,7 +318,7 @@
 <script src="perf.js?v=221"></script>
 <script src="lots.js?v=1"></script>
 <script src="mini-list.js?v=330"></script>
-<script src="arcade-list.js?v=361"></script>
+<script src="arcade-list.js?v=362"></script>
 <script src="libres.js?v=243"></script>
 <script src="core.js?v=330"></script>
 <script src="sfx.js?v=7.0"></script>
@@ -328,23 +328,23 @@
 <script src="sculpte.js?v=2"></script>
 <script src="perso-blocs.js?v=1"></script>
 <script src="perso.js?v=333"></script>
-<script src="decor3d.js?v=4"></script>
+<script src="decor3d.js?v=5"></script>
 <script src="zombie3d.js?v=2"></script>
 <script src="cloud.js?v=12"></script>
 <script src="stats.js?v=253"></script>
-<script src="scores.js?v=336"></script>
+<script src="scores.js?v=337"></script>
 <script src="classement.js?v=336"></script>
 <script src="duel.js?v=1.2"></script>
-<script src="pouvoirs.js?v=334"></script>
-<script src="room.js?v=334"></script>
-<script src="account.js?v=331"></script>
+<script src="pouvoirs.js?v=335"></script>
+<script src="room.js?v=335"></script>
+<script src="account.js?v=332"></script>
 <script src="friends.js?v=331"></script>
 <script src="connexion.js?v=1"></script>
 <script src="hub.js?v=331"></script>
 <script src="track.js?v=2.3"></script>
 <script src="admin.js?v=330"></script>
 <script src="soutien.js?v=3.2"></script>
-<script src="touch.js?v=285"></script>
+<script src="touch.js?v=286"></script>
 <script src="settings.js?v=330"></script>
 <script src="soirees.js?v=320"></script>
 <script src="imposteur-mots.js?v=1"></script>
@@ -507,13 +507,13 @@
 <script src="baton-dessin.js?v=1"></script>
 <script src="baton.js?v=300"></script>
 <script src="basket3d.js?v=350"></script>
-<script src="shop.js?v=360"></script>
+<script src="shop.js?v=361"></script>
 <script>PP.arcadeRun()</script>
 <script src="potes.js?v=262"></script>
 <script src="regarde.js?v=1"></script>
 <script src="souris.js?v=330"></script>
 <script src="anim.js?v=331"></script>
-<script src="survol.js?v=361"></script>
+<script src="survol.js?v=362"></script>
 <script src="barre.js?v=1"></script>
 <script src="accueil.js?v=2"></script>
 <script src="boot.js?v=330"></script>

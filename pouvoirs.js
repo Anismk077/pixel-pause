@@ -17,7 +17,7 @@ PP.pouv=(function(){
     surv:{t:[['god','Invincible','Créatures, noyade et faim ne te tuent plus'],['faim','Jamais faim ni soif','Et endurance pleine'],['craft','Tout fabriquer gratuitement','Outils, armes et bâtiments']],a:[['sac','Remplir le sac'],['outils','Toutes les armes et tous les outils'],['jour','Passer au matin'],['nuit','Passer à la nuit']]},
     volt:{t:[['god','Invincible','Les zombies ne te blessent plus'],['mun','Munitions infinies','Plus besoin de recharger'],['one','Un coup suffit','Chaque touche tue']],a:[['tuer','Tuer tous les zombies']]},
     arena:{t:[['god','Invincible',''],['armes','Toutes les armes','Change avec la molette'],['mun','Munitions infinies','Plus besoin de recharger'],['one','Un coup suffit','Chaque touche élimine']],a:[]},
-    kart:{t:[['turbo','Turbo permanent',''],['objet','Objets infinis','Un triple turbo revient dès que tu utilises ton objet'],['god','Intouchable','Boules, huile et pièges ne te font rien']],a:[]},
+    kart:{t:[['turbo','Turbo permanent',''],['objet','Objets infinis','Un triple turbo revient dès que tu utilises ton objet'],['god','Intouchable','Fusées, huile et pièges ne te font rien']],a:[]},
     run:{t:[['god','Invincible','Tu casses les obstacles au lieu de tomber'],['ecl','Éclair toujours prêt','']],a:[]},
     snake:{t:[['god','Traverse tout','Murs, rochers et serpents']],a:[['grand','Grandir de 5']]},
     snakeio:{t:[['god','Invincible','Tu traverses les autres et le bord te retient'],['vite','Accélérer sans maigrir','']],a:[['grand','+200 de taille']]},

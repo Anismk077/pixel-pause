@@ -59,7 +59,7 @@
   function hanche(p,P){p.updateMatrixWorld(true);var v=V(0,0,0);P.legs[0].getWorldPosition(v);return p.worldToLocal(v).y-.1}
 
   /* ---------- boutique : vignettes et aperçu qui tourne ---------- */
-  var TR=null,TS=null,TC=null,PV={id:null,m:null};
+  var OM=null,TR=null,TS=null,TC=null,PV={id:null,m:null};
   function moi(){try{return PP.perso.get()}catch(e){return null}}
   function atelier(){if(TR)return;TR=new T.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});TR.setPixelRatio(1);TR.setSize(390,240,false);TR.outputColorSpace=T.SRGBColorSpace;
     TS=new T.Scene();TS.add(new T.HemisphereLight(0xffffff,0x807a70,1.5));var d=new T.DirectionalLight(0xfff0d6,2);d.position.set(-4,8,-6);TS.add(d);d=new T.DirectionalLight(0xc8d8ff,.8);d.position.set(5,3,6);TS.add(d);
@@ -103,7 +103,8 @@
       sc=new T.Scene();sc.background=new T.Color(A[1]);var f=A[4]||[130,620];sc.fog=new T.Fog(d==='espace'?0x1c0c40:A[1],f[0],f[1]);
       var sp=[s[2]==null?40:s[2],s[3]||70,s[4]==null?30:s[4]];att.sp=sp;soleil=D3.eclaire(R,sc,{p:sp,s:58,far:240,env:nuit?.34:.5,i:s[0],c:s[1],amb:nuit?1.3:.9,ciel:d==='espace'?0xb0a0ff:nuit?0x8a98e0:0xe4f1ff,terre:d==='bonbon'?0xd8a8c8:nuit?0x3a3a58:0x8a7a64});hemi0=soleil.hemi.intensity;att.i0=s[0];
       D3.ciel(sc,{haut:A[0],bas:A[1],soleil:nuit?[40,-20,30]:sp,nuages:nuit?-1:a==='orage'?.95:a==='eruption'?.7:.5,lueur:nuit?0x000000:a==='soir'?0xffd0a0:0xfff0c8});
-      if(A[2]){var gr=new T.Mesh(new T.PlaneGeometry(1600,1600),D3.matSol(A[3],A[2]));gr.rotation.x=-PI/2;gr.position.set(0,-.05,60);gr.receiveShadow=true;sc.add(gr)}
+      /* le sol est découpé en carrés : un seul carré géant passait parfois devant la route (calcul de profondeur trop grossier) */
+      if(A[2]){var gr=new T.Mesh(new T.PlaneGeometry(1600,1600,48,48),D3.matSol(A[3],A[2]));gr.rotation.x=-PI/2;gr.position.set(0,-.05,60);gr.receiveShadow=true;sc.add(gr)}
       /* bitume : grain, traces de gomme, lignes peintes un peu usées */
       var mo=a==='orage',rt=RT[d],road=toile(LEG?512:1024,LEG?512:1024,function(g,w,h){g.scale(w/1024,h/1024);w=h=1024;var q=D3.des(9),i,x;g.fillStyle=rt;g.fillRect(0,0,w,h);for(i=0;i<22000;i++){g.fillStyle=q()<.5?'rgba(255,255,255,'+q()*.1+')':'rgba(0,0,0,'+q()*.13+')';var z=1+q()*2.6;g.fillRect(q()*w,q()*h,z,z)}
         [[.2,.06],[.34,.05],[.63,.05],[.77,.06]].forEach(function(t){var l=g.createLinearGradient((t[0]-t[1])*w,0,(t[0]+t[1])*w,0);l.addColorStop(0,'rgba(20,16,20,0)');l.addColorStop(.5,'rgba(20,16,20,.2)');l.addColorStop(1,'rgba(20,16,20,0)');g.fillStyle=l;g.fillRect((t[0]-t[1])*w,0,t[1]*2*w,h)});
@@ -136,7 +137,10 @@
       if(s.portes)s.portes.forEach(function(q,j){var l=[],i;[-1,1].forEach(function(z){l.push([new T.CylinderGeometry(.34,.42,7.6,18),'#ffd23a',z*(W/2+1.9),3.8,0]);l.push([new T.SphereGeometry(.62,18,14),'#fff',z*(W/2+1.9),7.9,0])});for(i=0;i<16;i++)l.push([D3.bloc((W+3.8)/16,.95,.3,.04),i%2?'#141210':'#fff8ec',-(W+3.8)/2+(i+.5)*(W+3.8)/16,7.1,0]);var m=col(l,std(0xffffff,.45,0,{vertexColors:true,emissive:0xffb020,emissiveIntensity:0}));m.position.set(q.x,0,q.z);m.rotation.y=q.h;DY.add(m);(sol.po=sol.po||[]).push(m)});
       /* les karts */
       sol.k=s.K.map(function(k){return kart(k)});for(i=0;i<cams.length;i++)cams[i].userData.k=null;po.l.forEach(function(q){q.t=0})};
-    function kart(k){var m=maillage(k.coul==null?0xe2361b:k.coul,k.av,k.num||k.i+1,bonSkin(k.skin));m.k=k;DY.add(m.g);
+    /* l'ombre de contact : sans elle, le kart a l'air de flotter */
+    function tache(){if(!OM){var c=document.createElement('canvas');c.width=c.height=64;var x=c.getContext('2d'),d=x.createRadialGradient(32,32,10,32,32,32);d.addColorStop(0,'rgba(0,0,0,.62)');d.addColorStop(.55,'rgba(0,0,0,.42)');d.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=d;x.fillRect(0,0,64,64);OM=new T.CanvasTexture(c)}
+      var o=new T.Mesh(new T.PlaneGeometry(3.5,5.1),new T.MeshBasicMaterial({map:OM,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));o.rotation.x=-PI/2;o.renderOrder=1;return o}
+    function kart(k){var m=maillage(k.coul==null?0xe2361b:k.coul,k.av,k.num||k.i+1,bonSkin(k.skin));m.k=k;DY.add(m.g);m.om=tache();m.g.add(m.om);
       m.bou=new T.Mesh(new T.SphereGeometry(2.35,28,18),new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{c:{value:new T.Color(0x5ad0ff)},t:{value:0},o:{value:1}},vertexShader:'varying vec3 n,v;void main(){vec4 p=modelViewMatrix*vec4(position,1.);n=normalize(normalMatrix*normal);v=normalize(-p.xyz);gl_Position=projectionMatrix*p;}',fragmentShader:'uniform vec3 c;uniform float t,o;varying vec3 n,v;void main(){float f=pow(1.-abs(dot(n,v)),2.2);gl_FragColor=vec4(mix(c,vec3(1.),f*.6),(.1+f*.85)*o);}'}));m.bou.position.y=.95;m.bou.visible=false;m.g.add(m.bou);
       if(S.R.mode==='ballons'){m.bal=[];[0,1,2].forEach(function(i){var c=[0xff3a2a,0xffd23a,0x3aa0ff][i],b=new T.Mesh(new T.SphereGeometry(.44,18,14),std(c,.25));b.scale.y=1.18;b.position.set((i-1)*.62,3.15+(i===1?.35:0),1.5);b.castShadow=true;var f=new T.Mesh(new T.CylinderGeometry(.015,.015,1.9,5),std(0xffffff,.8));f.position.set((i-1)*.3,2.05,1.5);f.rotation.z=-(i-1)*.3;m.body.add(b,f);m.bal.push([b,f])})}
       return m}
@@ -178,7 +182,7 @@
       m.y=m.y==null?y:k.sol?m.y+(y-m.y)*Math.min(1,dt*22):y;g.position.set(k.x,m.y,k.z);
       var tr=0;if(k.tourne>0)tr=(k.tour0-k.tourne)/k.tour0*PI*4;else if(k.figure)m.fg=Math.min(1,(m.fg||0)+dt*2.1);if(!k.figure)m.fg=0;if(m.fg>0&&m.fg<1)tr=m.fg*PI*2;
       var dh=X.ang(k.h-(k.m==null?k.h:k.m)),ec=k.lent>0?.62:k.etoile>0?1.12:1;m.e+=(ec-m.e)*Math.min(1,dt*9);g.scale.setScalar(m.e);
-      g.rotation.y=k.h+tr+(k.drift?k.drift*.16:0);
+      g.rotation.y=k.h+tr+(k.drift?k.drift*.16:0);m.om.position.y=(.045-Math.max(0,k.y||0))/m.e;m.om.material.opacity=k.sol===0||k.y>.05?Math.max(.15,1-(k.y||0)*.28):1;
       m.ro=(m.ro||0)+(((k.st||0)*.07*Math.min(1,ab(v)/20)+(k.drift||0)*.08)-(m.ro||0))*Math.min(1,dt*8);var ac=dt>0?((v-(m.v0||0))/dt):0;m.v0=v;m.ta=(m.ta||0)+(X.borne(ac*.0028,-.07,.07)-(m.ta||0))*Math.min(1,dt*6);if(!k.sol)m.ta=X.borne((k.vy||0)*.022,-.25,.25);
       if(k.sol&&!m.s0&&k.sol!=null)m.ec=.22;m.s0=k.sol;m.ec=Math.max(0,(m.ec||0)-dt*1.3);b.scale.set(1+m.ec*.5,1-m.ec,1+m.ec*.5);
       b.rotation.z=m.ro;b.rotation.x=m.ta;var vib=ab(v)>1?Math.sin(t*38+k.i)*.008*Math.min(1,ab(v)/20):Math.sin(t*26+k.i)*.01,hors=ab(k.lat||0)>W/2+1.2&&k.sol;b.position.y=vib*(hors?7:1);
@@ -198,7 +202,7 @@
         if(fx)po.plus({x:k.x+n*2.3,y:.9+m.y,z:k.z+c*2.3,vx:n*3,vy:.5,vz:c*3,t:.2,s:.45,k:.4,c:0xff8a2a,a:.4});
         if(m.trail){PP.ktSkins.tick(t);CO.setHSL((.86+Math.sin(t*2)*.1+1)%1,1,.6);po.plus({x:k.x+n*2.2,y:.6+m.y,z:k.z+c*2.2,t:.8,s:.6,c:CO.getHex(),a:.5})}}
       var bo=k.boucl>0||k.etoile>0;m.bou.visible=bo;if(bo){var q=m.bou.material.uniforms;if(k.etoile>0){q.c.value.setHSL((t*.8)%1,1,.6);q.o.value=k.etoile<1.5?.35+.35*Math.sin(t*24):.75}else{q.c.value.set(0x5ad0ff);q.o.value=k.boucl<2?.5+.4*Math.sin(t*18):.9}m.bou.scale.setScalar(1+Math.sin(t*5)*.02)}
-      if(k.inv>0&&!(k.tourne>0)&&!bo)b.visible=Math.sin(t*34)>-.5;else b.visible=true}
+      if(k.inv>0&&!(k.tourne>0)&&!bo)b.visible=Math.sin(t*34)>-.5;else b.visible=true;m.om.visible=b.visible}
     /* la gomme laissée sur la route */
     function trace(m,z,p,c,n){m.tr=m.tr||{};var o=m.tr[z],a={x0:p.x-c*.19,z0:p.z+n*.19,x1:p.x+c*.19,z1:p.z-n*.19};if(o&&hyp(o.x0-a.x0,o.z0-a.z0)<4){var i=tr.i;tr.i=(i+1)%tr.n;tr.p.set([o.x0,.04,o.z0,o.x1,.04,o.z1,a.x0,.04,a.z0,a.x1,.04,a.z1],i*12);tr.a[i*4]=tr.a[i*4+1]=o.a||0;tr.a[i*4+2]=tr.a[i*4+3]=1;a.a=1;tr.m.geometry.attributes.position.needsUpdate=tr.m.geometry.attributes.al.needsUpdate=true}m.tr[z]=a}
 

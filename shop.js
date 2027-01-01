@@ -80,7 +80,7 @@
       items:function(ray){var A=PP.avShop,out=[];A.rayons().forEach(function(r){if(ray&&r.id!==ray)return;r.l.forEach(function(g){var w=A.worn(g.k,g.l);g.l.forEach(function(i){
         out.push({id:g.k+'>'+i.id,n:i.n,d:ray?'':r.n,t:g.k==='amb'||g.k==='cadre'||g.k==='fete'?g.n:'',p:i.p,r:!i.p?'':i.p<200?'c':i.p<400?'e':'l',own:A.owns(g.k,i),on:w===i.id,icon:function(){return icMini(g.k,i)}})})})});return out},
       buy:function(id){var x=miniIt(id);return !!x&&PP.avShop.buy(x.k,x.i)},equip:function(id){var x=miniIt(id);if(x)PP.avShop.equip(x.k,x.i)}},
-    {id:'kart',tab:'Pixel Kart',n:'Garage Pixel Kart',sub:'Skins de kart',game:'kart',play:'Jouer à Pixel Kart',img:'thumb-kart.jpg?v=60',
+    {id:'kart',tab:'Pixel Kart',n:'Garage Pixel Kart',sub:'Skins de kart',game:'kart',play:'Jouer à Pixel Kart',img:'thumb-kart.jpg?v=61',
       ok:function(){return !!(PP.ktSkins&&PP.ktSkins.buy)},
       items:function(){var K=PP.ktSkins,eq=K.equipped();return K.list.filter(function(s){return s.r!=='m'||K.owns(s.id)}).map(function(s){return {id:s.id,n:s.n,d:s.d||'',p:K.price[s.r],r:s.r,own:K.owns(s.id),on:eq===s.id,icon:function(){var u='';try{u=PP.ktThumb?PP.ktThumb(s.id):''}catch(e){}return u?img(u):svgKart(s.c)}}})},
       buy:function(id){var K=PP.ktSkins;return K.buy(id)},equip:function(id){PP.ktSkins.equip(id)},unequip:function(){PP.ktSkins.equip('')}},
