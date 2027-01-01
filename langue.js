@@ -8,6 +8,10 @@
   'use strict';
   var LANG=window.PP_LANG||'fr';
   var EN={
+    "pour apparaître ici.":"to appear here.",
+    "Meilleurs joueurs":"Top players",
+    "Victoires, tous jeux ensemble":"Wins, all games combined",
+    "Indisponible pour l'instant":"Unavailable right now",
     /* accueil, barre du haut, classement et amis (31/12/2026) */
     "À quoi on joue ?":"What shall we play?",
     "Créer un salon":"Create a room",
