@@ -352,7 +352,7 @@
     if(w>=2&&r<.1)return V.monthZ;if(w>=6&&r<.14)return MONTHZ[Math.floor(Math.random()*MONTHZ.length)];
     r=Math.random();if(w>=3&&r<.12)return 'volant';if(w>=2&&r<.2)return 'sauteur';if(w>=2&&r<.27)return 'grimpeur';if(w>=5&&r<.3)return 'geant';
     r=Math.random();if(w>=5&&r<.07)return 'tank';if(w>=4&&r<.2)return 'armored';if(w>=3&&r<.32)return 'ghoul';if(w>=2&&r<.5)return 'runner';if(r<.62)return 'crawler';if(w>=3&&r<.7)return 'spitter';return 'walker'}
-  function mkZombie(C,id,type,x,z,y){var D=ZX[type],base=D?D.base:type,m=K.zombie(base);if(D){if(D.sc)m.scale.multiplyScalar(D.sc);var P=m.userData.parts;if(P&&P.body&&D.tint!=null)P.body.material.color.set(D.tint);if(D.skin!=null&&P&&P.head)P.head.children.forEach(function(o){if(o.userData&&o.userData.head&&o.material)o.material.color.set(D.skin)});deco(m,D.deco||type,D)}
+  function mkZombie(C,id,type,x,z,y){var D=ZX[type],base=D?D.base:type,m=K.zombie(base);if(D){if(D.sc)m.scale.multiplyScalar(D.sc);var P=m.userData.parts;if(P&&P.body&&D.tint!=null)P.body.material.color.set(D.tint);if(D.skin!=null&&m.userData.coul)m.userData.coul.skin.set(D.skin);deco(m,D.deco||type,D)}
     m.position.set(x,y||0,z);C.scene.add(m);var T=D||(K.ZT&&K.ZT[type])||{hp:60,sp:2.3,sc:1},hp=T.hp*(1+V.wave*.1);
     var mk=new THREE.Sprite(markMat(D&&D.m!=null?'#f3c623':D?'#a46cf0':'#e2361b'));mk.scale.setScalar(.03/m.scale.x);mk.position.y=2.35;mk.renderOrder=20;mk.visible=false;m.add(mk);
     var zz={id:id,type:type,D:D||{},m:m,mk:mk,x:x,z:z,tx:x,tz:z,y:y||0,ty:y||0,vy:0,gr:true,hp:hp,max:hp,sp:Math.min(9,T.sp*1.45+V.wave*.12)*(.9+Math.random()*.2),alive:true,hitCd:0,atk:0,thrCd:2+Math.random()*3,leapCd:1+Math.random()*2,ph:Math.random()*6,far:0,
@@ -646,7 +646,7 @@
         if(z.boomNow&&auth){z.boomNow=0;fireworks(C,new THREE.Vector3(z.x,z.y,z.z));if(Math.hypot(p.x-z.x,p.z-z.z)<4&&Math.abs(p.y-z.y)<2.5)playerHit(C,'boom',new THREE.Vector3(p.x-z.x,0,p.z-z.z));killZ(C,z,false,false);if(V.mp)mpSend({t:'vt-k',id:z.id,by:'',h:0,b:1});return}
         var tx=p.x-z.x,tz=p.z-z.z,d=Math.hypot(tx,tz)||.01;
         z.m.position.set(z.x,z.y,z.z);z.m.rotation.y=z.ry||0;K.anim(z,dt,mv);zPose(z,dt);
-        var far=d>40;if(z.lod!==far){z.lod=far;(z.m.userData.det||[]).forEach(function(o){o.visible=!far})}
+        var far=d>40;if(z.lod!==far){z.lod=far;(z.m.userData.det||[]).forEach(function(o){o.visible=!far});if(z.m.userData.detail)z.m.userData.detail(far)}
         z.mk.visible=d>9&&d<170;
         var hs=z.sc||1;z.hitCd=Math.max(0,z.hitCd-dt);if(!V.dead&&d<.75+.3*hs&&p.y>z.y-1.2&&p.y<z.y+1.7*hs&&z.hitCd<=0){z.hitCd=1.2;z.atk=.45;if(V.surv)dmgMe(C,Math.round((z.boss?35:z.D&&z.D.slam?22:14)*Math.min(2,1+V.wave*.04)));else V.score=Math.max(0,V.score-50);V.hurt=.4;v.x+=tx/d*10;v.z+=tz/d*10;v.y=5;V.ground=false;sfx.play('lose');C.shake(6)}});
       projStep(C,dt);trafficStep(C,dt);

@@ -1096,78 +1096,41 @@
     var R=seed!=null?rng(((seed+1)*7919+31)>>>0):Math.random;
     var T={toxic:{shirt:0x4a5a2a,skin:0x8fc24a,pants:0x3a4028,sc:1},shocker:{shirt:0x3a3a40,skin:0xd8c450,pants:0x2a2a30,sc:1},siren:{shirt:0x6a2a4a,skin:0xe8a8c8,pants:0x3a2a38,sc:.96},stone:{shirt:0x5a5a58,skin:0x9a9a94,pants:0x4a4a48,sc:1.32},shadow:{shirt:0x0e0c10,skin:0x24202a,pants:0x0e0c10,sc:1},leaper:{shirt:0x5a2a20,skin:0xc8705a,pants:0x3a2a28,sc:.94},giant:{shirt:0x5a4a38,skin:0x7a8a60,pants:0x3a3428,sc:2.25},walker:{shirt:0x6a7a58,skin:0x9aa88a,pants:0x4a4a58,sc:1},runner:{shirt:0x8a4a3a,skin:0xa8b098,pants:0x3a3a48,sc:.92},tank:{shirt:0x4a5040,skin:0x7a8a68,pants:0x33333a,sc:1.55},spitter:{shirt:0x6a4a7a,skin:0xa8a8c0,pants:0x3a3848,sc:1},crawler:{shirt:0x5a6a58,skin:0x98a88a,pants:0x4a4a58,sc:.95},exploder:{shirt:0x6a4c2a,skin:0xb0a088,pants:0x3a342e,sc:1},brute:{shirt:0x6a5a4a,skin:0x8a9a78,pants:0x3a3a42,sc:1.95},armored:{shirt:0x3a4250,skin:0x8a9a80,pants:0x2a2e36,sc:1.08},ghoul:{shirt:0x2a2a30,skin:0xb8bccc,pants:0x2a2a30,sc:.86}}[type]||{shirt:0x6a7a58,skin:0x9aa88a,pants:0x4a4a58,sc:1};
     var tx=zTex(),armM=null;
-    if(!ZGEO)ZGEO={thigh:new THREE.CapsuleGeometry(.11,.3,4,10),shin:new THREE.CapsuleGeometry(.09,.3,4,10),foot:new THREE.SphereGeometry(.1,14,10).scale(.8,.55,1.55),up:new THREE.CapsuleGeometry(.075,.24,4,10),fore:new THREE.CapsuleGeometry(.065,.22,4,10),palm:new THREE.BoxGeometry(.09,.1,.05),fing:new THREE.CapsuleGeometry(.014,.06,3,6),claw:new THREE.ConeGeometry(.012,.05,4),
-      skull:new THREE.SphereGeometry(.19,18,14),brow:new THREE.BoxGeometry(.26,.05,.08),nose:new THREE.BoxGeometry(.05,.07,.05),ear:new THREE.SphereGeometry(.045,8,6),sock:new THREE.SphereGeometry(.05,10,8),eye:new THREE.SphereGeometry(.022,8,6),tooth:new THREE.BoxGeometry(.022,.035,.02),rib:new THREE.BoxGeometry(.2,.022,.03),neck:new THREE.CylinderGeometry(.075,.09,.16,10),hair:new THREE.ConeGeometry(.04,.12,4)};
-    var Gm=ZGEO;
     var base=/^(walker|runner|crawler|tank|armored|spitter|exploder)$/.test(type),skc=new THREE.Color(base&&R()<.75?SKINP[Math.floor(R()*SKINP.length)]:T.skin);skc.offsetHSL((R()-.5)*.08,(R()-.5)*.1,(R()-.5)*.08);
     var shc=new THREE.Color(T.shirt);shc.offsetHSL((R()-.5)*.08,(R()-.5)*.15,(R()-.5)*.1);
-    var g=new THREE.Group(),root=new THREE.Group();g.add(root);
-    var skin=new THREE.MeshLambertMaterial({color:skc,map:tx.skin}),shirt=new THREE.MeshLambertMaterial({color:shc,map:tx.cloth}),pants=new THREE.MeshLambertMaterial({color:T.pants,map:tx.cloth}),
-      dark=new THREE.MeshLambertMaterial({color:0x1a1412}),boot=new THREE.MeshLambertMaterial({color:0x3a2a1e,map:tx.cloth}),bone=new THREE.MeshLambertMaterial({color:0xd8d0b8}),blood=new THREE.MeshLambertMaterial({color:0x4a0808}),sock=new THREE.MeshLambertMaterial({color:0x0e0a0a});
-    function mesh(geo,mat,x,y,z,par){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(par||root).add(m);return m}
-    var big=type==='tank'||type==='brute'||type==='stone'||type==='giant',bareLeg=R()<.5?0:1;
-    /* jambes : hanche → cuisse → genou → tibia → pied */
-    var knees=[],legs=[-.14,.14].map(function(x,i){var l=new THREE.Group();l.position.set(x,.95,0);root.add(l);mesh(Gm.thigh,pants,0,-.2,0,l);var k=new THREE.Group();k.position.set(0,-.43,0);l.add(k);knees.push(k);mesh(Gm.shin,i===bareLeg&&type!=='brute'?skin:pants,0,-.2,0,k);mesh(Gm.foot,boot,0,-.42,-.06,k);return l});
-    if(big){legs.forEach(function(l){l.scale.set(1.35,1,1.3)})}
-    var torso=new THREE.Group();torso.position.y=1;root.add(torso);
-    var body=mesh(new THREE.CapsuleGeometry(.25,.42,4,14),shirt,0,.38,0,torso);body.scale.set(big?1.5:1.12,1,big?1.1:.78);
-    /* chemise déchirée : la peau et les côtes apparaissent par endroits */
-    var gash=mesh(new THREE.BoxGeometry(.2,.26,.04),skin,(R()-.5)*.16,.42,-.19,torso);gash.rotation.z=(R()-.5)*.5;
-    if(R()<.45&&!big){for(var r=0;r<4;r++){var rb=mesh(Gm.rib,bone,gash.position.x,.32+r*.055,-.215,torso);rb.rotation.z=gash.rotation.z}}
-    mesh(new THREE.BoxGeometry(.16,.12,.03),blood,(R()-.5)*.2,.2,-.2,torso);
+    /* v2027 : un seul corps sculpté (zombie3d.js), les pouvoirs s'ajoutent par-dessus */
+    var big=type==='tank'||type==='brute'||type==='stone'||type==='giant',zv=type==='siren'?2:Math.floor(R()*4),g=PP.mort({g:big?1:0,fin:/^(runner|ghoul|leaper|shadow)$/.test(type)?1:0,v:zv,h:zv,skin:skc,shirt:shc,pants:T.pants,eye:ZEYE[type]||(R()<.25?0xffd040:0xff4020)});
+    var PZ=g.userData.parts,root=PZ.root,torso=PZ.torso,head=PZ.head,jaw=PZ.jaw,elbows=PZ.elbows,peauZ=g.userData.mat,ajouts=[];PP.mort.prepare();
+    function mesh(geo,mat,x,y,z,par){var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);(par||root).add(m);ajouts.push(m);return m}
     if(type==='exploder'){var bm=new THREE.MeshLambertMaterial({color:0xff7a1a,emissive:0xff4a00,emissiveIntensity:.8,map:tx.skin});var bl=mesh(new THREE.SphereGeometry(.3,16,12),bm,0,.28,-.14,torso);bl.scale.set(1.05,.95,.9);for(var vb=0;vb<7;vb++)mesh(new THREE.SphereGeometry(.05+R()*.05,8,6),bm,(R()-.5)*.42,.08+R()*.45,-.3+R()*.05,torso);g.userData.glow=bm}
     if(type==='brute'){var met=new THREE.MeshLambertMaterial({color:0x5a5f66});[-1,1].forEach(function(s){var pl=mesh(new THREE.BoxGeometry(.36,.12,.42),met,s*.5,.8,0,torso);pl.rotation.z=s*.35;for(var sp=0;sp<3;sp++){var spk=mesh(new THREE.ConeGeometry(.04,.16,5),met,s*(.42+sp*.08),.9,(sp-1)*.12,torso);spk.rotation.z=-s*.5}});mesh(new THREE.TorusGeometry(.3,.05,6,16),met,0,.62,0,torso).rotation.x=Math.PI/2}
     if(type==='spitter'){var belly=mesh(new THREE.SphereGeometry(.34,16,12),new THREE.MeshLambertMaterial({color:0x7a5a9a,map:tx.skin}),0,.25,-.12,torso);belly.scale.set(1,.9,.9);mesh(new THREE.SphereGeometry(.08,8,6),new THREE.MeshBasicMaterial({color:0xb05cff}),0,.3,-.43,torso)}
-    if(type==='tank'){[-1,1].forEach(function(s){mesh(new THREE.SphereGeometry(.24,12,10),shirt,s*.42,.72,0,torso)})}
     /* v29 : le Blindé porte un gilet et un casque (vise le visage !), la Goule est pâle et lumineuse */
     if(type==='armored'){armM=new THREE.MeshLambertMaterial({color:0x4f5866});mesh(new THREE.BoxGeometry(.52,.46,.42),armM,0,.42,0,torso);mesh(new THREE.BoxGeometry(.18,.14,.05),new THREE.MeshLambertMaterial({color:0xd8c040}),.1,.5,-.22,torso);[-1,1].forEach(function(s){mesh(new THREE.BoxGeometry(.2,.1,.3),armM,s*.33,.72,0,torso)})}
-    if(type==='ghoul'){skin.emissive=new THREE.Color(0x1c2438);shirt.emissive=new THREE.Color(0x0a0a14)}
+    if(type==='ghoul'){peauZ.emissive.setHex(0x141a2c)}
     /* v104 : détails des zombies de couleur */
     if(type==='toxic'){var tg=new THREE.MeshLambertMaterial({color:0x9cff4a,emissive:0x4cff1a,emissiveIntensity:.9});for(var pu=0;pu<10;pu++)mesh(new THREE.SphereGeometry(.035+R()*.05,8,6),tg,(R()-.5)*.44,.08+R()*.62,(R()<.6?-1:1)*(.17+R()*.04),torso);g.userData.pulse=tg;
       var can=mesh(new THREE.CylinderGeometry(.09,.09,.26,10),new THREE.MeshLambertMaterial({color:0xd8c020}),.0,.42,.24,torso);can.rotation.z=.2;mesh(new THREE.BoxGeometry(.1,.1,.02),new THREE.MeshBasicMaterial({color:0x141210}),.0,.44,.335,torso)}
     if(type==='shocker'){var mt=new THREE.MeshLambertMaterial({color:0x3a3f48}),el=new THREE.MeshBasicMaterial({color:0xfff27a});var col=mesh(new THREE.TorusGeometry(.12,.035,6,16),mt,0,.79,0,torso);col.rotation.x=Math.PI/2;
-      [-1,1].forEach(function(s2){mesh(new THREE.CylinderGeometry(.045,.045,.3,8),mt,s2*.15,.5,.21,torso);for(var cc=0;cc<3;cc++)mesh(new THREE.TorusGeometry(.05,.012,5,10),el,s2*.15,.4+cc*.08,.21,torso).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.05,8,6),el,s2*.15,.68,.21,torso)});g.userData.spark=el;skin.emissive=new THREE.Color(0x2a2400)}
+      [-1,1].forEach(function(s2){mesh(new THREE.CylinderGeometry(.045,.045,.3,8),mt,s2*.15,.5,.21,torso);for(var cc=0;cc<3;cc++)mesh(new THREE.TorusGeometry(.05,.012,5,10),el,s2*.15,.4+cc*.08,.21,torso).rotation.x=Math.PI/2;mesh(new THREE.SphereGeometry(.05,8,6),el,s2*.15,.68,.21,torso)});g.userData.spark=el;peauZ.emissive.setHex(0x1c1800)}
     if(type==='stone'){var rk=new THREE.MeshLambertMaterial({color:0x7a7a74,flatShading:true});[[.24,.7,.04,.17],[-.24,.72,.04,.16],[0,.52,.2,.21],[0,.28,.19,.17],[.16,.14,-.19,.12],[-.13,.56,-.21,.13],[.2,.4,-.17,.1]].forEach(function(q){var r0=mesh(new THREE.DodecahedronGeometry(q[3]),rk,q[0],q[1],q[2],torso);r0.rotation.set(R()*3,R()*3,0)});g.userData.rk=rk}
-    if(type==='shadow'){var fm=[skin,shirt,pants,boot];fm.forEach(function(m){m.transparent=true});g.userData.fade=fm;var wisp=new THREE.MeshBasicMaterial({color:0x2a2238,transparent:true,opacity:.45,depthWrite:false});for(var wi=0;wi<6;wi++)mesh(new THREE.SphereGeometry(.12+R()*.1,8,6),wisp,(R()-.5)*.5,R()*.8,(R()-.5)*.4,torso);fm.push(wisp);g.userData.wisp=wisp}
+    if(type==='shadow'){var fm=[peauZ];peauZ.transparent=true;g.userData.fade=fm;var wisp=new THREE.MeshBasicMaterial({color:0x2a2238,transparent:true,opacity:.45,depthWrite:false});for(var wi=0;wi<6;wi++)mesh(new THREE.SphereGeometry(.12+R()*.1,8,6),wisp,(R()-.5)*.5,R()*.8,(R()-.5)*.4,torso);fm.push(wisp);g.userData.wisp=wisp}
     if(type==='giant'){var belt=new THREE.MeshLambertMaterial({color:0x4a3020});mesh(new THREE.BoxGeometry(.62,.12,.48),belt,0,.08,0,torso);mesh(new THREE.BoxGeometry(.5,.36,.06),new THREE.MeshLambertMaterial({color:0x6a5a3a,map:tx.cloth}),0,-.1,-.24,torso)}
-    mesh(Gm.neck,skin,0,.8,-.01,torso);
-    /* tête : crâne, arcade, orbites creuses avec une lueur, nez, oreilles, mâchoire avec dents, cheveux épars */
-    var head=new THREE.Group();head.position.set(0,.9,-.02);torso.add(head);
-    var skull=mesh(Gm.skull,skin,0,.1,0,head);skull.scale.set(.92,1.08,1);skull.userData.head=true;
-    mesh(Gm.brow,skin,0,.16,-.15,head);var nose=mesh(Gm.nose,skin,0,.07,-.19,head);nose.rotation.x=-.3;
-    [-1,1].forEach(function(s){mesh(Gm.ear,skin,s*.18,.1,0,head).scale.set(.5,1,.8);mesh(Gm.sock,sock,s*.075,.11,-.15,head);mesh(Gm.eye,new THREE.MeshBasicMaterial({color:ZEYE[type]||(R()<.25?0xffd040:0xff4020)}),s*.075,.11,-.185,head)});
     if(armM){var helm=mesh(new THREE.SphereGeometry(.215,16,10,0,Math.PI*2,0,Math.PI/2),armM,0,.13,.01,head);helm.scale.set(1,.9,1.05);mesh(new THREE.BoxGeometry(.4,.025,.1),armM,0,.13,-.2,head)}
-    var jaw=new THREE.Group();jaw.position.set(0,.0,-.04);head.add(jaw);mesh(new THREE.BoxGeometry(.19,.07,.15),skin,0,-.04,-.06,jaw);mesh(new THREE.BoxGeometry(.15,.03,.1),sock,0,-.005,-.09,jaw);
-    for(var tt=0;tt<5;tt++){if(R()<.25)continue;mesh(Gm.tooth,bone,(tt-2)*.028,.015,-.135,jaw);mesh(Gm.tooth,bone,(tt-2)*.028,-.02,-.13,jaw)}
-    var nh=R()<.3?0:3+Math.floor(R()*5);for(var i=0;i<nh;i++){var hr=mesh(Gm.hair,dark,(R()-.5)*.26,.27,(R()-.5)*.22,head);hr.rotation.set(R()-.5,0,R()-.5)}
-    if(type==='siren'){var hm2=new THREE.MeshLambertMaterial({color:R()<.5?0x2a1a22:0xd8c8b0});for(var hs=0;hs<9;hs++){var st=mesh(new THREE.ConeGeometry(.05,.5+R()*.25,5),hm2,(hs-4)*.04,-.08,.12+Math.abs(hs-4)*.01,head);st.rotation.x=Math.PI+.25;st.rotation.z=(hs-4)*.06}jaw.scale.set(1.15,1,1.4)}
+    if(type==='siren')jaw.scale.set(1.15,1,1.4);
     if(type==='stone'){var hp2=mesh(new THREE.DodecahedronGeometry(.14),g.userData.rk,.05,.24,.02,head);hp2.rotation.set(1,2,0)}
-    /* bras : épaule → bras → coude → avant-bras → main à 4 doigts griffus */
-    var elbows=[],arms=[-1,1].map(function(s){var a=new THREE.Group();a.position.set(s*(type==='tank'?.52:.36),.68,0);torso.add(a);var sleeve=type!=='runner'&&R()<.75;var up=mesh(Gm.up,sleeve?shirt:skin,0,-.17,0,a);if(type==='tank')up.scale.set(1.6,1,1.6);
-      var el=new THREE.Group();el.position.set(0,-.36,0);a.add(el);elbows.push(el);var fo=mesh(Gm.fore,skin,0,-.15,0,el);if(type==='tank')fo.scale.set(1.6,1,1.6);
-      var hand=new THREE.Group();hand.position.set(0,-.34,0);el.add(hand);mesh(Gm.palm,skin,0,0,0,hand);for(var f=0;f<4;f++){var fg=mesh(Gm.fing,skin,(f-1.5)*.022,-.07,-.01,hand);fg.rotation.x=-.5;var cl=mesh(Gm.claw,bone,(f-1.5)*.022,-.115,-.04,hand);cl.rotation.x=Math.PI-.5}
-      if(type==='tank'||type==='giant')hand.scale.setScalar(1.5);if(type==='giant'){up.scale.set(1.5,1,1.5);fo.scale.set(1.5,1,1.5)}if(type==='leaper'){a.scale.y=1.28;hand.scale.setScalar(1.3)}return a});
     if(type==='giant'){var rock=mesh(new THREE.DodecahedronGeometry(.2),new THREE.MeshLambertMaterial({color:0x7a7066,flatShading:true}),0,-.5,-.06,elbows[1]);rock.visible=false;g.userData.rock=rock}
     BLOBG=BLOBG||new THREE.PlaneGeometry(1,1);BLOBM=BLOBM||new THREE.MeshBasicMaterial({map:TX.blob,transparent:true,depthWrite:false});var blob=new THREE.Mesh(BLOBG,BLOBM);blob.rotation.x=-Math.PI/2;blob.scale.set(big?1.9:1.3,big?1.9:1.3,1);blob.position.y=.03;blob.renderOrder=1;g.add(blob);g.userData.blob=blob;
-    /* v56 : contour noir façon dessin (comme les persos), yeux qui brillent plus fort, ombres portées */
-    if(!ZOUT)ZOUT=new THREE.MeshBasicMaterial({color:0x0c0a09,side:THREE.BackSide});
-    var outl=type!=='shadow'&&!(window.matchMedia&&matchMedia('(pointer:coarse)').matches),list=[];root.traverse(function(o){if(o.isMesh)list.push(o)});
-    /* v64 : niveau de détail. Les petits morceaux (doigts, griffes, dents, cheveux…), les contours et les halos sont rangés à part :
-       ils sont cachés quand le zombie est loin, et les petits morceaux ne font plus d'ombre (un zombie = ~83 morceaux, ça faisait ramer aux grosses vagues) */
-    var det=[],main=[];
-    list.forEach(function(o){var gp=o.geometry.parameters||{},big2=(gp.radius||0)>=.06||(gp.width||0)>=.14||(gp.height||0)>=.2;
-      if(o.material&&o.material.isMeshBasicMaterial&&o.material.color&&o.material.color.r>.5){o.castShadow=false;o.scale.multiplyScalar(1.35);var halo=new THREE.Mesh(o.geometry,new THREE.MeshBasicMaterial({color:o.material.color,transparent:true,opacity:.35,depthWrite:false}));halo.scale.setScalar(2.2);halo.raycast=function(){};o.add(halo);det.push(halo);return}
-      if(!big2){o.castShadow=false;det.push(o);return}
-      o.castShadow=true;main.push(o);
-      if(outl){if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();var ol=new THREE.Mesh(o.geometry,ZOUT);ol.scale.setScalar(1+Math.min(.07,.014/Math.max(.05,o.geometry.boundingSphere.radius)));ol.raycast=function(){};o.add(ol);det.push(ol)}});
+    /* de loin : moins de triangles, et les petits ajouts sont cachés */
+    var det=[],main=[g.userData.peau];ajouts.forEach(function(o){if(o===g.userData.rock){o.castShadow=true;return}var gp=o.geometry.parameters||{};if((gp.radius||0)>=.06||(gp.width||0)>=.14||(gp.height||0)>=.2){o.castShadow=true;main.push(o)}else det.push(o)});
     g.userData.det=det;g.userData.main=main;g.userData.lod=0;
     var szv=base?(.86+R()*.32):(.95+R()*.1);if(base&&R()<.06)szv*=.8;g.scale.setScalar(T.sc*szv);g.userData.szv=szv;
-    g.userData.parts={legs:legs,arms:arms,knees:knees,elbows:elbows,torso:torso,head:head,jaw:jaw,root:root,body:body};g.userData.zt=type;
+    g.userData.zt=type;
     return g;
   }
   /* v114 : habillage des variantes : teinte, taille, accessoire, spectre transparent */
   function zVar(g,V,seed){var R=rng(((seed||1)+3)*911),tx=zTex(),col=new THREE.Color(V.col),P0=g.userData.parts||{},hd=P0.head,to=P0.torso;
-    g.traverse(function(o){if(!o.isMesh||!o.material||o.material===ZOUT||o.material===BLOBM||!o.material.isMeshLambertMaterial)return;var m=o.material;if(m.map===tx.skin)m.color.lerp(col,.5);else if(m.map===tx.cloth&&m.color.getHex()!==0x3a2a1e)m.color.lerp(col,.6);if(hasTr({tr:V.tr},'ghost')){m.transparent=true;m.opacity=.42;m.depthWrite=false}});
+    var cl=g.userData.coul,mz=g.userData.mat;if(cl){cl.skin.lerp(col,.5);cl.shirt.lerp(col,.6);cl.pants.lerp(col,.35);if(hasTr({tr:V.tr},'ghost')){mz.transparent=true;mz.opacity=.42;mz.depthWrite=false}}
     if(V.rs&&V.rs!==1){g.scale.multiplyScalar(V.rs);g.userData.szv=(g.userData.szv||1)*V.rs}
     var ac=V.ac||0x222222,am=new THREE.MeshLambertMaterial({color:ac}),gm=new THREE.MeshBasicMaterial({color:ac});function add(geo,mat,x,y,z,par){if(!par)return null;var m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);par.add(m);return m}
     var a=V.acc;
@@ -1191,7 +1154,7 @@
   var ZJ=[['root','rotation','x'],['root','rotation','z'],['root','position','y'],['torso','rotation','y'],['head','rotation','x'],['head','rotation','z'],['head','rotation','y']];
   function zAnim(e,dt,mv){var ud0=e.m.userData;if(ud0.boss){bossAnim(e,dt,mv);return}if(ud0.spider){spiderAnim(e,dt,mv);return}var p=ud0.parts;if(!p||!p.root){zAnim0(e,dt,mv);return}
     var ty0=e.m.rotation.y;if(e.ryaw==null)e.ryaw=ty0;var dy=ty0-e.ryaw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));e.ryaw+=dy*Math.min(1,dt*(e.type==='runner'?10:6));e.m.rotation.y=e.ryaw;
-    var lim=[].concat(p.legs||[],p.arms||[],p.knees||[],p.elbows||[]),prev=lim.map(function(o){return [o.rotation.x,o.rotation.z]}),pj=ZJ.map(function(j){var o=p[j[0]];return o?o[j[1]][j[2]]:0});
+    var env=e.type!=='crawler';if(env)zSens(p);var lim=[].concat(p.legs||[],p.arms||[],p.knees||[],p.elbows||[]),prev=lim.map(function(o){return [o.rotation.x,o.rotation.z]}),pj=ZJ.map(function(j){var o=p[j[0]];return o?o[j[1]][j[2]]:0});
     zAnim0(e,dt,mv);
     var now=performance.now()/1000,ty=e.type||'walker';
     if(ty!=='crawler'&&!(e.rise<1)){
@@ -1207,7 +1170,8 @@
     var k=Math.min(1,dt*(ty==='runner'||e.charge>0?22:14));if(e.atk>0)k=Math.min(1,dt*26);
     lim.forEach(function(o,i){o.rotation.x=prev[i][0]+(o.rotation.x-prev[i][0])*k;o.rotation.z=prev[i][1]+(o.rotation.z-prev[i][1])*k});
     ZJ.forEach(function(j,i){var o=p[j[0]];if(o)o[j[1]][j[2]]=pj[i]+(o[j[1]][j[2]]-pj[i])*k});
-    zActAnim(e,dt,p)}
+    zActAnim(e,dt,p);if(env)zSens(p)}
+  function zSens(p){p.root.rotation.x*=-1;p.head.rotation.x*=-1;p.jaw.rotation.x*=-1;p.arms.forEach(function(a){a.rotation.x*=-1});p.elbows.forEach(function(a){a.rotation.x*=-1})}
   function zAnim0(e,dt,mv){
     var p=e.m.userData.parts,ty=e.type||'walker',fast=ZFAST[ty]||1;
     if(!e.pers)zPers(e);var PS=e.pers;fast*=PS.gait;if(e.rage>0)fast*=1.35;
@@ -1248,7 +1212,7 @@
       if(atk){var cock=-1.5*(1-swipe);eA=cock;eB=cock*.85}
       p.elbows[0].rotation.x=eA;p.elbows[1].rotation.x=eB}
     if(ty!=='crawler'&&p.torso){p.torso.rotation.y=mv?s*.14:Math.sin(now*.8+(e.z||0))*.05;p.torso.position.y=1+(mv?0:Math.sin(now*1.6+(e.x||0))*.012)}
-    if(ty==='exploder'&&e.m.userData.glow){var fu=e.fuse>0?1-e.fuse/.7:0,pul=.6+Math.sin(now*(fu?30:6))*.4;e.m.userData.glow.emissiveIntensity=pul+fu*2;p.body.scale.set(1.15+fu*.35,1+fu*.25,.78+fu*.4)}
+    if(ty==='exploder'&&e.m.userData.glow){var fu=e.fuse>0?1-e.fuse/.7:0,pul=.6+Math.sin(now*(fu?30:6))*.4;e.m.userData.glow.emissiveIntensity=pul+fu*2;p.body.scale.set(1+fu*.35,1+fu*.25,1+fu*.4)}
     if(e.kbx||e.kbz){p.root.rotation.z+=(e.kbx||0)*.05}
     /* v113 : vraie sortie de terre : la terre se soulève, une main perce, puis le corps s'arrache du sol en se débattant */
     if(e.rise!==undefined&&e.rise<1){if(!e._rfx){e._rfx=1;riseFx(e.x,e.z,1)}var rk=e.rise;e.rise=Math.min(1,e.rise+dt*.62);var ry=rk<.3?-1.95+(rk/.3)*.55:-1.4+Math.pow((rk-.3)/.7,.55)*1.4;e.m.position.y=ry;
@@ -1811,7 +1775,7 @@
     else if(tt<1.3){if(!e.dusted){e.dusted=1;dust(e.x+e.fx*1.2,e.z+e.fz*1.2);shakeT=Math.max(shakeT,.05)}e.m.rotation.x=-1.52+Math.sin((tt-1)/.3*Math.PI)*.12;if(p){p.arms[0].rotation.x=-2.9;p.arms[1].rotation.x=-2.2;p.legs[0].rotation.x=-.2;p.legs[1].rotation.x=.15}}
     else if(tt>3.6){e.m.position.y-=dt*.6}
     /* le corps se détend en tombant : genoux et coudes reviennent presque droits, bras écartés, buste aligné */
-    if(p&&p.knees){var rl=Math.min(1,dt*8);p.knees[0].rotation.x+=(-.12-p.knees[0].rotation.x)*rl;p.knees[1].rotation.x+=(-.28-p.knees[1].rotation.x)*rl;p.elbows[0].rotation.x+=(-.25-p.elbows[0].rotation.x)*rl;p.elbows[1].rotation.x+=(-.5-p.elbows[1].rotation.x)*rl;
+    if(p&&p.knees){var rl=Math.min(1,dt*8);p.knees[0].rotation.x+=(-.12-p.knees[0].rotation.x)*rl;p.knees[1].rotation.x+=(-.28-p.knees[1].rotation.x)*rl;p.elbows[0].rotation.x+=(.25-p.elbows[0].rotation.x)*rl;p.elbows[1].rotation.x+=(.5-p.elbows[1].rotation.x)*rl;
       if(tt>.28){p.arms[0].rotation.z+=(-.9-p.arms[0].rotation.z)*rl;p.arms[1].rotation.z+=(.7-p.arms[1].rotation.z)*rl}p.torso.rotation.y*=1-rl;p.root.position.y*=1-rl;p.head.rotation.z+=(.5-p.head.rotation.z)*rl}
     if(e.pool){var ps=Math.min(1,tt/1.8)*(1.1*sc);e.pool.scale.setScalar(Math.max(.01,ps));if(tt>3.6)e.pool.material.opacity=Math.max(0,.85-(tt-3.6)*.9)}
   }
@@ -2895,7 +2859,7 @@
     var many=zs.length>14,d1=many?9:15,d2=many?18:28,cx=cam.position.x,cz=cam.position.z;
     zs.forEach(function(e){var u=e.m.userData,d=Math.hypot(e.x-cx,e.z-cz),lv=d>d2?2:d>d1?1:0;if(lv===u.lod)return;
       if((lv>0)!==(u.lod>0))u.det.forEach(function(o){o.visible=lv===0});
-      if((lv>1)!==(u.lod>1))u.main.forEach(function(o){o.castShadow=lv<2});u.lod=lv})}
+      if((lv>1)!==(u.lod>1))u.main.forEach(function(o){o.castShadow=lv<2});u.lod=lv;if(u.detail)u.detail(lv)})}
 
   /* v105 : point faible : la tête du zombie que tu vises s'allume en rouge, pour viser la tête plus facilement */
   /* objet « tête » touché : la pièce marquée tête, ou n'importe quelle pièce du groupe tête du zombie (mâchoire, yeux, cheveux…) */
